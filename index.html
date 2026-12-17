@@ -358,10 +358,115 @@
     .swipe-readout{ left:8px; bottom:56px; transform:none; font-size:14px; max-width:62%; white-space:normal; text-align:center; }
     .lane-roll{ bottom:56px; }
   }
+
+  /* ---------- top game controls + player select (Kenneth, 2026-12-17) ---------- */
+  .top-controls{
+    position:sticky; top:8px; z-index:60;
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;
+    background:var(--panel); border:2px solid var(--line); border-radius:14px;
+    padding:6px; margin-bottom:10px; box-shadow:var(--shadow);
+  }
+  .tc-btn{
+    font-family:"Fredoka",sans-serif; font-weight:700; font-size:16px; line-height:1.1;
+    color:var(--ink); background:rgba(127,160,165,.16); border:2px solid var(--line);
+    border-radius:11px; padding:10px 6px; min-height:46px; cursor:pointer;
+  }
+  .tc-btn.tc-new{ color:#fff; background:linear-gradient(180deg,#ef5252,var(--red) 55%,var(--red-dark));
+    border-color:#7e1a1a; border-bottom:4px solid #7e1a1a; }
+  .tc-btn[aria-pressed="true"]{ background:var(--amber); border-color:#9a6a12; color:#33241a;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.55); }
+  .side-col{ display:flex; flex-direction:column; gap:12px; min-width:0; }
+  .player-panel .player-title{ font-size:20px; margin:0 0 8px; }
+  .player-panel h2{ margin-top:10px; }
+  .player-panel .player-title + h2{ margin-top:0; }
+  .player-panel .dog-select{ margin-bottom:2px; }
+  .player-panel .cat-select{ margin-bottom:2px; }
+  .player-panel .opp-card .oimg{ height:78px; }
+  .locked-note{ font-size:12px; font-weight:800; color:var(--muted); margin:0 0 4px; line-height:1.35; }
+  .timerbox.stopped{ border-color:var(--red); }
+  .timerbox.stopped .tlabel{ color:var(--red); }
+  .timerbox.paused{ border-color:var(--amber); }
+  .paused-badge{
+    position:absolute; left:50%; top:42%; transform:translate(-50%,-50%) rotate(-2deg); z-index:8;
+    font-family:"Fredoka",sans-serif; font-weight:700; font-size:clamp(34px,7vw,58px); letter-spacing:.04em;
+    color:#fff; background:rgba(8,38,47,.92); border:3px solid var(--amber); border-radius:18px;
+    padding:14px 30px 12px; text-align:center; line-height:1; pointer-events:none;
+    box-shadow:0 18px 44px rgba(0,0,0,.5);
+  }
+  .paused-badge small{ display:block; font-family:"Nunito",sans-serif; font-weight:900;
+    font-size:14px; letter-spacing:.02em; color:#d9efec; margin-top:7px; }
+  .paused-badge[hidden]{ display:none; }
+  /* player-select screen: full-screen, top controls pinned, cats at the bottom */
+  .overlay{
+    position:fixed; inset:0; z-index:90; align-items:flex-start; justify-content:center;
+    overflow-y:auto; padding:10px;
+    background:linear-gradient(180deg, rgba(6,32,40,.97), rgba(10,54,58,.96));
+  }
+  .overlay-card{ max-width:680px; margin:0 auto; text-align:left; padding:12px 14px 14px; }
+  .overlay .top-controls{
+    top:0; z-index:3; margin-bottom:10px;
+    background:rgba(8,38,47,.97); border-color:rgba(255,255,255,.35);
+  }
+  .overlay .tc-btn{ color:#fff; background:rgba(255,255,255,.13); border-color:rgba(255,255,255,.4); }
+  .overlay .tc-btn.tc-new{ background:linear-gradient(180deg,#ef5252,var(--red) 55%,var(--red-dark)); border-color:#7e1a1a; }
+  .overlay .tc-btn[aria-pressed="true"]{ background:var(--amber); color:#33241a; border-color:#9a6a12; }
+  .select-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; margin:0 0 4px; }
+  .select-head h1{ font-size:clamp(24px,4.6vw,34px); margin:0; }
+  .select-head p{ margin:0; font-size:13.5px; }
+  .overlay .select-label{
+    font-family:"Fredoka",sans-serif; font-weight:600; font-size:17px; color:#fff;
+    margin:10px 0 3px; line-height:1.15;
+  }
+  .overlay .dog-select,.overlay .cat-select{ margin:3px 0 2px; }
+  .overlay .dog-card,.overlay .cat-card{
+    color:#fff; background:rgba(255,255,255,.10); border-color:rgba(255,255,255,.30);
+    min-height:0; min-width:0; padding:6px 3px 7px;
+  }
+  .overlay .dog-card canvas{ width:58px; height:72px; }
+  .overlay .cat-card canvas{ width:46px; height:46px; }
+  .overlay .dog-card .cmeta,.overlay .cat-card .cmeta{ color:var(--amber); }
+  .overlay .dog-card .cdesc,.overlay .cat-card .cdesc{ color:#d9efec; }
+  .overlay .dog-card[aria-pressed="true"],.overlay .cat-card[aria-pressed="true"]{
+    border-color:var(--amber); background:rgba(245,181,63,.20); }
+  .overlay .opp-grid{ margin:5px 0 2px; }
+  .overlay .opp-card{ min-height:0; min-width:0; padding:6px 3px 7px; }
+  .overlay .opp-card .oimg{ height:72px; }
+  .overlay .profile-line{ margin:2px 0 1px; }
+  .overlay .unlock-next{ margin-bottom:2px; }
+  /* coach marks: 1 move the dog, 2 aim, 3 swipe */
+  .coach-step.step1{ left:10px; top:36%; bottom:auto; max-width:min(62%,380px); }
+  .coach-step.step2{ left:10px; top:auto; bottom:128px; transform:none; max-width:min(66%,400px); }
+  .coach-step.step3{ left:50%; top:52px; transform:translateX(-50%); }
+  @media (max-width:860px){ .side-col{ order:2; } }
+  @media (max-width:600px){
+    .top-controls{ top:6px; gap:6px; padding:5px; }
+    .tc-btn{ font-size:14px; min-height:44px; padding:8px 3px; }
+    .overlay{ padding:7px; }
+    .overlay-card{ padding:9px 10px 11px; }
+    .select-head p{ font-size:12px; }
+    .overlay .select-label{ font-size:15.5px; margin-top:8px; }
+    .overlay .dog-card canvas{ width:48px; height:60px; }
+    .overlay .cat-card canvas{ width:40px; height:40px; }
+    .overlay .dog-card .cdesc,.overlay .cat-card .cdesc{ display:none; }
+    .overlay .dog-card .cname,.overlay .cat-card .cname{ font-size:14px; }
+    .overlay .opp-card .oimg{ height:56px; }
+    .overlay .opp-card .oname{ font-size:13px; }
+    .overlay .profile-line{ font-size:12.5px; }
+    .overlay .unlock-next{ font-size:11.5px; }
+    .coach-step.step1{ left:6px; top:33%; max-width:68%; }
+    .coach-step.step2{ left:6px; bottom:112px; max-width:70%; }
+    .coach-step.step3{ top:48px; left:6px; transform:none; max-width:70%; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
+
+  <div class="top-controls" role="group" aria-label="Game controls">
+    <button class="tc-btn tc-new" id="newBtn" type="button" data-action="new">New Game</button>
+    <button class="tc-btn" id="pauseBtn" type="button" data-action="pause" aria-pressed="false">Pause</button>
+    <button class="tc-btn" id="stopTimerBtn" type="button" data-action="stop-timer" aria-pressed="false">Stop Timer</button>
+  </div>
 
   <div class="topbar">
     <div class="scoreboard" id="scoreboard" aria-label="Frames and scoring"></div>
@@ -371,7 +476,7 @@
         <div class="v2"><span id="venueNum">Venue 1</span> &middot; <b>Cat is the ball</b> &middot; Milk bottles are the pins</div>
       </div>
       <div class="timerbox" id="timerbox">
-        <div class="trow"><span class="tlabel">Frame clock</span><span class="tval" id="tval">25</span></div>
+        <div class="trow"><span class="tlabel" id="tlabel">Frame clock</span><span class="tval" id="tval">25</span></div>
         <div class="tbar"><div id="tfill"></div></div>
       </div>
     </div>
@@ -380,12 +485,13 @@
   <div class="stage">
     <div class="canvas-card">
       <canvas id="game" width="900" height="1125" role="img"
-        aria-label="Down-the-lane view: a dog bowler in a brick alley behind the Downtown Dive, about to roll a curled-up cat toward ten glass milk bottles. Drag behind the dog to aim, swipe up to bowl."></canvas>
+        aria-label="Down-the-lane view: a dog bowler in a brick alley behind the Downtown Dive, about to roll a curled-up cat toward ten glass milk bottles. Drag the dog to move him, slide the AIM handle behind him to pivot the arrow, swipe up to bowl."></canvas>
       <div class="banner" id="banner" aria-hidden="true"></div>
+      <div class="paused-badge" id="pausedBadge" hidden>PAUSED<small>Tap Resume up top to keep bowling</small></div>
       <button class="lane-roll" id="laneRollBtn" type="button" hidden>Tap to bowl</button>
       <button class="help-btn" id="helpBtn" type="button" aria-pressed="false" hidden>? How to bowl</button>
       <div class="coach" id="coach" hidden aria-live="polite">
-        <div class="coach-step step2"><span class="num">2</span>
+        <div class="coach-step step3"><span class="num">3</span>
           <span>Swipe up to bowl
           <small>Fast swipe = more speed. Curve the end left or right to hook the cat that way.</small></span></div>
         <svg class="swipe-arrow" viewBox="0 0 150 300" aria-hidden="true">
@@ -393,39 +499,71 @@
           <polygon class="head" points="38,6 66,40 22,48"></polygon>
         </svg>
         <div class="coach-step step1"><span class="num">1</span>
-          <span>Drag behind the dog to aim<small>The arrow pivots — the dog stays put.</small></span><span class="drag-arrows">&larr;&rarr;</span></div>
+          <span>Drag the dog to move him<small>Slide him left or right to pick where he stands.</small></span><span class="drag-arrows">&larr;&rarr;</span></div>
+        <div class="coach-step step2"><span class="num">2</span>
+          <span>Slide the AIM handle to aim<small>Behind him, below his feet — the dotted arrow pivots.</small></span><span class="drag-arrows">&larr;&rarr;</span></div>
         <button class="coach-close" id="coachClose" type="button">Got it</button>
       </div>
       <div class="swipe-readout" id="swipeReadout" hidden></div>
       <div class="overlay" id="overlay">
         <div class="overlay-card">
-          <h1>Bowling Alley <span class="cat">Cats</span></h1>
-          <p>The dog bowls. The <b>cat is the ball</b>. Ten glass milk bottles are standing
-             where the pins ought to be, down a brick alley behind the Downtown Dive —
-             and the cat can <b>curve</b>.</p>
-          <div class="rules">
-            <span>10 frames</span><span>Perfect game 300</span><span>25-second frame clock</span><span>Hook it into the pocket</span>
+          <div class="top-controls" role="group" aria-label="Game controls">
+            <button class="tc-btn tc-new" type="button" data-action="new">New Game</button>
+            <button class="tc-btn" type="button" data-action="pause" aria-pressed="false">Pause</button>
+            <button class="tc-btn" type="button" data-action="stop-timer" aria-pressed="false">Stop Timer</button>
           </div>
-          <p class="how-line"><b>1.</b> Drag behind the dog to aim — the arrow pivots, the dog stays put.<br>
-             <b>2.</b> Swipe up to bowl — curve the end of your swipe and the cat hooks that way.</p>
-          <div class="venue-grid" id="venueGrid" role="group" aria-label="Venue select"></div>
+          <div class="select-head">
+            <h1>Bowling Alley <span class="cat">Cats</span></h1>
+            <p>The dog bowls. The <b>cat is the ball</b>. Pick below, then <b>New Game</b> up top.</p>
+          </div>
+          <h2 class="select-label">Player select — main bowlers</h2>
+          <div class="dog-select" role="group" aria-label="Dog bowler select">
+        <button class="dog-card" type="button" data-dog="buster" aria-pressed="true">
+          <canvas width="160" height="200" data-dogthumb="buster"></canvas>
+          <div class="cname">Buster</div><div class="cmeta">Bulldog · Power</div>
+          <div class="cdesc">Extra ball speed, a touch less finesse</div>
+        </button>
+        <button class="dog-card" type="button" data-dog="pip" aria-pressed="false">
+          <canvas width="160" height="200" data-dogthumb="pip"></canvas>
+          <div class="cname">Pip</div><div class="cmeta">Fox Terrier · Revs</div>
+          <div class="cdesc">Stronger hook response, jumpy delivery</div>
+        </button>
+        <button class="dog-card" type="button" data-dog="duke" aria-pressed="false">
+          <canvas width="160" height="200" data-dogthumb="duke"></canvas>
+          <div class="cname">Duke</div><div class="cmeta">Hound · Control</div>
+          <div class="cdesc">Steadier aim, smoother delivery</div>
+        </button>
+      </div>
+      <h2 class="select-label">Locked rivals</h2>
           <div class="profile-line" id="profileLine">Profile total: <b>0</b> points</div>
           <div class="unlock-bar"><div id="unlockFill" style="width:0%"></div></div>
           <p class="unlock-next" id="unlockNext"></p>
-          <div class="opp-grid" id="oppGrid" role="group" aria-label="Versus opponents"></div>
-          <button class="big-btn" id="startBtn">Start bowling — solo</button>
-        </div>
+          <div class="opp-grid" id="oppGrid" role="group" aria-label="Locked rival bowlers"></div>
+          <h2 class="select-label">Pick your cat</h2>
+          <div class="cat-select" role="group" aria-label="Cat ball select">
+        <button class="cat-card" type="button" data-cat="cheddar" aria-pressed="false">
+          <canvas width="104" height="104" data-thumb="cheddar"></canvas>
+          <div class="cname">Cheddar</div><div class="cmeta">16 LB</div>
+          <div class="cdesc">Heavy spherical mass, plows through</div>
+        </button>
+        <button class="cat-card" type="button" data-cat="pocket" aria-pressed="true">
+          <canvas width="104" height="104" data-thumb="pocket"></canvas>
+          <div class="cname">Pocket</div><div class="cmeta">14 LB</div>
+          <div class="cdesc">Sleek tuxedo, strongest clean hook</div>
+        </button>
+        <button class="cat-card" type="button" data-cat="mochi" aria-pressed="false">
+          <canvas width="104" height="104" data-thumb="mochi"></canvas>
+          <div class="cname">Mochi</div><div class="cmeta">12 LB</div>
+          <div class="cdesc">Soft fluffy roll, deflects most</div>
+        </button>
+      </div>
+      </div>
       </div>
     </div>
 
-    <aside class="panel">
-      <div class="howbox">
-        <h2>How to bowl</h2>
-        <ol>
-          <li>Drag behind the dog to aim<small>Slide left or right on the AIM handle under him. The dotted arrow pivots around him — the dog stays put, and your thumb stays clear of the arrow.</small></li>
-          <li>Swipe up to bowl<small>Fast = more speed. Curve the end of the swipe = hook that way. The arrow you set is the line he bowls.</small></li>
-        </ol>
-      </div>
+    <div class="side-col">
+    <aside class="panel player-panel" aria-label="Player select">
+      <h2 class="player-title">Player select</h2>
       <h2>Pick your bowler</h2>
       <div class="dog-select" role="group" aria-label="Dog bowler select">
         <button class="dog-card" type="button" data-dog="buster" aria-pressed="true">
@@ -444,6 +582,12 @@
           <div class="cdesc">Steadier aim, smoother delivery</div>
         </button>
       </div>
+      <h2>Locked rivals</h2>
+      <p class="locked-note">Shorty, Sarge, and Madame Fifi unlock at 1,500 / 3,000 / 4,500 cumulative profile points. Tap an unlocked rival to bowl versus them.</p>
+      <div class="profile-line" id="profileLinePanel">Profile total: <b>0</b> points</div>
+      <div class="unlock-bar"><div id="unlockFillPanel" style="width:0%"></div></div>
+      <p class="unlock-next" id="unlockNextPanel"></p>
+      <div class="opp-grid" id="oppGridPanel" role="group" aria-label="Versus opponents"></div>
       <h2>Pick your cat</h2>
       <div class="cat-select" role="group" aria-label="Cat ball select">
         <button class="cat-card" type="button" data-cat="cheddar" aria-pressed="false">
@@ -461,6 +605,17 @@
           <div class="cname">Mochi</div><div class="cmeta">12 LB</div>
           <div class="cdesc">Soft fluffy roll, deflects most</div>
         </button>
+      </div>
+      </aside>
+
+    <aside class="panel">
+      <div class="howbox">
+        <h2>How to bowl</h2>
+        <ol>
+          <li>Drag the dog to move him<small>Slide him left or right on the approach to pick where he stands.</small></li>
+          <li>Slide the AIM handle to aim<small>The handle behind him, below his feet, pivots the dotted arrow — your thumb stays clear of it.</small></li>
+          <li>Swipe up to bowl<small>Fast = more speed. Curve the end of the swipe = hook that way. The arrow you set is the line he bowls.</small></li>
+        </ol>
       </div>
       <details class="advanced" id="advanced">
         <summary>Fine-tune instead (optional)</summary>
@@ -490,33 +645,27 @@
 
       <h2>Pick your venue</h2>
       <div class="venue-grid" id="venueGridPanel" role="group" aria-label="Venue select"></div>
-      <h2>Versus — bowl a rival</h2>
-      <div class="profile-line" id="profileLinePanel">Profile total: <b>0</b> points</div>
-      <div class="unlock-bar"><div id="unlockFillPanel" style="width:0%"></div></div>
-      <p class="unlock-next" id="unlockNextPanel"></p>
-      <div class="opp-grid" id="oppGridPanel" role="group" aria-label="Versus opponents"></div>
       <p class="hint">You and your rival alternate frames on the same lane. Every final game score — solo or versus — adds to your profile total and unlocks the next rival.</p>
 
       <button class="big-btn roll-btn secondary" id="rollBtn" disabled>Tap to bowl instead</button>
       <div class="btn-row">
-        <button id="newBtn" type="button">New game</button>
-        <button id="pauseBtn" type="button" aria-pressed="false">Pause clock</button>
         <button id="soundBtn" type="button" aria-pressed="true">Sound on</button>
       </div>
 
-      <div class="status" id="status" role="status" aria-live="polite">Press Start bowling when you're ready, Boss.</div>
+      <div class="status" id="status" role="status" aria-live="polite">Pick your bowler and cat, then hit New Game up top, Boss.</div>
 
       <details class="how">
         <summary>How to play</summary>
         <ul>
-          <li><b>1. Drag behind the dog</b> left or right on the AIM handle under him. The dotted arrow pivots around him — the dog stays put — and your thumb stays clear of the arrow. The arrow previews the cat's path and bends with your hook.</li>
-          <li><b>2. Swipe up</b> to bowl, from the handle or anywhere. Fast swipe = more speed; curving the end of the swipe left or right hooks the cat that way. The arrow you set is the line he bowls. Works with a mouse drag too.</li>
-          <li>Prefer buttons? "Fine-tune instead" in the panel sets the same things one at a time. Keys: &larr;/&rarr; or A/D pivot the arrow, Q/E curve, Space bowls.</li>
+          <li><b>1. Drag the dog</b> left or right to move where he stands on the approach.</li>
+          <li><b>2. Slide the AIM handle</b> behind him, below his feet, left or right. The dotted arrow pivots and your thumb stays clear of it. The arrow previews the cat's path and bends with your hook.</li>
+          <li><b>3. Swipe up</b> to bowl, from the dog, the handle, or anywhere. Fast swipe = more speed; curving the end of the swipe left or right hooks the cat that way. The arrow you set is the line he bowls. Works with a mouse drag too.</li>
+          <li>Prefer buttons? "Fine-tune instead" in the panel sets the same things one at a time. Keys: A/D move the dog, &larr;/&rarr; pivot the arrow, Q/E curve, Space bowls, P pauses, T stops the timer.</li>
           <li>The dog takes his <b>stance</b> well back on the approach, walks up to the foul line with a full bowling motion — pushaway, backswing, slide, release over the line — and the cat <b>soars</b> off his paw, lands partway down, and only then starts to curve. The hook bites hardest near the bottles.</li>
           <li><b>Bowlers:</b> Buster the Bulldog brings power, Pip the Fox Terrier brings revs and hook, Duke the Hound brings control. The two cats not bowling sleep on the bench between rolls.</li>
           <li>Knock any bottles down and the tail wags. Strike: jumping, wagging, <b>GOOD BOY!</b> Gutter: head to the sky, ears drooped, a sad howl. <b>GUTTER CAT.</b></li>
           <li>Ten frames, regulation scoring. Frame 10: a strike earns two bonus rolls, a spare earns one. Perfect game: <b>300</b>.</li>
-          <li>The 25-second clock runs while you line up and resets every frame. It stops the moment the walk-up starts, and pauses while the How to bowl help is open. Run it out and the cat rolls with your current aim.</li>
+          <li>The 25-second clock runs while you line up and resets every frame. It stops the moment the walk-up starts, and holds while the How to bowl help is open, while the game is paused, or while Stop Timer is on. Run it out and the cat rolls with your current aim.</li>
           <li>The <b>Pin Rats</b> do the pinsetter's job, in and out of their open manhole at the right end of the deck: one rat per fallen bottle drags it down the hole (gutter bottles too), standing bottles are left exactly where they are unless one got knocked off its spot and needs respotting, and at the start of every frame the crew climbs out carrying fresh bottles and sets up the full rack before your clock starts.</li>
         </ul>
       </details>
@@ -537,7 +686,8 @@
           <li><b>cannon-es license (MIT):</b> Copyright (c) 2015 cannon.js Authors. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</li>
         </ul>
       </details>
-    </aside>
+</aside>
+    </div>
   </div>
 </div>
 
@@ -1222,7 +1372,7 @@ var S = {
   sim:null, catId:'pocket', shotCatId:'pocket', dogId:'buster', shotDogId:'buster',
   dogMood:'stance', bubble:null, bubbleT:0,
   approachT:0, followT:0, reactT:0, howlViaFollow:false, howled:false, shot:null, pinsBefore:10,
-  timer:FRAME_TIME, timerPaused:false, lastTickSec:99,
+  timer:FRAME_TIME, timerPaused:false, timerStopped:false, paused:false, lastTickSec:99,
   shake:0, time:0, sweepT:0, pendingNext:null, rackSpawnT:9,
   coachDone:false, helpOpen:false, preview:null, previewCache:null,
   catRot:0, rollT:0, settleT:0, message:'', sound:true, catGone:false, catGoneT:0,
@@ -1344,7 +1494,7 @@ function setVenue(id){
   var vnum=document.getElementById('venueNum');
   if(vnum) vnum.textContent='Venue '+v.num;
   canvas.setAttribute('aria-label',
-    'Down-the-lane view at '+v.name+': a dog bowler about to roll a curled-up cat toward ten glass milk bottles. Drag behind the dog to aim, swipe up to bowl.');
+    'Down-the-lane view at '+v.name+': a dog bowler about to roll a curled-up cat toward ten glass milk bottles. Drag the dog to move him, slide the AIM handle to pivot the arrow, swipe up to bowl.');
   renderVenues();
   return true;
 }
@@ -1942,6 +2092,8 @@ function newGame(mode,opponentId){
   S.aiFrames=[[],[],[],[],[],[],[],[],[],[]];
   S.frame=0; S.turn='player'; S.aiAim=null; S.aiTimer=0;
   S.profileCounted=false;
+  S.paused=false; S.timerStopped=false; S.timerPaused=false;
+  if(typeof syncControlButtons==='function') syncControlButtons();
   S.timer=FRAME_TIME; S.lastTickSec=99;
   S.particles=[]; S.confetti=[]; S.dogMood='stance'; S.bubble=null;
   S.approachT=0; S.followT=0; S.reactT=0; S.howlViaFollow=false;
@@ -1953,8 +2105,8 @@ function newGame(mode,opponentId){
   S.pendingCoach=!S.coachDone;
   if(typeof hideCoach==='function') hideCoach();
   startRatSetup(isVersus()
-      ? 'Versus '+S.opponent.name+' — '+S.opponent.title+'. You bowl first: drag behind the dog to aim, swipe up to bowl.'
-      : 'Frame 1. 1) Drag behind the dog to aim — arrow pivots, dog stays put. 2) Swipe up to bowl.',
+      ? 'Versus '+S.opponent.name+' — '+S.opponent.title+'. You bowl first: drag the dog to move him, slide the AIM handle to aim, swipe up to bowl.'
+      : 'Frame 1. 1) Drag the dog to move him. 2) Slide the AIM handle to pivot the arrow. 3) Swipe up to bowl.',
                 'Pin Rats setting up Frame 1 — fresh milk, coming right up.');
   renderScoreboard(); updateTimerUI(); renderProfile();
 }
@@ -1972,7 +2124,7 @@ function launchCommon(shot,dogId,catId,status){
   setStatus(status);
 }
 function launch(){
-  if(S.phase!=='aim' || isAiTurn()) return;
+  if(S.phase!=='aim' || isAiTurn() || S.paused) return;
   launchCommon(shotFromAim(),S.dogId,S.catId,
                'Arrow set — here comes the walk-up…');
 }
@@ -2176,7 +2328,7 @@ function finishRoll(){
   if(next.type==='keep')
     setStatus(knocked+' down, '+left+' standing. '
       +(isAiTurn()?who+' lines up the spare…'
-                  :'Drag behind the dog to aim at the spare, then swipe up.'));
+                  :'Drag the dog to move him, slide the AIM handle to aim at the spare, then swipe up.'));
   else if(next.type==='reset')
     setStatus('Fresh rack coming up — the Pin Rats are on it. Bonus roll for '+who.toLowerCase()+' next.');
   else if(next.type==='frame')
@@ -2293,7 +2445,7 @@ function finishRatSetup(){
   if(S.timer<5) S.timer=5;   /* never expire in the reset beat */
   document.getElementById('rollBtn').disabled=false;
   setStatus(S.afterSetupStatus||
-    'Drag behind the dog to aim, then swipe up to bowl.');
+    'Drag the dog to move him, slide the AIM handle to aim, then swipe up to bowl.');
   S.afterSetupStatus=null;
   if(S.pendingCoach){ S.pendingCoach=false;
     if(!S.coachDone && typeof coachEl!=='undefined' && coachEl.hidden)
@@ -2320,7 +2472,7 @@ function applyNext(){
     }
     S.turn='player';
     S.frame++; S.timer=FRAME_TIME; S.lastTickSec=99;
-    startRatSetup('Frame '+(S.frame+1)+' of 10 — 25 seconds. Drag behind the dog to aim, then swipe up.',
+    startRatSetup('Frame '+(S.frame+1)+' of 10 — 25 seconds. Drag the dog to move him, slide the AIM handle to aim, then swipe up.',
                   'Pin Rats setting up Frame '+(S.frame+1)+' — fresh milk, coming right up.');
     return;
   }
@@ -2659,6 +2811,7 @@ function drawScene(){
   drawDog();
   drawAimGuide();   /* aim dots always opaque, on top of the dog */
   drawAimHandle();  /* AIM handle behind the bowler, below his feet */
+  drawDogMoveHint(); /* drag-the-dog affordance at his feet */
   drawMouse();
   if(!ballDeep) drawCatBall();   /* cat opaque, on top of the dog */
   drawParticles();
@@ -3103,13 +3256,14 @@ function drawAimGuide(){
 /* The AIM handle (Kenneth, 2026-12-17): a big drag handle on
    the ground behind the bowler, below his feet, where the thumb
    blocks nothing. Sliding it pivots the dotted arrow up the
-   lane; the dog stays put. The knob sits where the arrow ends
+   lane; dragging the dog himself moves his stance instead.
+   The knob sits where the arrow ends
    at the bottles (track ticks = lane edges and center), and
    goes grey when the arrow is in the gutter. */
 function drawAimHandle(){
   if(S.phase!=='aim'||!S.started||isAiTurn()) return;
   var trackX=150, trackW=600, trackY=1066, trackH=52, cy=trackY+trackH/2;
-  var active=(typeof drag!=='undefined' && drag && drag.mode==='drag');
+  var active=(typeof drag!=='undefined' && drag && drag.mode==='aim');
   rr(trackX,trackY+5,trackW,trackH,26);
   ctx.fillStyle='rgba(20,12,4,0.45)'; ctx.fill();
   rr(trackX,trackY,trackW,trackH,26);
@@ -3144,6 +3298,26 @@ function drawAimHandle(){
   poly([[kx+42,cy-8],[kx+42,cy+8],[kx+54,cy]],'#ffffff');
   ctx.fillStyle='#ffffff'; ctx.font='700 23px Fredoka, sans-serif';
   ctx.textAlign='center'; ctx.fillText('AIM',kx,cy+8);
+}
+/* Drag-the-dog affordance (Kenneth, 2026-12-17): moving the
+   bowler and pivoting the arrow are separate drags — the dog
+   himself slides his stance, the AIM handle behind him pivots
+   the arrow. This pill sits at his feet so the move reads. */
+function drawDogMoveHint(){
+  if(S.phase!=='aim'||!S.started||isAiTurn()) return;
+  var pose=dogPose();
+  var active=(typeof drag!=='undefined' && drag && drag.mode==='move');
+  var w=active?168:152, h=36;
+  var x=clamp(pose.x, w/2+8, W-w/2-8), y=1016;
+  rr(x-w/2,y-h/2+4,w,h,h/2);
+  ctx.fillStyle='rgba(20,12,4,0.45)'; ctx.fill();
+  rr(x-w/2,y-h/2,w,h,h/2);
+  ctx.fillStyle=active?'rgba(245,181,63,0.97)':'rgba(15,111,106,0.92)'; ctx.fill();
+  ctx.strokeStyle=active?'#9a6a12':'rgba(246,236,212,0.95)';
+  ctx.lineWidth=active?4:3; ctx.stroke();
+  ctx.fillStyle=active?'#33241a':'#ffffff';
+  ctx.font='700 19px Fredoka, sans-serif'; ctx.textAlign='center';
+  ctx.fillText('\u2194 MOVE DOG',x,y+7);
 }
 /* glass milk bottle on a pin's profile: sprite width is exactly
    the projected 4.766 in belly, height the real 15 in (h/w =
@@ -4126,10 +4300,15 @@ function updateTimerUI(){
   var secs=Math.max(0,Math.ceil(S.timer));
   document.getElementById('tval').textContent=secs;
   document.getElementById('tfill').style.width=(clamp(S.timer/FRAME_TIME,0,1)*100)+'%';
-  document.getElementById('timerbox').classList.toggle('low',S.timer<=5.5&&S.phase==='aim');
+  var box=document.getElementById('timerbox');
+  box.classList.toggle('low',S.timer<=5.5&&S.phase==='aim'&&!S.timerStopped&&!S.paused);
+  box.classList.toggle('stopped',!!S.timerStopped);
+  box.classList.toggle('paused',!!S.paused&&!S.timerStopped);
+  var lab=document.getElementById('tlabel');
+  if(lab) lab.textContent=S.timerStopped?'Timer stopped':(S.paused?'Frame clock · paused':'Frame clock');
 }
 function stepTimer(dt){
-  if(S.phase!=='aim'||!S.started||S.timerPaused||S.helpOpen||isAiTurn()) return;
+  if(S.phase!=='aim'||!S.started||S.paused||S.timerStopped||S.timerPaused||S.helpOpen||isAiTurn()) return;
   S.timer-=dt;
   var secs=Math.ceil(S.timer);
   if(secs<=5&&secs>=1&&secs!==S.lastTickSec){ S.lastTickSec=secs; sndTick(); }
@@ -4147,6 +4326,7 @@ var lastTs=0;
 function loop(ts){
   requestAnimationFrame(loop);
   var dt=Math.min(0.033,(ts-lastTs)/1000||0.016); lastTs=ts;
+  if(S.paused) dt=0;   /* Pause freezes the whole game; Stop Timer only holds the clock */
   S.time+=dt;
   S.dogAlpha+=(dogAlphaTarget()-S.dogAlpha)*Math.min(1,dt*6.5);
   if(S.bubbleT>0){ S.bubbleT-=dt; if(S.bubbleT<=0) S.bubble=null; }
@@ -4159,7 +4339,9 @@ function loop(ts){
   if(typeof laneRollBtn!=='undefined'&&laneRollBtn){
     laneRollBtn.hidden=!S.started||S.phase==='over';
     if(typeof helpBtn!=='undefined'&&helpBtn) helpBtn.hidden=!S.started;
-    laneRollBtn.disabled=S.phase!=='aim'||isAiTurn();
+    laneRollBtn.disabled=S.phase!=='aim'||isAiTurn()||S.paused;
+    var rb=document.getElementById('rollBtn');
+    if(rb) rb.disabled=S.phase!=='aim'||isAiTurn()||S.paused;
   }
   ctx.save();
   if(S.shake>0.2) ctx.translate((Math.random()-0.5)*S.shake,(Math.random()-0.5)*S.shake*0.7);
@@ -4207,16 +4389,59 @@ Object.keys(sliders).forEach(function(id){
 document.getElementById('rollBtn').addEventListener('click',function(){ audio(); launch(); });
 var laneRollBtn=document.getElementById('laneRollBtn');
 laneRollBtn.addEventListener('click',function(){ audio(); launch(); });
-document.getElementById('newBtn').addEventListener('click',function(){
-  audio(); S.started=true; overlayEl.hidden=true; newGame();
-  say('cat','Again! Again!',1.8);
-});
-var pauseBtn=document.getElementById('pauseBtn');
-pauseBtn.addEventListener('click',function(){
-  S.timerPaused=!S.timerPaused;
-  pauseBtn.textContent=S.timerPaused?'Resume clock':'Pause clock';
-  pauseBtn.setAttribute('aria-pressed',String(S.timerPaused));
-  if(S.timerPaused) setStatus('Clock paused. Take your time, Boss.');
+/* Top controls, very top of the screen and pinned there — the
+   same three on the player-select screen and over the game:
+   New Game restarts, Pause freezes the whole game, Stop Timer
+   halts only the 25-second frame clock until resumed/restarted. */
+function syncControlButtons(){
+  document.querySelectorAll('[data-action="pause"]').forEach(function(b){
+    b.textContent=S.paused?'Resume':'Pause';
+    b.setAttribute('aria-pressed',String(!!S.paused));
+  });
+  document.querySelectorAll('[data-action="stop-timer"]').forEach(function(b){
+    b.textContent=S.timerStopped?'Resume Timer':'Stop Timer';
+    b.setAttribute('aria-pressed',String(!!S.timerStopped));
+  });
+  var badge=document.getElementById('pausedBadge');
+  if(badge) badge.hidden=!S.paused;
+  if(document.getElementById('tval')) updateTimerUI();
+}
+function setPaused(v,quiet){
+  S.paused=!!v;
+  if(S.paused){
+    drag=null; S.preview=null;
+    if(typeof hideReadout==='function') hideReadout();
+    stopAllSounds();
+    if(!quiet) setStatus('Paused. Tap Resume up top to keep bowling.');
+  } else if(!quiet){
+    setStatus(S.phase==='aim'
+      ? 'Resumed. Drag the dog to move him, slide the AIM handle to aim, swipe up to bowl.'
+      : 'Resumed.');
+  }
+  syncControlButtons();
+}
+function setTimerStopped(v,quiet){
+  S.timerStopped=!!v; S.timerPaused=S.timerStopped;
+  if(!quiet) setStatus(S.timerStopped
+    ? 'Timer stopped — the frame clock is halted. Tap Resume Timer up top to restart it.'
+    : 'Timer resumed — the frame clock is running again.');
+  syncControlButtons();
+}
+function startNewGame(){
+  audio();
+  var wasStarted=S.started;
+  S.started=true; overlayEl.hidden=true;
+  setPaused(false,true); setTimerStopped(false,true);
+  newGame();
+  say('cat', wasStarted?'Again! Again!':'Let\'s bowl!',1.8);
+}
+document.querySelectorAll('[data-action]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var a=btn.getAttribute('data-action');
+    if(a==='new') startNewGame();
+    else if(a==='pause'){ audio(); setPaused(!S.paused); }
+    else if(a==='stop-timer'){ audio(); setTimerStopped(!S.timerStopped); }
+  });
 });
 var soundBtn=document.getElementById('soundBtn');
 soundBtn.addEventListener('click',function(){
@@ -4225,15 +4450,15 @@ soundBtn.addEventListener('click',function(){
   soundBtn.setAttribute('aria-pressed',String(S.sound));
   if(!S.sound) stopAllSounds(); else { audio(); tone(520,780,0.14,'triangle',0.10); }
 });
-document.getElementById('startBtn').addEventListener('click',function(){
-  audio(); S.started=true; overlayEl.hidden=true; newGame('solo',null);
-  say('dog','You got this, buddy.',2.2);
-});
 document.addEventListener('keydown',function(e){
-  if(!S.started||S.phase!=='aim'||isAiTurn()) return;
   var k=e.key.toLowerCase();
-  if(k==='arrowleft'||k==='a'){ aim.angle=clamp(aim.angle-0.04,-1.05,1.05); }
-  else if(k==='arrowright'||k==='d'){ aim.angle=clamp(aim.angle+0.04,-1.05,1.05); }
+  if(k==='p'&&document.activeElement.tagName!=='INPUT'){ setPaused(!S.paused); return; }
+  if(k==='t'&&document.activeElement.tagName!=='INPUT'){ setTimerStopped(!S.timerStopped); return; }
+  if(!S.started||S.phase!=='aim'||isAiTurn()||S.paused) return;
+  if(k==='a'){ aim.stance=clamp(aim.stance-0.04,-0.7,0.7); }
+  else if(k==='d'){ aim.stance=clamp(aim.stance+0.04,-0.7,0.7); }
+  else if(k==='arrowleft'){ aim.angle=clamp(aim.angle-0.04,-1.05,1.05); }
+  else if(k==='arrowright'){ aim.angle=clamp(aim.angle+0.04,-1.05,1.05); }
   else if(k==='q'){ aim.hook=clamp(aim.hook-0.06,-1,1); }
   else if(k==='e'){ aim.hook=clamp(aim.hook+0.06,-1,1); }
   else if(k===' '&&document.activeElement.tagName!=='BUTTON'
@@ -4246,11 +4471,14 @@ document.addEventListener('keydown',function(e){
 /* ================================================================
    THE controls — one plain gesture scheme, taught on screen
    (Kenneth, 2026-12-17: the arrow was hard to see under his
-   thumb, so aiming moved behind the bowler):
-   1. Drag sideways on the AIM handle behind the dog: the dotted
-      arrow pivots around him, the dog stays put, and the thumb
-      stays clear of the arrow. (Tapping never moves anything.)
-   2. Swipe up: he bowls the line the arrow shows. Swipe speed
+   thumb, so aiming moved behind the bowler — and he wants to
+   move the dog too, so both drags live together):
+   1. Drag the dog himself sideways: his stance slides left or
+      right on the approach, arrow angle untouched.
+   2. Drag sideways on the AIM handle behind the dog: the dotted
+      arrow pivots, stance untouched, and the thumb stays clear
+      of the arrow. (Tapping never moves anything.)
+   3. Swipe up: he bowls the line the arrow shows. Swipe speed
       = ball speed, curving the end of the swipe left or right
       adds hook that way on top of the hook already in the set
       arrow. The dotted line bends live while you swipe, so you
@@ -4263,7 +4491,7 @@ function showCoach(manual){
   coachEl.hidden=false;
   S.helpOpen=true;   /* clock holds while the coach marks are up */
   helpBtn.setAttribute('aria-pressed',String(!!manual));
-  if(manual) setStatus('How to bowl: 1) drag behind the dog to aim, 2) swipe up to bowl. Clock is paused while this is open.');
+  if(manual) setStatus('How to bowl: 1) drag the dog to move him, 2) slide the AIM handle to aim, 3) swipe up to bowl. Clock holds while this is open.');
 }
 function hideCoach(){
   coachEl.hidden=true;
@@ -4277,7 +4505,7 @@ helpBtn.addEventListener('click',function(){
 });
 document.getElementById('coachClose').addEventListener('click',function(){
   hideCoach();
-  if(S.phase==='aim') setStatus('Drag behind the dog to aim, then swipe up to bowl.');
+  if(S.phase==='aim') setStatus('Drag the dog to move him, slide the AIM handle to aim, then swipe up to bowl.');
 });
 
 var drag=null;
@@ -4344,18 +4572,34 @@ function swipeWords(sw,hook){
     ((Math.abs(hook)>0.45?'strong hook ':'hook ')+(hook<0?'left':'right'));
   return speed+' · '+hookW;
 }
+/* Which drag did the thumb start? On the AIM handle behind the
+   dog it pivots the arrow; on the dog himself it moves his
+   stance; anywhere else sideways still pivots (no dead zones),
+   and a swipe up from anywhere bowls. */
+function pointerZone(p){
+  if(p.y>=1040&&p.y<=1132&&p.x>=110&&p.x<=790) return 'aim';
+  var pose=dogPose();
+  if(p.y>=pose.baseY-pose.h*0.98&&p.y<=pose.baseY+18&&
+     p.x>=pose.x-pose.h*0.40&&p.x<=pose.x+pose.h*0.44) return 'dog';
+  return 'aim';
+}
+function stanceWords(){
+  return aim.stance<-0.45?'Dog far left':aim.stance<-0.15?'Dog left of center':
+    aim.stance>0.45?'Dog far right':aim.stance>0.15?'Dog right of center':'Dog at center';
+}
 canvas.addEventListener('pointerdown',function(e){
   audio();
-  if(!S.started||S.phase!=='aim'||isAiTurn()) return;
+  if(!S.started||S.phase!=='aim'||isAiTurn()||S.paused) return;
   if(!coachEl.hidden) hideCoach();   /* he's got it — clear the view */
   var p=canvasPos(e);
   drag={ pts:[{x:p.x,y:p.y,cx:p.cx,cy:p.cy,t:performance.now()}], mode:'undecided',
+         zone:pointerZone(p),
          startAngle:aim.angle, lockedAngle:aim.angle, baseHook:aim.hook,
-         moved:false };
+         startStance:aim.stance, moved:false };
   canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener('pointermove',function(e){
-  if(!drag||S.phase!=='aim') return;
+  if(!drag||S.phase!=='aim'||S.paused) return;
   var p=canvasPos(e);
   drag.pts.push({x:p.x,y:p.y,cx:p.cx,cy:p.cy,t:performance.now()});
   var start=drag.pts[0];
@@ -4363,24 +4607,37 @@ canvas.addEventListener('pointermove',function(e){
   if(drag.mode==='undecided'){
     if(dyUp>26 && dyUp>Math.abs(dx)*0.55){
       drag.mode='swipe'; drag.lockedAngle=aim.angle;
-    } else if(Math.abs(dx)>16 && Math.abs(dx)>=dyUp*1.15) drag.mode='drag';
-  } else if(drag.mode==='drag' && dyUp>52){
-    /* aimed, now swiping — the arrow locks where it pivoted and
-       the delivery read starts here, so the sideways aim slide
-       cannot bend the hook/power read */
+    } else if(Math.abs(dx)>14 && Math.abs(dx)>=dyUp*1.15)
+      drag.mode=(drag.zone==='dog')?'move':'aim';
+  } else if((drag.mode==='aim'||drag.mode==='move') && dyUp>64){
+    /* lined up, now swiping — stance and arrow lock where they
+       were set and the delivery read starts here, so the
+       sideways slide cannot bend the hook/power read */
     drag.mode='swipe'; drag.lockedAngle=aim.angle;
     drag.pts=[drag.pts[drag.pts.length-1]];
+    hideReadout();
   }
-  if(drag.mode==='drag'){
-    /* pivot the arrow around the dog, who stays put: finer
+  if(drag.mode==='move'){
+    /* drag the dog: his stance slides with the thumb, one to
+       one on screen (stance 1.0 = HALF_FOUL canvas px), arrow
+       angle untouched */
+    var effDxM=Math.sign(dx)*Math.max(0,Math.abs(dx)-6);
+    aim.stance=clamp(drag.startStance+effDxM/HALF_FOUL,-0.7,0.7);
+    drag.moved=true;
+    syncSlidersFromAim();
+    readoutEl.textContent=stanceWords()+' — now slide the AIM handle or swipe up';
+    readoutEl.hidden=false;
+  } else if(drag.mode==='aim'){
+    /* pivot the arrow from the handle behind the dog: finer
        than one-to-one with a small deadzone, so the arrow
        eases with your thumb instead of twitching with it.
-       The handle behind the dog is the taught target, but a
-       sideways slide anywhere pivots — no dead zones. */
+       Stance untouched — moving the dog is its own drag. */
     var effDx=Math.sign(dx)*Math.max(0,Math.abs(dx)-8);
     aim.angle=clamp(drag.startAngle+effDx*AIM_DRAG_K,-1.05,1.05);
     drag.moved=true;
     syncSlidersFromAim();
+    readoutEl.textContent='Aiming the arrow — swipe up to bowl this line';
+    readoutEl.hidden=false;
   } else if(drag.mode==='swipe'){
     var sw=readSwipe(drag.pts);
     var hook=clamp(drag.baseHook+sw.hook,-1,1);
@@ -4393,11 +4650,11 @@ canvas.addEventListener('pointerup',function(e){
   if(!drag) return;
   var d=drag; drag=null;
   S.preview=null; hideReadout();
-  if(S.phase!=='aim') return;
+  if(S.phase!=='aim'||S.paused) return;
   if(d.mode==='swipe'){
     var sw=readSwipe(d.pts);
     /* a short swipe bowls; a tiny accidental touch never does */
-    if(sw.dy<30){ setStatus('Swipe a little further up to bowl — or drag behind the dog to aim.'); return; }
+    if(sw.dy<30){ setStatus('Swipe a little further up to bowl — or drag the dog to move him, slide the AIM handle to aim.'); return; }
     /* the arrow he bowls is the arrow that was set: swipe speed
        is power, swipe curve adds hook, direction does not steer */
     aim.angle=d.lockedAngle;
@@ -4407,8 +4664,12 @@ canvas.addEventListener('pointerup',function(e){
     launch();
     return;
   }
-  if(d.mode==='drag'&&d.moved){
-    setStatus('Arrow set, dog stays put. Now swipe up to bowl — curve the end to hook the cat.');
+  if(d.mode==='move'&&d.moved){
+    setStatus(stanceWords()+'. Now slide the AIM handle behind him to pivot the arrow, or swipe up to bowl.');
+    return;
+  }
+  if(d.mode==='aim'&&d.moved){
+    setStatus('Arrow set. Drag the dog if you want him moved, or swipe up to bowl — curve the end to hook the cat.');
     return;
   }
   /* a plain tap: the cat answers, nothing else moves */
@@ -4442,7 +4703,7 @@ document.querySelectorAll('.cat-card').forEach(function(btn){
     audio();
     S.catId=btn.getAttribute('data-cat');
     document.querySelectorAll('.cat-card').forEach(function(b2){
-      b2.setAttribute('aria-pressed',String(b2===btn));
+      b2.setAttribute('aria-pressed',String(b2.getAttribute('data-cat')===S.catId));
     });
     var cat=CATS[S.catId];
     setStatus(cat.name+' it is — '+cat.massLb+' lb of tucked cat. '+
@@ -4456,7 +4717,7 @@ S.sim=createLaneSim(true);
 S.profile=loadProfile();
 freshRack(false);
 drawThumbs();
-syncAimFromSliders(); renderScoreboard(); updateTimerUI(); renderProfile();
+syncAimFromSliders(); renderScoreboard(); updateTimerUI(); renderProfile(); syncControlButtons();
 setVenue(S.profile.venue||'downtown');
 requestAnimationFrame(loop);
 
@@ -4474,7 +4735,8 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
                mouseActive:!!(S.mouse&&S.mouse.active) }; },
              selectDog:selectDog, DOGS:DOGS, CATS:CATS,
              shotFromAim:shotFromAim, readSwipe:readSwipe,
-             dragState:function(){ return drag?{ mode:drag.mode, lockedAngle:drag.lockedAngle }:null; }, showCoach:showCoach, hideCoach:hideCoach,
+             dragState:function(){ return drag?{ mode:drag.mode, zone:drag.zone, lockedAngle:drag.lockedAngle }:null; },
+             setPaused:setPaused, setTimerStopped:setTimerStopped, pointerZone:pointerZone, showCoach:showCoach, hideCoach:hideCoach,
              forceMouseChase:function(){ S.forceMouse=true; },
              forceStuckRat:function(){ S.forceStuck=true; },
              bottleDown:bottleDown, bottleDisplaced:bottleDisplaced,
