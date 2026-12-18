@@ -686,6 +686,7 @@
           <li><b>cannon-es license (MIT):</b> Copyright (c) 2015 cannon.js Authors. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</li>
         </ul>
       </details>
+      <p class="hint">Anonymous playtest stats are collected — link opens, games started, frames finished, and score ranges. No names, no cookies, no tracking.</p>
 </aside>
     </div>
   </div>
@@ -695,6 +696,42 @@
 <script>
 (function(){
 "use strict";
+/* ---------- anonymous playtest stats (Kenneth, 2026-12-17) ----------
+   Plain counters only, held by the free Abacus counting API
+   (abacus.jasoncameron.dev): link opens, games started, each
+   player frame finished, and final scores in ranges. The game
+   sends no names, no cookies, no device fingerprint, and no
+   location, and it honors Do Not Track. Adding ?nostats to the
+   link turns counting off entirely, which is how Kenneth can
+   play his own demo without inflating the tester numbers.
+   Every hit is fire-and-forget: a slow or dead counter service
+   can't block, slow, or break the game. Read the totals on
+   stats.html beside this page. */
+var STATS_NS='bac-demo-91e59dc49f';
+var statsEnabled=!/\bnostats\b/.test(location.search)
+  && navigator.doNotTrack!=='1' && window.doNotTrack!=='1';
+function statHit(key){
+  if(!statsEnabled || typeof fetch!=='function') return;
+  try{
+    var opts={ cache:'no-store', credentials:'omit',
+               referrerPolicy:'no-referrer', keepalive:true };
+    var timer=null;
+    if(typeof AbortController==='function'){
+      var ctl=new AbortController(); opts.signal=ctl.signal;
+      timer=setTimeout(function(){ try{ctl.abort();}catch(e){} },10000);
+    }
+    fetch('https://abacus.jasoncameron.dev/hit/'+STATS_NS+'/'+key,opts)
+      .then(function(){ if(timer) clearTimeout(timer); })
+      .catch(function(){ if(timer) clearTimeout(timer); });
+  }catch(e){ /* stats never touch gameplay */ }
+}
+function statScore(score){
+  score=Math.max(0,Math.min(300,score|0));
+  if(score===300){ statHit('score-300'); return; }
+  var lo=Math.floor(score/50)*50;
+  statHit('score-'+lo+'-'+(lo+49));
+}
+statHit('opens');
 /* ================================================================
    Bowling Alley Cats — Kenneth's art, cannon-es rigid bodies.
    Physics runs in real lane meters (see PHYS below); rendering
@@ -2086,6 +2123,7 @@ function stopAllSounds(){
 
 /* ---------- flow ---------- */
 function newGame(mode,opponentId){
+  statHit('games-started');
   if(mode){ S.mode=mode; S.opponent=opponentById(opponentId); }
   if(S.mode==='versus' && !S.opponent) S.mode='solo';
   S.frames=[[],[],[],[],[],[],[],[],[],[]];
@@ -2320,6 +2358,11 @@ function finishRoll(){
       else next={type:'over'};
     } else next={type:'over'};
   }
+  /* player frame finished: the frame is in the books the moment
+     finishRoll decides the next step is a new frame or game over.
+     Rival frames don't count — these are tester numbers. */
+  if(!isAiTurn() && (next.type==='frame' || next.type==='over'))
+    statHit('frame-'+(S.frame+1));
   S.pendingNext=next; S.phase='sweeping'; S.sweepT=0;
   startRatSweep(next);
   renderScoreboard();
@@ -2507,6 +2550,7 @@ function applyNext(){
 function gameOver(){
   S.phase='over';
   var totals=frameTotals(S.frames), score=totals[9]||0;
+  if(!S.profileCounted) statScore(score);   /* once per finished game */
   var unlockedNow=[];
   if(isVersus()){
     var aiTotals=frameTotals(S.aiFrames), aiScore=aiTotals[9]||0;
