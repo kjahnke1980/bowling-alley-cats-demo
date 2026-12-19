@@ -1386,6 +1386,7 @@
         <summary>Credits &amp; licenses</summary>
         <ul>
           <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Buster, Pip, Duke, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, and the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet.</li>
+          <li><b>The Pin Rats:</b> their pitter-patter feet while they're getting pins, and their singing — the barbershop quartet, the punk band, and Patch's stadium number — are synthesized in the browser, note by note, one voice per rat. No rats were recorded.</li>
           <li><b>Ball rolling:</b> a synthesized rumble generated in the browser — filtered noise, no recording, so it can never clack or chug like a train.</li>
           <li><b>Dog howl:</b> a real dog, not a synth — &ldquo;Dog single howl&rdquo; by <a href="https://freesound.org/people/Jace/sounds/155322/">Jace on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed to 1.7s and normalized for the game).</li>
           <li><b>Pin crash:</b> real bowling pins, not glass — &ldquo;Bowling Strike&rdquo; by <a href="https://freesound.org/people/SieuAmThanh/sounds/514385/">SieuAmThanh on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed and normalized for the game).</li>
@@ -2829,6 +2830,218 @@ function noiseBurst(dur,filterFreq,vol,when){
   var g=ac.createGain(); g.gain.value=vol;
   src.connect(f).connect(g).connect(ac.destination); src.start(t);
 }
+/* ---------- The Pin Rats, heard at last (Kenneth, 2026-12-19) ----------
+   Two sounds, and Kenneth drew the line between them himself:
+   pitter-patter feet ONLY while the crew is getting pins
+   (the sweep and the rack setup, never halftime), and when
+   the rats sing in a halftime show they don't sing like
+   people — they squeak the song. Both are synthesized here,
+   no recordings, so the feet can follow however many rats
+   are actually scampering and each singer can keep his own
+   pitch, place on the lane, and wobble. */
+
+/* Little feet on the boards. Every tap belongs to a rat who
+   is genuinely moving at that moment — climbing out of the
+   manhole, setting a bottle down, or standing wedged in a
+   bottle neck makes no footfalls, and neither does anything
+   outside the sweeping/setup phases, halftime included. The
+   tap rate grows with the size of the scampering crew but
+   flattens out (one rat ~8 taps a second, ten rats ~25, not
+   80 — a crew, not rain), each tap is panned to its rat's
+   spot on the deck and pitched by his size (Inky highest,
+   Bronzo lowest), and the volume per foot drops as more
+   feet join in, so a full rack setup patter sits quietly
+   under the game instead of becoming the loudest thing in
+   it. A short filtered noise tick does the claw-on-wood
+   part; a soft low thock under it keeps it from sounding
+   like static on desktop speakers. */
+var ratFeetTimer=0, ratFeetCount=0, ratSqueakCount=0;
+var RAT_FOOT_HZ={ inky:2150, tiny:1850, scruffy:1550, patch:1350, bronzo:1120 };
+function ratFootTap(ac,m,moving,when){
+  ratFeetCount++;
+  var t=ac.currentTime+(when||0);
+  var vol=0.17/Math.sqrt(1+(moving-1)*0.28)*(0.7+Math.random()*0.6);
+  var g=ac.createGain(); g.gain.value=vol;
+  var out=g;
+  if(ac.createStereoPanner){
+    var pan=ac.createStereoPanner();
+    pan.pan.value=clamp((m.x-CX)/CX*0.6,-0.7,0.7);
+    g.connect(pan); out=pan;
+  }
+  out.connect(ac.destination);
+  var dur=0.035+Math.random()*0.02, len=Math.max(1,ac.sampleRate*dur|0);
+  var buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
+  for(var i=0;i<len;i++){
+    var u=i/len;
+    d[i]=(Math.random()*2-1)*Math.pow(1-u,2.4);
+  }
+  var src=ac.createBufferSource(); src.buffer=buf;
+  var f=ac.createBiquadFilter(); f.type='bandpass'; f.Q.value=1.15;
+  f.frequency.value=(RAT_FOOT_HZ[m.design]||1500)*(0.82+Math.random()*0.4);
+  src.connect(f).connect(g); src.start(t);
+  /* the wood under the claw */
+  var o=ac.createOscillator(), og=ac.createGain();
+  o.type='sine';
+  o.frequency.setValueAtTime(210+Math.random()*90,t);
+  o.frequency.exponentialRampToValueAtTime(150,t+0.05);
+  og.gain.setValueAtTime(0.5,t);
+  og.gain.exponentialRampToValueAtTime(0.001,t+0.055);
+  o.connect(og).connect(g); o.start(t); o.stop(t+0.08);
+}
+function stepRatFeet(dt){
+  /* pin work only, exactly as directed: the sweep and the
+     setup patter, the halftime show never does */
+  if(dt<=0||!S.sound||!S.rats||
+     (S.phase!=='sweeping'&&S.phase!=='setup')){
+    ratFeetTimer=0; return;
+  }
+  var moving=[];
+  S.rats.forEach(function(job){
+    var pose=ratJobPose(job);
+    if(pose&&pose.moving) moving.push({ x:pose.x, design:job.design });
+    if(job.stuck){
+      var hp=stuckHelperPose(job);
+      if(hp&&hp.moving) moving.push({ x:hp.x, design:job.helper });
+    }
+  });
+  if(!moving.length){ ratFeetTimer=Math.min(ratFeetTimer,0.03); return; }
+  var ac=audio();
+  if(!ac||ac.state!=='running') return;   /* never queue taps into a suspended context */
+  ratFeetTimer-=dt;
+  var guard=0;
+  while(ratFeetTimer<=0 && guard++<4){
+    var m=moving[Math.floor(Math.random()*moving.length)];
+    ratFootTap(ac,m,moving.length,0);
+    /* feet come in pairs often enough to hear it */
+    if(Math.random()<0.38) ratFootTap(ac,m,moving.length,0.038+Math.random()*0.025);
+    var rate=7.5*Math.pow(moving.length,0.52);
+    if(S.phase==='sweeping') rate*=1.15;   /* the sweep scamper runs faster, so do the feet */
+    ratFeetTimer+=(1/rate)*(0.55+Math.random()*0.9);
+  }
+  if(ratFeetTimer<-0.1) ratFeetTimer=0;
+}
+
+/* One squeaked note. What makes it a rat and not a tiny synth
+   organ is mostly in the pitch, not the waveform: he scoops
+   up into the note from underneath, overshoots a hair, and
+   settles; the vibrato is far too fast for a person (22-36 Hz
+   by rat, deepest on the long notes) with a little flutter
+   in the volume to match; and a fixed formant peak per rat
+   keeps Bronzo chesty and Inky all head whatever note they
+   are on. Rasp mixes in a sawtooth for Scruffy's punk
+   shouting. Notes can bend (Patch's pop melisma, Inky's
+   stage-dive squeal) or droop at the end (a shout running
+   out of breath). Live voices are tracked so skipping a
+   show, pausing, or muting cuts them cleanly instead of
+   leaving a chord hanging over the next rack. */
+var RAT_VOICE={
+  bronzo: { detune:-5, vib:22, formant:1900 },
+  tiny:   { detune: 4, vib:31, formant:2900 },
+  patch:  { detune: 2, vib:27, formant:2600 },
+  scruffy:{ detune:-3, vib:29, formant:2750 },
+  inky:   { detune: 7, vib:36, formant:3400 }
+};
+var ratVoiceLive=[];
+function stopRatVoices(){
+  if(!AC){ ratVoiceLive=[]; return; }
+  var t=AC.currentTime;
+  ratVoiceLive.forEach(function(v){
+    try{
+      v.gain.gain.cancelScheduledValues(t);
+      v.gain.gain.setTargetAtTime(0,t,0.025);
+      v.oscs.forEach(function(o){ try{o.stop(t+0.12);}catch(e){} });
+    }catch(e){}
+  });
+  ratVoiceLive=[];
+}
+function ratSqueak(midiNote,dur,o){
+  o=o||{};
+  ratSqueakCount++;
+  audioLog.push('rat-squeak:'+(o.voice||'?')+'@'+midiNote);
+  if(!S.sound) return;
+  var ac=audio(); if(!ac||ac.state!=='running') return;
+  var v=RAT_VOICE[o.voice]||RAT_VOICE.patch;
+  var t=ac.currentTime+(o.when||0);
+  var f=440*Math.pow(2,(midiNote-69)/12);
+  var vol=o.vol||0.10;
+  var g=ac.createGain(); g.gain.value=0;
+  var out=g;
+  if(ac.createStereoPanner && o.pan){
+    var pan=ac.createStereoPanner();
+    pan.pan.value=clamp(o.pan,-0.8,0.8);
+    g.connect(pan); out=pan;
+  }
+  out.connect(ac.destination);
+  var form=ac.createBiquadFilter();
+  form.type='peaking'; form.frequency.value=v.formant;
+  form.Q.value=1.0; form.gain.value=6;
+  var tame=ac.createBiquadFilter();
+  tame.type='lowpass'; tame.frequency.value=o.rasp?6400:5400; tame.Q.value=0.4;
+  form.connect(tame).connect(g);
+  /* too-fast vibrato, eased in so the scoop stays clean;
+     long notes wobble more than short ones */
+  var lfo=ac.createOscillator(); lfo.type='sine'; lfo.frequency.value=v.vib;
+  var lfoG=ac.createGain(); lfoG.gain.value=0;
+  var depth=(o.vibDepth!==undefined?o.vibDepth:38)*clamp(dur/0.7,0.35,1);
+  lfoG.gain.setValueAtTime(0,t);
+  lfoG.gain.linearRampToValueAtTime(depth,t+Math.min(0.16,dur*0.45));
+  lfo.connect(lfoG);
+  var trem=ac.createGain(); trem.gain.value=0;
+  trem.gain.setValueAtTime(0,t);
+  trem.gain.linearRampToValueAtTime(vol*0.07*clamp(dur/0.7,0,1),
+                                    t+Math.min(0.18,dur*0.5));
+  lfo.connect(trem); trem.connect(g.gain);
+  var oscs=[lfo];
+  var scoop=(o.scoop!==undefined?o.scoop:2.2);
+  function pitch(osc,mul){
+    var ff=f*mul, p=osc.frequency;
+    if(scoop>0){
+      p.setValueAtTime(ff*Math.pow(2,-scoop/12),t);
+      p.exponentialRampToValueAtTime(ff*1.014,t+Math.min(0.05,dur*0.35));
+      p.exponentialRampToValueAtTime(ff,t+Math.min(0.12,dur*0.6));
+    } else p.setValueAtTime(ff,t);
+    if(o.bendTo){
+      var bf=440*Math.pow(2,(o.bendTo-69)/12)*mul;
+      var at=t+dur*(o.bendAt!==undefined?o.bendAt:0.55);
+      p.setValueAtTime(ff,at);
+      p.exponentialRampToValueAtTime(bf,t+dur*0.94);
+    } else if(o.drop){
+      p.setValueAtTime(ff,t+dur*0.45);
+      p.exponentialRampToValueAtTime(ff*Math.pow(2,-o.drop/12),t+dur*0.96);
+    }
+  }
+  [[1,1,'sine'],[2,0.42,'sine'],[3,0.13,'sine']].forEach(function(h){
+    var osc=ac.createOscillator(), og=ac.createGain();
+    osc.type=h[2]; osc.detune.value=v.detune; og.gain.value=h[1];
+    pitch(osc,h[0]); lfoG.connect(osc.detune);
+    osc.connect(og).connect(form);
+    osc.start(t); osc.stop(t+dur+0.06); oscs.push(osc);
+  });
+  if(o.rasp){
+    var r=ac.createOscillator(), rg=ac.createGain();
+    r.type='sawtooth'; r.detune.value=v.detune-6;
+    rg.gain.value=0.20*o.rasp;
+    pitch(r,1); lfoG.connect(r.detune);
+    r.connect(rg).connect(form);
+    r.start(t); r.stop(t+dur+0.06); oscs.push(r);
+  }
+  lfo.start(t); lfo.stop(t+dur+0.06);
+  /* quick little attack, a breath's decay, then either a
+     plain hold or the swell the big chords lean into */
+  var rel=Math.min(0.09,dur*0.35);
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+0.014);
+  g.gain.linearRampToValueAtTime(vol*0.84,t+Math.min(0.10,dur*0.4));
+  if(o.swell) g.gain.linearRampToValueAtTime(vol*1.28,t+dur*0.62);
+  g.gain.setValueAtTime(o.swell?vol*1.28:vol*0.84,t+dur-rel);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  var live={ gain:g, oscs:oscs };
+  ratVoiceLive.push(live);
+  oscs[1].onended=function(){
+    var i=ratVoiceLive.indexOf(live);
+    if(i>=0) ratVoiceLive.splice(i,1);
+  };
+}
 /* Real pin crash: starts on the cat's first contact with a
    bottle, scaled by impact; every bottle that topples after
    that swells it and stretches its tail, so the sound tracks
@@ -3039,6 +3252,7 @@ function stopAllSounds(){
   }
   if(howlSrc){ try{howlSrc.stop();}catch(e){} howlSrc=null; }
   barkSrcs.forEach(function(s){ try{s.stop();}catch(e){} }); barkSrcs=[];
+  stopRatVoices();
   ['pin','howl','bark'].forEach(function(k){
     if(sndEls[k]){ try{sndEls[k].pause();}catch(e){} }
   });
@@ -3822,6 +4036,7 @@ function stepPhysics(dt){
     S.setupT+=dt;
     if(S.setupT>(S.setupDur||2.05)) finishRatSetup();  /* aim + clock start only now */
   }
+  stepRatFeet(dt);   /* pitter-patter, pin work only (see the audio section) */
 }
 
 /* ---------- particles ---------- */
@@ -5769,32 +5984,141 @@ function startHalftime(setupArgs,forceId){
   var show=null;
   HALFTIME_SHOWS.forEach(function(s){ if(s.id===forceId) show=s; });
   if(!show) show=pickHalftime();
-  S.halftime={ show:show, t:0, beat:0, nextBeat:0.55, cued:{} };
+  S.halftime={ show:show, t:0, beat:0, nextBeat:0.55, cued:{}, vocalIdx:0 };
   S.afterHalftime=setupArgs||null;
   S.phase='halftime'; S.rats=null; S.bubble=null;
   setStatus('Halftime! The Pin Rats present: '+show.title.toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase();})+'. Tap to skip.');
   renderScoreboard(); updateTimerUI();
 }
 function finishHalftime(){
+  stopRatVoices();   /* a skipped show doesn't keep singing */
   var args=S.afterHalftime;
   S.halftime=null; S.afterHalftime=null;
   if(args) startRatSetup(args[0],args[1]);
   else { S.phase='aim'; }
 }
+/* ---------- the singing (Kenneth, 2026-12-19: "when it's them
+   singing it's squeaky rat sounds," and, a minute later,
+   "Barbershop quartet singing sounds too") ----------
+   Three shows have singers in them, so three shows get
+   squeaked vocals, written out note by note and fired as
+   the show clock reaches them — skipping a show never leaves
+   a song scheduled behind it. The marching band stays
+   instruments (a tuba is not a voice, whatever Bronzo
+   thinks), and the dance squad, lasers, breakdance, and the
+   rest have nobody singing, so their backing is untouched.
+   The old placeholder synth that stood in for the singing —
+   the quartet's sine chords, Patch's pop twinkle — is gone;
+   the rats do it themselves now.
+
+   THE GUTTER QUARTET is the centerpiece, and it's a real
+   four-part arrangement, not one squeak stacked on itself:
+   Bronzo roots the bass, Tiny fills the baritone, Patch
+   carries the lead, and Scruffy Grey floats the tenor above
+   him, each panned to where he's standing and each with his
+   own vibrato and formant (see ratSqueak). Patch squeaks
+   the pitch first, the way somebody has to. The tag runs
+   I–vi–IV, back through ii7 and a proper dominant seventh,
+   and the big chord lands at 4.40 with the visual. Inky —
+   the fifth rat in a quartet — slides in late and high at
+   4.60, which is exactly when the bottle cracks. Draw your
+   own conclusions.
+
+   THE GUTTER SNARLS: Scruffy only knows the chorus, so the
+   chorus is what he shouts, on the drum grid and under the
+   words on screen — SQUEAK!, CLAT-TER!, MILK! — with fast
+   mumbled verse squeaks in between that he clearly hasn't
+   learned. The last SQUEAK is a gang shout, Patch and Tiny
+   piling in underneath him. Inky's stage dive gets the
+   descending squeal it deserves, plus a small oof.
+
+   PATCH: LIVE AT THE DUMPSTERDOME is in because Patch has a
+   mic in his paw and a wind machine; that rat is singing.
+   He gets a solo lead over the existing backing — anthemic,
+   in the backing's key, long notes where the pyro and the
+   lean are — with Scruffy and Tiny squeaking soft backup
+   oohs underneath, and a melisma up at the end because he
+   rented the wind machine himself. */
+function ratNote(t,dur,midi,voice,o){
+  var n={ t:t, dur:dur, midi:midi, voice:voice };
+  if(o) for(var k in o) n[k]=o[k];
+  return n;
+}
+var HALF_VOCALS=(function(){
+  /* the quartet, written in C and squeaked a tritone up:
+     [bass, baritone, lead, tenor] per chord */
+  var qPan={ scruffy:-0.5, patch:-0.18, tiny:0.18, bronzo:0.5, inky:0.68 };
+  var qVol={ bronzo:0.115, tiny:0.09, patch:0.11, scruffy:0.085, inky:0.075 };
+  var quartet=[ ratNote(0.90,0.17,73,'patch',
+                  { pan:qPan.patch, vol:0.07, scoop:1.2 }) ];  /* the pitch */
+  [ [1.12,0.36,[60,64,67,72],0.92],      /* I */
+    [1.50,0.36,[57,64,69,72],0.95],      /* vi, the lead steps up */
+    [1.88,0.82,[53,65,69,72],1.00],      /* IV, held */
+    [2.84,0.36,[60,64,67,72],0.95],      /* I again */
+    [3.22,0.36,[57,62,65,72],1.00],      /* ii7 */
+    [3.60,0.66,[55,62,65,71],1.06],      /* the dominant seventh, tenor leaning */
+    [4.40,1.35,[60,64,67,72],1.22]       /* the big one */
+  ].forEach(function(c,ci){
+    ['bronzo','tiny','patch','scruffy'].forEach(function(voice,vi){
+      quartet.push(ratNote(c[0]+vi*0.012, c[1], c[2][vi]+6, voice,
+        { pan:qPan[voice], vol:qVol[voice]*c[3],
+          swell:ci===6, scoop:ci===6?2.8:2.2 }));
+    });
+  });
+  quartet.push(ratNote(4.60,1.08,85,'inky',
+    { pan:qPan.inky, vol:qVol.inky, scoop:5, swell:true }));  /* also here, late */
+
+  var sc={ pan:-0.3, rasp:1, vol:0.125 };
+  function shout(t,dur,midi,o){
+    var n=ratNote(t,dur,midi,'scruffy',
+      { pan:sc.pan, rasp:1, vol:0.125, scoop:3.5, vibDepth:55 });
+    if(o) for(var k in o) n[k]=o[k];
+    return n;
+  }
+  function mumble(t,midi){
+    return ratNote(t,0.11,midi,'scruffy',
+      { pan:-0.3, rasp:0.6, vol:0.058, scoop:1.5 });
+  }
+  var punk=[
+    shout(1.15,0.48,83,{ drop:3 }),                 /* SQUEAK! */
+    mumble(1.75,76), mumble(1.90,74), mumble(2.05,76),
+    shout(2.35,0.22,81), shout(2.65,0.26,79,{ drop:2 }),   /* CLAT-TER! */
+    shout(2.95,0.50,83,{ drop:2.5 }),               /* MILK! */
+    mumble(3.55,76), mumble(3.68,74),
+    shout(3.85,0.78,83,{ drop:2, swell:true }),     /* SQUEAK!, everybody */
+    ratNote(3.87,0.74,76,'patch',{ pan:0.45, rasp:0.8, vol:0.095, scoop:3, drop:2 }),
+    ratNote(3.89,0.72,79,'tiny', { pan:-0.55, rasp:0.8, vol:0.09, scoop:3, drop:2 }),
+    ratNote(4.62,0.58,86,'inky',
+      { pan:0.2, vol:0.08, scoop:0, bendTo:73, bendAt:0.08, vibDepth:60 }),
+    ratNote(5.28,0.13,70,'inky',{ pan:0.2, vol:0.07, scoop:0, drop:4 })  /* oof */
+  ];
+
+  var pop=[
+    ratNote(1.47,0.40,74,'patch',{ vol:0.115 }),
+    ratNote(1.93,0.40,79,'patch',{ vol:0.12 }),
+    ratNote(2.39,0.84,78,'patch',{ vol:0.125, swell:true }),
+    ratNote(2.42,0.78,71,'scruffy',{ pan:-0.45, vol:0.05, scoop:1.2 }),
+    ratNote(2.44,0.76,75,'tiny',   { pan:0.45,  vol:0.048, scoop:1.2 }),
+    ratNote(3.31,0.36,76,'patch',{ vol:0.115 }),
+    ratNote(3.67,0.15,74,'patch',{ vol:0.09, scoop:1.2 }),
+    ratNote(3.84,0.36,76,'patch',{ vol:0.115 }),
+    ratNote(4.23,1.18,79,'patch',
+      { vol:0.13, swell:true, bendTo:81, bendAt:0.68 }),   /* the melisma */
+    ratNote(4.26,1.05,71,'scruffy',{ pan:-0.45, vol:0.052, scoop:1.2, swell:true }),
+    ratNote(4.28,1.03,74,'tiny',   { pan:0.45,  vol:0.05,  scoop:1.2, swell:true })
+  ];
+  [quartet,punk,pop].forEach(function(a){
+    a.sort(function(x,y){ return x.t-y.t; });
+  });
+  return { quartet:quartet, punk:punk, pop:pop };
+})();
+
 function halftimeBeat(show,n,t){
   if(show.id==='dunk'){
     if(t>1.6&&t<3.6) noiseBurst(0.07,1800,0.05);          /* drumroll */
     return;
   }
-  if(show.id==='quartet'){
-    /* four voices finding a chord, then the big one */
-    var roots=[130.8,146.8,164.8,196,164.8,196];
-    var root=roots[Math.min(roots.length-1,n)];
-    [1,1.25,1.5,2].forEach(function(m,i){
-      tone(root*m,root*m,0.95,'sine',0.075-i*0.008);
-    });
-    return;
-  }
+  if(show.id==='quartet') return;   /* no backing at all: the four rats ARE the show (HALF_VOCALS) */
   if(show.id==='magic'){ if(n%2===0) tone(880+((n*137)%5)*110,1320,0.35,'sine',0.05); return; }
   if(show.id==='swim'){
     var w=[196,220,262,220][n%4];
@@ -5815,7 +6139,7 @@ function halftimeBeat(show,n,t){
     noiseBurst(0.06,5200,0.07);                             /* hat / clap */
     if(show.id==='laser') tone(f*4*(1+(n%4)*0.25),f*4,0.16,'square',0.035);
     if(show.id==='dance'&&n%4===3) tone(659,659,0.14,'triangle',0.07);
-    if(show.id==='pop'&&n%4===3) tone(784,1047,0.2,'triangle',0.08);
+    /* no pop twinkle anymore — Patch sings the lead himself (HALF_VOCALS) */
     if(show.id==='march') noiseBurst(0.05,2600,0.10);      /* snare */
     if(show.id==='march'&&n%4===1) tone(392,392,0.18,'sawtooth',0.045);
   }
@@ -5827,6 +6151,14 @@ function stepHalftime(dt){
     halftimeBeat(h.show,h.beat,h.nextBeat);
     h.beat++;
     h.nextBeat+=(h.show.id==='dunk'&&h.t>1.6&&h.t<3.6)?0.09:h.show.tempo/1;
+  }
+  /* the squeaked singing, note by note as its moment comes;
+     notes already well past (a debug jump into the middle of
+     a show) are skipped rather than blasted out together */
+  var score=HALF_VOCALS[h.show.id];
+  if(score) while(h.vocalIdx<score.length && score[h.vocalIdx].t<=h.t){
+    var vn=score[h.vocalIdx++];
+    if(h.t-vn.t<0.30) ratSqueak(vn.midi,vn.dur,vn);
   }
   /* one-off cues */
   function cue(name,at,fn){ if(!h.cued[name]&&h.t>=at){ h.cued[name]=true; fn(); } }
@@ -9193,7 +9525,9 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
                rollFilterHz:rollFilter?rollFilter.frequency.value:null,
                ctxState:AC?AC.state:'none', soundOn:S.sound,
                crashed:!!pinCrash, crashTopples:pinCrash?pinCrash.topples:0,
-               hitAudio:lastHitAudio }; } };
+               hitAudio:lastHitAudio, ratFeet:ratFeetCount,
+               ratSqueaks:ratSqueakCount, ratVoicesLive:ratVoiceLive.length }; },
+             HALF_VOCALS:HALF_VOCALS };
 })();
 </script>
 </body>
