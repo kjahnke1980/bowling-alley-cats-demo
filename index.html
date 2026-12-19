@@ -5225,7 +5225,7 @@ var PROFILE_KEY='bowling-alley-cats-profile-v1';
    are, because wiping those every build would make the unlocks
    untestable.
    ================================================================ */
-var CUE_BUILD_VERSION='2026-12-19-powerdown-chases-rimshots';
+var CUE_BUILD_VERSION='2026-12-19-taphold-swipe-words-title-arms';
 /* The fade (Kenneth, 2026-12-19: "in your second game same as
    first but arrows and line retire after 2nd frame then your 3rd
    game retire after 1st frame then stay gone all replaced by
@@ -7992,7 +7992,7 @@ function drawScene(){
   drawDogBlinkHalo();
   drawDog();
   drawTeachingLine();  /* teaching frames only: an example curve, not a prediction */
-  drawLaneCueArrows();   /* wordless arrows, while the fade lasts */
+  drawLaneCueArrows();   /* tap&hold, then the climbing swipe, while the fade lasts */
   drawMouse();
   if(!ballDeep) drawCatBall();   /* cat opaque, on top of the dog */
   drawParticles();
@@ -8740,15 +8740,30 @@ function drawSleepingCats(){
   });
 }
 /* ================================================================
-   The lane teaches itself without a word (Kenneth, 2026-12-19).
+   The lane teaches itself (Kenneth, 2026-12-19).
    Two moves, two cues, in the order a shot actually happens:
-   1. blinking arrows beside the dog, pointing out both ways;
-   2. once the player taps or drags the dog, a line of arrows
-      climbs the approach behind the foul line, one appearing
-      above the other at the speed of a normal swipe — and the
-      line curves as it climbs, because Kenneth asked for a
-      "curve and hook flashing line of arrows." One cue teaches
-      the swipe and the hook together.
+   1. blinking arrows beside the dog, pointing out both ways,
+      with "tap&hold" on the dog's back between them;
+   2. once the player taps or drags the dog, the word "swipe"
+      climbs the approach behind the foul line, one letter
+      appearing above the other from the bottom up at the speed
+      of a normal swipe, a single arrow at the end of it. Once
+      the whole word and the arrow are up, the lot fades away
+      together and the climb repeats.
+
+   The cues started wordless earlier that day — a curving line
+   of arrows did the second job — and Kenneth put exactly two
+   words back in: "In between the arrows so on the back of dog
+   put the word tap&hold then starting at bottom and going
+   instead of arrows have the word swipe appear letter by
+   letter with a single arrow at the end when word and arrow
+   have appeared completely all fades away and process
+   repeats." His spelling stands, ampersand tight, and there
+   are no other words in the teaching. The letters keep the
+   old arrows' gentle bend toward the middle of the lane, so
+   the cue still teaches the swipe and the hook together, but
+   the letters themselves stay upright — a word you have to
+   tilt your head for isn't teaching anything.
 
    There used to be a third control between them, a red slider
    under the dog, and Kenneth asked the obvious question: "So do
@@ -8767,7 +8782,7 @@ function drawSleepingCats(){
    sell. Kenneth corrected the framing on that too —
    "Not swipe along swiping behind foul line" — so the line is
    something the player looks at, never something the thumb
-   follows. The curving arrows down in the approach carry all
+   follows. The climbing word down in the approach carries all
    the "your thumb does this here" energy, and nothing in the
    teaching invites a thumb up the lane.
 
@@ -8781,12 +8796,15 @@ function drawSleepingCats(){
    ================================================================ */
 /* A normal approach flick crosses the roughly 290 canvas pixels
    from low in the approach to the foul line in about 240 ms, and
-   the cue keeps that pace: four arrows, one every 80 ms. The
-   finished line then holds long enough to read, fades, and rests
-   before it climbs again, because a cue that only ever existed
-   for a quarter of a second would teach the speed and hide the
-   place. */
-var SWIPE_CUE_STEP=0.080, SWIPE_CUE_CLIMB=0.240, SWIPE_CUE_CYCLE=1.16;
+   the cue keeps that pace: five letters and an arrow, one every
+   60 ms, each one rising into place rather than popping in flat,
+   so the climb reads as a swipe instead of a typewriter. The
+   finished word then holds just long enough to read, fades as
+   one piece, and rests a beat before it climbs again, because a
+   cue that only ever existed for a third of a second would teach
+   the speed and hide the place. */
+var SWIPE_CUE_STEP=0.060, SWIPE_CUE_CLIMB=0.300, SWIPE_CUE_CYCLE=1.18;
+var SWIPE_CUE_WORD='swipe', DOG_CUE_WORD='tap&hold';
 /* Every shot starts disarmed, and touching the dog is what arms
    it (Kenneth, 2026-12-19: "can't swipe to bowl until after at
    least tapping dog like after arrows disappear dog will blink
@@ -8949,42 +8967,61 @@ function cueBlink(period){
   return 0.5+0.5*Math.cos(u*Math.PI*2);
 }
 /* One size for the whole family, read off the dog standing there:
-   Shorty's arrows are smaller than Duke's, and the swipe arrows
-   are exactly the dog arrows' length, as Kenneth asked. The dog
-   pair rides at hip height and both arrows clamp inside the
-   phone crop — the dog stands well left of the stance line, so
-   an unclamped left arrow would fall off a 390px screen. */
+   Shorty's arrows are smaller than Duke's, and the single arrow
+   at the end of "swipe" keeps their family size. The dog pair
+   rides at hip height and both arrows clamp inside the phone
+   crop — the dog stands well left of the stance line, so an
+   unclamped left arrow would fall off a 390px screen. */
 function laneCueGeometry(){
   var pose=dogPose();
   var len=clamp(pose.h*0.155,68,92);
   var vis=S.visibleX||[0,W];
   var lo=vis[0]+len/2+5, hi=vis[1]-len/2-5;
-  /* The curving line stands on the dog's stance and bends toward
-     the middle of the lane, so a dog standing right gets a flick
-     that hooks left and a dog standing left gets the mirror.
-     The tail starts low in the approach and the top tip stops
-     behind the foul line, so the cue spans the actual control
-     and never touches the lane it's keeping clear. Each arrow
-     turns a little further than the one below it, which is what
-     makes the line read as a curved stroke instead of four
-     arrows that happen to be offset. */
+  /* The climbing word stands on the dog's stance and bends
+     toward the middle of the lane, the same gentle curve the
+     old arrows took, so a dog standing right gets a flick that
+     hooks left and a dog standing left gets the mirror. The s
+     starts low in the approach and the single arrow at the end
+     stops its tip behind the foul line, so the cue spans the
+     actual control and never touches the lane it's keeping
+     clear. The bend is a touch straighter than the arrows'
+     was, because letters scattered too far sideways stop
+     reading as one word; the arrow takes the full tilt, since
+     direction is its whole job. Letters ease a little smaller
+     as they climb, the way the boards themselves narrow. */
   var dir=aim.stance>=0?-1:1;
-  var offsets=[54,34,2,-46], tilts=[0,0.10,0.26,0.44];
+  var offsets=[54,42,24,0,-26], arrowOff=-48;
   var baseX=clamp(pose.stanceX,vis[0]+92,vis[1]-92);
-  var bottomY=1100-len/2, topY=FOUL_Y+14+len/2;
-  var pts=offsets.map(function(off,i){
+  var bottomY=1082, topY=890;      /* s center -> e center */
+  var letters=offsets.map(function(off,i){
     var f=i/(offsets.length-1);
-    return { x:baseX-dir*off, y:bottomY+(topY-bottomY)*f,
-             angle:-Math.PI/2+dir*tilts[i] };
+    return { ch:SWIPE_CUE_WORD.charAt(i), x:baseX-dir*off,
+             y:bottomY+(topY-bottomY)*f, size:58-8*f };
   });
+  var arrowLen=len*0.82;
+  var arrow={ x:baseX-dir*arrowOff, y:FOUL_Y+14+Math.cos(0.44)*arrowLen/2,
+              len:arrowLen, angle:-Math.PI/2+dir*0.44 };
+  /* "tap&hold" rides the dog's lower back, between the side
+     arrows: above the shirt hem on every dog, clear of the
+     shirt lettering, and clamped inside the phone crop so a
+     dog standing hard against a gutter doesn't carry the word
+     off screen with him. It sizes off the dog, like the
+     arrows do, with a floor that keeps Shorty's readable. */
+  var wordSize=clamp(pose.h*0.082,34,46);
+  var wordHalf=wordSize*2.35;
   return { len:len, width:len*0.62, visibleX:vis.slice(),
            dogY:pose.baseY-pose.h*0.25,
            leftX:clamp(pose.x-pose.h*0.285,lo,hi),
            rightX:clamp(pose.x+pose.h*0.305,lo,hi),
-           foulY:FOUL_Y, swipeDir:dir, swipePts:pts,
-           swipeX:baseX, swipeYs:pts.map(function(q){return q.y;}),
-           swipeTailY:bottomY+len/2,
-           swipeTipY:topY-Math.cos(tilts[3])*len/2,
+           dogWord:DOG_CUE_WORD,
+           dogWordX:clamp(pose.x,vis[0]+wordHalf+6,vis[1]-wordHalf-6),
+           dogWordY:pose.baseY-pose.h*0.365, dogWordSize:wordSize,
+           foulY:FOUL_Y, swipeDir:dir,
+           swipeWord:SWIPE_CUE_WORD, swipeLetters:letters,
+           swipeArrow:arrow, swipePts:letters.concat([arrow]),
+           swipeX:baseX, swipeYs:letters.map(function(q){return q.y;}),
+           swipeTailY:bottomY+30,
+           swipeTipY:arrow.y-Math.cos(0.44)*arrowLen/2,
            swipeStepMs:SWIPE_CUE_STEP*1000,
            swipeClimbMs:SWIPE_CUE_CLIMB*1000,
            swipeCycleMs:SWIPE_CUE_CYCLE*1000,
@@ -9020,6 +9057,34 @@ function drawCueArrow(cx,cy,len,angle,alpha){
   ctx.stroke();
   ctx.restore();
 }
+/* Cue lettering in the arrows' own clothes: red face, cream
+   edge, and a dark outline outside that. The double edge is
+   what keeps a word readable wherever it lands — pale approach
+   boards in all three venues, a teal shirt, Pip's red one,
+   Madame Fifi's black one, the see-through dog over brick —
+   because plain red sinks into warm wood and plain cream
+   vanishes on it. Same family as the sight line's dots. */
+function drawCueWord(text,x,y,size,alpha,scale){
+  ctx.save();
+  ctx.translate(x,y);
+  if(scale && scale!==1) ctx.scale(scale,scale);
+  ctx.globalAlpha=alpha;
+  ctx.font='700 '+size+'px Fredoka, "Title Fredoka", sans-serif';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.lineJoin='round'; ctx.miterLimit=2;
+  ctx.shadowColor='rgba(20,10,3,0.55)'; ctx.shadowBlur=7; ctx.shadowOffsetY=3;
+  ctx.strokeStyle='#3a1c08'; ctx.lineWidth=size*0.24;
+  ctx.strokeText(text,0,0);
+  ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+  ctx.strokeStyle='#fff3d6'; ctx.lineWidth=size*0.135;
+  ctx.strokeText(text,0,0);
+  var g=ctx.createLinearGradient(0,-size*0.55,0,size*0.55);
+  g.addColorStop(0,'#ff6a4d'); g.addColorStop(0.55,'#d93a3a');
+  g.addColorStop(1,'#a8240f');
+  ctx.fillStyle=g;
+  ctx.fillText(text,0,0);
+  ctx.restore();
+}
 function drawLaneCueArrows(){
   var stage=syncLaneCue(); if(!stage) return;
   var geo=laneCueGeometry();
@@ -9029,37 +9094,60 @@ function drawLaneCueArrows(){
     var nudge=cueReducedMotion()?0:(pulse-0.5)*11;
     drawCueArrow(geo.leftX-nudge,geo.dogY,geo.len,Math.PI,alpha);
     drawCueArrow(geo.rightX+nudge,geo.dogY,geo.len,0,alpha);
+    /* the word on his back breathes with the arrows but never
+       fades with them — arrows can blink, a word somebody is
+       trying to read can't. It belongs to the arming cue, so
+       touching the dog takes it away with the arrows. */
+    drawCueWord(geo.dogWord,geo.dogWordX,geo.dogWordY,geo.dogWordSize,
+                cueReducedMotion()?1:0.86+0.14*pulse,
+                cueReducedMotion()?1:1+0.035*pulse);
     return;
   }
-  /* The motion itself, not a glow at the player: an arrow low in
-     the approach, then the next above it, each one turned a
-     little further into the curve, arriving behind the foul line
-     in the 240 ms a normal flick takes. Every arrow stays once
-     it appears, so the finished curve can be read; then the
-     whole line fades and rests before climbing again. Nothing
-     here is drawn on the lane at any point in the cycle — the
-     thumb's whole job is down in the approach. Reduced motion
-     gets the finished curve steady, which still shows the shape
-     of the stroke. */
+  /* The motion itself, not a glow at the player: an s low in the
+     approach, then the w above it, the whole word climbing the
+     curve and the single arrow landing at the end of it behind
+     the foul line, all inside the time a normal flick takes.
+     Every letter rises into its place from a little below, the
+     way a thumb would have carried it, and stays once it's
+     there; then the finished word and its arrow fade away
+     together and the climb repeats. Nothing here is drawn on
+     the lane at any point in the cycle — the thumb's whole job
+     is down in the approach. Reduced motion gets the finished
+     word steady, which still shows the shape of the stroke. */
   if(cueReducedMotion()){
-    for(var r=geo.swipePts.length-1;r>=0;r--)
-      drawCueArrow(geo.swipePts[r].x,geo.swipePts[r].y,geo.len,
-                   geo.swipePts[r].angle,0.96);
+    geo.swipeLetters.forEach(function(q){
+      drawCueWord(q.ch,q.x,q.y,q.size,1,1);
+    });
+    drawCueArrow(geo.swipeArrow.x,geo.swipeArrow.y,geo.swipeArrow.len,
+                 geo.swipeArrow.angle,0.96);
     return;
   }
   var t=(S.time-(S.laneCueSince||0))%SWIPE_CUE_CYCLE;
   if(t<0) t+=SWIPE_CUE_CYCLE;
-  var lineAlpha=t<0.68?1:t<0.88?1-(t-0.68)/0.20:0;
+  /* climb to 0.36 (arrow settled), read to 0.78, fade as one
+     piece to 1.02, rest, climb again */
+  var lineAlpha=t<0.78?1:t<1.02?1-(t-0.78)/0.24:0;
   if(lineAlpha<=0.01) return;
-  /* top first, so a lower arrow's tip is never buried under the
-     shaft of the arrow that just appeared above it */
-  for(var i=geo.swipePts.length-1;i>=0;i--){
+  geo.swipeLetters.forEach(function(q,i){
     var appear=i*SWIPE_CUE_STEP;
-    if(t<appear) continue;
-    var pop=clamp((t-appear)/0.05,0,1);
-    drawCueArrow(geo.swipePts[i].x,geo.swipePts[i].y,
-                 geo.len*(0.80+0.20*pop),geo.swipePts[i].angle,
-                 (0.25+0.75*pop)*lineAlpha);
+    if(t<appear) return;
+    var pop=clamp((t-appear)/0.07,0,1);
+    var ease=1-Math.pow(1-pop,3);
+    drawCueWord(q.ch,q.x,q.y+(1-ease)*24,q.size,
+                (0.15+0.85*pop)*lineAlpha,
+                0.78+0.22*ease+Math.sin(pop*Math.PI)*0.07);
+  });
+  var aAppear=geo.swipeLetters.length*SWIPE_CUE_STEP;
+  if(t>=aAppear){
+    var aPop=clamp((t-aAppear)/0.07,0,1);
+    var aEase=1-Math.pow(1-aPop,3);
+    /* the arrow arrives travelling, up the line the letters
+       just drew, and settles with its tip behind the foul line */
+    drawCueArrow(geo.swipeArrow.x+geo.swipeDir*(1-aEase)*10,
+                 geo.swipeArrow.y+(1-aEase)*26,
+                 geo.swipeArrow.len*(0.80+0.20*aEase),
+                 geo.swipeArrow.angle,
+                 (0.15+0.85*aPop)*lineAlpha);
   }
 }
 function laneCueState(){
@@ -14656,19 +14744,40 @@ var W = 720, H = 1280;
 var cv = document.getElementById('titleCanvas'), ctx = cv.getContext('2d');
 
 /* Kenneth's timing rule (2026-12-19): "Leave 1/4 of a second
-   between all sounds adjust animation accordingly." So these
-   beats are set by the audio, not the other way round. Each
-   sound — the lane, the bottles, Buster's ruff ruff, the crash,
-   each title word, the star, the stamp, the pitter-patter —
-   finishes at least a quarter second before the next one
-   starts, counting the full decay of every whoosh, thump, and
-   clink, plus the crash recording's whole 1.3 seconds. The
-   bottle clinks count as one sound, the ruff ruff counts as one,
-   and the rats' feet count as one, since that's what each of
-   them is. "Cats" lost its whoosh, because the meow is that
-   beat's sound and the two were stepping on each other.
+   between all sounds adjust animation accordingly." Each sound
+   — the lane, the bottles, Buster's ruff ruff, the crash, the
+   meow, the star, the stamp, the pitter-patter — finishes at
+   least a quarter second before the next one starts, counting
+   the full decay of every whoosh, thump, and clink, plus the
+   crash recording's whole 1.3 seconds. The bottle clinks count
+   as one sound, the ruff ruff counts as one, and the rats' feet
+   count as one, since that's what each of them is.
 
-   The twang isn't silent any more. Kenneth asked for "a little
+   The title words don't make a sound at all any more. Kenneth
+   corrected himself the same day: "I was wrong, no sound
+   effects for words dropping and they start dropping as soon as
+   Buster releases his ball." That's the better sequence, and
+   it's also what makes it possible — the word whooshes and
+   thumps were the reason the title used to wait politely for
+   the strike to finish. Now "Bowling" starts dropping at 3.40,
+   the exact frame the cat leaves his paw, "Alley" slides in
+   while his head is spinning around to the viewer, and "Cats"
+   rises just as he lands the grin, so the crash at 4.35
+   punctuates a title that's essentially assembled. The words
+   keep the motions Kenneth approved; only their sounds and
+   their waiting are gone.
+
+   The meow couldn't stay with "Cats," because the crash owns
+   that stretch and the quarter-second rule won't bend. It
+   belongs to the cat instead, which it always should have: the
+   bottles settle, the cat ends up face-up and glaring with
+   stars circling, and at 5.90 — a quarter second after the
+   crash recording truly ends — he meows about it. The star
+   answers a quarter second after the meow, and everything
+   after that keeps its old spacing, just earlier. The whole
+   opening comes down from 14.2 to 12.3 seconds.
+
+   The twang isn't silent, either. Kenneth asked for "a little
    ruff ruff on title screen as he's twanging" (2026-12-19),
    which replaces his earlier no-sound-effect call on that beat.
    The cat's soft rolling rumble is what gave way: it ran right
@@ -14676,27 +14785,27 @@ var cv = document.getElementById('titleCanvas'), ctx = cv.getContext('2d');
    the cat's roll by most of a second to hold the quarter-second
    gaps. Buster's voice is worth more than a quiet whoosh, and
    the brief hush between the second ruff and the crash makes
-   the strike land harder anyway. The whole opening is still
-   14.2 seconds, and no visual beat moved. */
+   the strike land harder anyway. */
 var T = {
-  laneIn:    [0.25, 1.15],  // sound 0.25–1.35
-  bottles:   [1.35, 2.20],  // clinks 1.63–2.30
+  laneIn:    [0.25, 1.15],  // sound 0.25-1.35
+  bottles:   [1.35, 2.20],  // clinks 1.63-2.30
   busterIn:  [2.22, 2.90],  // silent
   twang:     [3.40, 3.90],  // half a second after he's fully in; half a second long
   ruffs:     [3.42, 3.68],  // ruff ruff, on the twang's first two swings; trimmed tails end 3.98
-  catRoll:   [3.40, 4.35],  // cat appears as the twang starts; no rumble now, the barks own this beat
-  strike:    4.35,          // crash 4.35–5.65, the recording's full length
-  bowling:   [5.92, 6.52],  // sound 5.92–6.50
-  alley:     [6.77, 7.27],  // sound 6.77–7.42
-  cats:      [7.70, 8.26],
-  meow:      7.78,          // meow 7.78–8.46, and nothing under it
-  starPop:   8.73,          // explosion and sparkle 8.73–9.23
-  featuring: [8.95, 9.39],  // silent letters
-  pinRats:   9.52,          // stamp 9.52–9.88
-  ratsIn:    [10.15, 11.35],// the whole crew, single file, Scruffy leading
-  hold:      [11.35, 13.35],// two seconds on the finished poster
-  fade:      [13.35, 14.20],// then into the menu
-  end:       14.20
+  catRoll:   [3.40, 4.35],  // released at 3.40; no rumble, the barks own this beat
+  bowling:   [3.40, 4.00],  // silent, and it starts on the release itself
+  alley:     [3.72, 4.22],  // silent, sliding in through the head turn
+  headTurn:  [3.80, 3.98],  // silent: head spins off the lane and onto the viewer, settled by 4.10
+  cats:      [4.02, 4.58],  // silent; in place as the crash lands, letters settled by 4.66
+  strike:    4.35,          // crash 4.35-5.65, the recording's full length
+  meow:      5.90,          // the cat's, face-up in the wreckage: 5.90-6.58, a quarter second clear of the crash
+  starPop:   6.83,          // explosion and sparkle 6.83-7.33, a quarter second clear of the meow
+  featuring: [7.05, 7.49],  // silent letters
+  pinRats:   7.62,          // stamp 7.62-7.98
+  ratsIn:    [8.25, 9.45],  // the whole crew, single file, Scruffy leading
+  hold:      [9.45, 11.45], // two seconds on the finished poster
+  fade:      [11.45, 12.30],// then into the menu
+  end:       12.30
 };
 
 function fit(){
@@ -14712,7 +14821,7 @@ function fit(){
 window.addEventListener('resize', fit);
 
 var IMG = {}, loaded = 0;
-['buster','catball','bottle'].forEach(function(n){
+['buster-lane','buster-turn1','buster-turn2','buster-viewer','catball','bottle'].forEach(function(n){
   var i = new Image();
   i.onload = function(){ loaded++; draw(currentT); };
   i.src = 'assets/title/'+n+'.webp'; IMG[n]=i;
@@ -14911,12 +15020,37 @@ function pinState(p,t){
 }
 
 var BUSTER = { x:214, feetY:1182, h:468 };  /* whole dog on stage, paw to shoe.
-   This sprite's torso is side-on, so his two arms leave the same
-   shoulder in opposite directions — bowling arm low to the right,
-   balance arm high to the left. The old one faced his chest at the
-   viewer and sprouted the bowling arm from the middle of it, with a
-   sleeve shape at each shoulder besides, which read as three arms
-   on a phone. Kenneth caught it twice (2026-12-19). */
+   This sprite's torso is side-on, so his two forelegs leave the
+   same shoulder in opposite directions — bowling leg low to the
+   right, balance leg behind his back. The old one faced his chest
+   at the viewer and sprouted the bowling arm from the middle of
+   it, with a sleeve shape at each shoulder besides, which read as
+   three arms on a phone. Kenneth caught it twice (2026-12-19),
+   then caught the replacements for length twice more: "Busters
+   arms are oddly too long," and after a measured trim he judged
+   in line with the in-game dogs, "Arms still too long." His eyes
+   outrank the measurement, so this repaint doesn't aim for that
+   proportion at all. Both forelegs are now genuinely short,
+   thick bulldog legs with bent elbows — the bowling leg turns
+   forward in follow-through with the wrist brace snug and the paw
+   tucked beside his front knee, the balance paw stays close over
+   his back — and neither crosses or sprouts from his chest.
+
+   The same repaint carries his head in four frames, because
+   Kenneth's hopefully final tweak (2026-12-19) was: "Buster
+   facing down lane correctly until he rolls ball then spins head
+   to look at you before cat hits pins." So he bowls like a bowler,
+   head in profile watching down the lane through the twang and
+   both ruffs, and only once the cat's well away does his head
+   spin around to the viewer — two painted in-betweens with the
+   ears flung and the jowls, tongue, and collar tag lagging a beat
+   behind the skull, then the knowing grin. The joke needs him
+   already looking at you when the strike lands, so the turn runs
+   3.80 to 3.98 and settles by about 4.10, a full quarter second before the 4.35 crash. The turn makes no sound,
+   which is what keeps Kenneth's quarter second of air between
+   the ruffs and the crash exactly where it was; no timing beat
+   moved. Every frame shares one body below the collar, composited
+   that way on purpose, so nothing but the head can jump. */
 function twangAngle(t){
   /* the spring doorstop: fast, damped, and never past 38 degrees */
   var e = t - T.twang[0];
@@ -14937,10 +15071,22 @@ function ruffPulse(t){
   });
   return p;
 }
+/* Which head he's wearing. Hard frame swaps, never a fade — a
+   fade between two drawings reads as a dissolve, and this has
+   to read as a head whipping around. The in-betweens get about
+   90 ms each, which is quick enough to feel like a spin and
+   slow enough that the flung ears actually register. */
+function busterFrame(t){
+  if(t<T.headTurn[0]) return 'buster-lane';
+  if(t<3.89) return 'buster-turn1';
+  if(t<T.headTurn[1]) return 'buster-turn2';
+  return 'buster-viewer';
+}
 function drawBuster(t){
   var f = seg(t,T.busterIn);
-  if(f<=0 || !IMG.buster.width) return;
-  var im=IMG.buster, h=BUSTER.h, w=h*im.width/im.height;
+  var im = IMG[busterFrame(t)] || IMG['buster-lane'];
+  if(f<=0 || !im || !im.width) return;
+  var h=BUSTER.h, w=h*im.width/im.height;
   var rise = (1-easeOut(f))*26;
   var hop=0, squash=1;
   var he = t - T.strike - 0.06;
@@ -14949,6 +15095,12 @@ function drawBuster(t){
     squash = 1 + Math.sin(clamp(he/0.62,0,1)*Math.PI*2)*0.035;
   }
   var idle = t>T.strike+0.7 ? Math.sin((t-T.strike)*2.1)*3 : 0;
+  /* the head arrives with a little overshoot in the shoulders —
+     a small bounce that dies by about 4.10, so he's settled and
+     staring at you before the cat reaches the bottles */
+  var settleE = t - T.headTurn[1];
+  var settle = (settleE>0 && settleE<0.12)
+    ? Math.sin(settleE/0.12*Math.PI) : 0;
 
   shadowEllipse(BUSTER.x+30, BUSTER.feetY+8, 150, 0.26*f);
 
@@ -14961,8 +15113,31 @@ function drawBuster(t){
   ctx.translate(BUSTER.x+18, BUSTER.feetY);
   ctx.rotate(twangAngle(t));
   var pulse=ruffPulse(t);
-  ctx.scale(1+pulse*0.02, squash*(1-pulse*0.014));
-  ctx.translate(-18, hop+rise+idle);
+  ctx.scale(1+pulse*0.02+settle*0.012, squash*(1-pulse*0.014-settle*0.010));
+  ctx.translate(-18, hop+rise+idle-settle*5);
+  /* spin arcs trailing the head, drawn behind him so they never
+     cross his face. They sweep from the lane side around to the
+     viewer with the turn and are gone the moment he settles —
+     the ears and jowls in the in-betweens do most of this work,
+     and the arcs just make the direction unmistakable. */
+  var turnU = (t-T.headTurn[0])/(T.headTurn[1]-T.headTurn[0]+0.08);
+  if(turnU>0 && turnU<1){
+    ctx.save();
+    ctx.lineCap='round';
+    for(var i=0;i<3;i++){
+      var r=80+i*13, a0=-1.45+turnU*1.15+i*0.22;
+      ctx.globalAlpha=f*(0.75-i*0.18)*Math.sin(clamp(turnU,0,1)*Math.PI);
+      ctx.strokeStyle='#173a4d'; ctx.lineWidth=5.5-i;
+      ctx.beginPath();
+      ctx.arc(96,-322,r,a0,a0+0.72-i*0.10);
+      ctx.stroke();
+      ctx.strokeStyle='rgba(255,243,214,0.9)'; ctx.lineWidth=2;
+      ctx.beginPath();
+      ctx.arc(96,-322,r-5,a0+0.06,a0+0.60-i*0.10);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   ctx.drawImage(im, -w/2, -h, w, h);
   ctx.restore();
 }
@@ -15356,8 +15531,9 @@ function draw(t){
   drawRats(t);
 }
 
-/* Sound. Buster gets his ruff ruff, the meow is the star, and
-   the rats bring their feet. */
+/* Sound. Buster gets his ruff ruff, the cat gets his meow
+   from the wreckage, and the rats bring their feet. The title
+   words themselves arrive in silence. */
 var AC=null, master=null, NB=null;
 /* One AudioContext for the whole game. The tap to play calls the
    game's own unlock, which starts fetching and decoding the pin
@@ -15610,11 +15786,14 @@ function scheduleSound(t0){
       thump(at,80,0.7,0.35);
     }
   }, Math.max(0,(t0-AC.currentTime+T.strike)*1000));  /* t0 carries the 0.05s lead-in; without it the crash landed early and ate into its quarter second */
-  whoosh(t0+T.bowling[0],0.34,1400,300,0.13);
-  thump(t0+T.bowling[0]+0.26,76,0.75,0.32);
-  whoosh(t0+T.alley[0],0.44,500,1800,0.16);
-  thump(t0+T.alley[1]-0.05,110,0.4,0.20);
-  /* no whoosh under "Cats" — the meow is that beat */
+  /* The title words arrive in silence (Kenneth, 2026-12-19:
+     "no sound effects for words dropping"). They start on the
+     release and assemble over the roll, so there's nothing to
+     schedule for them here at all — the ruffs and the crash are
+     the only sounds in that stretch, which is exactly why the
+     crash lands as hard as it does. The meow that used to ride
+     "Cats" now belongs to the cat himself, glaring up from the
+     wreckage once the crash has fully rung out. */
   meow(t0+T.meow);
   popExplosion(t0+T.starPop);
   clink(t0+T.pinRats+0.02,2093,0.12);
@@ -15727,7 +15906,7 @@ if(q.has('nostats') && q.has('title')){
   draw(0);
 }
 window.BACTitle={
-  timing:T,
+  timing:T, busterFrame:busterFrame,
   state:function(){ return { phase:phase, done:done, t:currentT,
     skipVisible:skip.style.display==='block',
     inPage:!!document.getElementById('titleOpening') }; },
