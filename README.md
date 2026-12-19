@@ -12,16 +12,17 @@ Play it: https://kjahnke1980.github.io/bowling-alley-cats-demo/
 
 ## What's in the demo
 
-- **Venues** — three playable alleys, picked on the menu: Downtown Dive
-  (road-work barricade backstop), Neighborhood Lanes (old dumped couch),
-  and Uptown Bowl (service dumpster, cafe doors behind it). City Club
-  shows locked.
+- **Venues** — five alleys, picked on the menu: Downtown Dive and
+  Neighborhood Lanes play from the start, then Uptown Bowl (500 profile
+  points), City Club (8,000), and Park Avenue Alley (10,000). Every
+  venue has its own intruder who runs the dog off the lane. This is a
+  demo, so tapping any shaded dog or alley opens it anyway.
 - **Bowlers** — six dogs in one roster. Buster the Bulldog, Pip the Wire
   Fox Terrier, and Duke the Hound start open; Shorty, Sarge, and Madame
   Fifi unlock with cumulative profile points. Back-view walk-up, tail wag
   on pins, jump + two barks on a strike, a full turkey spin on three in a
   row, head-up sad howl on a gutter.
-- **Cat balls** — Cheddar, Pocket, and Mochi, regulation 8.5 in.
+- **Cat balls** — Cheddar, Pocket, and Mochi, regulation 8.5 in. The points keep climbing past Park Avenue, toward something the game won't name.
 - **Pin Rats** — no pin setter here. Rats climb out of an open manhole
   at the end of the lane, collect fallen bottles, respot moved ones,
   and set the rack each frame.

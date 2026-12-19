@@ -220,7 +220,7 @@
   .sb-name .n2{ font-size:9.5px; font-weight:900; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .sb-row.turn .sb-name{ border-color:var(--amber); background:rgba(245,181,63,.16); }
   .sb-row .frame{ min-height:40px; }
-  .venue-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin:9px 0 2px; }
+  .venue-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:9px 0 2px; } /* five alleys, three and two; the menu carousel slides instead */
   .venue-card{
     font-family:"Nunito",sans-serif; color:#fff; text-align:center; cursor:pointer;
     background:rgba(255,255,255,.10); border:2.5px solid rgba(255,255,255,.30);
@@ -603,6 +603,27 @@
   .padlock{ position:absolute; right:5px; bottom:5px; z-index:2; width:26px;
     filter:drop-shadow(0 2px 3px rgba(0,0,0,.65)); }
   .padlock svg{ display:block; width:100%; height:auto; }
+  /* The demo model (Kenneth, 2026-12-19): everything locked
+     stays shaded and still shows what it costs, because the
+     ladder's worth seeing, but tapping the shaded card opens it
+     anyway for the demo. This pill sits on the shading itself,
+     so nobody has to guess that the card takes a tap. */
+  .demo-shade{
+    position:absolute; left:50%; top:50%; z-index:3;
+    transform:translate(-50%,-50%) rotate(-3deg);
+    display:block; text-align:center; pointer-events:none;
+    font-family:"Fredoka",sans-serif; font-weight:700;
+    font-size:9.5px; line-height:1.18; letter-spacing:.02em;
+    color:#241207; padding:4px 7px 5px; border-radius:9px;
+    background:linear-gradient(180deg,#f8e7c2,#e8c37a);
+    border:2px solid #241207; box-shadow:0 4px 10px rgba(0,0,0,.55);
+    white-space:nowrap;
+  }
+  .demo-shade b{ display:block; font-size:12.5px; letter-spacing:.14em; }
+  .venue-card{ position:relative; }
+  .venue-card .demo-shade{ top:42%; font-size:8.5px; padding:2px 7px 3px; }
+  .venue-card .demo-shade b{ font-size:10px; }
+  .roster-card.locked,.venue-card.locked{ cursor:pointer; }
   .opp-card:not(.locked):hover{ border-color:#f0b84a; }
   /* rivals bar: label, profile total, next unlock, progress */
   .rivals-bar{
@@ -2686,45 +2707,24 @@
   .overlay .side-badge{ font-size:12px; padding:5px 10px 6px; }
   .overlay-card{ gap:2px; }
 
-  /* The question mark (Kenneth, 2026-12-19: "after you unlock
-     Madam Fifi your points keep going up and it's just a question
-     mark?"). Before Fifi there's nothing here at all. After her,
-     a painted board with a question mark and the points still to
-     go joins the cats — no silhouette, no ears, no tail, because
-     expecting a fourth cat is the joke. */
-  .mystery-card{ cursor:default; }
-  .mystery-art{
-    display:flex; align-items:center; justify-content:center;
-    background:
-      repeating-linear-gradient(91deg, rgba(0,0,0,.16) 0 2px, transparent 2px 30px),
-      repeating-linear-gradient(0deg, transparent 0 26px, rgba(0,0,0,.18) 26px 28px),
-      radial-gradient(85% 75% at 50% 36%, #77603c, #453119 70%, #2b1d0a);
-  }
-  /* the marks pile up as the points do — one at 4,500, eight
-     just before 10,000 — crowding the board a little more each
-     time, because the mounting absurdity is the joke */
-  .mystery-marks{
-    display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
-    width:92%; max-height:78%; padding-bottom:16%;
-  }
-  .mystery-marks .mystery-q{ margin:-4px -1px; }
-  .mystery-q{
+  /* The question mark (Kenneth, 2026-12-19: "Oh no. No window
+     then either. Look at under bowler where it shows points
+     accumulated and how many left until Sarge? That's where
+     the ? will go, no window in cats select"). There's no
+     mystery card anywhere — the cats row is three cats until
+     Bandit is actually earned — so the marks live in the
+     progress line under CHOOSE BOWLER, in the spot where a
+     dog's name would go. They still pile up across the climb
+     (see renderProfile), because a line of text carries eight
+     of them without any clutter, and the mounting absurdity
+     was the joke all along. Fredoka and the progress bar's own
+     color, a touch larger than the words around them, so they
+     read as the destination rather than punctuation. */
+  .ladder-q{
     font-family:"Fredoka",sans-serif; font-weight:700;
-    font-size:clamp(64px,17vw,104px); line-height:.92; color:#f0c26a;
-    text-shadow:0 3px 0 #6e4d14, 0 7px 18px rgba(0,0,0,.65),
-      0 0 34px rgba(240,184,74,.35);
-    transform:rotate(-4deg);
+    font-size:1.18em; line-height:1; letter-spacing:.04em;
+    color:var(--red);
   }
-  .mystery-bar{
-    display:block; height:7px; margin:4px 2px 1px; border-radius:99px;
-    overflow:hidden; border:1px solid rgba(20,10,3,.9);
-    background:rgba(20,10,3,.7);
-  }
-  .mystery-bar i{
-    display:block; height:100%;
-    background:linear-gradient(90deg,#c78d2c,#f0b84a);
-  }
-  .panel .mystery-q{ font-size:56px; }
 
   /* Locked means dark (Kenneth, 2026-12-19: "Can we kind of
      darken up Sarge and Madame Fifi and Shorty? ... until
@@ -2745,11 +2745,17 @@
     content:""; position:absolute; inset:0; pointer-events:none;
     background:radial-gradient(90% 80% at 50% 42%, transparent 46%, rgba(8,5,2,.45) 100%);
   }
-  /* City Club takes the same treatment, a touch lighter because
-     its art is a place rather than a face. The question-mark
-     card stays bright on purpose — it's supposed to draw the eye. */
+  /* A locked alley takes the locked dogs' treatment, a touch
+     lighter because its art is a place rather than a face:
+     dimmed and drained so the row reads at a glance, but the
+     painting itself stays sharp and the name sits on it at
+     full brightness (Kenneth, 2026-12-19: "venues lets go
+     with showing their names since we show the dogs"). The
+     blur that used to hide the plaque in the painting is
+     gone, because there's nothing left to hide — people get
+     to see what they're climbing toward. */
   .overlay .venue-card.locked img,
-  .panel .venue-card.locked img{ filter:grayscale(.62) brightness(.55) contrast(1.05); }
+  .panel .venue-card.locked img{ filter:brightness(.60) saturate(.48) contrast(1.05); }
 
   /* Three at a time (Kenneth, 2026-12-19: "No, stay with us three
      at a time"). That overrules the one-big-dog-in-the-middle
@@ -2788,7 +2794,6 @@
     overflow-wrap:break-word;
   }
   .overlay .padlock{ width:19px; right:6px; bottom:56px; }
-  .mystery-marks{ width:96%; }
 
   .slide-arrow[hidden]{ display:none !important; }
 
@@ -3164,7 +3169,6 @@
     --mt-arrow1:#ff5ca8; --mt-arrow2:#c90d65; --mt-arrow-text:#fff; --mt-arrow-line:#5c0730;
     --mt-shade:rgba(3,16,30,.95); --mt-vmeta:#8fe8f2; --mt-vsel:#3ee6e0;
     --mt-you:#2fe0dc; --mt-you-text:#03303d; --mt-foe:#f21d7e; --mt-foe-text:#fff;
-    --mt-mystery1:#14507a; --mt-mystery2:#071f36; --mt-mystery-q:#3ee6e0;
     --mt-store-line:#031423; --mt-roof1:#ff5ca8; --mt-roof2:#c90d65; --mt-roofr1:#e02b86; --mt-roofr2:#9c0a52;
     --mt-gable1:#155a7d; --mt-gable2:#0a3350; --mt-wall1:#cfeef8; --mt-wall2:#8fc3dc;
     --mt-plank1:#0a2944; --mt-plank2:#051a2c; --mt-store-text:#3ee6e0;
@@ -3200,7 +3204,6 @@
     --mt-arrow1:#e8553f; --mt-arrow2:#a81f18; --mt-arrow-text:#fff8ec; --mt-arrow-line:#641009;
     --mt-shade:rgba(6,40,38,.95); --mt-vmeta:#a8e6da; --mt-vsel:#ffd98a;
     --mt-you:#12706a; --mt-you-text:#fff8ec; --mt-foe:#d13327; --mt-foe-text:#fff8ec;
-    --mt-mystery1:#1a857c; --mt-mystery2:#0d4f4a; --mt-mystery-q:#ffd98a;
     --mt-store-line:#06332f; --mt-roof1:#e8553f; --mt-roof2:#a81f18; --mt-roofr1:#c73a28; --mt-roofr2:#85170f;
     --mt-gable1:#1a857c; --mt-gable2:#0d554f; --mt-wall1:#fdf6e3; --mt-wall2:#ecd9b0;
     --mt-plank1:#0f655e; --mt-plank2:#0a4540; --mt-store-text:#ffd98a;
@@ -3236,7 +3239,6 @@
     --mt-arrow1:#ff6ec0; --mt-arrow2:#c40d7e; --mt-arrow-text:#fff; --mt-arrow-line:#6b0650;
     --mt-shade:rgba(16,3,36,.95); --mt-vmeta:#cdb2ee; --mt-vsel:#b8f06a;
     --mt-you:#fa3caa; --mt-you-text:#fff; --mt-foe:#17a8e0; --mt-foe-text:#04263d;
-    --mt-mystery1:#55208f; --mt-mystery2:#200840; --mt-mystery-q:#ff7ac4;
     --mt-store-line:#10022a; --mt-roof1:#ff6ec0; --mt-roof2:#c40d7e; --mt-roofr1:#e83aa4; --mt-roofr2:#9c0a66;
     --mt-gable1:#55208f; --mt-gable2:#34125e; --mt-wall1:#e6d6ff; --mt-wall2:#b794e8;
     --mt-plank1:#280c4c; --mt-plank2:#180536; --mt-store-text:#5cd8f5;
@@ -3272,7 +3274,6 @@
     --mt-arrow1:#2a639e; --mt-arrow2:#173d6b; --mt-arrow-text:#fff; --mt-arrow-line:#0e2c4e;
     --mt-shade:rgba(10,34,66,.95); --mt-vmeta:#a8d2f5; --mt-vsel:#ffb8a8;
     --mt-you:#1d4e82; --mt-you-text:#fff; --mt-foe:#dc3324; --mt-foe-text:#fff;
-    --mt-mystery1:#4a8fd0; --mt-mystery2:#1d4e82; --mt-mystery-q:#fff;
     --mt-store-line:#0e2c4e; --mt-roof1:#f0604a; --mt-roof2:#b01e14; --mt-roofr1:#dc4030; --mt-roofr2:#8c150c;
     --mt-gable1:#2a639e; --mt-gable2:#173d6b; --mt-wall1:#ffffff; --mt-wall2:#cfe4f6;
     --mt-plank1:#1d4e82; --mt-plank2:#123259; --mt-store-text:#a8d2f5;
@@ -3471,18 +3472,7 @@
   html[data-menu-theme] .overlay .side-badge.foe{
     color:var(--mt-foe-text); border-color:var(--mt-frame-line); background:var(--mt-foe);
   }
-  html[data-menu-theme] .overlay .mystery-art{
-    background:
-      repeating-linear-gradient(91deg, rgba(0,0,0,.10) 0 2px, transparent 2px 30px),
-      repeating-linear-gradient(0deg, transparent 0 26px, rgba(0,0,0,.12) 26px 28px),
-      radial-gradient(85% 75% at 50% 36%, var(--mt-mystery1), var(--mt-mystery2) 70%);
-  }
-  html[data-menu-theme] .overlay .mystery-q{
-    color:var(--mt-mystery-q);
-    text-shadow:0 3px 0 rgba(0,0,0,.35), 0 7px 18px rgba(0,0,0,.45);
-  }
-  html[data-menu-theme] .overlay .mystery-bar{ background:rgba(0,0,0,.4); border-color:var(--mt-frame-line); }
-  html[data-menu-theme] .overlay .mystery-bar i{ background:var(--mt-ring); }
+  html[data-menu-theme] .overlay .ladder-q{ color:var(--mt-rule-fill); }
 
   /* arrows, and the words laid over the alley pictures */
   html[data-menu-theme] .overlay .slide-arrow{
@@ -3564,7 +3554,7 @@
     font-family:"Title Fredoka", system-ui, sans-serif;
     user-select:none; -webkit-user-select:none;
     -webkit-tap-highlight-color:transparent;
-    transition:opacity .85s ease;
+    transition:opacity .70s ease;
   }
   #titleOpening.leaving{ opacity:0; pointer-events:none; }
   #titleOpening.leaving.fast{ transition-duration:.35s; }
@@ -3613,7 +3603,7 @@
 <div id="titleOpening">
   <div id="titleStage">
     <canvas id="titleCanvas" width="720" height="1280" role="img"
-      aria-label="Animated title opening: a bowling lane slides in, milk bottle pins drop into place, Buster the bulldog gives a little ruff ruff as he twangs like a spring doorstop and releases a curled-up cat down the lane for a strike, and the title Bowling Alley Cats builds itself, The Pin Rats scamper in beside their gold star, and after a short hold the title fades into the menu."></canvas>
+      aria-label="Animated title opening: a bowling lane slides in and milk bottle pins start dropping into place, Buster the bulldog appears with the first of them and doesn't wait for the rack — he gives a little ruff ruff as he twangs like a spring doorstop and releases a curled-up cat while bottles are still falling, the cat meows just before he reaches them, and the crash cuts him off as he strikes them just as the last pin lands. The title Bowling Alley Cats builds itself, The Pin Rats run in the moment their gold star appears and their feet take over halfway in, and after a short hold the title fades into the menu."></canvas>
     <button id="titleTap" type="button" aria-label="Play the title opening">
       <svg class="paw" viewBox="0 0 100 100" aria-hidden="true">
         <g fill="#f2762e" stroke="#173a4d" stroke-width="4">
@@ -3817,8 +3807,10 @@
         <!-- lightest to heaviest, left to right (Kenneth, 2026-12-19):
              Mochi 12, Pocket 14 in the middle where he was, Cheddar 16
              on the far right. Selection rides on data-cat, never on the
-             slot, and renderBallCards still appends the question marks
-             or Bandit after all three cats. -->
+             slot, and renderBallCards appends Bandit after all three
+             cats only once he's actually earned — before that this row
+             is simply three cats, with no window hinting at a fourth
+             ball (Kenneth, 2026-12-19). -->
         <button class="cat-card sel-card" type="button" data-cat="mochi" aria-pressed="false" aria-label="Mochi, 12 pounds. Soft fluffy roll, deflects most.">
           <span class="card-art"><img src="assets/select/mochi.webp" alt="" draggable="false"></span>
           <span class="card-plate"><span class="cname">Mochi</span><span class="cmeta">12 LB</span></span>
@@ -3897,7 +3889,7 @@
 
       <h2>Pick venue</h2>
       <div class="venue-grid" id="venueGridPanel" role="group" aria-label="Venue select"></div>
-      <p class="hint">Single Player is you against the lane. VS Mode puts any unlocked dog on the other side, alternating frames with you on the same lane. Every final game score adds to your profile total and unlocks the next dog.</p>
+      <p class="hint">Single Player is you against the lane. VS Mode puts any unlocked dog on the other side, alternating frames with you on the same lane. Every final game score adds to your profile total and climbs the unlock ladder.</p>
 
       <div class="status" id="status" role="status" aria-live="polite">Pick your bowler and ball, then hit Start Bowling up top, Boss.</div>
 
@@ -3908,7 +3900,7 @@
           <li><b>The clock.</b> 25 seconds to line up each frame. Don't want it? Pause, then switch the frame clock off there.</li>
           <li><b>The dogs.</b> Every unlocked dog can play either side in VS Mode. Shorty, Sarge, and Madame Fifi unlock at 1,500 / 3,000 / 4,500 profile points.</li>
           <li><b>The Pin Rats</b> set the rack from their manhole and put on a halftime show after frame five. Tap to skip the show.</li>
-          <li><b>Venues.</b> Downtown Dive, Neighborhood Lanes, and Uptown Bowl all play. City Club is still locked.</li>
+          <li><b>Venues and the ladder.</b> Downtown Dive and Neighborhood Lanes play from the start. Uptown Bowl unlocks at 500 profile points, City Club at 8,000, and Park Avenue Alley at 10,000 — and the points keep climbing past them. This is the demo, though — tap any shaded dog or alley and it opens anyway, without touching your points.</li>
           <li>A mouse works too — tap or drag the dog, then flick up behind the foul line.</li>
         </ul>
       </details>
@@ -4052,7 +4044,7 @@ var MANHOLE = (function(){
   return { x:CX+half*1.755, y:y, rx:rx, ry:rx*0.40,
            pxM:half/0.5903 };   /* 0.5903 m = PHYS.LANE_HALF */
 })();
-var RAT_DOORS = { downtown:MANHOLE, neighborhood:MANHOLE, uptown:MANHOLE };
+var RAT_DOORS = { downtown:MANHOLE, neighborhood:MANHOLE, uptown:MANHOLE, city:MANHOLE, park:MANHOLE };
 function ratDoor(){ return MANHOLE; }
 function drawManhole(){
   var m=MANHOLE;
@@ -4921,7 +4913,8 @@ var CATS = {
   pocket: { name:'Pocket',  massLb:14, massKg:6.350, hookMul:1.15, rg:0.0635 },
   mochi:  { name:'Mochi',   massLb:12, massKg:5.443, hookMul:0.82, rg:0.058 },
   /* the hidden bonus ball (Kenneth, 2026-12-17): a raccoon,
-     unlocking at 10,000 cumulative points, long after Madame Fifi.
+     unlocking at 12,000 cumulative points, at the top of the
+     ladder — past Madame Fifi, past both locked alleys.
      Hidden means hidden — no card, no silhouette, no hint in
      the help or the unlock bar before then; he only makes little
      cameos around the venues (see the cameo block) until the
@@ -4933,13 +4926,74 @@ var CATS = {
   raccoon:{ name:'Bandit',  massLb:15, massKg:6.804, hookMul:1.38, rg:0.066,
             raccoon:true }
 };
-/* 10,000, raised from 6,500 on 2026-12-19 (Kenneth: "Perfect.
-   That will sit there a good while."). A profile that already
-   earned Bandit under the old rule keeps him — loadProfile
-   stamps that in once, and the flag rides in the save. */
-var RACCOON_UNLOCK=10000, RACCOON_OLD_UNLOCK=6500;
-function raccoonUnlocked(){
+/* The unlock ladder, settled by Kenneth on 2026-12-19: "Let's
+   unlock City club at 8000 points, Park Avenue at 10,000
+   points then Bandit at 12,000 points which means align
+   everything with that, question mark instead of unlocked
+   name, store items base off 12,000 points not 10,000 you
+   know," and Uptown joined the ladder at 500 the same day —
+   three or four games in, an early reward that doesn't crowd
+   Shorty. Whole ladder, cumulative profile points throughout:
+   Uptown 500, Shorty 1,500, Sarge 3,000, Madame Fifi 4,500,
+   City Club 8,000, Park Avenue 10,000, Bandit at 12,000, and
+   the store based off 12,000 (see STORE_BASE below). The
+   naming got settled later the same day, and it superseded
+   the question-mark alleys above: "Yeah so it'll start with
+   Uptown and end with bandit but it won't say his name. And
+   venues lets go with showing their names since we show the
+   dogs." So every dog and every alley climbs the progress
+   line under its own name and keeps that name on its shaded
+   card, while Bandit gets no card at all until he's earned
+   and no name anywhere — the last stretch of the line just
+   points at question marks. He's the only secret in the
+   game now, which is what makes him worth one.
+
+   Bandit himself went 6,500 to 10,000 to 12,000, and nobody who
+   earned him under an older rule loses him: loadProfile judges
+   a save from before this ladder by the rule it was played
+   under, once, and the flag rides in the save from there. */
+var RACCOON_UNLOCK=12000, RACCOON_OLD_UNLOCK=6500, RACCOON_PREV_UNLOCK=10000;
+/* The store bases off 12,000 (Kenneth, 2026-12-19). His design:
+   purchasing only after the Bandit unlock, with nothing in the
+   store costing the unlock number or under, because he likes
+   players seeing the question marks and then finding nothing
+   right at the threshold either. That gap used to sit at 10,000
+   and it sits at 12,000 now, following Bandit. There's still no
+   store behind the button — it swings its sign and says come
+   back later — so this constant is the design's anchor for
+   whoever builds the shelves: the cheapest listing prices
+   strictly above STORE_BASE, and the dog catcher keeps his
+   higher storeTier above every venue grade. */
+var STORE_BASE=12000;
+function raccoonEarned(){
   return !!S.profile.bandit || S.profile.total>=RACCOON_UNLOCK;
+}
+/* Demo access (Kenneth, 2026-12-19: "all locked items and
+   players will be available for demo, so over the shaded window
+   we already have, put Demo mode unlocked or whatever words are
+   best and you tap the shaded window and the items unlocks").
+   A demo tap opens the card for this session only. It lives in
+   memory, never in the save — saveProfile doesn't know this
+   object exists, a demo alley doesn't even become the saved
+   venue choice, and the points ladder, the progress bar, and
+   every reveal still run on earned points alone. Reload the
+   page and the shading's back, which is what keeps Kenneth's
+   progression and every tester's meaningful.
+
+   Bandit isn't part of the demo. Kenneth settled that later
+   the same day, looking at his own menu: "Oh no. No window
+   then either. Look at under bowler where it shows points
+   accumulated and how many left until Sarge? That's where
+   the ? will go, no window in cats select." So there's no
+   mystery card to tap, shaded or otherwise, at any point
+   total — the cats row never admits there's a fourth ball,
+   the question marks live in the progress line instead (see
+   renderProfile), and his cameos down on the lane stay the
+   only hint anyone gets. He's earned at 12,000 or he isn't
+   in the game. */
+var DEMO={ dogs:{}, venues:{} };
+function raccoonUnlocked(){
+  return raccoonEarned();
 }
 /* Kenneth's bowlers: same physics, different hands on the cat */
 var DOGS = {
@@ -5112,10 +5166,11 @@ var DOG_CARD={
   fifi:  { meta:'Poodle · Pro', desc:'The pro — steadiest release in the alley',
            blurb:'Madame Fifi it is — the steadiest release in the alley. Naturally.' }
 };
-function dogUnlocked(id){
+function dogEarned(id){
   var o=opponentById(id);
   return !!o && S.profile.total>=o.unlock;
 }
+function dogUnlocked(id){ return dogEarned(id) || !!DEMO.dogs[id]; }
 /* ---------- venues (Kenneth, 2026-12-16) ----------
    Venue 2, Neighborhood Lanes, is playable: backdrop from his
    no-bowler concept with lane/rack/bench cats painted out, the
@@ -5130,33 +5185,70 @@ function dogUnlocked(id){
    for a backstop, the same locked geometry and the same manhole
    as everywhere else. Single Player and VS both run in all three,
    the choice saves to the profile, and City Club stays locked
-   with its concept thumb. (Park Avenue Alley isn't in this space
-   or the unpushed copy, so nothing here invents it.) */
+   with its concept thumb.
+
+   Venue 5, Park Avenue Alley, got built on 2026-12-19 at
+   Kenneth's word — "Fuck build Park Avenue but lock it like
+   City club" — so it's a real venue: the limestone
+   service alley behind a grand apartment building, green awning
+   and brass service door on the left, topiary in brass planters,
+   an iron gate at the far end, the doorman's burgundy bench for
+   the off-duty cats, a brass luggage cart for a backstop, the
+   same locked lane geometry and the same manhole, Bandit cameo
+   spots, and the doorman himself painted and running with his
+   umbrella up. It's the fanciest alley in the game and still an
+   alley, because every venue takes place in one.
+
+   Kenneth settled the ladder later the same day — City Club at
+   8,000, Park Avenue at 10,000, Bandit at 12,000 — which meant
+   City Club couldn't stay a concept thumbnail, since a player
+   who reaches 8,000 has to be able to bowl there. It's a real
+   venue now too: the brick alley behind the club, arched doors
+   and boxwood hedges, the green leather bench, the valet's key
+   stand for a backstop, cameo spots, and the valet himself
+   running and clapping his bare hands, no weapon at all.
+
+   While an alley's locked its card still shows the name
+   (Kenneth, 2026-12-19: "venues lets go with showing their
+   names since we show the dogs"), with the padlock and the
+   threshold over the painting dimmed and drained the way the
+   locked dogs are — sharp, not blurred, because people get
+   to see what they're climbing toward. setVenue refuses
+   a venue the profile hasn't reached, which keeps the debug
+   param honest too, and the boot falls back to Downtown Dive if
+   a save somehow names an alley it hasn't earned. */
 var VENUES=[
   { id:'downtown', name:'Downtown Dive', num:1, art:'alley',
     thumb:'assets/downtown-dive.jpg', barrier:'\u2605 DOWNTOWN DIVE \u2605',
-    sub:'the alley', locked:false },
+    sub:'the alley', unlock:0 },
   { id:'neighborhood', name:'Neighborhood Lanes', num:2, art:'alley2',
     thumb:'assets/neighborhood-lanes.jpg', barrier:'\u2605 NEIGHBORHOOD LANES \u2605',
-    sub:'the back alley', locked:false },
+    sub:'the back alley', unlock:0 },
   { id:'uptown', name:'Uptown Bowl', num:3, art:'alley3',
     thumb:'assets/uptown-bowl.jpg', barrier:'\u2605 UPTOWN BOWL \u2605',
-    sub:'the service alley', locked:false },
-  { id:'city', name:'City Club', num:4, art:null,
-    thumb:'assets/venue-city.jpg', barrier:'', sub:'', locked:true }
+    sub:'the service alley', unlock:500 },
+  { id:'city', name:'City Club', num:4, art:'alley4',
+    thumb:'assets/city-club.jpg', barrier:'\u2605 CITY CLUB \u2605',
+    sub:'the club alley', unlock:8000 },
+  { id:'park', name:'Park Avenue Alley', num:5, art:'alley5',
+    thumb:'assets/park-avenue.jpg', barrier:'\u2605 PARK AVENUE \u2605',
+    sub:'the limestone alley', unlock:10000 }
 ];
 function venueById(id){
   for(var i=0;i<VENUES.length;i++) if(VENUES[i].id===id) return VENUES[i];
   return VENUES[0];
 }
 function curVenue(){ return venueById(S.venue); }
+function venueEarned(v){ return S.profile.total>=(v.unlock||0); }
+function venueUnlocked(v){ return venueEarned(v) || !!DEMO.venues[v.id]; }
 function setVenue(id){
   var v=venueById(id);
-  if(v.locked) return false;
+  if(!venueUnlocked(v)) return false;
   if(S.venue!==v.id) S.cameo=null;   /* a cameo spot belongs to its own venue */
   S.venue=v.id;
-  S.profile.venue=v.id;
-  saveProfile();
+  /* a demo alley isn't the saved choice: the session bowls
+     there, the save keeps the last alley actually earned */
+  if(venueEarned(v)){ S.profile.venue=v.id; saveProfile(); }
   var vn=document.getElementById('venueName');
   if(vn) vn.innerHTML=v.name+'<span class="vsub"> \u2014 '+v.sub+'</span>';
   var vnum=document.getElementById('venueNum');
@@ -5172,29 +5264,42 @@ function renderVenues(){
     if(!grid) return;
     var keepScroll=grid.scrollLeft;
     grid.innerHTML=VENUES.map(function(v){
-      var sel=S.venue===v.id;
-      return '<button class="venue-card'+(v.locked?' locked':'')+(sel?' selected':'')
-        +'" type="button" data-venue="'+v.id+'" '+(v.locked?'disabled aria-disabled="true"':'')
-        +' aria-pressed="'+sel+'" aria-label="'+v.name
-        +(v.locked?', locked, coming soon':(sel?', venue '+v.num+', bowling here':', venue '+v.num))+'">'
+      var sel=S.venue===v.id, locked=!venueUnlocked(v);
+      /* a locked alley keeps its name (Kenneth, 2026-12-19:
+         "venues lets go with showing their names since we show
+         the dogs") — name, padlock, and threshold over the
+         shaded painting, exactly the deal Shorty, Sarge, and
+         Madame Fifi get. The aria-label says the same thing
+         the card does. */
+      var demo=!locked && !venueEarned(v);
+      return '<button class="venue-card'+(locked?' locked':'')+(sel?' selected':'')
+        +'" type="button" data-venue="'+v.id+'"'
+        +' aria-pressed="'+sel+'" aria-label="'
+        +(locked?v.name+', venue '+v.num+', locked until '+v.unlock.toLocaleString()+' profile points. Demo: tap to play it anyway, without changing your points.'
+                :v.name+(sel?', venue '+v.num+', bowling here':', venue '+v.num)+(demo?', open for the demo':''))+'">'
         +'<img src="'+v.thumb+'" alt="">'
-        +(v.locked?'<span class="padlock venue-lock" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="#e8c37a" stroke-width="3"/><rect x="2.5" y="11" width="19" height="15" rx="3" fill="#c99a3f" stroke="#6e4d14" stroke-width="1.6"/><circle cx="12" cy="17.5" r="2.6" fill="#3a2a10"/><rect x="10.8" y="17.5" width="2.4" height="4.6" fill="#3a2a10"/></svg></span>':'')
+        +(locked?'<span class="demo-shade" aria-hidden="true"><b>DEMO</b>tap to play anyway</span>':'')
+        +(locked?'<span class="padlock venue-lock" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="#e8c37a" stroke-width="3"/><rect x="2.5" y="11" width="19" height="15" rx="3" fill="#c99a3f" stroke="#6e4d14" stroke-width="1.6"/><circle cx="12" cy="17.5" r="2.6" fill="#3a2a10"/><rect x="10.8" y="17.5" width="2.4" height="4.6" fill="#3a2a10"/></svg></span>':'')
         /* the chosen alley drops its name and keeps "Bowling here"
            (Kenneth, 2026-12-19); the empty slot stays so nothing
            resizes, and the aria-label still names the place */
         +'<div class="vname"'+(sel?' aria-hidden="true"':'')+'>'+(sel?'':v.name)+'</div>'
-        +'<div class="vmeta">'+(v.locked?'Locked':(sel?'Bowling here':'Venue '+v.num))+'</div>'
+        +'<div class="vmeta">'+(locked?v.unlock.toLocaleString()+' PTS':(sel?'Bowling here':'Venue '+v.num+(demo?' \u00b7 Demo':'')))+'</div>'
         +'</button>';
     }).join('');
     grid.querySelectorAll('[data-venue]').forEach(function(btn){
       btn.addEventListener('click',function(){
         var v=venueById(btn.getAttribute('data-venue'));
+        var demoOpened=!venueUnlocked(v);
+        if(demoOpened) DEMO.venues[v.id]=true;   /* session only; the save never hears about it */
         if(setVenue(v.id)){ scrollRowTo('venues','[data-venue="'+v.id+'"]',true); if(typeof setStatus==='function')
           setStatus(v.name+' \u2014 '+v.sub+'. Same lane, same Pin Rats, '
             +({downtown:'and the road-work barricade for a backstop.',
                neighborhood:'and the old couch for a backstop.',
-               uptown:'and the green dumpster rolled across the end of it.'}[v.id]||'')
-            +' The choice sticks until you change it.'); }
+               uptown:'and the green dumpster rolled across the end of it.',
+               city:'and the valet\'s key stand across the end of it.',
+               park:'and a brass luggage cart for a backstop.'}[v.id]||'')
+            +(demoOpened?' Open for the demo — your points didn\'t move, and the shading comes back next visit.':' The choice sticks until you change it.')); }
       });
     });
     grid.scrollLeft=keepScroll;
@@ -5225,7 +5330,7 @@ var PROFILE_KEY='bowling-alley-cats-profile-v1';
    are, because wiping those every build would make the unlocks
    untestable.
    ================================================================ */
-var CUE_BUILD_VERSION='2026-12-19-taphold-swipe-words-title-arms';
+var CUE_BUILD_VERSION='2026-12-19-ladder-question-marks';
 /* The fade (Kenneth, 2026-12-19: "in your second game same as
    first but arrows and line retire after 2nd frame then your 3rd
    game retire after 1st frame then stay gone all replaced by
@@ -5255,18 +5360,24 @@ function loadProfile(){
       if(p && typeof p.total==='number'){
         var profile={ total:Math.max(0,Math.floor(p.total)),
                  games:p.games|0, wins:p.wins|0,
-                 venue:((p.venue==='neighborhood'||p.venue==='uptown')?p.venue:'downtown'),
+                 venue:(['neighborhood','uptown','city','park'].indexOf(p.venue)>=0?p.venue:'downtown'),
                  bandit:!!p.bandit, cuesDone:!!p.cuesDone,
                  cueStage:clamp(p.cueStage|0||1,1,4), cueBuild:p.cueBuild||'' };
-        /* Bandit's price went from 6,500 to 10,000 on 2026-12-19.
-           A save from before that change has no bandit flag at
-           all, so judge it by the rule it was played under —
-           once — and write the answer back. A profile that
-           legitimately unlocked him never loses him, and a new
-           one climbing past 6,500 today doesn't inherit him,
-           because its save already carries bandit:false. */
-        if(p.bandit===undefined)
-          profile.bandit=profile.total>=RACCOON_OLD_UNLOCK;
+        /* Bandit went 6,500 to 10,000 to 12,000, and nobody who
+           earned him loses him. A save from before this ladder
+           carries no ladder stamp, so judge it by the rule it was
+           played under — once: no bandit flag at all means the
+           6,500 days, a flag means he was earned at 10,000 or
+           the total already passed it. Then stamp the ladder, so
+           a new profile climbing past 10,000 tomorrow doesn't
+           inherit him two thousand points early. */
+        if(p.ladder===undefined){
+          if(p.bandit===undefined)
+            profile.bandit=profile.total>=RACCOON_OLD_UNLOCK;
+          else if(profile.total>=RACCOON_PREV_UNLOCK)
+            profile.bandit=true;
+        }
+        profile.ladder='12000';
         /* a new build resets the teaching schedule and only the
            teaching schedule (see CUE_BUILD_VERSION above). An old
            save that had burned its three frames under the cliff
@@ -5281,7 +5392,7 @@ function loadProfile(){
       }
     }
   }catch(e){}
-  return { total:0, games:0, wins:0, venue:'downtown', bandit:false, cuesDone:false,
+  return { total:0, games:0, wins:0, venue:'downtown', bandit:false, ladder:'12000', cuesDone:false,
            cueStage:1, cueBuild:CUE_BUILD_VERSION };
 }
 function saveProfile(){
@@ -5312,22 +5423,60 @@ function profileAddScore(score,won){
     S.pendingReveal=1.9;
   }
   renderProfile();
+  /* dogs and alleys ride home in one list; the final line names
+     whatever this game just earned */
   return OPPONENTS.filter(function(o){
-    return before<o.unlock && S.profile.total>=o.unlock; });
+      return before<o.unlock && S.profile.total>=o.unlock; })
+    .concat(VENUES.filter(function(v){
+      return v.unlock && before<v.unlock && S.profile.total>=v.unlock; }));
 }
 function renderProfile(){
-  var total=S.profile.total, next=nextUnlock(total);
-  var prev=0;
-  OPPONENTS.forEach(function(o){ if(total>=o.unlock) prev=o.unlock; });
-  /* after Madame Fifi the bar keeps a job: it points at the
-     question marks gathering in the cats, without naming them */
-  var mystery=!next && !raccoonUnlocked();
-  var pct=next?clamp((total-prev)/(next.unlock-prev)*100,0,100)
-        : mystery?clamp((total-prev)/(RACCOON_UNLOCK-prev)*100,0,100):100;
+  var total=S.profile.total;
+  /* One ladder, earned points only — a demo tap never moves
+     this bar. Kenneth settled the naming on 2026-12-19:
+     "Yeah so it'll start with Uptown and end with bandit but
+     it won't say his name. And venues lets go with showing
+     their names since we show the dogs." So the line walks the
+     whole climb by name — Uptown Bowl, Shorty, Sarge, Madame
+     Fifi, City Club, Park Avenue Alley — and only the last
+     stop won't say what it is. That's where the ? lives
+     (Kenneth, same day: "Look at under bowler where it shows
+     points accumulated and how many left until Sarge? That's
+     where the ? will go, no window in cats select"), in the
+     spot where a name would go, and "375 to Sarge" becomes
+     "2,000 to ?" once Park Avenue is earned.
+
+     The marks still pile up, now across that final stretch
+     alone: one when the named ladder runs out at 10,000, then
+     one more every 250 points, eight of them crowding the
+     line just before 12,000. A game scores 100 to 200, so a
+     new mark lands every game or two, and a line of text
+     carries eight of them without any clutter. Nothing here
+     says raccoon, ball, or Bandit — he's the only secret in
+     the game, which is what makes him worth one. */
+  var rungs=OPPONENTS.filter(function(o){ return o.unlock; })
+      .map(function(o){ return { at:o.unlock, name:o.name }; })
+    .concat(VENUES.filter(function(v){ return v.unlock; })
+      .map(function(v){ return { at:v.unlock, name:v.name }; }))
+    .concat(raccoonEarned()?[]:[{ at:RACCOON_UNLOCK, mystery:true }])
+    .sort(function(a,b){ return a.at-b.at; });
+  var next=null, prev=0;
+  rungs.forEach(function(r){
+    if(total>=r.at) prev=Math.max(prev,r.at);
+    else if(!next) next=r;
+  });
+  var pct=next?clamp((total-prev)/(next.at-prev)*100,0,100):100;
   var line='<b>'+total.toLocaleString()+'</b> pts';
+  /* prev is Park Avenue's 10,000 whenever the mystery is next,
+     so the marks count from the end of the named ladder */
+  var marks=clamp(1+Math.floor((total-prev)/250),1,8);
   var nextText=next
-    ? (next.unlock-total).toLocaleString()+' to '+next.name
-    : mystery?(RACCOON_UNLOCK-total).toLocaleString()+' to ???'
+    ? (next.at-total).toLocaleString()+' to '
+      +(next.mystery
+        ? '<span class="ladder-q" data-marks="'+marks+'" aria-hidden="true">'
+          +new Array(marks+1).join('?')+'</span>'
+          +'<span class="sr-only">something unnamed</span>'
+        : next.name)
     : 'All unlocked';
   [['profileLine','unlockFill','unlockNext'],
    ['profileLinePanel','unlockFillPanel','unlockNextPanel']].forEach(function(ids){
@@ -5336,9 +5485,10 @@ function renderProfile(){
         c=document.getElementById(ids[2]);
     if(a) a.innerHTML=line;
     if(b) b.style.width=pct+'%';
-    if(c) c.textContent=nextText;
+    if(c) c.innerHTML=nextText;
   });
   renderBallCards();   /* raccoon card hook — see its comment */
+  renderVenues();      /* an alley may have just come off the ladder */
   renderSetup();
 }
 /* ---------- player select setup (Kenneth, 2026-12-19) ----------
@@ -5385,7 +5535,7 @@ function renderSetup(){
     var keepScroll=grid.scrollLeft;
     grid.innerHTML=ROSTER.map(function(id){
       var dog=DOGS[id], card=DOG_CARD[id], opp=opponentById(id);
-      var unlocked=dogUnlocked(id);
+      var unlocked=dogUnlocked(id), demo=unlocked&&!dogEarned(id);
       var picked=(slot==='opponent') ? S.setupOpponentId===id : S.dogId===id;
       var badge='';
       if(vs && S.dogId===id) badge='<span class="side-badge you">YOU</span>';
@@ -5401,19 +5551,21 @@ function renderSetup(){
         ? opp.title+' · bowls '+CATS[opp.catId].name+' · '+opp.range : card.desc;
       var label=!unlocked
         ? dog.name+', locked until '
-          +opp.unlock.toLocaleString()+' profile points. Once unlocked, '
-          +'playable as your bowler and available as a VS opponent.'
+          +opp.unlock.toLocaleString()+' profile points. Demo: tap to play '
+          +'anyway, as your bowler or a VS opponent, without changing your points.'
         : (slot==='opponent')
           ? 'Pick '+dog.name+' as your opponent. '+opp.title+', bowls '
             +CATS[opp.catId].name+', usually scores '+opp.range+'.'
           : 'Bowl as '+dog.name+'. '+card.desc+'.';
       return '<button class="dog-card sel-card roster-card'+(unlocked?'':' locked')
         +'" type="button" data-dog="'+id+'" '
-        +(unlocked?'aria-pressed="'+picked+'"':'disabled aria-disabled="true" aria-pressed="false"')
+        +'aria-pressed="'+(unlocked?picked:false)+'"' 
         +' aria-label="'+label+'">'
         +badge
         +'<span class="card-art"><img src="assets/select/'+id+'.webp" alt="" draggable="false">'
+        +(demo?'<span class="pts-banner">'+opp.unlock.toLocaleString()+' PTS \u00b7 DEMO</span>':'')
         +(unlocked?'':'<span class="pts-banner">'+opp.unlock.toLocaleString()+' PTS</span>'
+                      +'<span class="demo-shade" aria-hidden="true"><b>DEMO</b>tap to play anyway</span>'
                       +'<span class="padlock" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="#e8c37a" stroke-width="3"/><rect x="2.5" y="11" width="19" height="15" rx="3" fill="#c99a3f" stroke="#6e4d14" stroke-width="1.6"/><circle cx="12" cy="17.5" r="2.6" fill="#3a2a10"/><rect x="10.8" y="17.5" width="2.4" height="4.6" fill="#3a2a10"/></svg></span>')
         +'</span>'
         +'<span class="card-plate"><span class="cname">'+dog.name+'</span>'
@@ -5626,6 +5778,19 @@ loadArt('alley2','assets/neighborhood-lanes.jpg');
    gutters (340/560, 30/870). Props now sit at lane scale, and
    the cafe doors clear the lowered dumpster. */ 
 loadArt('alley3','assets/uptown-bowl.jpg');
+/* Park Avenue Alley (venue 5, built locked 2026-12-19): the
+   limestone service alley painted on Uptown's exact camera and
+   alley geometry — empty cobblestones down the middle for the
+   live lane, bench on the right at the same scale, gate at the
+   far end behind where the luggage cart stands. No lane, pins,
+   cats, or people painted in; the game brings all of those. */
+loadArt('alley5','assets/park-avenue.jpg');
+/* City Club (venue 4, real at last on 2026-12-19, when Kenneth
+   put it on the ladder at 8,000): the brick alley behind the
+   club from his concept thumb, repainted on the same camera and
+   geometry with the lane, rack, and bench cats left out for the
+   game to bring. */
+loadArt('alley4','assets/city-club.jpg');
 /* Pin Rats crew, cut from Kenneth's concept sheet: Scruffy Grey
    (flat cap), Bronzo (bandana dragger), Patch (apron carrier),
    Tiny (tool-belt respotter), Inky (all-fours scamperer) */
@@ -5691,10 +5856,12 @@ var POSE_NAMES=['stance','stanceR','push','stepA','stepB','backswing',
    a purchase happened. storeTier only records the pricing
    relationship Kenneth settled (catcher above every grade),
    and the demo triggers in finishRoll / finishRatSetup are a
-   showcase with a sign that says so. City Club and Park Avenue
-   aren't playable yet, so their men carry their full design
-   with art:null; painting two chase frames and naming them
-   here is all a future venue needs.
+   showcase with a sign that says so. Park Avenue's doorman is
+   painted and running even though his alley sits locked,
+   because the chase is one shared sequence — a four-frame run
+   cycle, a burst line, and a voice are all a venue character
+   needs, and both locked-alley men have all three, ready the
+   moment their venues unlock.
    ================================================================ */
 var POWER_DOWN_GRADES={
   downtown:{ id:'cook', venue:'downtown', art:'pd-cook', rolls:1, storeTier:1,
@@ -5709,13 +5876,22 @@ var POWER_DOWN_GRADES={
     who:'The cafe owner', short:'cafe owner', prop:'rolled-up newspaper',
     burst:'The cafe door flies open — the owner has a rolled-up newspaper and a grievance!',
     h:500, voice:{ f:132, rasp:0.65, wet:0, pan:-0.15 } },
-  /* designed, not playable: no venue, no art, no invented chase */
-  city:{ id:'valet', venue:'city', art:null, rolls:1, storeTier:1,
+  /* no weapon at all: burgundy jacket, bow tie undone, keys
+     jangling off his belt, clapping his bare hands the way you'd
+     shoo an animal — palms apart and slapping together across
+     the run cycle itself */
+  city:{ id:'valet', venue:'city', art:'pd-valet', rolls:1, storeTier:1,
     who:'The parking valet', short:'valet', prop:'bare hands, clapping',
-    burst:'', h:505, voice:{ f:145, rasp:0.5, wet:0, pan:-0.15 } },
-  park:{ id:'doorman', venue:'park', art:null, rolls:1, storeTier:1,
+    burst:'The club door flies open — the valet is coming at a run, clapping his hands like that\'s ever worked on a dog!',
+    h:520, voice:{ f:145, rasp:0.5, wet:0, pan:-0.15 } },
+  /* the venue's locked, the man isn't waiting on paint: navy
+     coat, brass buttons, white gloves, and a closed umbrella
+     shaken overhead like a sword. The humans get fancier and
+     their weapons get sillier, and his fury never dropped. */
+  park:{ id:'doorman', venue:'park', art:'pd-doorman', rolls:1, storeTier:1,
     who:'The doorman', short:'doorman', prop:'umbrella',
-    burst:'', h:520, voice:{ f:104, rasp:0.35, wet:0, pan:-0.15 } }
+    burst:'The service door bangs open — the doorman has his umbrella up, and he isn\'t holding it for anybody!',
+    h:545, voice:{ f:104, rasp:0.35, wet:0, pan:-0.15 } }
 };
 var DOG_CATCHER={ id:'catcher', venue:null, art:'pd-catcher', rolls:2,
   /* Kenneth: "remember dog catcher will cost more in store" */
@@ -5752,7 +5928,7 @@ function powerDownGrade(){
     loadArt('down:'+id+':'+i,'assets/sprites/'+id+'-down'+i+'.webp');
   });
 });
-['pd-cook','pd-neighbor','pd-cafe','pd-catcher'].forEach(function(id){
+['pd-cook','pd-neighbor','pd-cafe','pd-catcher','pd-doorman','pd-valet'].forEach(function(id){
   [0,1,2,3].forEach(function(i){
     loadArt('run:'+id+':'+i,'assets/sprites/'+id+'-run'+i+'.webp');
   });
@@ -7045,7 +7221,7 @@ function applyNext(){
     }
     if(S.pendingPowerDown && !isVersus()){
       /* the game-ending turkey earned the chase too; the final
-         score can wait until the dog creeps back */
+         score can wait until the chase has passed */
       freshRack(false);
       startPowerDown(S.pendingPowerDown);
       return;
@@ -7120,9 +7296,16 @@ function applyNext(){
    it rides on wheels at the end of a rope, and it carries
    Kenneth's exact words across two lines.
 
-   The dog always comes back on his own, low and careful, and
-   stands up only once the coast is clear. Nobody is caught,
-   the catcher included. His loop stays empty the whole time.
+   Nobody creeps back afterward. Kenneth, 2026-12-19: "the dog
+   really doesn't have to come running back, just return to
+   lane like normal in stance holding the ball. Because when
+   this will actually happen in game you lose the roll and
+   frame so just resetting for demo will be fine." So once the
+   chase and its sign have passed, the scene simply resets to
+   normal — dog in stance, cat back in his paw, the same rack
+   and roll waiting — which is also how the faded cat returns.
+   Nobody is caught, the catcher included. His loop stays
+   empty the whole time.
    ================================================================ */
 function demoPowerDownDue(){
   if(S.pendingPowerDown && !isAiTurn()) return S.pendingPowerDown;
@@ -7143,17 +7326,15 @@ function startPowerDown(due){
   S.shotDogId=dogId; S.shotCatId=catId;
   S.phase='powerdown'; S.rats=null; S.bubble=null; S.dogAlpha=1;
   S.cameo=null; hideScorePop();
-  var wait=catcher?0.38:0;   /* he checks twice before trusting the alley again */
   S.powerDown={
     kind:due.kind, source:due.source, grade:grade, catcher:catcher,
     dogId:dogId, catId:catId, ai:isAiTurn(), t:0, applied:false,
     after:due.after||null, cued:{}, yellNext:0.05, yipNext:1.62,
     /* hear it, drop the cat, get down, wait on all fours, and
-       only then does anyone burst in. The creep back keeps its
-       old shape and duration, just later on the clock. */
+       only then does anyone burst in. A short empty-lane beat
+       after the sign leaves, then the scene resets to normal. */
     times:{ drop:0.38, down:0.48, fours:1.08, burst:1.42, launch:1.58,
-            chase:3.05, clear:3.47, signClear:3.89, ret:4.05+wait,
-            home:4.89+wait, stand:5.29+wait, dur:5.59+wait }
+            chase:3.05, clear:3.47, signClear:3.89, dur:4.15 }
   };
   setStatus('Somebody out there is yelling, and '+DOGS[dogId].name+' knows exactly who it is…');
   renderScoreboard(); updateTimerUI();
@@ -7179,16 +7360,26 @@ function finishPowerDown(){
   applyPowerDownRolls(pd);
   S.powerDown=null; S.dogMood='stance'; S.bubble=null;
   if(pd.after==='over'){ gameOver(); return; }
-  /* Play resumes exactly where it would have anyway: same rack,
-     same bowler, same roll, and the frame clock untouched by
-     the show. */
-  S.phase='aim'; S.aiTimer=0; S.aiAim=null;
+  /* The demo reset, and only a reset of the picture. In the
+     real game the chase costs the roll and the frame; the demo
+     doesn't take turns away, so the scene returns to the dog in
+     stance holding the cat with everything else exactly where
+     it was. Nothing here touches the frame, the turn, the
+     frames on the books, the rack, or the roll on the table,
+     and the frame clock can't have run during the chase because
+     it only ever runs while aiming. The ten-second floor below
+     is the old safeguard, kept so a chase before a bonus roll
+     can't hand the player back a clock that's about to expire.
+     Normal play draws the stance itself, which is why there's
+     no intermediate pose here to jump sideways from. */
+  S.phase='aim'; S.aiTimer=0; S.aiAim=null; S.dogAlpha=1;
+  syncAimState();
   if(pd.ai){
-    setStatus(S.opponent.name+' creeps back in, picks up '+CATS[pd.catId].name+', and bowls Frame '+(S.frame+1)+' like nothing happened…');
+    setStatus('Scene reset — '+S.opponent.name+' is back in stance holding '+CATS[pd.catId].name+', and Frame '+(S.frame+1)+' goes on like nothing happened…');
   } else {
     if(S.timer<10) S.timer=10;
     armInputSoon(220);
-    setStatus(DOGS[pd.dogId].name+' is back, '+CATS[pd.catId].name+' is back in paw, and the rack never moved. Tap or drag the dog, then flick up behind the foul line.');
+    setStatus('Scene reset — '+DOGS[pd.dogId].name+' is in stance holding '+CATS[pd.catId].name+', and the rack never moved. Tap or drag the dog, then flick up behind the foul line.');
   }
   renderScoreboard(); updateTimerUI();
 }
@@ -7309,14 +7500,13 @@ function stepPowerDown(dt){
     if(pd.grade.id==='cook'){ tone(1240,1180,0.34,'sine',0.10,0.05); tone(1860,1740,0.24,'sine',0.05,0.05); }
     if(pd.grade.id==='neighbor') noiseBurst(0.34,2400,0.10,0.06);
     if(pd.grade.id==='cafe') noiseBurst(0.16,1500,0.14,0.08);
+    if(pd.grade.id==='valet'){ noiseBurst(0.10,2600,0.16,0.04); noiseBurst(0.10,2600,0.14,0.16); tone(3136,2980,0.18,'sine',0.04,0.05); }   /* two hard claps and his keys */
+    if(pd.grade.id==='doorman'){ noiseBurst(0.22,900,0.12,0.05); tone(2093,1980,0.22,'sine',0.05,0.06); }   /* brass door, then the umbrella's whoosh */
     if(pd.catcher){ tone(1560,1480,0.20,'sine',0.07,0.06); noiseBurst(0.18,3200,0.07,0.06); }
     S.shake=Math.max(S.shake,5);
   });
   cue('catDrop',T.drop+0.18,function(){ sndThud(0.65); });
   cue('applied',T.launch+0.25,function(){ applyPowerDownRolls(pd); });
-  cue('return',T.ret+0.15,function(){
-    setStatus('The coast is clear. '+DOGS[pd.dogId].name+' is coming back low, and '+CATS[pd.catId].name+' has opinions about being dropped.');
-  });
   /* voices follow the bodies across the stereo field */
   var pose=powerDownPose(pd);
   while(pd.yellNext<=pd.t && pd.yellNext<T.clear){
@@ -7358,13 +7548,9 @@ function powerDownPose(pd){
   var charX=keys([[0,-260],[T.burst,-260],[T.burst+0.38,205],
                   [T.chase,720,'in'],[T.clear,1060]]);
   if(pd.catcher) charX-=48;   /* the loop stays empty, with daylight in it */
-  /* the gallop starts and ends near where the dog actually
-     stands (stanceX 350, with a lunge in it). It used to begin
-     at 445 and creep home to 458, so the dog teleported most
-     of a body length sideways every time he stood back up. */
-  var dogX;
-  if(t<T.ret) dogX=keys([[0,412],[T.launch,412],[T.launch+0.34,585],[T.chase,982,'in'],[T.clear,1120]]);
-  else dogX=keys([[T.ret,940],[T.home,402,'smooth'],[T.dur,402]]);
+  /* the gallop starts near where the dog actually stands
+     (stanceX 350, with a lunge in it) and leaves for good */
+  var dogX=keys([[0,412],[T.launch,412],[T.launch+0.34,585],[T.chase,982,'in'],[T.clear,1120]]);
   var signX=keys([[0,-640],[T.burst,-640],[T.burst+0.55,-60],
                   [T.chase,474,'in'],[T.clear,772],[T.signClear,1100]]);
   return { charX:charX, dogX:dogX, signX:signX };
@@ -7464,8 +7650,6 @@ function drawPowerDown(){
   /* he bounces clear to the left, out from under the dog who's
      about to take up the middle of the lane on all fours */
   var droppedX=245;
-  var returning=t>=T.ret;
-  var standing=smooth(T.home+0.05,T.stand,t);
 
   /* dust first, bodies over it */
   if(t>T.launch&&t<T.clear){
@@ -7502,12 +7686,21 @@ function drawPowerDown(){
   }
   drawStoreSign(pd,pose.signX,t);
 
-  /* the dropped cat bounces, rolls a little, and waits with
-     dignity until the dog has earned the right to pick him up */
-  var catX,catY,catRot=0;
+  /* The dropped cat bounces and glares, then just fades out as
+     the dog runs away (Kenneth, 2026-12-19: "Have the ball just
+     fade out as the dog runs away"). He used to sit on the
+     boards through the whole chase, which put a leftover ball
+     in front of the rolling "Available in / store soon" sign
+     for about a beat — the one thing on screen that actually
+     needs reading. The fade runs from just after the launch to
+     well before the sign's board reaches his spot, so the sign
+     passes clean and the lane belongs to the chase. The reset
+     at the end is how he comes back: simply in the dog's paw
+     again, the way any frame starts. */
+  var catX,catY,catRot=0,catAlpha=1;
   if(t<T.drop){
     catX=catHeld.x; catY=catHeld.y+Math.sin(t*8)*2;
-  } else if(t<T.home){
+  } else {
     var du=clamp((t-T.drop)/0.55,0,1);
     var bounce=Math.abs(Math.sin(du*Math.PI*2.2))*(1-du)*72;
     catX=lerp(catHeld.x,droppedX,du*du*(3-2*du));
@@ -7517,17 +7710,23 @@ function drawPowerDown(){
        clean away and left a pale ball sitting there. */
     var settle=smooth(T.drop+0.55,T.drop+1.0,t);
     catRot=lerp(du*2.4,-0.10,settle);
-    if(t>T.drop+1.1&&t<T.ret)
+    /* in place, no shrinking and no sinking — just gone by the
+       time the sign arrives */
+    catAlpha=1-smooth(T.launch+0.12,T.launch+0.62,t);
+    if(t>T.drop+0.97&&catAlpha>0.01){
+      ctx.save(); ctx.globalAlpha=catAlpha;
       drawBubble(catX,catY-92,'Hey.',true);
-  } else {
-    var pu=smooth(T.home+0.08,T.stand,t);
-    catX=lerp(droppedX,catHeld.x,pu);
-    catY=lerp(1024,catHeld.y,pu)-Math.sin(pu*Math.PI)*54;
-    catRot=-0.10*(1-pu);
+      ctx.restore();
+    }
   }
-  ellipse(catX,1088,54,9,'rgba(0,0,0,0.28)');
-  var catInPaw=t<T.drop||t>=T.home;
-  if(!catInPaw) drawCatSprite(catX,catY,catHeld.r,catRot,pd.catId);
+  if(catAlpha>0.01)
+    ellipse(catX,1088,54,9,'rgba(0,0,0,'+(0.28*catAlpha)+')');
+  var catInPaw=t<T.drop;
+  if(!catInPaw&&catAlpha>0.01){
+    ctx.save(); ctx.globalAlpha=catAlpha;
+    drawCatSprite(catX,catY,catHeld.r,catRot,pd.catId);
+    ctx.restore();
+  }
   /* the man, sprinting and yelling until he's clean out */
   if(t>=T.burst&&t<T.clear+0.05){
     /* a painted four-frame run cycle at stride speed. No bob and
@@ -7564,8 +7763,8 @@ function drawPowerDown(){
     }
   }
 
-  /* The bowler: upright, dropped to all fours, gone, then back
-     low and upright again only at the very end.
+  /* The bowler: upright, dropped to all fours, then gone. The
+     reset puts him back in stance; he never runs back.
 
      All six dogs were forced through this chase on 2026-12-19,
      locked ones included, and the gallop frames themselves were
@@ -7642,15 +7841,6 @@ function drawPowerDown(){
     drawChaseSprite(pd.dogId,f,pose.dogX,1090,dogW,false,
                     f===0?10+lift*10:1+lift*4,
                     f===0?-0.022:0.030);
-  } else if(returning){
-    if(standing<1){
-      var rcyc=(t-T.ret)/0.21, rf=Math.floor(rcyc)%2, rph=rcyc%1;
-      var creep=t<T.home?(rf===0?5+Math.sin(rph*Math.PI)*5
-                                :Math.sin(rph*Math.PI)*2):0;
-      drawChaseSprite(pd.dogId,rf,pose.dogX,1092,dogW*0.97,true,creep,
-                      rf===0?0.014:-0.020,1-standing);
-    }
-    if(standing>0) upright(standing,1-standing,(1-standing)*-0.08,0);
   }
 
   /* in the paw the cat paints last, face showing, exactly as
@@ -7708,7 +7898,7 @@ function drawMenuTheme(){
 }
 function collapseToSelect(){
   /* The raccoon reveal outranks the collapse (integration,
-     2026-12-17): crossing 10,000 starts the reveal 1.9 s after
+     2026-12-17): crossing 12,000 starts the reveal 1.9 s after
      the final banner, and the banner's own 2.8 s collapse timer
      used to fire mid-reveal, bail out on the phase check, and
      clear the pending flag — so the one game that earns Bandit
@@ -7761,6 +7951,19 @@ document.addEventListener('pointerdown',function(e){
 window.addEventListener('resize',function(){
   if(document.body.classList.contains('over-collapsed')) sizeOverStrip();
 });
+function unlockedText(unlockedNow){
+  if(!unlockedNow.length) return '';
+  var dogs=unlockedNow.filter(function(o){ return o.title; });
+  var alleys=unlockedNow.filter(function(o){ return !o.title; });
+  var out='';
+  if(dogs.length) out+=' Unlocked: '+dogs.map(function(o){
+      return o.name+' — '+o.title; }).join(', ')
+    +'! Playable as your bowler now, and available across the lane in VS Mode.';
+  if(alleys.length) out+=' Unlocked: '+alleys.map(function(v){
+      return v.name; }).join(', ')
+    +'! It\'s on the venue row at full color now, ready to bowl.';
+  return out;
+}
 function unlockedSuffix(unlockedNow){
   return unlockedNow.length
     ? ' &middot; Unlocked '+unlockedNow.map(function(o){ return o.name; }).join(', ')+'!'
@@ -7790,11 +7993,7 @@ function gameOver(){
                   +'. The cat demands a rematch.')
       +' Your '+score+' joins the profile total: '
       +S.profile.total.toLocaleString()+' points.'
-      +(unlockedNow.length
-        ? ' Unlocked: '+unlockedNow.map(function(o){
-            return o.name+' — '+o.title; }).join(', ')
-            +'! Playable as your bowler now, and available across the lane in VS Mode.'
-        : '')
+      +unlockedText(unlockedNow)
       +' Hit New game to run it back.');
     setMood(won?'jump':'watch');
     say('dog', won?'We eat tonight!':'Rematch. Now.',3);
@@ -7816,11 +8015,7 @@ function gameOver(){
   var finalTitle=score===300?'PERFECT 300!':'GAME — '+score;
   showBanner(finalTitle, score!==300, 3200);
   setStatus(verdict+' Profile total: '+S.profile.total.toLocaleString()+' points.'
-    +(unlockedNow.length
-      ? ' Unlocked: '+unlockedNow.map(function(o){
-          return o.name+' — '+o.title; }).join(', ')
-            +'! Playable as your bowler now, and available across the lane in VS Mode.'
-      : '')
+    +unlockedText(unlockedNow)
     +' Hit New game to run it back.');
   if(S.dogMood!=='howl') setMood(score>=170?'jump':'watch');
   say('dog', score>=170?'We eat tonight!':'Rematch. Now.',3);
@@ -8230,7 +8425,7 @@ function drawBackdrop(){
   var art=ART[curVenue().art];
   if(art){
     ctx.drawImage(art,0,0,W,H);
-    if(S.venue==='neighborhood'||S.venue==='uptown') drawLaneOverlay();
+    if(S.venue!=='downtown') drawLaneOverlay();   /* every alley but the painted first one draws the live lane */
     drawGutters();
     return;
   }
@@ -8303,10 +8498,11 @@ function drawLaneOverlay(){
     var a=pt(side,botY), b=pt(side,topY);
     ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
   });
-  /* Uptown is a night alley: the same boards under lantern light,
-     not Neighborhood's daylight honey. Tint only — the geometry,
-     arrows, and gutters don't move a pixel. */
-  if(S.venue==='uptown'){
+  /* Uptown and Park Avenue are night alleys: the same boards
+     under lantern light, not Neighborhood's daylight honey.
+     Tint only — the geometry, arrows, and gutters don't move a
+     pixel. */
+  if(S.venue==='uptown'||S.venue==='park'||S.venue==='city'){
     var ng=ctx.createLinearGradient(0,topY,0,botY);
     ng.addColorStop(0,'rgba(38,26,66,0.34)');
     ng.addColorStop(0.45,'rgba(66,34,52,0.22)');
@@ -8704,9 +8900,189 @@ function drawDumpster(){
   ctx.restore();
   ctx.restore();
 }
+/* Park Avenue's backstop: a brass luggage cart somebody rolled
+   across the end of the alley, suitcases and all, on a scrap of
+   red carpet. Same footprint and the same physics cushion as
+   the couch and the dumpster — the cat bounces off luggage
+   exactly as hard as it bounces off a barricade. */
+function drawLuggageCart(){
+  ctx.save();
+  var top=398, feet=476, bx=CX-104, bw=208;
+  var ink='rgba(24,16,8,0.85)';
+  ellipse(CX,feet+4,126,9,'rgba(14,10,6,0.55)');
+  /* the red carpet scrap it stands on, corners curling */
+  ctx.beginPath();
+  ctx.moveTo(CX-126,feet+8); ctx.lineTo(CX-108,feet-6);
+  ctx.lineTo(CX+108,feet-6); ctx.lineTo(CX+126,feet+8);
+  ctx.closePath();
+  var cg=ctx.createLinearGradient(0,feet-6,0,feet+8);
+  cg.addColorStop(0,'#7e2230'); cg.addColorStop(1,'#57141f');
+  ctx.fillStyle=cg; ctx.fill();
+  ctx.strokeStyle='rgba(240,200,130,0.65)'; ctx.lineWidth=2; ctx.stroke();
+  function brass(x0,y0,x1,y1,w){
+    ctx.strokeStyle='#8a6420'; ctx.lineWidth=w||6; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+    ctx.strokeStyle='#e8c37a'; ctx.lineWidth=(w||6)*0.45;
+    ctx.beginPath(); ctx.moveTo(x0-1,y0); ctx.lineTo(x1-1,y1); ctx.stroke();
+  }
+  function caseBox(x,y,w,h,fill,strap){
+    rr(x,y,w,h,6); ctx.fillStyle=fill; ctx.fill();
+    ctx.strokeStyle=ink; ctx.lineWidth=2; ctx.stroke();
+    ctx.fillStyle='rgba(255,226,180,0.20)'; ctx.fillRect(x+4,y+2,w-8,4);
+    ctx.fillStyle=strap;
+    ctx.fillRect(x+w*0.22,y,7,h); ctx.fillRect(x+w*0.72,y,7,h);
+    ctx.fillStyle='#e8c37a';
+    ctx.fillRect(x+w*0.22-1,y+h/2-4,9,8); ctx.fillRect(x+w*0.72-1,y+h/2-4,9,8);
+    /* a milk bottle's worth of scuffs along the bottom edge */
+    ctx.fillStyle='rgba(20,12,6,0.35)';
+    for(var i=0;i<6;i++) ctx.fillRect(x+10+i*(w-20)/5,y+h-5,7,3);
+  }
+  /* wheels: big brass-rimmed, one cocked the way they always are */
+  [[-88,0],[88,0.4]].forEach(function(c){
+    var lx=CX+c[0];
+    ctx.save(); ctx.translate(lx,feet-8); ctx.rotate(c[1]);
+    ellipse(0,0,13,13,'#17130f'); ellipse(0,0,9,9,'#8a6420');
+    ellipse(0,0,4,4,'#e8c37a');
+    ctx.restore();
+  });
+  /* the deck the luggage sits on */
+  rr(bx+6,feet-24,bw-12,10,4);
+  var dg=ctx.createLinearGradient(0,feet-24,0,feet-14);
+  dg.addColorStop(0,'#a87c2e'); dg.addColorStop(1,'#6e4d14');
+  ctx.fillStyle=dg; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2; ctx.stroke();
+  /* suitcases, stacked the way a doorman stacks them: big one
+     down, hatbox on top, one leaning that nobody claimed */
+  caseBox(CX-88,feet-62,176,40,'#5c2e1e','#3a1c10');
+  caseBox(CX-74,feet-94,128,34,'#26354e','#16202f');
+  ctx.save(); ctx.translate(CX+80,feet-76); ctx.rotate(0.10);
+  caseBox(-22,-22,44,44,'#8a6a42','#5e4626'); ctx.restore();
+  /* a hatbox riding the navy case, low enough that the arch and
+     the iron gate behind it still read */
+  rr(CX-58,feet-112,58,18,8); ctx.fillStyle='#93303f'; ctx.fill();
+  ctx.strokeStyle=ink; ctx.lineWidth=2; ctx.stroke();
+  ellipse(CX-29,feet-112,29,7,'#a83a4c');
+  ctx.strokeStyle='#e8c37a'; ctx.lineWidth=2.2;
+  ctx.beginPath(); ctx.moveTo(CX-58,feet-103); ctx.lineTo(CX,feet-103); ctx.stroke();
+  /* the brass frame over it all: posts, arch, finials, hang bar */
+  brass(bx+8,feet-18,bx+8,top+22,7); brass(bx+bw-8,feet-18,bx+bw-8,top+22,7);
+  ctx.strokeStyle='#8a6420'; ctx.lineWidth=7; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(bx+8,top+26);
+  ctx.quadraticCurveTo(CX,top-14,bx+bw-8,top+26); ctx.stroke();
+  ctx.strokeStyle='#e8c37a'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(bx+7,top+24);
+  ctx.quadraticCurveTo(CX,top-16,bx+bw-9,top+24); ctx.stroke();
+  brass(bx+14,top+34,bx+bw-14,top+34,4);
+  [-96,96].forEach(function(off){
+    ellipse(CX+off,top+18,7,7,'#c99a3f');
+    ellipse(CX+off-2,top+15,2.6,2.6,'rgba(255,240,200,0.9)');
+  });
+  ellipse(CX,top-6,8,8,'#c99a3f'); ellipse(CX-2.4,top-9,3,3,'rgba(255,240,200,0.9)');
+  /* the name on a brass plaque hung from the bar, because Park
+     Avenue doesn't spray-paint anything */
+  ctx.strokeStyle='#6e4d14'; ctx.lineWidth=2;
+  [[-58],[58]].forEach(function(o){
+    ctx.beginPath(); ctx.moveTo(CX+o[0],top+34); ctx.lineTo(CX+o[0],top+40); ctx.stroke();
+  });
+  rr(CX-84,top+40,168,26,5);
+  var pg=ctx.createLinearGradient(0,top+40,0,top+66);
+  pg.addColorStop(0,'#e8c37a'); pg.addColorStop(0.5,'#c99a3f'); pg.addColorStop(1,'#8a6420');
+  ctx.fillStyle=pg; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2; ctx.stroke();
+  rr(CX-79,top+44,158,18,3); ctx.strokeStyle='rgba(110,77,20,0.8)'; ctx.lineWidth=1.4; ctx.stroke();
+  var text=curVenue().barrier, bfs=15;
+  ctx.textAlign='center';
+  do{ ctx.font='800 '+bfs+'px Fredoka, sans-serif'; bfs-=0.5; }
+  while(ctx.measureText(text).width>156 && bfs>9);
+  ctx.fillStyle='rgba(255,240,200,0.7)'; ctx.fillText(text,CX,top+58.5);
+  ctx.fillStyle='#3a2a10'; ctx.fillText(text,CX,top+57);
+  ctx.restore();
+}
+/* City Club's backstop: the valet's own stand, rolled across the
+   end of the alley — a dark green podium, the brass key board
+   with every member's keys still on it, a velvet rope sagging
+   between two stanchions in front. Same footprint, same cushion. */
+function drawValetStand(){
+  ctx.save();
+  var top=400, feet=476;
+  var ink='rgba(10,18,14,0.85)';
+  ellipse(CX,feet+4,126,9,'rgba(14,10,6,0.55)');
+  /* the key board behind, framed like a portrait */
+  rr(CX-78,top,156,74,6);
+  var fg=ctx.createLinearGradient(0,top,0,top+74);
+  fg.addColorStop(0,'#6b4a26'); fg.addColorStop(1,'#42300f');
+  ctx.fillStyle=fg; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2.4; ctx.stroke();
+  rr(CX-70,top+8,140,58,4);
+  var bg=ctx.createLinearGradient(0,top+8,0,top+66);
+  bg.addColorStop(0,'#1d4034'); bg.addColorStop(1,'#122a21');
+  ctx.fillStyle=bg; ctx.fill();
+  /* rows of hooks and keys, a few hooks empty because somebody's
+     always out, seeded still so the board never rearranges */
+  var seed=424242;
+  function rnd(){ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; }
+  for(var r=0;r<3;r++) for(var i=0;i<8;i++){
+    var kx=CX-58+i*16.5, ky=top+18+r*17;
+    ctx.strokeStyle='#e8c37a'; ctx.lineWidth=1.6; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(kx,ky); ctx.quadraticCurveTo(kx+3,ky+1,kx+3,ky-3); ctx.stroke();
+    if(rnd()<0.22) continue;
+    var sway=(rnd()-0.5)*3;
+    ctx.strokeStyle='rgba(220,225,230,0.9)'; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.arc(kx+1,ky+4,3,0,6.283); ctx.stroke();
+    ctx.fillStyle=rnd()>0.5?'#c99a3f':'#c8ccd2';
+    ctx.save(); ctx.translate(kx+1+sway,ky+7); ctx.rotate(sway*0.08);
+    ctx.fillRect(-1.4,0,2.8,8); ctx.fillRect(1,5,3,2); ctx.fillRect(1,8,2.4,2);
+    ctx.restore();
+    if(rnd()>0.6){ ctx.fillStyle='#93303f'; rr(kx-4,ky+8,7,9,2); ctx.fill(); }
+  }
+  /* the podium in front of it */
+  ctx.beginPath();
+  ctx.moveTo(CX-56,feet-58); ctx.lineTo(CX+56,feet-58);
+  ctx.lineTo(CX+48,feet-4); ctx.lineTo(CX-48,feet-4); ctx.closePath();
+  var pg=ctx.createLinearGradient(CX-56,0,CX+56,0);
+  pg.addColorStop(0,'#265244'); pg.addColorStop(0.5,'#173a2e'); pg.addColorStop(1,'#0f2a20');
+  ctx.fillStyle=pg; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2.4; ctx.stroke();
+  rr(CX-62,feet-68,124,12,5);
+  var tg=ctx.createLinearGradient(0,feet-68,0,feet-56);
+  tg.addColorStop(0,'#8a6a42'); tg.addColorStop(1,'#5e4626');
+  ctx.fillStyle=tg; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2; ctx.stroke();
+  /* brass trim and the club crest nobody's allowed to touch */
+  ctx.strokeStyle='rgba(232,195,122,0.8)'; ctx.lineWidth=2;
+  rr(CX-42,feet-50,84,38,4); ctx.stroke();
+  ellipse(CX,feet-36,13,13,'#c99a3f');
+  ellipse(CX,feet-36,9.5,9.5,'#173a2e');
+  ctx.fillStyle='#e8c37a'; ctx.font='800 11px Fredoka, sans-serif'; ctx.textAlign='center';
+  ctx.fillText('CC',CX,feet-32);
+  /* the name across the podium top */
+  var text=curVenue().barrier, bfs=13;
+  do{ ctx.font='800 '+bfs+'px Fredoka, sans-serif'; bfs-=0.5; }
+  while(ctx.measureText(text).width>112 && bfs>8);
+  ctx.fillStyle='#f3e3bc'; ctx.fillText(text,CX,feet-59.5);
+  /* stanchions and the velvet rope, sagging the way rope does */
+  [-104,104].forEach(function(off){
+    var lx=CX+off;
+    ellipse(lx,feet+2,15,4.5,'#6e4d14');
+    ctx.strokeStyle='#8a6420'; ctx.lineWidth=6; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(lx,feet); ctx.lineTo(lx,feet-62); ctx.stroke();
+    ctx.strokeStyle='#e8c37a'; ctx.lineWidth=2.6;
+    ctx.beginPath(); ctx.moveTo(lx-1.4,feet); ctx.lineTo(lx-1.4,feet-62); ctx.stroke();
+    ellipse(lx,feet-68,7.5,7.5,'#c99a3f');
+    ellipse(lx-2.4,feet-71,2.8,2.8,'rgba(255,240,200,0.9)');
+  });
+  ctx.lineCap='round';
+  ctx.strokeStyle='#57141f'; ctx.lineWidth=9;
+  ctx.beginPath(); ctx.moveTo(CX-104,feet-60);
+  ctx.quadraticCurveTo(CX,feet-26,CX+104,feet-60); ctx.stroke();
+  ctx.strokeStyle='#93303f'; ctx.lineWidth=5.5;
+  ctx.beginPath(); ctx.moveTo(CX-104,feet-61);
+  ctx.quadraticCurveTo(CX,feet-28,CX+104,feet-61); ctx.stroke();
+  ctx.strokeStyle='rgba(255,190,170,0.45)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(CX-104,feet-63);
+  ctx.quadraticCurveTo(CX,feet-31,CX+104,feet-63); ctx.stroke();
+  ctx.restore();
+}
 function drawPit(){
   if(S.venue==='neighborhood'){ drawCouch(); return; }
   if(S.venue==='uptown'){ drawDumpster(); return; }
+  if(S.venue==='park'){ drawLuggageCart(); return; }
+  if(S.venue==='city'){ drawValetStand(); return; }
   drawStormDrain();
   ctx.save();
   var bx=CX-114, bw=228, by=418, bh=36;
@@ -8815,6 +9191,15 @@ function drawSleepingCats(){
     ? [{x:688,y:606,w:92,pose:'Loaf'},{x:690,y:676,w:140,pose:'Stretch'},{x:642,y:566,w:70,pose:'Loaf'}]
     : S.venue==='uptown'
     ? [{x:700,y:600,w:90,pose:'Loaf'},{x:694,y:672,w:136,pose:'Stretch'},{x:650,y:562,w:68,pose:'Loaf'}]
+    : S.venue==='park'
+    /* the doorman's burgundy bench: seat runs from about y=615 at
+       its far arm to y=720 near the camera, so the loaf sits far
+       and small and the stretch takes the near end */
+    ? [{x:732,y:632,w:88,pose:'Loaf'},{x:722,y:700,w:134,pose:'Stretch'},{x:692,y:594,w:66,pose:'Loaf'}]
+    : S.venue==='city'
+    /* the green leather club bench, seat running y=620 far to
+       y=720 near */
+    ? [{x:728,y:636,w:88,pose:'Loaf'},{x:718,y:702,w:134,pose:'Stretch'},{x:690,y:598,w:66,pose:'Loaf'}]
     : [{x:692,y:618,w:94,pose:'Loaf'},{x:688,y:690,w:142,pose:'Stretch'},{x:644,y:576,w:72,pose:'Loaf'}];
   /* far cats first, so the near stretch overlaps them naturally */
   var order=sleepers.map(function(id,i){ return {id:id,sp:spots[i]}; })
@@ -12722,7 +13107,7 @@ function drawShowSwim(t,show){
 /* ================================================================
    The raccoon (Kenneth, 2026-12-17)
 
-   Before he unlocks at 10,000 he makes little appearances all
+   Before he unlocks at 12,000 he makes little appearances all
    throughout the venues — up out of the trash can, over the
    crates, in the pet store window, under the couch, sneaking
    along the fence — so players have seen him around long before
@@ -12780,6 +13165,25 @@ var CAMEO_SPOTS={
     { id:'trash',  kind:'peek', x:125, lip:520, pxM:262, w:3 },
     { id:'bench',  kind:'peek', x:852, lip:598, pxM:288, w:2 },
     { id:'planter',kind:'peek', x:630, lip:480, pxM:196, w:2 },
+    { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true }
+  ],
+  city:[
+    /* lips read off the painted props: the key stand and crates
+       by the club door, a boxwood planter, the green bench */
+    { id:'crates', kind:'peek',x:282, lip:470, pxM:190, w:3 },
+    { id:'hedge',  kind:'peek',x:218, lip:530, pxM:240, w:3 },
+    { id:'bench',  kind:'peek',x:852, lip:616, pxM:288, w:2 },
+    { id:'planter',kind:'peek',x:622, lip:500, pxM:196, w:2 },
+    { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true }
+  ],
+  park:[
+    /* lips read off the painted props: polished service bins,
+       the delivery crates by the brass door, a brass topiary
+       planter, and the doorman's bench */
+    { id:'bins',   kind:'peek',x:288, lip:448, pxM:180, w:3 },
+    { id:'crates', kind:'peek',x:208, lip:502, pxM:235, w:3 },
+    { id:'bench',  kind:'peek',x:852, lip:612, pxM:288, w:2 },
+    { id:'planter',kind:'peek',x:618, lip:492, pxM:196, w:2 },
     { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true }
   ]
 };
@@ -12865,7 +13269,7 @@ function drawCameo(){
   ctx.drawImage(img2,-w2/2,-h2,w2,h2);
   ctx.restore();
 }
-/* ---- the reveal: 10,000 points, and he steps out ---- */
+/* ---- the reveal: 12,000 points, and he steps out ---- */
 function startReveal(){
   S.reveal={ t:0, dur:7.0, cued:{} };
   S.phase='reveal'; S.cameo=null;
@@ -14540,16 +14944,18 @@ document.addEventListener('click',function(e){
     return;
   }
   var btn=e.target.closest('.roster-card');
-  if(!btn || btn.disabled) return;
+  if(!btn) return;
   var id=btn.getAttribute('data-dog');
-  if(!dogUnlocked(id)) return;
+  var demoOpened=!dogUnlocked(id);
+  if(demoOpened) DEMO.dogs[id]=true;   /* session only; the save never hears about it */
+  var demoNote=demoOpened?' Open for the demo — your points didn\'t move.':'';
   audio();
   if(S.setupMode==='versus' && S.pickSlot==='opponent'){
     selectOpponent(id);
     var opp=opponentById(id);
     setStatus(DOGS[S.dogId].name+' vs '+opp.name+' — '+opp.title.toLowerCase()
       +', bowls '+CATS[opp.catId].name+', usually scores '+opp.range
-      +'. Start Bowling up top starts the match.');
+      +'. Start Bowling up top starts the match.'+demoNote);
     tone(392,587,0.14,'triangle',0.10);
     return;
   }
@@ -14559,7 +14965,7 @@ document.addEventListener('click',function(e){
         ? ' Across the lane: '+DOGS[S.setupOpponentId].name+'. Start Bowling starts the match.'
         : (S.started && S.phase==='aim' && overlayEl.hidden)
           ? ' Line it up, Boss.'
-          : (S.started && overlayEl.hidden) ? ' That dog bowls your next roll.' : ''));
+          : (S.started && overlayEl.hidden) ? ' That dog bowls your next roll.' : '')+demoNote);
   tone(520,780,0.14,'triangle',0.10);
 });
 /* Ball select, integrated: selectBall() is the one place selection
@@ -14583,18 +14989,24 @@ function selectBall(id,quiet){
   tone(660,990,0.14,'triangle',0.10);
 }
 function renderBallCards(){
-  /* Three states, one spot at the end of the cats (Kenneth,
-     2026-12-19). Before Madame Fifi unlocks at 4,500 there's no
-     extra card, no slot, and no hint. From 4,500 the points keep
-     climbing, so a question mark carries the progress toward
-     10,000 — nothing on it says raccoon. Every 750 points past
-     Fifi adds another question mark, so eight of them are
-     crowding the board just before the player breaks 10,000 and
-     the same spot becomes Bandit's real card. */
-  var total=S.profile.total;
-  var fifi=(opponentById('fifi')||{}).unlock||4500;
+  /* Three cats, and that's the whole row until Bandit is
+     actually earned at 12,000 — or a migrated save already
+     owns him from an older ladder. Kenneth, 2026-12-19,
+     looking at his own menu screenshot: "Oh no. No window
+     then either. ... That's where the ? will go, no window
+     in cats select." The mystery card that used to join the
+     cats after Madame Fifi is gone at every point total, and
+     its demo tap went with it, because a shaded window in
+     this row confessed there was a fourth ball in there. The
+     question marks live in the progress line under CHOOSE
+     BOWLER now (see renderProfile), where they can build up
+     without saying what kind of thing they're counting
+     toward, and Bandit's cameos down on the lane stay the
+     only hint anyone gets. When the points do land, his real
+     card simply appears after Cheddar and the row slides a
+     little farther. */
   document.querySelectorAll('[data-cat-grid]').forEach(function(grid){
-    var old=grid.querySelector('[data-cat="raccoon"], .mystery-card');
+    var old=grid.querySelector('[data-cat="raccoon"]');
     if(old) old.remove();
     if(raccoonUnlocked()){
       var card=document.createElement('button');
@@ -14606,29 +15018,6 @@ function renderBallCards(){
         +'<span class="card-plate"><span class="cname">Bandit</span><span class="cmeta">15 LB</span></span>'
         +'<span class="cdesc">Heavy, and the wildest hook in the alley</span>';
       grid.appendChild(card);
-    } else if(total>=fifi){
-      var pct=Math.max(0,Math.min(100,Math.round(total/RACCOON_UNLOCK*100)));
-      /* one mark with Fifi at 4,500, then one more every 750:
-         5,250 / 6,000 / 6,750 / 7,500 / 8,250 / 9,000 / 9,750 */
-      var marks=Math.min(8,1+Math.floor((total-fifi)/750));
-      var tilts=[-4,7,-9,3,-6,10,-3,8];
-      var size=[0,96,80,70,62,56,52,48,45][marks];
-      var art='';
-      for(var i=0;i<marks;i++)
-        art+='<span class="mystery-q" style="font-size:'+size+'px;transform:rotate('+tilts[i]+'deg)">?</span>';
-      var mystery=document.createElement('div');
-      mystery.className='cat-card sel-card mystery-card';
-      mystery.setAttribute('role','img');
-      mystery.setAttribute('data-marks',String(marks));
-      mystery.setAttribute('aria-label','Something else is coming at '
-        +RACCOON_UNLOCK.toLocaleString()+' profile points. You have '
-        +total.toLocaleString()+'.');
-      mystery.innerHTML='<span class="card-art mystery-art" aria-hidden="true"><span class="mystery-marks">'+art+'</span></span>'
-        +'<span class="card-plate"><span class="cname">???</span>'
-        +'<span class="cmeta">'+total.toLocaleString()+' / '+RACCOON_UNLOCK.toLocaleString()+' PTS</span>'
-        +'<span class="mystery-bar"><i style="width:'+pct+'%"></i></span></span>'
-        +'<span class="cdesc">Something is still out there</span>';
-      grid.appendChild(mystery);
     }
   });
   if(typeof updateSlideArrows==='function') updateSlideArrows();
@@ -14646,7 +15035,7 @@ S.profile=loadProfile();
 freshRack(false);
 drawThumbs();
 syncAimState(); renderScoreboard(); updateTimerUI(); renderProfile(); syncControlButtons();
-setVenue(S.profile.venue||'downtown');
+if(!setVenue(S.profile.venue||'downtown')) setVenue('downtown');   /* a save can't name an alley it hasn't earned */
 requestAnimationFrame(function(){ scrollRowsToSelected(false); });
 
 /* ---------- debug URL params, ?nostats only ----------
@@ -14803,7 +15192,7 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              barkReady:function(){ return !!sndBufs.bark; },
              sndBarks:sndBarks,
              OPPONENTS:OPPONENTS, aiAimFor:aiAimFor,
-             VENUES:VENUES, setVenue:setVenue,
+             VENUES:VENUES, setVenue:setVenue, venueUnlocked:venueUnlocked, DEMO:DEMO, STORE_BASE:STORE_BASE, RACCOON_UNLOCK:RACCOON_UNLOCK,
              profile:function(){ return { total:S.profile.total,
                games:S.profile.games, wins:S.profile.wins,
                unlocked:unlockedOpponents(S.profile.total)
@@ -14842,9 +15231,9 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
 /* ============================================================
    Bowling Alley Cats — the title opening, in the game
    Kenneth's beats, in order, exactly as he approved them in the
-   preview space. The rats scamper in beside their star, the
-   finished title holds two seconds, then it fades into the real
-   menu underneath. There's no skip before the opening; a Skip
+   preview space. The rats come running out the moment their
+   star appears, the finished title holds a moment, then it
+   fades into the real menu underneath. There's no skip before the opening; a Skip
    button appears only after someone taps to play. The preview's
    Replay and Timings card were for judging it and stayed there.
    ============================================================ */
@@ -14852,70 +15241,158 @@ var done=false;
 var W = 720, H = 1280;
 var cv = document.getElementById('titleCanvas'), ctx = cv.getContext('2d');
 
-/* Kenneth's timing rule (2026-12-19): "Leave 1/4 of a second
-   between all sounds adjust animation accordingly." Each sound
-   — the lane, the bottles, Buster's ruff ruff, the crash, the
-   meow, the star, the stamp, the pitter-patter — finishes at
-   least a quarter second before the next one starts, counting
-   the full decay of every whoosh, thump, and clink, plus the
-   crash recording's whole 1.3 seconds. The bottle clinks count
-   as one sound, the ruff ruff counts as one, and the rats' feet
-   count as one, since that's what each of them is.
+/* Kenneth restaged the front half (2026-12-19): "as soon as
+   bottles fall Buster appears and before they land the cat is
+   released striking them just as last pin lands." The joke is
+   that he doesn't even wait for the rack to be set, so the
+   bottles, the dog, and the cat now share one stretch of time
+   instead of taking turns.
 
-   The title words don't make a sound at all any more. Kenneth
-   corrected himself the same day: "I was wrong, no sound
-   effects for words dropping and they start dropping as soon as
-   Buster releases his ball." That's the better sequence, and
-   it's also what makes it possible — the word whooshes and
-   thumps were the reason the title used to wait politely for
-   the strike to finish. Now "Bowling" starts dropping at 3.40,
-   the exact frame the cat leaves his paw, "Alley" slides in
-   while his head is spinning around to the viewer, and "Cats"
-   rises just as he lands the grin, so the crash at 4.35
-   punctuates a title that's essentially assembled. The words
-   keep the motions Kenneth approved; only their sounds and
-   their waiting are gone.
+   The arithmetic is what shapes it. The bottles start falling
+   at 0.62 while the lane is still settling out of its overshoot,
+   and Buster starts fading in on that same frame — he's solid
+   by 0.92, holds the pose 0.22 seconds, and releases the cat
+   at 1.14, when the back row is still bouncing, the next row is
+   high in the air, and three bottles haven't even appeared yet.
+   Fitting a readable appearance plus the cat's roll inside the
+   bottle rain meant stretching the rain and tightening the roll
+   a little, rather than either one a lot. Each bottle's drop
+   went from 0.52 to 0.68 seconds, which still reads as a snappy
+   cartoon bounce, and the rows now arrive as waves about 0.37
+   seconds apart instead of 0.085 — back row landing 0.87-0.96,
+   then 1.25-1.31, then 1.64-1.67, with the head pin dropping in
+   last. The roll went from 0.95 to 0.88. The head pin's first
+   touch of the deck and the cat's arrival are the same frame,
+   2.02: the row stagger below is derived from that number
+   rather than typed in beside it, so the two can't drift apart
+   in a later retime. He never gets to bounce. The strike physics
+   also starts every bottle from wherever the drop had it at
+   2.02 — the row in front of the back is still a few pixels into
+   its last bounce — so nothing snaps home before it flies.
 
-   The meow couldn't stay with "Cats," because the crash owns
-   that stretch and the quarter-second rule won't bend. It
-   belongs to the cat instead, which it always should have: the
-   bottles settle, the cat ends up face-up and glaring with
-   stars circling, and at 5.90 — a quarter second after the
-   crash recording truly ends — he meows about it. The star
-   answers a quarter second after the meow, and everything
-   after that keeps its old spacing, just earlier. The whole
-   opening comes down from 14.2 to 12.3 seconds.
+   What didn't get hurried: the twang keeps its half second and
+   its approved speed, both ruffs keep their swings and their
+   0.26-second spacing, and the head spin keeps its 0.18 seconds
+   and its two painted in-betweens. The turn starts a touch
+   earlier inside the roll than it used to, so he's settled and
+   grinning at you by 1.80, 0.22 seconds before the crash — the
+   beat where he's already looking at you survives, it just lost
+   three hundredths. The silent words still start on the release
+   itself ("I was wrong, no sound effects for words dropping and
+   they start dropping as soon as Buster releases his ball"):
+   "Bowling" at 1.14, "Alley" sliding in through the head turn,
+   "Cats" rising so the crash punctuates a title that's
+   essentially assembled, including the way "Cats" bounces over
+   "Alley," which is Kenneth's call to make and hasn't been
+   quietly fixed here.
+
+   The sound chain got reworked again after that, because
+   overlapping the tails wasn't what Kenneth wanted either
+   (2026-12-19): "Yeah like lose that quarter second and have the
+   cat meow as soon he's 1/8 or maybe 1/16 away from hitting first
+   pin, I don't want star and rat sounds and meow all over top
+   each other at all. Rats maybe scampering when star appears but
+   no scamper noise until after star sound or until they're half
+   to their end point then end star sound early and scampers begin
+   immediately." The quarter-second gap rule is retired. What
+   replaced it is stricter in a different way: the meow, the crash,
+   the star, and the feet butt straight up against each other, and
+   none of them is ever audible under another. Every joint below is
+   a cut, not a crossfade.
+
+   The meow comes before the impact now, so it's the cat seeing it
+   coming rather than complaining afterward. It starts when he's
+   an eighth of his run short of the head pin — 1.888, derived
+   from the same eased roll the drawing uses, so it can't drift
+   off the cat in a later retime. A sixteenth was the other option
+   Kenneth named, and the eighth won on arithmetic: the roll eases
+   out, so a sixteenth of the distance is only 0.067 seconds of
+   clock, which isn't a meow, it's a click. An eighth is 0.132.
+   That still won't hold the old two-thirds-of-a-second complaint,
+   so the synth got revoiced as a short startled yelp that reaches
+   full volume by 1.92 with the pitch still climbing, and the crash
+   cuts it dead at 2.02. He doesn't get to finish. The last clink
+   wave's glass ring is trimmed to end exactly where the meow
+   starts, so the cat has the room to himself.
+
+   Moving the meow out from between the crash and the star is what
+   lets the star come in properly. The crash recording starts 0.14
+   in, past its near-silent lead-in, and its tail fades to nothing
+   at 2.94; the star bursts on that same frame instead of waiting
+   out a silence the meow used to fill. That's the one animation
+   move the sound genuinely needed, and the whole block from the
+   star on came 0.16 seconds earlier with it, offsets untouched.
+   The bottles are still finishing their settle when the star
+   answers them, which reads fine — the crew doesn't wait for the
+   wreckage either.
+
+   The rats still come running out on the star's first frame, but
+   they run silent. The handoff Kenneth asked for is when they're
+   halfway to their end points, and since they stream in single
+   file, the rat the eye is following is Scruffy: he crosses half
+   his run at 3.375, with Bronzo and Patch on screen behind him.
+   The star sound doesn't get to ring out to there on its own — the
+   sparkle arpeggio runs right up to the joint and a bus fade takes
+   the whole explosion to zero in the last 18 milliseconds, so it
+   ends early and audibly ends. The first foot taps land on that
+   exact frame, at full volume rather than emerging under anything,
+   and from there the feet own the scene: taps thin into skids,
+   "featuring" arcs over the star in silence, and "The Pin Rats"
+   stamps while the last of them are still skidding. Inky's landing
+   thock is the last sound in the opening, done by 4.22. The poster
+   holds 1.45 seconds, the fade into the menu takes 0.70, and the
+   whole opening is 6.29 seconds, down from 6.45, 7.47, 8.48,
+   10.48, and 12.3 before that.
+
+   What's still stacked, said plainly rather than tidied quietly.
+   The lane's whoosh and thump overlap by 0.04 seconds, because
+   they're one event — the lane arriving. The glass rain and
+   Buster's ruffs share the front stretch the way they have since
+   the restage: no bark attack lands on a clink attack, but the
+   clink tails ring under both barks, and the third wave lands
+   while the second ruff's gain is still fading, even though the
+   bark recording itself is nearly silent by then. There's no
+   version of that gag where they take turns without slowing the
+   rain or moving the ruffs off the twang's swings, so it stays and
+   it's named here. And the crew's own sounds overlap each other —
+   five rats' taps, skid whooshes, and landing thocks interleave,
+   because five rats running in is supposed to sound like that.
+   The rule Kenneth set was about the meow, the star, and the rats
+   sitting on top of each other, and those three never share a
+   frame of audio now.
 
    The twang isn't silent, either. Kenneth asked for "a little
    ruff ruff on title screen as he's twanging" (2026-12-19),
-   which replaces his earlier no-sound-effect call on that beat.
-   The cat's soft rolling rumble is what gave way: it ran right
-   through the twang, so keeping it would have meant stretching
-   the cat's roll by most of a second to hold the quarter-second
-   gaps. Buster's voice is worth more than a quiet whoosh, and
-   the brief hush between the second ruff and the crash makes
-   the strike land harder anyway. */
+   which replaced his earlier no-sound-effect call on that beat,
+   and the cat's soft rolling rumble is what gave way for it. */
+var CAT_ROLL_EASE = 0.82;  /* the roll's easing, shared by the drawing and the meow */
 var T = {
-  laneIn:    [0.25, 1.15],  // sound 0.25-1.35
-  bottles:   [1.35, 2.20],  // clinks 1.63-2.30
-  busterIn:  [2.22, 2.90],  // silent
-  twang:     [3.40, 3.90],  // half a second after he's fully in; half a second long
-  ruffs:     [3.42, 3.68],  // ruff ruff, on the twang's first two swings; trimmed tails end 3.98
-  catRoll:   [3.40, 4.35],  // released at 3.40; no rumble, the barks own this beat
-  bowling:   [3.40, 4.00],  // silent, and it starts on the release itself
-  alley:     [3.72, 4.22],  // silent, sliding in through the head turn
-  headTurn:  [3.80, 3.98],  // silent: head spins off the lane and onto the viewer, settled by 4.10
-  cats:      [4.02, 4.58],  // silent; in place as the crash lands, letters settled by 4.66
-  strike:    4.35,          // crash 4.35-5.65, the recording's full length
-  meow:      5.90,          // the cat's, face-up in the wreckage: 5.90-6.58, a quarter second clear of the crash
-  starPop:   6.83,          // explosion and sparkle 6.83-7.33, a quarter second clear of the meow
-  featuring: [7.05, 7.49],  // silent letters
-  pinRats:   7.62,          // stamp 7.62-7.98
-  ratsIn:    [8.25, 9.45],  // the whole crew, single file, Scruffy leading
-  hold:      [9.45, 11.45], // two seconds on the finished poster
-  fade:      [11.45, 12.30],// then into the menu
-  end:       12.30
+  laneIn:    [0.08, 0.86],  // whoosh 0.08-0.60, thump on arrival at 0.56, decayed by 0.75; overshoot settles silently
+  bottles:   [0.62, 2.02],  // row waves landing 0.87-0.96 / 1.25-1.31 / 1.64-1.67, head pin touching down at 2.02, the strike itself
+  busterIn:  [0.62, 0.92],  // silent, appearing on the frame the bottles start falling; holds the pose 0.22s before the release
+  twang:     [1.14, 1.64],  // half a second long, same speed as approved
+  ruffs:     [1.16, 1.42],  // ruff ruff, on the twang's first two swings and in the gaps between clink waves; tails end 1.72
+  catRoll:   [1.14, 2.02],  // released while the rack is still raining in; no rumble, the barks and the glass own this beat
+  bowling:   [1.14, 1.74],  // silent, and it starts on the release itself
+  alley:     [1.42, 1.92],  // silent, sliding in through the head turn
+  headTurn:  [1.50, 1.68],  // silent: head spins off the lane and onto the viewer, settled by 1.80, grinning 0.22s before the crash
+  cats:      [1.69, 2.25],  // silent; in place as the crash lands, letters settled by 2.33
+  strike:    2.02,          // the head pin lands and the cat hits it in the same frame; crash 2.02-2.94, faded to nothing where the star takes over
+  starPop:   2.94,          // explosion and sparkle from 2.94, cut early at the rats' halfway point (see STAR_SOUND_END below)
+  ratsIn:    [2.94, 4.12],  // running out silent on the star's first frame: Scruffy 2.94-3.86, Bronzo 3.09-3.91, Patch 3.24-3.98, Tiny 3.39-4.05, Inky 3.52-4.12
+  featuring: [3.16, 3.60],  // silent letters, arcing over the star while the crew streams in under it
+  pinRats:   3.73,          // silent stamp, settled by 4.03 while the last rats are still skidding
+  hold:      [4.14, 5.59],  // 1.45 seconds on the finished poster; the cat's dizzy stars fade out early in it
+  fade:      [5.59, 6.29],  // 0.70s into the menu (the CSS transition matches)
+  end:       6.29
 };
+/* The meow starts when the cat is an eighth of his run short of
+   the head pin (Kenneth, 2026-12-19). It isn't typed in: catPos
+   eases the roll with Math.pow(f, CAT_ROLL_EASE), so this runs
+   that easing backward from 7/8 of the distance. Retiming the
+   roll or the strike moves the meow with the cat. It lands at
+   1.888, which leaves 0.132 seconds before the crash cuts it. */
+T.meow = T.catRoll[0] + Math.pow(1-1/8, 1/CAT_ROLL_EASE) * (T.catRoll[1]-T.catRoll[0]);
 
 function fit(){
   if(done) return;
@@ -15103,9 +15580,27 @@ function shadowEllipse(x,y,rx,a){
   ctx.beginPath(); ctx.ellipse(x,y,rx,rx*0.30,0.35,0,7); ctx.fill(); ctx.restore();
 }
 
+/* When a bottle starts falling: back row first, a tight ripple
+   across each row, and the head pin last. The row stagger isn't
+   a number anybody picked by eye — it's derived so the head
+   pin's first touch of the deck lands exactly on T.strike, the
+   frame the cat arrives, which is Kenneth's gag (2026-12-19).
+   Retiming the strike or the drop stretches the rain to match
+   instead of quietly breaking the sync. bounceOut first reaches
+   the floor at 1/2.75 of the drop, and that's the landing: the
+   head pin never gets its bounce. The clinks read this same
+   function, so the glass can never drift off the drops it's
+   supposed to score. */
+var PIN_DROP = 0.68;                 /* one bottle's fall and bounce */
+var PIN_CONTACT = PIN_DROP/2.75;     /* start to first touch of the deck */
+var PIN_RIPPLE = 0.055;              /* across a row, left to right */
+var PIN_ROW = (T.strike - PIN_CONTACT - T.bottles[0] - 0.84*PIN_RIPPLE)/3;
+function pinDropStart(p){
+  return T.bottles[0] + (3-p.row)*PIN_ROW + (p.u+0.84)*PIN_RIPPLE;
+}
 function pinState(p,t){
-  var start = T.bottles[0] + (3-p.row)*0.10 + (p.u+0.75)*0.045;
-  var f = clamp((t-start)/0.52,0,1);
+  var start = pinDropStart(p);
+  var f = clamp((t-start)/PIN_DROP,0,1);
   if(f<=0) return null;
   if(t < T.strike){
     var y = p.home.y - (1-bounceOut(f))*560;
@@ -15114,8 +15609,13 @@ function pinState(p,t){
     return { x:p.home.x, y:y, rot:(1-f)*(p.u*0.25), squash:squash,
              shadowA:0.28*f, shadowR:lerp(8,26,f) };
   }
-  var dt = Math.min(t-T.strike, 1.6), x=p.home.x, y=p.home.y, vx=p.vx, vy=p.vy;
-  var floor = p.home.y + p.floorDrop, step=1/240, rot=0, spin=p.spin;
+  /* the wreckage starts from wherever the drop had each bottle
+     at the strike, not from home — the row behind the head pin is
+     still a few pixels into its last bounce when the cat hits */
+  var fS = clamp((T.strike-start)/PIN_DROP,0,1);
+  var dt = Math.min(t-T.strike, 1.6), x=p.home.x,
+      y=p.home.y - (1-bounceOut(fS))*560, vx=p.vx, vy=p.vy;
+  var floor = p.home.y + p.floorDrop, step=1/240, rot=(1-fS)*(p.u*0.25), spin=p.spin;
   for(var e=0;e<dt;e+=step){
     vy += 1750*step; x += vx*step; y += vy*step; rot += spin*step;
     if(y>floor && vy>0){
@@ -15155,10 +15655,11 @@ var BUSTER = { x:214, feetY:1182, h:468 };  /* whole dog on stage, paw to shoe.
    ears flung and the jowls, tongue, and collar tag lagging a beat
    behind the skull, then the knowing grin. The joke needs him
    already looking at you when the strike lands, so the turn runs
-   3.80 to 3.98 and settles by about 4.10, a full quarter second before the 4.35 crash. The turn makes no sound,
-   which is what keeps Kenneth's quarter second of air between
-   the ruffs and the crash exactly where it was; no timing beat
-   moved. Every frame shares one body below the collar, composited
+   1.50 to 1.68 and settles by about 1.80, so he's grinning at
+   you 0.22 seconds before the 2.02 crash — and the rack still
+   isn't set when he turns, since the head pin doesn't drop in
+   until the cat is most of the way there. The turn makes no
+   sound. Every frame shares one body below the collar, composited
    that way on purpose, so nothing but the head can jump. */
 function twangAngle(t){
   /* the spring doorstop: fast, damped, and never past 38 degrees */
@@ -15187,7 +15688,7 @@ function ruffPulse(t){
    slow enough that the flung ears actually register. */
 function busterFrame(t){
   if(t<T.headTurn[0]) return 'buster-lane';
-  if(t<3.89) return 'buster-turn1';
+  if(t<T.headTurn[0]+0.09) return 'buster-turn1';
   if(t<T.headTurn[1]) return 'buster-turn2';
   return 'buster-viewer';
 }
@@ -15205,7 +15706,7 @@ function drawBuster(t){
   }
   var idle = t>T.strike+0.7 ? Math.sin((t-T.strike)*2.1)*3 : 0;
   /* the head arrives with a little overshoot in the shoulders —
-     a small bounce that dies by about 4.10, so he's settled and
+     a small bounce that dies by about 1.80, so he's settled and
      staring at you before the cat reaches the bottles */
   var settleE = t - T.headTurn[1];
   var settle = (settleE>0 && settleE<0.12)
@@ -15253,7 +15754,7 @@ function drawBuster(t){
 
 function catPos(t){
   var f = seg(t,T.catRoll);
-  var run = Math.pow(f,0.82);
+  var run = Math.pow(f,CAT_ROLL_EASE);
   var s = lerp(0.165, 0.855, run);
   if(t>T.strike) s = 0.855 + (1-Math.exp(-(t-T.strike)*3.2))*0.115;
   var u = -0.05 + Math.sin(clamp(f,0,1)*Math.PI*0.92)*0.34 - f*0.10;
@@ -15504,8 +16005,9 @@ function drawStarBeat(t){
 }
 
 /* ============================================================
-   All five Pin Rats scamper in beside their star (Kenneth,
-   2026-12-19). They come from the left in single file, Scruffy
+   All five Pin Rats come running out beside their star the
+   moment it first appears (Kenneth, 2026-12-19). They come
+   from the left in single file, Scruffy
    leading because he's the foreman, each one running hard with
    a fast bob and a forward lean, then skidding the last stretch
    with dust at his feet and settling into the lineup. Inky runs
@@ -15528,6 +16030,20 @@ function ratRun(f){
   var u=(f-0.72)/0.28;
   return 0.80+0.20*(1-Math.pow(1-u,3));
 }
+/* Where the star sound ends and the feet begin (Kenneth,
+   2026-12-19: "no scamper noise until after star sound or until
+   they're half to their end point then end star sound early and
+   scampers begin immediately"). The crew streams in single file,
+   so they don't reach halfway together — Scruffy gets there at
+   3.375 and Inky not until 3.80, by which time Scruffy's already
+   skidding. Scruffy is the rat the eye follows and the first one
+   on screen, so his halfway point is the joint: Bronzo and Patch
+   are on screen behind him, and there's still real running left
+   for the taps to score. This runs ratRun backward from half the
+   distance rather than typing a number in, so retiming Scruffy's
+   entrance moves the handoff with him. */
+var STAR_SOUND_END = T.ratsIn[0] + RATS[0].at
+  + 0.72*Math.pow(0.5/0.80, 1/1.12) * RATS[0].dur;
 function ratPose(r,t){
   var start=T.ratsIn[0]+r.at, f=clamp((t-start)/r.dur,0,1);
   if(f<=0) return null;
@@ -15640,8 +16156,9 @@ function draw(t){
   drawRats(t);
 }
 
-/* Sound. Buster gets his ruff ruff, the cat gets his meow
-   from the wreckage, and the rats bring their feet. The title
+/* Sound. Buster gets his ruff ruff, the cat meows when he sees
+   the pins coming and doesn't get to finish, and the rats'
+   feet take over the frame the star sound ends. The title
    words themselves arrive in silence. */
 var AC=null, master=null, NB=null;
 /* One AudioContext for the whole game. The tap to play calls the
@@ -15651,7 +16168,7 @@ var AC=null, master=null, NB=null;
    sounds already ready. The two recordings the title needs also
    fetch at page load, before anyone taps, so the tap only has to
    decode them if the game's loader hasn't landed yet — the barks
-   come three and a half seconds in, and fetching on the tap alone
+   come barely a second in now, and fetching on the tap alone
    would be cutting the first one close on a phone. */
 var soundBufs=(window.BAC && window.BAC.soundBuffers) || {};
 var soundBytes={};
@@ -15689,61 +16206,89 @@ function whoosh(at,dur,f0,f1,vol){
   g.gain.exponentialRampToValueAtTime(0.001,at+dur);
   s.connect(f); f.connect(g); g.connect(master); s.start(at); s.stop(at+dur+0.05);
 }
-function thump(at,freq,vol,dur){
+function thump(at,freq,vol,dur,out){
   if(!AC) return;
   var o=AC.createOscillator(), g=AC.createGain();
   o.type='sine';
   o.frequency.setValueAtTime(freq,at);
   o.frequency.exponentialRampToValueAtTime(Math.max(38,freq*0.45),at+(dur||0.22));
   g.gain.setValueAtTime(vol,at); g.gain.exponentialRampToValueAtTime(0.001,at+(dur||0.22));
-  o.connect(g); g.connect(master); o.start(at); o.stop(at+(dur||0.22)+0.05);
+  o.connect(g); g.connect(out||master); o.start(at); o.stop(at+(dur||0.22)+0.05);
 }
-function clink(at,pitch,vol){
+function clink(at,pitch,vol,endAt,out){
   if(!AC) return;
+  /* endAt trims the glass ring so it stops at a joint instead of
+     ringing under whatever takes over — the last bottle wave ends
+     where the meow starts, and the fallback crash ends at the star */
+  var tail=0.34;
+  if(endAt) tail=Math.max(0.05,Math.min(0.34,endAt-at));
   [1,2.76,5.4].forEach(function(m,i){
     var o=AC.createOscillator(), g=AC.createGain();
     o.type='sine'; o.frequency.value=pitch*m;
     g.gain.setValueAtTime(vol/(i+1.6),at);
-    g.gain.exponentialRampToValueAtTime(0.0008,at+0.34/(i+1));
-    o.connect(g); g.connect(master); o.start(at); o.stop(at+0.4);
+    g.gain.exponentialRampToValueAtTime(0.0008,at+tail/(i+1));
+    o.connect(g); g.connect(out||master); o.start(at);
+    o.stop(endAt ? Math.min(at+0.4,endAt) : at+0.4);
   });
 }
-function meow(at){
+/* The cat sees it coming. This used to be a long complaint from
+   the wreckage; Kenneth moved it to an eighth of the run short
+   of the head pin (2026-12-19), which is 0.132 seconds before
+   impact, so the synth is a startled yelp now rather than a
+   sentence. It reaches full volume in 35 milliseconds with the
+   pitch and the formants still climbing — he peaks well before
+   the pins do — and then the gain goes to zero in the last 12
+   milliseconds, landing on nothing exactly as the crash starts.
+   The crash cuts him off mid-meow, and nothing of him is left
+   under it. */
+function meow(at,until){
   if(!AC) return;
+  var dur=until-at;
   var o=AC.createOscillator(); o.type='sawtooth';
-  o.frequency.setValueAtTime(470,at);
-  o.frequency.exponentialRampToValueAtTime(760,at+0.09);
-  o.frequency.exponentialRampToValueAtTime(860,at+0.20);
-  o.frequency.setValueAtTime(860,at+0.30);
-  o.frequency.exponentialRampToValueAtTime(420,at+0.62);
+  o.frequency.setValueAtTime(500,at);
+  o.frequency.exponentialRampToValueAtTime(780,at+dur*0.38);
+  o.frequency.exponentialRampToValueAtTime(960,until-0.012);
   var vib=AC.createOscillator(), vg=AC.createGain();
-  vib.frequency.value=26; vg.gain.value=9; vib.connect(vg); vg.connect(o.frequency);
+  vib.frequency.value=30; vg.gain.value=7; vib.connect(vg); vg.connect(o.frequency);
   var g=AC.createGain();
   g.gain.setValueAtTime(0,at);
-  g.gain.linearRampToValueAtTime(0.5,at+0.06);
-  g.gain.setValueAtTime(0.5,at+0.34);
-  g.gain.exponentialRampToValueAtTime(0.001,at+0.68);
-  [[720,1250,640,7,1],[1900,2600,1500,9,0.35]].forEach(function(fm){
-    var f=AC.createBiquadFilter(); f.type='bandpass'; f.Q.value=fm[3];
+  g.gain.linearRampToValueAtTime(0.68,at+0.035);
+  g.gain.setValueAtTime(0.68,until-0.012);
+  g.gain.linearRampToValueAtTime(0,until);
+  [[720,1380,7,1],[1900,2750,9,0.35]].forEach(function(fm){
+    var f=AC.createBiquadFilter(); f.type='bandpass'; f.Q.value=fm[2];
     f.frequency.setValueAtTime(fm[0],at);
-    f.frequency.exponentialRampToValueAtTime(fm[1],at+0.18);
-    f.frequency.exponentialRampToValueAtTime(fm[2],at+0.62);
-    var fg=AC.createGain(); fg.gain.value=fm[4];
+    f.frequency.exponentialRampToValueAtTime(fm[1],until-0.012);
+    var fg=AC.createGain(); fg.gain.value=fm[3];
     o.connect(f); f.connect(fg); fg.connect(g);
   });
   g.connect(master);
-  o.start(at); vib.start(at); o.stop(at+0.75); vib.stop(at+0.75);
+  o.start(at); vib.start(at); o.stop(until); vib.stop(until);
 }
-function popExplosion(at){
+/* The star, cut early on purpose. The explosion and its sparkle
+   arpeggio run through one bus, the arpeggio keeps climbing right
+   up to the joint instead of dying away before it, and the bus
+   fades to zero in the last 18 milliseconds — so the star sound
+   audibly ends at the rats' halfway point rather than trailing
+   off somewhere near it, and the first foot taps land on that
+   same frame. No overlap, and no silence between them either. */
+function popExplosion(at,until){
   if(!AC) return; NB=NB||noiseBuf();
+  var bus=AC.createGain();
+  bus.gain.setValueAtTime(1,at);
+  bus.gain.setValueAtTime(1,until-0.018);
+  bus.gain.linearRampToValueAtTime(0,until);
+  bus.connect(master);
   var s=AC.createBufferSource(); s.buffer=NB;
   var f=AC.createBiquadFilter(); f.type='lowpass';
   f.frequency.setValueAtTime(5200,at); f.frequency.exponentialRampToValueAtTime(320,at+0.34);
   var g=AC.createGain();
   g.gain.setValueAtTime(0.55,at); g.gain.exponentialRampToValueAtTime(0.001,at+0.38);
-  s.connect(f); f.connect(g); g.connect(master); s.start(at); s.stop(at+0.42);
-  thump(at,150,0.6,0.30);
-  [1568,2093,2637].forEach(function(p,i){ clink(at+0.05+i*0.055,p,0.10); });
+  s.connect(f); f.connect(g); g.connect(bus); s.start(at); s.stop(Math.min(at+0.42,until));
+  thump(at,150,0.6,0.30,bus);
+  [1568,2093,2637,3136,3520].forEach(function(p,i){
+    clink(at+0.05+i*0.072,p,0.11-i*0.006,until,bus);
+  });
 }
 function stopSound(){
   if(!AC||!master) return;
@@ -15784,10 +16329,17 @@ function ratFootTap(at,id,x,vol){
   o.connect(og); og.connect(g); o.start(at); o.stop(at+0.08);
 }
 function scheduleRats(t0){
-  /* every tap belongs to a rat who is genuinely moving at that
-     moment, and the taps thin out as he skids to a stop */
+  /* The rats run silent while the star sound is playing, and the
+     feet begin on the exact frame it ends (Kenneth, 2026-12-19).
+     Starting each moving rat's taps at the joint itself rather
+     than at his next random step is what makes that immediate
+     instead of approximate — Scruffy, Bronzo, and Patch are all on
+     screen and moving at 3.375, so all three tap there, at full
+     volume. Tiny and Inky haven't started yet and join when they
+     come on. Every tap still belongs to a rat who is genuinely
+     moving at that moment, and the taps thin out as he skids. */
   RATS.forEach(function(r){
-    var start=T.ratsIn[0]+r.at, tt=start+0.03;
+    var start=T.ratsIn[0]+r.at, tt=Math.max(start+0.03,STAR_SOUND_END);
     while(tt<start+r.dur-0.05){
       var pose=ratPose(r,tt);
       if(pose && pose.x>-40){
@@ -15818,9 +16370,10 @@ function scheduleRats(t0){
    twang's biggest angle, and the second catches him snapping
    back again a full wobble later. They're 0.26 seconds apart,
    close to the 0.28
-   the game uses, and it leaves 0.37 seconds of air before the
-   crash. The bottle clinks are done at 2.30, so there's more
-   than a second in front of him. */
+   the game uses. The bottle rain runs underneath both barks
+   now — the ruffs sit in the gaps between clink waves so no
+   attack lands on glass, but the tails overlap, and the timing
+   comment above says so out loud. */
 function ruff(at,vol){
   if(!AC||!master) return;
   var g=AC.createGain();
@@ -15862,14 +16415,30 @@ function scheduleSound(t0){
   if(!AC) return;
   stopSound();
   master=AC.createGain(); master.gain.value=0.9; master.connect(AC.destination);
-  whoosh(t0+T.laneIn[0],0.85,240,900,0.20);
-  thump(t0+T.laneIn[1]-0.06,92,0.5,0.26);
+  /* The whoosh rides the slide and the thump lands when the lane
+     does, at 0.56, rather than at the end of the settle — the
+     elastic overshoot after it is silent, and the first bottle
+     clink follows 0.12 seconds after the thump decays out. The
+     whoosh and the thump overlap by 0.04 seconds because they're
+     one event; the timing comment above names that and every
+     other place sounds still share the room. */
+  whoosh(t0+T.laneIn[0],0.52,240,900,0.20);
+  thump(t0+T.laneIn[0]+0.48,92,0.5,0.19);
+  /* a clink on each bottle's first touch of the deck, row by row
+     through Buster's ruffs — the rain and the barks share the
+     stretch, and the timing comment above says so out loud. The
+     front row is the exception: its glass ring is trimmed to end
+     exactly where the meow starts, because the cat gets that beat
+     alone. The head pin gets no clink of its own, since it lands
+     in the same frame the cat hits it and the crash is the sound
+     of it arriving. */
   PINS.forEach(function(p,i){
-    var start=T.bottles[0]+(3-p.row)*0.10+(p.u+0.75)*0.045;
-    clink(t0+start+0.28, 1150+rng(i+5)*700, 0.075);
+    if(p.row===0) return;
+    clink(t0+pinDropStart(p)+PIN_CONTACT, 1150+rng(i+5)*700, 0.075,
+          p.row===1 ? t0+T.meow : null);
   });
-  /* The twang beat belongs to Buster now, and the cat rolls in
-     the hush after him. Decided just before the first ruff rather
+  /* The twang beat belongs to Buster now, and the cat rolls
+     without a rumble of his own. Decided just before the first ruff rather
      than at schedule time, the same way the crash is, because the
      recording may still be decoding on the very first tap. The
      times themselves stay pinned to t0, so a late timer can't
@@ -15885,28 +16454,50 @@ function scheduleSound(t0){
   var token=playToken;
   setTimeout(function(){
     if(!AC||!master||token!==playToken) return;
-    var at=AC.currentTime;
+    /* decided a beat early but pinned to t0, the way the ruffs
+       are — the crash has to start on the frame the meow ends,
+       and a timer firing a few milliseconds late would put a
+       hole in the joint */
+    var at=Math.max(AC.currentTime, t0+T.strike);
     if(soundBufs.pin){
+      /* The recording opens with about 0.15 seconds of near
+         silence and its tail is inaudible well before the file
+         ends, so the title starts it at 0.14 — the impact lands
+         on the cat instead of a beat after him — and fades what's
+         left of the tail to nothing at T.starPop, so the star
+         bursts on the frame the crash ends instead of on top of
+         it. The game's own strike still plays the file whole;
+         this trim belongs to the opening. */
       var s=AC.createBufferSource(); s.buffer=soundBufs.pin;
-      var g=AC.createGain(); g.gain.value=0.95;
-      s.connect(g); g.connect(master); s.start(at);
+      var g=AC.createGain();
+      g.gain.setValueAtTime(0.95,at);
+      g.gain.setValueAtTime(0.95,at+0.70);
+      g.gain.exponentialRampToValueAtTime(0.001,t0+T.starPop-0.01);
+      g.gain.linearRampToValueAtTime(0,t0+T.starPop);
+      s.connect(g); g.connect(master);
+      s.start(at,0.14,T.starPop-T.strike);
     } else {
-      for(var i=0;i<7;i++) clink(at+rng(i)*0.14, 900+rng(i+8)*1400, 0.16);
+      /* the fallback clatter runs to the same joint, so a missing
+         recording doesn't leave a silence before the star */
+      for(var i=0;i<11;i++)
+        clink(at+rng(i)*0.55, 900+rng(i+8)*1400, 0.16-i*0.008, t0+T.starPop);
       thump(at,80,0.7,0.35);
     }
-  }, Math.max(0,(t0-AC.currentTime+T.strike)*1000));  /* t0 carries the 0.05s lead-in; without it the crash landed early and ate into its quarter second */
+  }, Math.max(0,(t0-AC.currentTime+T.strike-0.15)*1000));
   /* The title words arrive in silence (Kenneth, 2026-12-19:
-     "no sound effects for words dropping"). They start on the
-     release and assemble over the roll, so there's nothing to
-     schedule for them here at all — the ruffs and the crash are
-     the only sounds in that stretch, which is exactly why the
-     crash lands as hard as it does. The meow that used to ride
-     "Cats" now belongs to the cat himself, glaring up from the
-     wreckage once the crash has fully rung out. */
-  meow(t0+T.meow);
-  popExplosion(t0+T.starPop);
-  clink(t0+T.pinRats+0.02,2093,0.12);
-  thump(t0+T.pinRats,180,0.35,0.18);
+     "no sound effects for words dropping"), so there's nothing to
+     schedule for them at all. From the meow on, the chain is four
+     sounds butt-joined end to end, and this is the whole of it:
+     the meow runs 1.888 to 2.02 and the crash cuts it, the crash
+     runs 2.02 to 2.94 and fades to nothing, the star runs 2.94 to
+     3.375 and gets cut early, and the feet start at 3.375 with
+     Scruffy halfway in. Each end time here is the next sound's
+     start time, passed in rather than typed twice, so a later
+     retime can't open a gap or an overlap by editing one side of
+     a joint. The billing still stamps in silence over the skids,
+     the way the title words do. */
+  meow(t0+T.meow, t0+T.strike);
+  popExplosion(t0+T.starPop, t0+STAR_SOUND_END);
   scheduleRats(t0);
 }
 
@@ -15950,7 +16541,7 @@ function leaveTitle(fast){
   document.body.classList.remove('title-up');
   opening.classList.toggle('fast',!!fast);
   opening.classList.add('leaving');
-  setTimeout(removeTitle, fast ? 400 : 900);
+  setTimeout(removeTitle, fast ? 400 : 750);
 }
 function skipToMenu(){
   if(phase!=='playing') return;
@@ -15995,7 +16586,7 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){
    and the raccoon reveal all go straight to the menu. The debug
    params keep working the way they always did, because a probe
    screenshot of frame five shouldn't have to sit through the
-   title first: ?nostats alone skips it, and ?nostats&title=8.9
+   title first: ?nostats alone skips it, and ?nostats&title=7.0
    freezes the sequence at a beat for judging. Reduced motion goes
    straight to the menu too, the way the preview did. */
 if(q.has('nostats') && q.has('title')){
