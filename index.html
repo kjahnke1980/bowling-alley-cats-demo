@@ -5736,6 +5736,27 @@ function powerDownGrade(){
     loadArt('chase:'+id+':'+i,'assets/sprites/'+id+'-chase'+i+'.webp');
   });
 });
+/* Kenneth, 2026-12-19: "they all look like cardboard cutouts
+   falling over from a gust of wind," and he was right — the old
+   drop rotated and squashed one upright painting around a pivot
+   until a gallop frame faded in beside it. These are painted
+   in-betweens for all six dogs: knees bent and looking back,
+   front paws planted with the rump still high, hindquarters
+   lowering as the weight shifts forward, then down on all fours
+   ready to bolt. The men got the same treatment, because their
+   two old sprint frames were nearly the same drawing and the
+   code bobbed and tilted the whole cutout to fake a run; each
+   man now has a four-frame cycle with real leg positions. */
+['buster','pip','duke','shorty','sarge','fifi'].forEach(function(id){
+  [0,1,2,3].forEach(function(i){
+    loadArt('down:'+id+':'+i,'assets/sprites/'+id+'-down'+i+'.webp');
+  });
+});
+['pd-cook','pd-neighbor','pd-cafe','pd-catcher'].forEach(function(id){
+  [0,1,2,3].forEach(function(i){
+    loadArt('run:'+id+':'+i,'assets/sprites/'+id+'-run'+i+'.webp');
+  });
+});
 
 /* ---------- scoring: 10 frames, regulation, perfect 300 ---------- */
 function flatRolls(frames){
@@ -7087,10 +7108,14 @@ function applyNext(){
    The chase itself (Kenneth, 2026-12-19)
 
    One sequence serves every grade and the catcher, because the
-   joke's shape doesn't change: the man bursts in already
-   yelling, the cat gets dropped, the bowler goes back to being
-   a dog on all four legs, and the two of them leave the alley
-   at speed with a little rolling sign behind them. The sign
+   joke's shape doesn't change. Kenneth set the order on
+   2026-12-19 — "before running also they need to already be on
+   all fours before the intruder is seen on screen" — so the
+   yelling starts off screen, the dog hears it, drops the cat,
+   and gets down on all fours with the worry all over his face.
+   Only then does the man burst into view, and the two of them
+   leave the alley at speed with a little rolling sign behind
+   them. Nobody is upright when the character appears. The sign
    isn't a pop-up. It's about the size the old sliders were,
    it rides on wheels at the end of a rope, and it carries
    Kenneth's exact words across two lines.
@@ -7122,12 +7147,15 @@ function startPowerDown(due){
   S.powerDown={
     kind:due.kind, source:due.source, grade:grade, catcher:catcher,
     dogId:dogId, catId:catId, ai:isAiTurn(), t:0, applied:false,
-    after:due.after||null, cued:{}, yellNext:0.07, yipNext:0.72,
-    times:{ drop:0.45, fours:0.72, chase:2.18, clear:2.60,
-            signClear:3.02, ret:3.18+wait, home:4.02+wait,
-            stand:4.42+wait, dur:4.72+wait }
+    after:due.after||null, cued:{}, yellNext:0.05, yipNext:1.62,
+    /* hear it, drop the cat, get down, wait on all fours, and
+       only then does anyone burst in. The creep back keeps its
+       old shape and duration, just later on the clock. */
+    times:{ drop:0.38, down:0.48, fours:1.08, burst:1.42, launch:1.58,
+            chase:3.05, clear:3.47, signClear:3.89, ret:4.05+wait,
+            home:4.89+wait, stand:5.29+wait, dur:5.59+wait }
   };
-  setStatus(grade.burst);
+  setStatus('Somebody out there is yelling, and '+DOGS[dogId].name+' knows exactly who it is…');
   renderScoreboard(); updateTimerUI();
   return S.powerDown;
 }
@@ -7202,7 +7230,7 @@ function pdOutput(ac,pan,vol){
   var live={ gain:g, srcs:[] }; pdLive.push(live);
   return live;
 }
-function garbledYell(grade,pan){
+function garbledYell(grade,pan,vol){
   if(!S.sound) return;
   var ac=audio(); if(!ac||ac.state!=='running') return;
   var v=grade.voice, t=ac.currentTime;
@@ -7210,8 +7238,9 @@ function garbledYell(grade,pan){
   var live=pdOutput(ac,pan===undefined?v.pan:pan,1);
   var g=live.gain;
   g.gain.setValueAtTime(0,t);
-  g.gain.linearRampToValueAtTime(0.20,t+0.018);
-  g.gain.setValueAtTime(0.20,t+dur*0.62);
+  var gv=0.20*(vol===undefined?1:vol);
+  g.gain.linearRampToValueAtTime(gv,t+0.018);
+  g.gain.setValueAtTime(gv,t+dur*0.62);
   g.gain.exponentialRampToValueAtTime(0.001,t+dur);
   var f0=v.f*(0.92+Math.random()*0.42);
   var f1=f0*(Math.random()<0.45?1.35+Math.random()*0.35:0.68+Math.random()*0.18);
@@ -7274,7 +7303,8 @@ function stepPowerDown(dt){
   function cue(name,at,fn){
     if(!pd.cued[name]&&pd.t>=at){ pd.cued[name]=true; fn(); }
   }
-  cue('burst',0.02,function(){
+  cue('burst',T.burst,function(){
+    setStatus(pd.grade.burst);
     noiseBurst(0.28,360,0.28); tone(96,52,0.24,'sine',0.20);
     if(pd.grade.id==='cook'){ tone(1240,1180,0.34,'sine',0.10,0.05); tone(1860,1740,0.24,'sine',0.05,0.05); }
     if(pd.grade.id==='neighbor') noiseBurst(0.34,2400,0.10,0.06);
@@ -7283,15 +7313,19 @@ function stepPowerDown(dt){
     S.shake=Math.max(S.shake,5);
   });
   cue('catDrop',T.drop+0.18,function(){ sndThud(0.65); });
-  cue('applied',T.fours+0.10,function(){ applyPowerDownRolls(pd); });
+  cue('applied',T.launch+0.25,function(){ applyPowerDownRolls(pd); });
   cue('return',T.ret+0.15,function(){
     setStatus('The coast is clear. '+DOGS[pd.dogId].name+' is coming back low, and '+CATS[pd.catId].name+' has opinions about being dropped.');
   });
   /* voices follow the bodies across the stereo field */
   var pose=powerDownPose(pd);
   while(pd.yellNext<=pd.t && pd.yellNext<T.clear){
-    if(pd.t-pd.yellNext<0.25)
-      garbledYell(pd.grade,clamp((pose.charX-CX)/CX*0.75,-0.75,0.75));
+    if(pd.t-pd.yellNext<0.25){
+      /* off screen he's all the way left and getting louder */
+      var off=pd.t<T.burst;
+      garbledYell(pd.grade,off?-0.75:clamp((pose.charX-CX)/CX*0.75,-0.75,0.75),
+                  off?0.45+0.55*(pd.t/T.burst):1);
+    }
     pd.yellNext+=0.12+Math.random()*0.15;
   }
   while(pd.yipNext<=pd.t && pd.yipNext<T.chase+0.15){
@@ -7319,18 +7353,20 @@ function powerDownPose(pd){
     }
     return list[list.length-1][1];
   }
-  var charX=keys([[0,-105],[T.drop,178,'out'],[T.fours,192],
-                  [T.chase,688,'in'],[T.clear,1030]]);
+  /* fully off the canvas — every crop of it — until the burst,
+     so the dog is down and waiting before anyone sees this man */
+  var charX=keys([[0,-260],[T.burst,-260],[T.burst+0.38,205],
+                  [T.chase,720,'in'],[T.clear,1060]]);
   if(pd.catcher) charX-=48;   /* the loop stays empty, with daylight in it */
   /* the gallop starts and ends near where the dog actually
      stands (stanceX 350, with a lunge in it). It used to begin
      at 445 and creep home to 458, so the dog teleported most
      of a body length sideways every time he stood back up. */
   var dogX;
-  if(t<T.ret) dogX=keys([[0,412],[T.fours,412],[T.chase,982,'in'],[T.clear,1120]]);
+  if(t<T.ret) dogX=keys([[0,412],[T.launch,412],[T.launch+0.34,585],[T.chase,982,'in'],[T.clear,1120]]);
   else dogX=keys([[T.ret,940],[T.home,402,'smooth'],[T.dur,402]]);
-  var signX=keys([[0,-360],[T.fours,-58,'out'],[T.chase,474,'in'],
-                  [T.clear,772],[T.signClear,1100]]);
+  var signX=keys([[0,-640],[T.burst,-640],[T.burst+0.55,-60],
+                  [T.chase,474,'in'],[T.clear,772],[T.signClear,1100]]);
   return { charX:charX, dogX:dogX, signX:signX };
 }
 function drawChaseSprite(id,frame,x,baseY,w,flip,bob,rot,alpha){
@@ -7362,7 +7398,7 @@ function drawPowerDownDust(x,y,t,seed,amt){
 }
 function drawStoreSign(pd,x,t){
   var T=pd.times;
-  if(t<T.fours-0.15 || t>T.signClear+0.05) return;
+  if(t<T.burst || t>T.signClear+0.05) return;
   var bounce=Math.abs(Math.sin(t*15))*7;
   var tilt=Math.sin(t*15)*0.035;
   var baseY=1092-bounce;
@@ -7405,18 +7441,56 @@ function drawPowerDown(){
   var t=pd.t, T=pd.times, pose=powerDownPose(pd);
   var dog=DOGS[pd.dogId];
   var stanceX=350, stanceY=1062, stanceH=540*dog.hMul;
-  var catHeld={ x:512, y:stanceY-stanceH*0.68, r:58 };
+  /* The held cat sits where normal bowling puts him: on the aim
+     line beside this dog's own paw, at that paw's height. This
+     used to be one fixed spot (x 512) for all six dogs, which
+     was Buster's line — Shorty's cat floated off his paw, Fifi's
+     sat well clear of her cradle, and left-pawed Sarge was
+     holding his on the wrong side of his body entirely. Nobody
+     saw any of it, because the cat also drew BEFORE the dog:
+     the face, collar, and paws all sit on the left of every
+     curled-cat painting, so the bowler's body and arm covered
+     the whole cat and left the blank cream rump showing as a
+     plain ball (Kenneth, 2026-12-19: "the ball is completely
+     blank, not a cat"). Normal bowling never had this — drawDog
+     paints the cat after the sprite. The cat now draws after
+     the bowler whenever he's in the paw; dropped on the boards
+     he stays behind the chase, so the runners still pass in
+     front of him. */
+  var lineOff=(dog.lineOff!==undefined)?dog.lineOff:0.30;
+  var paw=pawOffset(pd.dogId,'stance',stanceH);
+  var catHeld={ x:stanceX+stanceH*lineOff,
+                y:paw?stanceY+paw.dy-58*0.52:stanceY-stanceH*0.68, r:58 };
+  /* he bounces clear to the left, out from under the dog who's
+     about to take up the middle of the lane on all fours */
+  var droppedX=245;
   var returning=t>=T.ret;
   var standing=smooth(T.home+0.05,T.stand,t);
 
   /* dust first, bodies over it */
-  if(t>T.fours&&t<T.clear){
+  if(t>T.launch&&t<T.clear){
     drawPowerDownDust(pose.dogX-130,1088,t,0.2,1);
-    drawPowerDownDust(pose.charX-70,1092,t,0.65,0.8);
+    if(t>T.burst) drawPowerDownDust(pose.charX-70,1092,t,0.65,0.8);
+  }
+  /* the yelling, still off screen: flecks creeping in from the
+     left so a muted phone still knows why the dog is worried */
+  if(t<T.burst){
+    ctx.save(); ctx.strokeStyle='rgba(255,226,170,0.95)';
+    ctx.lineWidth=5; ctx.lineCap='round';
+    var creep=110+70*(t/T.burst);
+    for(var yi=0;yi<5;yi++){
+      var yph=((t*4.5+yi/5)%1), ya=-0.85+yi*0.42;
+      ctx.globalAlpha=(1-yph)*0.9;
+      ctx.beginPath();
+      ctx.moveTo(creep+Math.cos(ya)*(14+yph*40),820+Math.sin(ya)*(14+yph*40));
+      ctx.lineTo(creep+Math.cos(ya)*(30+yph*40),820+Math.sin(ya)*(30+yph*40));
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   /* the rope and sign trail the chase, never the camera */
-  if(t>=T.fours-0.15&&t<T.signClear){
+  if(t>=T.burst&&t<T.signClear){
     ctx.save();
     ctx.strokeStyle='rgba(58,38,20,0.9)'; ctx.lineWidth=4; ctx.lineCap='round';
     ctx.beginPath();
@@ -7436,30 +7510,43 @@ function drawPowerDown(){
   } else if(t<T.home){
     var du=clamp((t-T.drop)/0.55,0,1);
     var bounce=Math.abs(Math.sin(du*Math.PI*2.2))*(1-du)*72;
-    catX=lerp(catHeld.x,462,du*du*(3-2*du));
+    catX=lerp(catHeld.x,droppedX,du*du*(3-2*du));
     catY=lerp(catHeld.y,1024,Math.min(1,du*1.7))-bounce;
-    catRot=du*2.4;
-    if(t>1.62&&t<T.ret)
+    /* he tumbles, then rights himself and sits glaring. Leaving
+       him rotated 137 degrees on the boards turned Mochi's face
+       clean away and left a pale ball sitting there. */
+    var settle=smooth(T.drop+0.55,T.drop+1.0,t);
+    catRot=lerp(du*2.4,-0.10,settle);
+    if(t>T.drop+1.1&&t<T.ret)
       drawBubble(catX,catY-92,'Hey.',true);
   } else {
     var pu=smooth(T.home+0.08,T.stand,t);
-    catX=lerp(462,catHeld.x,pu);
+    catX=lerp(droppedX,catHeld.x,pu);
     catY=lerp(1024,catHeld.y,pu)-Math.sin(pu*Math.PI)*54;
-    catRot=2.4*(1-pu);
+    catRot=-0.10*(1-pu);
   }
   ellipse(catX,1088,54,9,'rgba(0,0,0,0.28)');
-  drawCatSprite(catX,catY,catHeld.r,catRot,pd.catId);
+  var catInPaw=t<T.drop||t>=T.home;
+  if(!catInPaw) drawCatSprite(catX,catY,catHeld.r,catRot,pd.catId);
   /* the man, sprinting and yelling until he's clean out */
-  if(t<T.clear+0.05){
-    var frame=Math.floor(t/0.16)%2;
-    var img=ART['chase:'+pd.grade.art+':'+frame];
+  if(t>=T.burst&&t<T.clear+0.05){
+    /* a painted four-frame run cycle at stride speed. No bob and
+       no tilt on the whole drawing — the legs, the pumping arm,
+       and the trailing clothes carry the motion now, and the
+       flight frame already sits higher in its own painting. */
+    var frame=Math.floor((t-T.burst)/0.11)%4;
+    var img=ART['run:'+pd.grade.art+':'+frame];
     var ch=pd.grade.h;
     var cw=img?ch*img.width/img.height:260;
-    var bob=Math.abs(Math.sin(t*19.6))*16;
-    drawChaseSprite(pd.grade.art,frame,pose.charX,1094,cw,false,bob,
-                    Math.sin(t*19.6)*0.025);
+    var bob=0;
+    if(img){
+      ctx.save();
+      ellipse(pose.charX,1101,cw*0.30,10,'rgba(0,0,0,0.30)');
+      ctx.drawImage(img,pose.charX-cw/2,1094-ch,cw,ch);
+      ctx.restore();
+    }
     /* anger flecks, not words: the voice stays garbled */
-    if(t>0.08&&t<T.chase+0.2){
+    if(t<T.chase+0.2){
       ctx.save(); ctx.strokeStyle='rgba(255,226,170,0.9)';
       ctx.lineWidth=4; ctx.lineCap='round';
       var mx=pose.charX+cw*0.16, my=1094-bob-ch*0.76;
@@ -7519,22 +7606,38 @@ function drawPowerDown(){
     ctx.drawImage(img,-meta.ax*dispW,-dispH,dispW,dispH);
     ctx.restore();
   }
-  if(t<T.fours){
-    var dropU=smooth(T.drop,T.fours,t);
-    var shake=t>0.25&&t<T.drop?Math.sin(t*75)*4:0;
-    /* a real crossfade: the upright dog used to stay at full
-       strength while the gallop faded in beside him, so for a
-       few frames there were two of him */
-    var u=dropU>0.55?smooth(0.55,1,dropU):0;
-    if(u<1) upright(1-u,dropU,dropU*0.16,shake);
-    if(u>0)
-      drawChaseSprite(pd.dogId,0,pose.dogX,1090,dogW,false,u*8,-0.02*u,u);
+  if(t<T.down){
+    /* he hears it first: frozen upright, cat still in paw, then
+       the cat goes and the shake takes over */
+    upright(1,0,0,t>0.12?Math.sin(t*75)*(t<T.drop?2.5:4.5):0);
+  } else if(t<T.launch){
+    /* the painted in-betweens, held like real animation frames.
+       Nothing here rotates or squashes a whole drawing: the
+       front paws plant first, the rump follows, and the last
+       frame waits on all fours, trembling, before anyone bursts
+       in. Canvas heights are set per dog so the crouch lands a
+       little taller than the stretched gallop it launches into. */
+    var downH={ buster:398,pip:376,duke:438,shorty:304,sarge:380,fifi:382 }[pd.dogId]||392;
+    var fi=t<T.down+0.18?0:t<T.down+0.38?1:t<T.fours?2:3;
+    var dimg=ART['down:'+pd.dogId+':'+fi];
+    if(dimg){
+      var dw=downH*dimg.width/dimg.height;
+      var shift=smooth(T.down,T.fours,t);
+      var dx=lerp(stanceX+18,412,shift);
+      if(fi===3) dx+=Math.sin(t*55)*2.2;   /* trembling, ready */
+      ctx.save();
+      ellipse(dx,1097,dw*0.34,10,'rgba(0,0,0,0.30)');
+      ctx.drawImage(dimg,dx-dw/2,1090-downH,dw,downH);
+      ctx.restore();
+      /* a little dust where the front paws plant */
+      if(fi===1) drawPowerDownDust(dx+dw*0.28,1092,t*3,0.4,0.55);
+    } else upright(1,0,0,0);
   } else if(t<T.clear){
     /* the lift belongs to the frame, not to a free-running sine:
        the extended gallop flies, the gathered one lands, so the
        paws meet the boards twice a cycle instead of the dog
        hovering at whatever height the sine happened to be at */
-    var cyc=(t-T.fours)/0.13, f=Math.floor(cyc)%2, ph=cyc%1;
+    var cyc=(t-T.launch)/0.13, f=Math.floor(cyc)%2, ph=cyc%1;
     var lift=Math.sin(ph*Math.PI);
     drawChaseSprite(pd.dogId,f,pose.dogX,1090,dogW,false,
                     f===0?10+lift*10:1+lift*4,
@@ -7550,7 +7653,9 @@ function drawPowerDown(){
     if(standing>0) upright(standing,1-standing,(1-standing)*-0.08,0);
   }
 
-
+  /* in the paw the cat paints last, face showing, exactly as
+     drawDog does it in normal play */
+  if(catInPaw) drawCatSprite(catX,catY,catHeld.r,catRot,pd.catId);
 }
 
 /* Game over collapses to player select by itself (Kenneth,
@@ -13595,7 +13700,11 @@ function drawDogRig(){
 var CAT_BALL={
   pocket:[0.526,0.494,0.927,0.958],
   cheddar:[0.502,0.496,0.974,0.961],
-  mochi:[0.502,0.502,0.975,0.942],
+  /* repainted 2026-12-19: her face large and near the middle,
+     dark mask, collar, paws, and tail carrying real contrast
+     across the ball, because the old painting was mostly pale
+     flank and read as a blank ball at phone size */
+  mochi:[0.500,0.500,1.000,1.000],
   raccoon:[0.500,0.500,0.985,0.985]
 };
 function heldCatR(pose){
