@@ -3,8 +3,9 @@
 **Bowling alley cats is the name. Bowling cats in alley is the game.**
 
 A dog bowls a curled-up cat down an alley lane at glass milk bottles.
-Drag to line up, swipe up to bowl — swipe speed is power, direction is
-angle, a curved finish hooks the cat. Full 10-frame game, regulation
+Two moves: tap or drag the dog to line up, then flick up behind the
+foul line to bowl — flick speed is power, direction is angle, a
+curved finish hooks the cat, and your thumb never covers the lane. Full 10-frame game, regulation
 scoring (perfect 300), real rigid-body physics with skid-hook-roll.
 
 Play it: https://kjahnke1980.github.io/bowling-alley-cats-demo/
