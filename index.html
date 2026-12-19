@@ -3064,7 +3064,7 @@
         <summary>Credits &amp; licenses</summary>
         <ul>
           <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Duke, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, and the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet.</li>
-          <li><b>The Pin Rats:</b> their pitter-patter feet while they're getting pins, and their singing — the barbershop quartet, the punk band, and Patch's stadium number — are synthesized in the browser, note by note, one voice per rat. No rats were recorded.</li>
+          <li><b>The Pin Rats:</b> their pitter-patter feet while they're getting pins, and their singing — the barbershop quartet, the punk band, and Patch's stadium number — are synthesized in the browser, note by note, one voice per rat, and so are the drum rolls and rim shots under four of the shows. No rats were recorded.</li>
           <li><b>Ball rolling:</b> a synthesized rumble generated in the browser — filtered noise, no recording, so it can never clack or chug like a train.</li>
           <li><b>Dog howl:</b> a real dog, not a synth — &ldquo;Dog single howl&rdquo; by <a href="https://freesound.org/people/Jace/sounds/155322/">Jace on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed to 1.7s and normalized for the game).</li>
           <li><b>Pin crash:</b> real bowling pins, not glass — &ldquo;Bowling Strike&rdquo; by <a href="https://freesound.org/people/SieuAmThanh/sounds/514385/">SieuAmThanh on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed and normalized for the game).</li>
@@ -4362,7 +4362,7 @@ var PROFILE_KEY='bowling-alley-cats-profile-v1';
    are, because wiping those every build would make the unlocks
    untestable.
    ================================================================ */
-var CUE_BUILD_VERSION='2026-12-19-two-moves-fade';
+var CUE_BUILD_VERSION='2026-12-19-red-curve-rimshots';
 /* The fade (Kenneth, 2026-12-19: "in your second game same as
    first but arrows and line retire after 2nd frame then your 3rd
    game retire after 1st frame then stay gone all replaced by
@@ -5564,6 +5564,7 @@ function stopAllSounds(){
   if(howlSrc){ try{howlSrc.stop();}catch(e){} howlSrc=null; }
   barkSrcs.forEach(function(s){ try{s.stop();}catch(e){} }); barkSrcs=[];
   stopRatVoices();
+  stopHalftimeRimshots();
   ['pin','howl','bark'].forEach(function(k){
     if(sndEls[k]){ try{sndEls[k].pause();}catch(e){} }
   });
@@ -6517,7 +6518,7 @@ function drawScene(){
   drawManholeFront();
   drawDogBlinkHalo();
   drawDog();
-  drawTeachingLine();  /* teaching frames only: a sight line, not a path */
+  drawTeachingLine();  /* teaching frames only: an example curve, not a prediction */
   drawLaneCueArrows();   /* wordless arrows, while the fade lasts */
   drawMouse();
   if(!ballDeep) drawCatBall();   /* cat opaque, on top of the dog */
@@ -7279,9 +7280,13 @@ function drawSleepingCats(){
    ask a cold player to do the same job twice. It's gone, track
    and flash and downward arrow with it.
 
-   The dotted sight line stays through these teaching frames
-   ("Keep line until after 3rd frame"), straight and quiet from
-   the dog's stance. Kenneth corrected the framing on that too —
+   The dotted line stays through these teaching frames
+   ("Keep line until after 3rd frame"), and it's red again and
+   curved now (Kenneth, later that day: "Change line down b
+   back to red and show curve but keep retirement rule same").
+   It runs out from the dog's stance and hooks back toward the
+   pocket, because the hook is the skill these frames exist to
+   sell. Kenneth corrected the framing on that too —
    "Not swipe along swiping behind foul line" — so the line is
    something the player looks at, never something the thumb
    follows. The curving arrows down in the approach carry all
@@ -7587,36 +7592,91 @@ function laneCueState(){
            cueFramesThisGame:S.cueFramesThisGame, cueBuild:S.profile.cueBuild,
            geometry:laneCueGeometry() };
 }
-/* The sight line (Kenneth, 2026-12-19: "Keep line until after
+/* The red line (Kenneth, 2026-12-19: "Keep line until after
    3rd frame," then, correcting the framing, "Not swipe along
-   swiping behind foul line"). The teaching frames keep a quiet
-   dotted line straight down the lane from where the dog stands,
-   and it moves when the dog moves. It's a reference the player
-   looks at while the curving arrows teach the stroke down in
-   the approach — not a prediction, and not a path for the thumb.
-   There's no aim set before the swipe anymore, so a line that
-   bent or promised a hook would be lying about a shot nobody's
-   thrown yet. It doesn't track the stroke live, either: a line
-   swinging around under a 240 ms flick would mostly invite the
-   player to chase it up the lane, which is the one thing this
-   control scheme exists to prevent. Steady, straight, and gone
-   with the cues when this game's teaching frames run out. */
+   swiping behind foul line," and later the same day, "Change
+   line down b back to red and show curve but keep retirement
+   rule same"). The retirement is untouched — the line lives
+   and dies with the arrows in laneCuesActive, three frames in
+   the first game, two in the second, one in the third, then
+   gone — but the quiet cream straight line didn't sell the
+   one skill the teaching frames exist for. The line is red
+   again, the same red as the cue arrows, and it curves.
+
+   Honest about what it is, though. There's no aim set before
+   the swipe, so no line drawn now can promise where this
+   shot goes; the flick decides that, and it hasn't happened
+   yet. What the dots show is the shape a hooked shot takes
+   from wherever the dog is standing: out away from the head
+   bottle on the oil, then gripping on the dry back end and
+   curving back toward the pocket on the dog's side. A dog
+   standing right gets a shot that swings right and hooks
+   left into the 1-3, a dog standing left gets the mirror
+   into the 1-2, and the bend agrees with the curving arrows
+   down in the approach, so the cue and the line teach one
+   stroke instead of arguing about it. There's no ring and no
+   arrowhead at the bottles, because a target would turn an
+   example into a promise.
+
+   The curve isn't drawn by hand, either. It's a real delivery
+   run through the same preview physics the old aim guide
+   used, with the angle and hook chosen from the stance: the
+   nearer the middle the dog stands, the more the example has
+   to swing out before it can hook back, so the angle eases
+   off as the stance widens. Measured headless through the
+   physics (distances from lane center, at the head bottle):
+   from the middle the cat swings out about 20 cm and comes
+   back to 5, from the untouched default stance out to 24 and
+   back to 7, and from a stance hard against the gutter out
+   to 45 and back to 13 — pocket-ish every time, never a
+   gutter, and every input inside what a flick can actually
+   ask for (angle at most 0.66 of the swipe's 0.72, hook at
+   most 0.34 of its 0.45). It's one reference delivery for
+   everybody rather than the chosen dog and cat, on purpose:
+   the multipliers spread the same flick so far that Mochi's
+   version would barely hook at all and Bandit with Pip would
+   cross the whole lane, and a teaching line shouldn't change
+   its lesson with the roster.
+
+   The dots still don't invite a thumb. They're on the lane
+   past the foul line, the flick belongs behind it, and the
+   line doesn't track the stroke live — a curve swinging
+   around under a 240 ms flick would mostly teach the player
+   to chase it, which is the one thing this control scheme
+   exists to prevent. Steady while the dog moves, gone with
+   the cues when this game's teaching frames run out. */
+function teachingCurvePoints(stance){
+  var side=stance>=0?1:-1, m=Math.abs(stance);
+  var shot=shotFromAim({ stance:stance,
+                         angle:side*clamp(0.66-m*0.68,0.08,0.72),
+                         hook:-side*(0.34-m*0.15),
+                         power:0.76 },   /* +Buster's 0.06 = a normal 0.82 flick */
+                       'buster','pocket');
+  return previewPath(shot);
+}
 function drawTeachingLine(){
   if(!laneCuesActive()) return;
-  var shot=shotFromAim({ stance:aim.stance, angle:0, hook:0, power:0.82 });
-  var key='sight|'+aim.stance.toFixed(3)+'|'+S.catId+'|'+S.dogId;
+  /* quantized so dragging the dog doesn't rerun the physics
+     for every millimeter; 0.005 of stance is a pixel or so */
+  var q=Math.round(aim.stance*200)/200;
+  var key='curve|'+q.toFixed(3);
   if(!S.previewCache||S.previewCache.key!==key)
-    S.previewCache={ key:key, pts:previewPath(shot) };
+    S.previewCache={ key:key, pts:teachingCurvePoints(q) };
   S.previewCache.pts.forEach(function(pt){
-    var q=lanePoint(pt.x,pt.z);
-    var r=Math.max(4.5,9.5*q.scale+1.5);
-    ellipse(q.x,q.y+2,r+1.5,(r+1.5)*0.66,'rgba(60,35,10,0.32)');
-    ellipse(q.x,q.y,r,r*0.66,'rgba(255,248,225,0.92)');
+    var p=lanePoint(pt.x,pt.z);
+    var r=Math.max(5,10*p.scale+1.5);
+    /* the cue arrows' red, with their cream edge: plain red
+       would sink into the warm boards and the Downtown Dive
+       brick behind the deck, and the edge is what keeps the
+       far dots reading as one line in all three venues */
+    ellipse(p.x,p.y+2.5,r+2,(r+2)*0.66,'rgba(60,35,10,0.35)');
+    ellipse(p.x,p.y,r+1.8,(r+1.8)*0.66,'#fff3d6');
+    ellipse(p.x,p.y,r,r*0.66,'#d93a3a');
+    ellipse(p.x-r*0.28,p.y-r*0.20,r*0.34,r*0.20,'rgba(255,170,140,0.65)');
   });
   var sp=project(aim.stance,0);
-  poly([[sp.x-13,sp.y+24],[sp.x+13,sp.y+24],[sp.x,sp.y+9]],
-       'rgba(255,248,225,0.92)');
-  ctx.strokeStyle='rgba(60,35,10,0.45)'; ctx.lineWidth=2;
+  poly([[sp.x-13,sp.y+24],[sp.x+13,sp.y+24],[sp.x,sp.y+9]],'#d93a3a');
+  ctx.strokeStyle='#fff3d6'; ctx.lineWidth=3; ctx.lineJoin='round';
   ctx.beginPath(); ctx.moveTo(sp.x-13,sp.y+24); ctx.lineTo(sp.x+13,sp.y+24);
   ctx.lineTo(sp.x,sp.y+9); ctx.closePath(); ctx.stroke();
 }
@@ -8678,6 +8738,183 @@ function guitarProp(h,body,angle,bass){
   ctx.restore();
 }
 
+/* ---------- the drum roll and the rim shot (Kenneth,
+   2026-12-19: "Drum and rim shot for these halftime shows only
+   and rim shot lands when, trampoline rat lands knocking down
+   others, when sawing thru rat, when rat is shot of canon,
+   and t shirt is shot from canon lands and unfurls") ----------
+   Four moments, and his "only" is the whole scope. The other
+   nine shows keep exactly the audio they had, and nothing in
+   the bowling itself gets a sting — a rim shot that turns up
+   everywhere stops being a joke and starts being a sound
+   effect.
+
+   Timing is the joke, so these numbers aren't delays guessed
+   to line up with the animation. They're the animation's own
+   events, held here once and read by both sides: drawShowDunk
+   takes its impact from this table, the magic box starts
+   separating on it, the rat cannon recoils and launches Tiny
+   on it, and the shirt's flight ends and its splat begins on
+   it. Move a hit here and the picture and the sting move
+   together, which is the only way they stay married through
+   future tuning. Kenneth's wording picked each frame: the
+   cannon's rim shot belongs to the shot itself, not Tiny's
+   landing on the mat, while the shirt's belongs to the
+   landing and unfurl across the screen, not the thump that
+   fired it.
+
+   Each roll is short and it starts where the show gives it
+   room — as the trampoline sags under Tiny, while the saw is
+   already working, under the burning fuse, and while the
+   shirt is growing down the lane at the camera. None of the
+   four shows has singing in it, and halftimeBeat sits the
+   backing out for the length of the roll, so the snare isn't
+   fighting a kick drum or a magic twinkle for the same
+   half-second. The payoff sounds that were already there
+   stay: the crash, the boom, and the splat are what happened,
+   and the rim shot is the band commenting on it. */
+var HALFTIME_PAYOFF={
+  dunk:  { hit:3.60, roll:0.90 },   /* Tiny lands in the formation; the pins go */
+  magic: { hit:4.15, roll:0.80 },   /* the saw finishes through; the box separates */
+  cannon:{ hit:3.35, roll:0.70 },   /* the shot itself: recoil, confetti, Tiny away */
+  tshirt:{ hit:3.85, roll:0.62 }    /* the flight ends; the shirt unfurls over the screen */
+};
+
+/* One snare, one cymbal, synthesized like the rest of the
+   game's band. The roll is real taps rather than a noise
+   swell, because a swell reads as surf and taps read as a
+   drummer: the sticks start about 58 ms apart and close to
+   31, the volume leans in with the square of the progress so
+   most of the crescendo arrives late, and alternating taps
+   sit a little softer, the way two hands don't match. Each
+   tap is a filtered noise snap with a short shell tone under
+   it, pitched a hair differently every time so the roll
+   doesn't buzz at one frequency.
+
+   The rim shot lands on the hit and nowhere else: a bright
+   crack, the snare's body, the metallic ping of the stick
+   catching the rim, and a crash cymbal that hangs in the air
+   for about a second while the show deals with what just
+   happened. It's loud enough to cut through the cannon's
+   boom, which lives down low where the crack isn't, and it
+   stays well under the pin crash — Kenneth's cat has already
+   been startled by this game once. The sting is scheduled a
+   short horizon ahead of the show clock and topped up every
+   frame, rather than booked whole when the roll starts: the
+   show clock is capped per frame, so a phone that drops
+   frames runs the animation slower than real time, and a
+   rim shot booked 0.9 seconds out would go off while Tiny
+   was still in the air. A 150 ms horizon is close enough
+   that the two clocks can't drift apart and far enough that
+   the taps don't inherit the frame rate's jitter. Live
+   stings are tracked like the rat voices: skipping a show,
+   pausing, opening help, or muting cuts the roll cleanly
+   instead of letting a rim shot go off over the next rack. */
+var rimLive=[], rimNoiseBuf=null, lastRimshot=null;
+function stopHalftimeRimshots(){
+  if(!AC){ rimLive=[]; return; }
+  var t=AC.currentTime;
+  rimLive.forEach(function(v){
+    v.stopped=true;   /* the scheduler won't resurrect a cut sting on resume */
+    try{
+      v.gain.gain.cancelScheduledValues(t);
+      v.gain.gain.setTargetAtTime(0,t,0.025);
+      v.srcs.forEach(function(o){ try{o.stop(t+0.10);}catch(e){} });
+    }catch(e){}
+  });
+  rimLive=[];
+}
+function stepHalftimeRimshot(h){
+  var pay=HALFTIME_PAYOFF[h.show.id];
+  if(!pay) return;
+  if(!h.rim){
+    /* nothing before the roll, and nothing at all for a debug
+       jump that lands past the payoff — the same way the
+       singing skips notes that are already gone */
+    if(h.t<pay.hit-pay.roll || h.t>=pay.hit || !S.sound) return;
+    var ac0=audio();
+    if(!ac0||ac0.state!=='running') return;   /* never queue a joke into a frozen clock */
+    if(!rimNoiseBuf||rimNoiseBuf.sampleRate!==ac0.sampleRate){
+      rimNoiseBuf=ac0.createBuffer(1,ac0.sampleRate*1.2|0,ac0.sampleRate);
+      var d=rimNoiseBuf.getChannelData(0);
+      for(var i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    }
+    var master=ac0.createGain(); master.gain.value=0.88;
+    master.connect(ac0.destination);
+    h.rim={ nextTap:pay.hit-pay.roll, taps:0, hitScheduled:false,
+            live:{ gain:master, srcs:[], stopped:false } };
+    rimLive.push(h.rim.live);
+    audioLog.push('drumroll:'+h.show.id);
+  }
+  var rim=h.rim;
+  if(rim.live.stopped || !S.sound) return;
+  var ac=audio();
+  if(!ac||ac.state!=='running') return;
+  var master2=rim.live.gain, srcs=rim.live.srcs;
+  /* show time to audio time, from where the show actually is
+     this frame — that's what keeps a lagging phone honest */
+  function at(showT){ return ac.currentTime+Math.max(0,showT-h.t); }
+  function noiseHit(t,dur,type,freq,q,vol){
+    var src=ac.createBufferSource(); src.buffer=rimNoiseBuf;
+    var f=ac.createBiquadFilter(); f.type=type;
+    f.frequency.value=freq; f.Q.value=q;
+    var g=ac.createGain();
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    src.connect(f).connect(g).connect(master2);
+    src.start(t,Math.random()*0.7,dur+0.05);
+    srcs.push(src); return src;
+  }
+  function toneHit(t,dur,type,f0,f1,vol){
+    var o=ac.createOscillator(), g=ac.createGain();
+    o.type=type;
+    o.frequency.setValueAtTime(f0,t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g).connect(master2);
+    o.start(t); o.stop(t+dur+0.05);
+    srcs.push(o); return o;
+  }
+  var horizon=h.t+0.15;
+  while(rim.nextTap<pay.hit-0.035 && rim.nextTap<=horizon){
+    var u=clamp((rim.nextTap-(pay.hit-pay.roll))/pay.roll,0,1);
+    if(rim.nextTap>=h.t-0.02){
+      var t=at(rim.nextTap), vol=(0.05+0.17*u*u)*(rim.taps%2?0.82:1);
+      var wob=0.92+Math.random()*0.16;
+      noiseHit(t,0.075,'bandpass',1950*wob,0.65,vol);
+      noiseHit(t,0.045,'highpass',5200,0.7,vol*0.38);   /* the wires */
+      toneHit(t,0.065,'triangle',196*wob,152*wob,vol*0.55);
+    }
+    rim.taps++;
+    rim.nextTap+=lerp(0.058,0.031,u);
+  }
+  if(!rim.hitScheduled && pay.hit<=horizon){
+    rim.hitScheduled=true;
+    var hitT=at(pay.hit);
+    /* the rim shot itself, exactly on the payoff. Levels
+       measured offline, not guessed: the sting alone peaks
+       around 0.5, which leaves room for the boom or the crash
+       underneath it without clipping, and the roll leans in
+       from about 0.05 to 0.17 so the hit still arrives as a
+       surprise rather than the loud end of a ramp */
+    noiseHit(hitT,0.16,'highpass',1400,0.7,0.26);        /* the crack */
+    noiseHit(hitT,0.22,'bandpass',1850,0.65,0.24);       /* the snare */
+    toneHit(hitT,0.14,'triangle',196,148,0.15);          /* the shell */
+    toneHit(hitT,0.09,'sine',1680,1640,0.070);           /* stick on the rim */
+    toneHit(hitT,0.07,'sine',2520,2470,0.035);
+    noiseHit(hitT,0.95,'highpass',6800,0.7,0.10);        /* the crash */
+    var tail=noiseHit(hitT,1.10,'bandpass',9200,1.1,0.045);   /* its shimmer */
+    tail.onended=function(){
+      var k=rimLive.indexOf(rim.live);
+      if(k>=0) rimLive.splice(k,1);
+    };
+    lastRimshot={ id:h.show.id, hit:pay.hit, roll:pay.roll,
+                  taps:rim.taps, scheduledAtShowT:h.t, ctxHit:hitT };
+    audioLog.push('rimshot:'+h.show.id+'@'+pay.hit.toFixed(2));
+  }
+}
+
 /* ---------- the shows ---------- */
 var HALFTIME_SHOWS=[
  { id:'dance', weight:10, dur:6.0, tempo:0.42,
@@ -8774,6 +9011,7 @@ function startHalftime(setupArgs,forceId){
 function finishHalftime(){
   hideScorePop();
   stopRatVoices();   /* a skipped show doesn't keep singing */
+  stopHalftimeRimshots();   /* and its rim shot doesn't land on the next rack */
   var args=S.afterHalftime;
   S.halftime=null; S.afterHalftime=null;
   /* the board turns the page with the show's end, not before it:
@@ -8900,10 +9138,11 @@ var HALF_VOCALS=(function(){
 })();
 
 function halftimeBeat(show,n,t){
-  if(show.id==='dunk'){
-    if(t>1.6&&t<3.6) noiseBurst(0.07,1800,0.05);          /* drumroll */
-    return;
-  }
+  /* the band sits out while the drummer works, then comes back
+     in behind the payoff (see HALFTIME_PAYOFF) */
+  var pay=HALFTIME_PAYOFF[show.id];
+  if(pay && t>=pay.hit-pay.roll-0.02 && t<pay.hit) return;
+  if(show.id==='dunk') return;   /* no backing at all: the run-up is quiet, the flight gets the roll */
   if(show.id==='quartet') return;   /* no backing at all: the four rats ARE the show (HALF_VOCALS) */
   if(show.id==='magic'){ if(n%2===0) tone(880+((n*137)%5)*110,1320,0.35,'sine',0.05); return; }
   if(show.id==='swim'){
@@ -8936,7 +9175,7 @@ function stepHalftime(dt){
   while(h.t>=h.nextBeat && h.nextBeat<h.show.dur-0.3){
     halftimeBeat(h.show,h.beat,h.nextBeat);
     h.beat++;
-    h.nextBeat+=(h.show.id==='dunk'&&h.t>1.6&&h.t<3.6)?0.09:h.show.tempo/1;
+    h.nextBeat+=h.show.tempo;
   }
   /* the squeaked singing, note by note as its moment comes;
      notes already well past (a debug jump into the middle of
@@ -8948,8 +9187,11 @@ function stepHalftime(dt){
   }
   /* one-off cues */
   function cue(name,at,fn){ if(!h.cued[name]&&h.t>=at){ h.cued[name]=true; fn(); } }
+  /* the drum roll and rim shot, topped up a short horizon
+     ahead of the show clock (see HALFTIME_PAYOFF) */
+  stepHalftimeRimshot(h);
   cue('cheer',0.5,function(){ noiseBurst(0.5,900,0.08); tone(523,784,0.3,'triangle',0.09); });
-  if(h.show.id==='cannon') cue('boom',3.35,function(){
+  if(h.show.id==='cannon') cue('boom',HALFTIME_PAYOFF.cannon.hit,function(){
     noiseBurst(0.65,420,0.30); noiseBurst(0.3,2600,0.14);
     tone(90,45,0.5,'sine',0.22); S.shake=9;
   });
@@ -8957,7 +9199,7 @@ function stepHalftime(dt){
     cue('thump',3.15,function(){
       noiseBurst(0.4,500,0.24); tone(120,55,0.4,'sine',0.18); S.shake=6;
     });
-    cue('splat',3.85,function(){ noiseBurst(0.35,900,0.16); });
+    cue('splat',HALFTIME_PAYOFF.tshirt.hit,function(){ noiseBurst(0.35,900,0.16); });
   }
   if(h.show.id==='chute') cue('land',3.9,function(){
     noiseBurst(0.3,700,0.12);
@@ -8965,7 +9207,7 @@ function stepHalftime(dt){
   });
   if(h.show.id==='dunk'){
     cue('boing',2.85,function(){ tone(160,420,0.28,'sine',0.16); });
-    cue('crash',3.6,function(){
+    cue('crash',HALFTIME_PAYOFF.dunk.hit,function(){
       noiseBurst(0.45,700,0.24); noiseBurst(0.3,2400,0.12);
       [523,659,784,1047].forEach(function(f,i){ tone(f,f,0.24,'triangle',0.13,i*0.08); });
       S.shake=7;
@@ -9148,8 +9390,9 @@ function drawShowCannon(t,show){
   var wheelOut=smooth(show.dur-0.95,show.dur-0.05,t);
   var canU=wheelIn*(1-wheelOut);
   var canX=lerp(MANHOLE.x,CX+16,canU), canY=lerp(MANHOLE.y+6,600,canU);
-  var recoil=t>3.35?Math.exp(-(t-3.35)*5):0;
-  var fuse=smooth(2.55,3.35,t);
+  var shotAt=HALFTIME_PAYOFF.cannon.hit;
+  var recoil=t>shotAt?Math.exp(-(t-shotAt)*5):0;
+  var fuse=smooth(2.55,shotAt,t);
   drawCannonProp(canX,canY,lerp(0.34,0.92,canU),
                  lerp(0.5,0.62,canU),recoil);
   if(fuse>0&&fuse<1){
@@ -9160,7 +9403,7 @@ function drawShowCannon(t,show){
     showStars(fx-10,fy-16,t*3,7,3);
     ctx.restore();
   }
-  if(t>3.35&&t<4.1) showConfetti(t,3.35,canX+70,canY-90,80,777,1.25);
+  if(t>shotAt&&t<4.1) showConfetti(t,shotAt,canX+70,canY-90,80,777,1.25);
   /* crew: in through the manhole, to their stations */
   var crew=[ {id:'scruffy',x:laneX(-0.72,700),y:700},
              {id:'bronzo',x:laneX(0.74,706),y:706},
@@ -9180,7 +9423,7 @@ function drawShowCannon(t,show){
   });
   /* Tiny: climbs in, waits, flies, lands on the mat */
   var load=smooth(1.7,2.5,t);
-  var fly=smooth(3.35,4.15,t);
+  var fly=smooth(shotAt,4.15,t);
   var tx,ty,th,trot=0,twalk=null;
   if(fly<=0){
     var e3=enterFrom(t,4,CX-96,640,0.15);
@@ -9263,7 +9506,7 @@ function drawShowTshirt(t,show){
       '#ff9a66',laneScaleAtY(m.y));
   });
   /* the shirt itself, growing down the lane at the camera */
-  var fly=smooth(3.15,3.85,t);
+  var fly=smooth(3.15,HALFTIME_PAYOFF.tshirt.hit,t);
   if(fly>0&&fly<1){
     var sc=lerp(0.16,2.6,fly*fly);
     var sx=lerp(canX,CX,fly)+Math.sin(fly*9)*26*(1-fly);
@@ -9331,7 +9574,7 @@ function drawShirt(x,y,sc,rot,alpha){
    frame clock is paused for the whole show regardless. */
 function drawShirtSplat(t){
   var h=S.halftime; if(!h) return;
-  var on=smooth(3.82,3.98,t);
+  var on=smooth(HALFTIME_PAYOFF.tshirt.hit-0.03,HALFTIME_PAYOFF.tshirt.hit+0.13,t);
   if(on<=0) return;
   var off=h.shirtOff?1:smooth(5.55,6.35,t);
   var slide=off*off;
@@ -9674,7 +9917,7 @@ function drawShowDunk(t,show){
   rows.forEach(function(r){ r.rs.forEach(function(ratio){
     pins.push({ x:laneX(ratio,r.y),y:r.y,h:225,id:designs[n],n:n }); n++;
   }); });
-  var impact=3.6;
+  var impact=HALFTIME_PAYOFF.dunk.hit;   /* the rim shot lands here too */
   /* runway carpet up the approach, trampoline at the foul line */
   poly([[laneX(-0.95,962),962],[laneX(-0.28,962),962],
         [laneX(-0.36,886),886],[laneX(-0.88,886),886]],
@@ -10273,12 +10516,12 @@ function drawShowMagic(t,show){
   } else {
     /* sawing Tiny in half, a union-approved illusion */
     var bx=laneX(0.14,820), by=792;   /* the box sits on the boards */
-    var sep=smooth(4.15,4.7,t)*(1-smooth(5.15,5.55,t));
+    var sep=smooth(HALFTIME_PAYOFF.magic.hit,4.7,t)*(1-smooth(5.15,5.55,t));   /* through, on the rim shot */
     var whole=smooth(5.55,5.85,t);
     /* Scruffy works the saw, Bronzo holds the box and winces */
     var es=enterFrom(t,0,laneX(-0.40,858),858,2.4);
     showRat('scruffy',es.x,es.y,252*es.k,{ walk:es.walk,
-      rot:Math.sin(t*10)*0.05*(t>3.2&&t<4.15?1:0), lift:es.bob });
+      rot:Math.sin(t*10)*0.05*(t>3.2&&t<HALFTIME_PAYOFF.magic.hit?1:0), lift:es.bob });
     var eb=enterFrom(t,2,laneX(0.80,850),850,2.4);
     showRat('bronzo',eb.x,eb.y,258*eb.k,{ walk:eb.walk, rot:-0.05 });
     nameTag(laneX(-0.40,858),910,'Scruffy',
@@ -10316,7 +10559,7 @@ function drawShowMagic(t,show){
         { noShadow:true, noExit:true, rot:1.35 });
       ctx.restore();
     }
-    if(t>3.2&&t<4.2){
+    if(t>3.2&&t<HALFTIME_PAYOFF.magic.hit+0.05){
       /* the saw */
       var sx=bx+Math.sin(t*10)*26;
       ctx.save(); ctx.translate(sx,by-108); ctx.rotate(0.06); ctx.scale(0.9,0.9);
@@ -12645,7 +12888,13 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
                crashed:!!pinCrash, crashTopples:pinCrash?pinCrash.topples:0,
                hitAudio:lastHitAudio, ratFeet:ratFeetCount,
                ratSqueaks:ratSqueakCount, ratVoicesLive:ratVoiceLive.length }; },
-             HALF_VOCALS:HALF_VOCALS };
+             HALF_VOCALS:HALF_VOCALS,
+             HALFTIME_PAYOFF:HALFTIME_PAYOFF,
+             teachingCurvePoints:teachingCurvePoints,
+             stepHalftime:stepHalftime,
+             rimshotState:function(){ return { last:lastRimshot,
+               live:rimLive.length, ctxState:AC?AC.state:'none',
+               ctxTime:AC?AC.currentTime:null }; } };
 })();
 </script>
 </body>
