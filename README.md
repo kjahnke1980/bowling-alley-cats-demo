@@ -11,19 +11,27 @@ Play it: https://kjahnke1980.github.io/bowling-alley-cats-demo/
 
 ## What's in the demo
 
-- **Venues** — Downtown Dive (road-work barricade backstop) and
-  Neighborhood Lanes (old dumped couch backstop), both in alleys,
-  with Uptown Bowl, City Club, and Park Avenue Alley on the roadmap.
-- **Bowlers** — Buster the Bulldog, Pip the Wire Fox Terrier,
-  Duke the Hound. Back-view walk-up, tail wag on pins, jump + two
-  barks on a strike, head-up sad howl on a gutter.
+- **Venues** — three playable alleys, picked on the menu: Downtown Dive
+  (road-work barricade backstop), Neighborhood Lanes (old dumped couch),
+  and Uptown Bowl (service dumpster, cafe doors behind it). City Club
+  shows locked.
+- **Bowlers** — six dogs in one roster. Buster the Bulldog, Pip the Wire
+  Fox Terrier, and Duke the Hound start open; Shorty, Sarge, and Madame
+  Fifi unlock with cumulative profile points. Back-view walk-up, tail wag
+  on pins, jump + two barks on a strike, a full turkey spin on three in a
+  row, head-up sad howl on a gutter.
 - **Cat balls** — Cheddar, Pocket, and Mochi, regulation 8.5 in.
 - **Pin Rats** — no pin setter here. Rats climb out of an open manhole
   at the end of the lane, collect fallen bottles, respot moved ones,
   and set the rack each frame.
-- **Versus mode** — cumulative profile points unlock AI opponents:
-  Shorty the Dachshund (1,500), Sarge the German Shepherd (3,000),
-  Madame Fifi the Standard Poodle (4,500).
+- **Single Player or VS Mode** — pick the mode on the menu. In VS, every
+  unlocked dog can bowl either side, you or the AI opponent. Shorty the
+  Dachshund (1,500), Sarge the German Shepherd (3,000), and Madame Fifi
+  the Standard Poodle (4,500) stay locked until unlocked, then open up as
+  playable bowlers and opponents at once.
+- **Halftime** — The Pin Rats put on a show down on the lane after frame
+  five, and the scoreboard keeps one line per bowler: frames 1–5, then
+  6–10 once the show ends.
 - **Random mouse chase** — truly random, odds re-drawn every bowl
   (between 1-in-55 and 1-in-103). The cat breaks off after the mouse.
   It's not random if it's every eight turns.
@@ -38,7 +46,7 @@ modeled on MIT-licensed references; no GPL code.
 
 Audio is real recordings, all CC0 (public domain):
 
-- Ball roll — driftworks, "Bowling Ball.wav", Freesound 128969
+- Rolling rumble is synthesized in the game, not a recording
 - Pin crash — SieuAmThanh, "Bowling Strike", Freesound 514385
 - Dog howl — Jace, "Dog single howl", Freesound 155322
 - Dog bark — Sadiquecat, "Dog bark 2", Freesound 850823
@@ -54,6 +62,10 @@ Kickstarter AI-content declarations answered Yes).
 
 Player-vs-player, tournaments, cat food/comfort upgrades (fatten and
 pamper your cats for better hook), purchasable power-downs against
-opponents (dog catcher, dog whistle, can opener), all five venues.
+opponents (dog catcher, dog whistle, can opener, catnip spill, squeaky
+toy, The Pin Rats unionizing), more venues.
 Demo ships as HTML; production wraps for Google Play first
 (Capacitor-style), native port only if it earns it.
+
+There is no public APK download. The demo plays in a phone browser at
+the link above; an APK can be built on request for a specific submission.

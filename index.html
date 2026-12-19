@@ -1510,6 +1510,103 @@
   body.over-collapsed .overlay .venue-card .vname{ min-height:19px; font-size:10px; }
   body.over-collapsed .venue-lock{ top:14px; width:17px; }
   body.over-collapsed .roster-card.locked .card-art img{ top:17px; height:calc(100% - 17px); }
+
+  /* Pictures first (Kenneth, 2026-12-19): smaller names and helper
+     wording, much taller portraits. His phone had name plates
+     taking half of each card while the right-hand plank wording
+     ran off the edge. Kenneth cut the ball and venue helper
+     phrases entirely; only the profile points remain, every label may wrap rather
+     than truncate, and the height saved by the controls, planks,
+     and plates goes straight back into the flexible art rows. */
+  .overlay-card{ gap:4px; }
+  .overlay .tc-btn{ min-height:40px; padding:3px 4px; font-size:13.5px; }
+  .mode-btn{ min-height:35px; padding:3px 6px; font-size:13.5px; }
+  .slot-btn{ padding:2px 6px 3px; }
+  .slot-btn small{ font-size:8px; line-height:1.15; }
+  .slot-btn b{ font-size:13px; white-space:normal; overflow:visible; text-overflow:clip; }
+  .slot-vs{ width:27px; height:27px; font-size:11px; }
+  .overlay .select-sep{ gap:6px; padding:2px 8px 2px 12px; overflow:visible; }
+  .overlay .sep-icon{ width:24px; height:24px; }
+  .overlay .sep-icon svg{ width:15px; height:15px; }
+  .overlay .select-sep h2{
+    font-size:clamp(12px,3.4vw,17px); letter-spacing:.015em;
+    white-space:normal; min-width:0;
+  }
+  .sep-note{
+    flex:0 1 auto; min-width:0; white-space:normal;
+    font-size:8.5px; letter-spacing:.06em; line-height:1.15;
+  }
+  .sep-note b{ font-size:9.5px; }
+  .overlay .rivals-meta{ flex:0 1 auto; min-width:0; line-height:1.12; }
+  .overlay .rivals-meta .profile-line{ font-size:10px; white-space:normal; }
+  .overlay .rivals-meta .profile-line b{ font-size:12px; }
+  .overlay .rivals-meta .unlock-next{ font-size:9px; white-space:normal; }
+  .overlay .unlock-bar{ height:3px; }
+  .overlay .roster-grid{ flex:2.55 1 0; gap:6px; }
+  .overlay .cat-select{ flex:1.38 1 0; gap:6px; }
+  .sel-card{ padding:3px; border-radius:11px; }
+  .sel-card .card-art img{ object-position:50% 4%; }
+  .roster-card[data-dog="shorty"] .card-art img{ object-position:50% 12%; }
+  .roster-card[data-dog="sarge"] .card-art img,
+  .roster-card[data-dog="fifi"] .card-art img{ object-position:50% 2%; }
+  .cat-card .card-art img{ object-position:50% 12%; }
+  .sel-card .card-plate{ margin-top:3px; padding:2px 2px 3px; }
+  .sel-card .cname,.sel-card .oname{
+    font-size:12.5px; line-height:1.08; letter-spacing:0;
+    white-space:normal; overflow:visible;
+  }
+  .sel-card .cmeta,.sel-card .otitle,.roster-card .cmeta{
+    font-size:7.5px; line-height:1.18; letter-spacing:0;
+    white-space:normal; overflow:visible; text-overflow:clip;
+  }
+  .cat-card .card-plate{
+    display:flex; align-items:baseline; justify-content:center;
+    gap:2px 6px; flex-wrap:wrap; padding:3px 2px 4px;
+  }
+  .cat-card .cmeta{ font-size:8.5px; }
+  .pts-banner{ font-size:10.5px; letter-spacing:.05em; padding:2px 2px 3px; }
+  .roster-card.locked .card-art img{ top:17px; height:calc(100% - 17px); }
+  .padlock{ width:22px; }
+  .sel-card[aria-pressed="true"]::after{ width:22px; height:22px; font-size:13px; top:-6px; }
+  .side-badge{ font-size:9px; padding:3px 6px 4px; }
+  .overlay .venue-grid{ gap:6px; }
+  .venue-card{ padding:3px 3px 4px; }
+  .overlay .venue-card img{ height:48px; }
+  .venue-card .vname{ min-height:19px; margin-top:2px; font-size:9.5px; line-height:1.08; }
+  .venue-card .vmeta{
+    font-size:7.5px; letter-spacing:.03em; line-height:1.15;
+    white-space:normal; overflow:visible; text-overflow:clip;
+  }
+  .venue-lock{ top:24px; width:18px; }
+  /* the desktop side panel follows the same pictures-first rule */
+  .panel .roster-grid .card-art{ height:112px; }
+  .panel .cat-select .card-art{ height:96px; }
+  .panel .sel-card .cname,.panel .roster-card .cname{ font-size:11.5px; }
+  .panel .sel-card .cdesc{ font-size:9.5px; line-height:1.25; margin-top:2px; }
+  .panel .select-sep h2{ font-size:12.5px; }
+  .panel .venue-card img{ height:62px; }
+  .panel .mode-btn{ min-height:36px; font-size:13px; }
+  .panel .venue-card .vname{ font-size:8.5px; }
+  body.over-collapsed .overlay .tc-btn{ min-height:38px; font-size:13px; }
+  body.over-collapsed .select-sep{ padding:2px 8px 2px 12px; gap:6px; }
+  body.over-collapsed .select-sep h2{ font-size:clamp(12px,3.4vw,16px); }
+  body.over-collapsed .sep-note{ font-size:8.5px; }
+  body.over-collapsed .sep-note b{ font-size:9.5px; }
+  body.over-collapsed .sel-card .cname{ font-size:12px; }
+  body.over-collapsed .sel-card .cmeta{ font-size:7.5px; }
+  body.over-collapsed .overlay .venue-card img{ height:40px; }
+  body.over-collapsed .overlay .venue-card .vname{ min-height:18px; font-size:9.5px; }
+  @media (max-height:760px){
+    .overlay .tc-btn{ min-height:37px; }
+    .mode-btn{ min-height:32px; }
+    .overlay .venue-card img{ height:40px; }
+    .venue-lock{ top:18px; }
+  }
+  @media (max-height:680px){
+    .overlay .venue-card img{ height:34px; }
+    .overlay .venue-card .vname{ min-height:17px; font-size:9px; }
+    .venue-lock{ top:14px; }
+  }
 </style>
 </head>
 <body>
@@ -1585,7 +1682,7 @@
           </div>
           <div class="unlock-bar"><div id="unlockFill" style="width:0%"></div></div>
           <div class="dog-select roster-grid" role="group" aria-label="Dog roster" data-roster></div>
-          <div class="select-sep sep-cats"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.4 8.6 6.2a8.6 8.6 0 0 1 6.8 0l3.4-2.8-.7 5.1a7.4 7.4 0 1 1-12.2 0z"/><circle cx="9" cy="13.4" r="1.15" fill="#0a4f4c"/><circle cx="15" cy="13.4" r="1.15" fill="#0a4f4c"/><path d="M11 16.6h2l-1 1.3z" fill="#0a4f4c"/></svg></span><h2>Select your <span>ball</span></h2><span class="sep-note"><b>The cats</b>they are the balls</span></div>
+          <div class="select-sep sep-cats"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.4 8.6 6.2a8.6 8.6 0 0 1 6.8 0l3.4-2.8-.7 5.1a7.4 7.4 0 1 1-12.2 0z"/><circle cx="9" cy="13.4" r="1.15" fill="#0a4f4c"/><circle cx="15" cy="13.4" r="1.15" fill="#0a4f4c"/><path d="M11 16.6h2l-1 1.3z" fill="#0a4f4c"/></svg></span><h2>Select your <span>ball</span></h2></div>
           <div class="cat-select" role="group" aria-label="Ball select" data-cat-grid>
         <button class="cat-card sel-card" type="button" data-cat="cheddar" aria-pressed="false" aria-label="Cheddar, 16 pounds. Heavy spherical mass, plows through.">
           <span class="card-art"><img src="assets/select/cheddar.webp" alt="" draggable="false"></span>
@@ -1603,7 +1700,7 @@
           <span class="cdesc">Soft fluffy roll, deflects most</span>
         </button>
       </div>
-          <div class="select-sep sep-venue"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 2.2h3.6v2.6l1.7 2.7c.3.5.5 1 .5 1.6v11a1.7 1.7 0 0 1-1.7 1.7H9.7A1.7 1.7 0 0 1 8 20.1v-11c0-.6.2-1.1.5-1.6l1.7-2.7z"/><rect x="9.6" y="12.4" width="4.8" height="4.6" rx="1" fill="#5c2412"/></svg></span><h2>Pick your <span>venue</span></h2><span class="sep-note"><b>Three alleys</b>same lane, same rats</span></div>
+          <div class="select-sep sep-venue"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 2.2h3.6v2.6l1.7 2.7c.3.5.5 1 .5 1.6v11a1.7 1.7 0 0 1-1.7 1.7H9.7A1.7 1.7 0 0 1 8 20.1v-11c0-.6.2-1.1.5-1.6l1.7-2.7z"/><rect x="9.6" y="12.4" width="4.8" height="4.6" rx="1" fill="#5c2412"/></svg></span><h2>Pick your <span>venue</span></h2></div>
           <div class="venue-grid" id="venueGrid" role="group" aria-label="Venue select"></div>
       </div>
       </div>
@@ -1621,13 +1718,13 @@
         <span class="slot-vs" aria-hidden="true">VS</span>
         <button class="slot-btn" type="button" data-slot="opponent" aria-pressed="true"><small>Opponent</small><b data-slot-name="opponent">Pip</b></button>
       </div>
-      <div class="select-sep sep-dogs"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.2"/><ellipse cx="4.6" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.6 10.5)"/><ellipse cx="8.6" cy="7.2" rx="2.2" ry="3" transform="rotate(-6 8.6 7.2)"/><ellipse cx="15.4" cy="7.2" rx="2.2" ry="3" transform="rotate(6 15.4 7.2)"/><ellipse cx="19.4" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.4 10.5)"/></svg></span><h2 data-dogs-title>Choose your <span>bowler</span></h2><span class="sep-note"><b>The dogs</b></span></div>
+      <div class="select-sep sep-dogs"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.2"/><ellipse cx="4.6" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.6 10.5)"/><ellipse cx="8.6" cy="7.2" rx="2.2" ry="3" transform="rotate(-6 8.6 7.2)"/><ellipse cx="15.4" cy="7.2" rx="2.2" ry="3" transform="rotate(6 15.4 7.2)"/><ellipse cx="19.4" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.4 10.5)"/></svg></span><h2 data-dogs-title>Choose your <span>bowler</span></h2></div>
       <div class="dog-select roster-grid" role="group" aria-label="Dog roster" data-roster></div>
       <p class="locked-note">Every dog can be your bowler or your VS opponent. Shorty, Sarge, and Madame Fifi stay locked until 1,500 / 3,000 / 4,500 cumulative profile points — then they open up for both sides.</p>
       <div class="profile-line" id="profileLinePanel">Profile total: <b>0</b> points</div>
       <div class="unlock-bar"><div id="unlockFillPanel" style="width:0%"></div></div>
       <p class="unlock-next" id="unlockNextPanel"></p>
-      <div class="select-sep sep-cats"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.4 8.6 6.2a8.6 8.6 0 0 1 6.8 0l3.4-2.8-.7 5.1a7.4 7.4 0 1 1-12.2 0z"/><circle cx="9" cy="13.4" r="1.15" fill="#0a4f4c"/><circle cx="15" cy="13.4" r="1.15" fill="#0a4f4c"/><path d="M11 16.6h2l-1 1.3z" fill="#0a4f4c"/></svg></span><h2>Select your <span>ball</span></h2><span class="sep-note"><b>The cats</b></span></div>
+      <div class="select-sep sep-cats"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.4 8.6 6.2a8.6 8.6 0 0 1 6.8 0l3.4-2.8-.7 5.1a7.4 7.4 0 1 1-12.2 0z"/><circle cx="9" cy="13.4" r="1.15" fill="#0a4f4c"/><circle cx="15" cy="13.4" r="1.15" fill="#0a4f4c"/><path d="M11 16.6h2l-1 1.3z" fill="#0a4f4c"/></svg></span><h2>Select your <span>ball</span></h2></div>
       <div class="cat-select" role="group" aria-label="Ball select" data-cat-grid>
         <button class="cat-card sel-card" type="button" data-cat="cheddar" aria-pressed="false" aria-label="Cheddar, 16 pounds. Heavy spherical mass, plows through.">
           <span class="card-art"><img src="assets/select/cheddar.webp" alt="" draggable="false"></span>
@@ -2920,11 +3017,10 @@ function renderProfile(){
   var prev=0;
   OPPONENTS.forEach(function(o){ if(total>=o.unlock) prev=o.unlock; });
   var pct=next?clamp((total-prev)/(next.unlock-prev)*100,0,100):100;
-  var line='<b>'+total.toLocaleString()+'</b> profile pts'
-    +(S.profile.games?' · '+S.profile.games+' game'+(S.profile.games===1?'':'s'):'');
+  var line='<b>'+total.toLocaleString()+'</b> pts';
   var nextText=next
-    ? (next.unlock-total).toLocaleString()+' pts to '+next.name
-    : 'All dogs unlocked';
+    ? (next.unlock-total).toLocaleString()+' to '+next.name
+    : 'All unlocked';
   [['profileLine','unlockFill','unlockNext'],
    ['profileLinePanel','unlockFillPanel','unlockNextPanel']].forEach(function(ids){
     var a=document.getElementById(ids[0]),
@@ -3140,7 +3236,7 @@ loadArt('raccoonSneak','assets/sprites/raccoon-sneak.webp');
 /* painterly bowler pose sprites, painted in the approved frame's
    style (ink outlines, textured fur/shirt, warm alley light) */
 var POSE_NAMES=['stance','stanceR','push','stepA','stepB','backswing',
-                'slide','follow','wag','wagR','jump','jumpR','howl','howlMid'];
+                'slide','follow','wag','wagR','jump','jumpR','howl','howlMid','side'];
 /* Madame Fifi's poses are cut from her painterly back-view sheet
    (stance/walk/release/celebration; the baked-in cat is erased so
    Mochi sits in her paw), with a painted howl sheet for the
@@ -9105,23 +9201,42 @@ function currentSpritePose(pose){
   return { name:'wag' };
 }
 function drawTurkeySpin(pose){
-  /* one complete tail-chase circle: back, side, FRONT (Kenneth
-     approved seeing it, turkey only), side, back. The turn eases
-     at the front so his face gets its beat; the body squashes
-     through the side views the way a turning dog foreshortens,
-     and he travels a little circle chasing his own tail. All
-     six dogs have real front art (assets/<dog>-front.png). */
+  /* One complete tail-chase circle with a body at every angle
+     (Kenneth, 2026-12-19: the old version squeezed a front or
+     back painting toward zero width, so the dog went flat as a
+     thin line at the sides). Each of the six dogs now has a real
+     painted side profile too, nose, chest, hips, and tail all
+     there. The turn runs back -> right profile -> FRONT (his
+     face still gets its beat) -> left profile -> back, always
+     drawing the nearest painted view and foreshortening it only
+     across its own 90-degree share, so no view ever gets thinner
+     than about five-sixths of itself. A slight skew as a view
+     leaves center keeps the shoulders reading as turning through
+     space instead of a card flipping over. */
   var u=clamp(S.reactT/TURKEY_DUR,0,1);
   var turn=keyLerp(u,[[0,0],[0.30,0.25],[0.50,0.50],[0.70,0.75],[1,1]]);
   var th=turn*Math.PI*2;
   var cx=pose.x+Math.sin(th)*pose.h*0.10;
   var baseY=pose.baseY+(1-Math.cos(th))*pose.h*0.018-pose.hop;
-  var facing=Math.cos(th);                 /* 1 back, -1 front */
-  var wf=0.20+0.80*Math.pow(Math.abs(facing),0.65);
-  var front=facing<0;
-  var img=front?ART[pose.dogId+'Front']:spriteImg(pose.dogId,'wag');
+  var sideAx={buster:0.52,pip:0.48,duke:0.63,shorty:0.48,sarge:0.58,fifi:0.56};
+  var back=spriteImg(pose.dogId,'wag');
+  var backMeta=SPRITE_META[pose.dogId].poses.wag;
+  var views=[
+    { img:back, flip:1, ax:backMeta.ax,
+      h:back?pose.h*back.height/SPRITE_META[pose.dogId].stanceH:pose.h },
+    { img:spriteImg(pose.dogId,'side'), flip:1,
+      ax:sideAx[pose.dogId]||0.5, h:pose.h*1.03 },
+    { img:ART[pose.dogId+'Front'], flip:1, ax:0.5, h:pose.h*1.04 },
+    { img:spriteImg(pose.dogId,'side'), flip:-1,
+      ax:sideAx[pose.dogId]||0.5, h:pose.h*1.03 }
+  ];
+  /* nearest quarter turn; delta stays within 45 degrees */
+  var q=turn*4, vi=Math.round(q)%4, delta=(q-Math.round(q))*Math.PI/2;
+  var view=views[vi].img?views[vi]:views[0];
+  var wf=0.84+0.16*Math.cos(delta*2);       /* 1 centered, .84 at handoff */
+  var skew=Math.sin(delta)*0.10*view.flip;
   ctx.save(); ctx.globalAlpha=S.dogAlpha;
-  ellipse(cx,pose.baseY+6,pose.h*0.30*wf+14,pose.h*0.035+3,'rgba(0,0,0,0.30)');
+  ellipse(cx,pose.baseY+6,pose.h*0.30+14,pose.h*0.035+3,'rgba(0,0,0,0.30)');
   /* motion arcs whipping around him */
   ctx.strokeStyle='rgba(255,211,77,0.75)'; ctx.lineCap='round';
   for(var i=0;i<3;i++){
@@ -9131,12 +9246,11 @@ function drawTurkeySpin(pose){
     ctx.ellipse(cx,baseY-pose.h*0.45,pose.h*0.34,pose.h*0.13,0,a0,a0+1.15);
     ctx.stroke();
   }
-  if(img){
-    var dispH=front?pose.h*1.04:pose.h*img.height/SPRITE_META[pose.dogId].stanceH;
-    var dispW=img.width*dispH/img.height;
+  if(view.img){
+    var dispW=view.img.width*view.h/view.img.height;
     ctx.translate(cx,baseY);
-    ctx.scale(wf*(front?-1:1),1);
-    ctx.drawImage(img,-dispW/2,-dispH,dispW,dispH);
+    ctx.transform(view.flip*wf,0,skew,1,0,0);
+    ctx.drawImage(view.img,-view.ax*dispW,-view.h,dispW,view.h);
   }
   ctx.restore();
   if(S.bubble && S.bubbleT>0 && S.bubble.who==='dog')
