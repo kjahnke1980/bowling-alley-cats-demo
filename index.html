@@ -1161,6 +1161,355 @@
       font-size:13.5px; min-height:14px;
     }
   }
+
+  /* ================================================================
+     One line of frames, one roster, two modes (Kenneth, 2026-12-19)
+     1. The board up top was two lines of frames on a phone. Now it's
+        a single line per bowler: frames 1-5 before halftime, frames
+        6-10 after the Pin Rats' show, with the running score in a
+        plate at the end of the line so the first half is never lost
+        when the line flips. VS keeps one line per dog, name plate
+        included, even at 360px.
+     2. The dogs are one roster of six instead of "your three" plus
+        "rival three." A Single Player / VS Mode choice sits at the
+        top of select; in VS, You and Opponent chips say which side
+        the next tap fills, and the same six cards serve both sides.
+        Locked dogs keep their dim, points banner, and padlock until
+        the profile total reaches them — then the same card opens up
+        as a playable bowler and as an opponent.
+     ================================================================ */
+  /* ---- single-line scoreboard ---- */
+  .scoreboard{ grid-template-columns:repeat(5,minmax(0,1fr)) 78px; }
+  .scoreboard.half2{ grid-template-columns:repeat(4,minmax(0,1fr)) 1.35fr 78px; }
+  .sb-row{ grid-template-columns:132px repeat(5,minmax(0,1fr)) 78px; }
+  .scoreboard.half2 .sb-row{ grid-template-columns:132px repeat(4,minmax(0,1fr)) 1.35fr 78px; }
+  .frame.f10 .total{ color:#f0b84a; }
+  .sb-score{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:0; padding:3px 4px; min-width:0;
+    border:1.5px solid rgba(20,10,3,.9); border-radius:8px;
+    background:linear-gradient(180deg,#7d552c,#5d3c1a);
+    box-shadow:inset 0 1px 0 rgba(255,220,170,.35);
+  }
+  .sb-score .slabel{
+    font-size:9px; font-weight:900; letter-spacing:.12em; text-transform:uppercase;
+    color:#e8bd7c; line-height:1.2; text-shadow:0 1px 0 rgba(25,12,3,.9);
+  }
+  .sb-score .sval{
+    font-family:"Fredoka",sans-serif; font-weight:700; font-size:24px; line-height:1.05;
+    color:#f8e7c2; text-shadow:0 1.5px 0 rgba(20,10,3,.95);
+  }
+  .sb-row.turn .sb-score{
+    border-color:#f0b84a;
+    background:linear-gradient(180deg,#8a6132,#68431c);
+    box-shadow:0 0 0 1.5px rgba(240,184,74,.55), 0 0 12px rgba(240,184,74,.25);
+  }
+  @media (max-width:600px){
+    .scoreboard{ grid-template-columns:repeat(5,minmax(0,1fr)) 46px; gap:4px; padding:5px; }
+    .scoreboard.half2{ grid-template-columns:repeat(4,minmax(0,1fr)) 1.4fr 46px; }
+    .sb-score{ padding:2px 2px; }
+    .sb-score .slabel{ font-size:7.5px; letter-spacing:.08em; }
+    .sb-score .sval{ font-size:18px; }
+    /* VS on a phone: name, five frames, score — one line per dog,
+       no name plank stacked on top of the frames any more */
+    .scoreboard.versus .sb-row{
+      grid-template-columns:41px repeat(5,minmax(0,1fr)) 39px; gap:3px;
+    }
+    .scoreboard.versus.half2 .sb-row{
+      grid-template-columns:41px repeat(4,minmax(0,1fr)) 1.5fr 39px;
+    }
+    .scoreboard.versus .sb-name{
+      grid-column:auto; flex-direction:column; align-items:center;
+      justify-content:center; gap:0; padding:2px 2px;
+    }
+    .scoreboard.versus .sb-name .n1{ font-size:11px; text-align:center; }
+    .scoreboard.versus .sb-name .n2{ display:none; }
+    .scoreboard.versus .fword{ display:none; }
+    .scoreboard.versus .frame{ padding:3px 1px; }
+    .scoreboard.versus .frame .flabel{ font-size:9.5px; letter-spacing:.02em; }
+    .scoreboard.versus .frame .rolls{ gap:2px; }
+    .scoreboard.versus .frame .roll{
+      min-width:13.5px; height:15px; padding:0 1px; font-size:11.5px; border-width:1px;
+    }
+    .scoreboard.versus .frame .total{ font-size:14.5px; min-height:15px; }
+    .scoreboard.versus .sb-score .sval{ font-size:16.5px; }
+    /* the game-over strip shows the same single line (6-10 plus the
+       final score), so the old ten-across end-state board and its
+       counter numbers retire */
+    body.over-collapsed .scoreboard.versus{ gap:4px; padding:5px; }
+    body.over-collapsed .scoreboard.versus .sb-row{
+      grid-template-columns:41px repeat(5,minmax(0,1fr)) 39px; gap:3px;
+    }
+    body.over-collapsed .scoreboard.versus.half2 .sb-row{
+      grid-template-columns:41px repeat(4,minmax(0,1fr)) 1.5fr 39px;
+    }
+    body.over-collapsed .scoreboard.versus .frame::before{ content:none; }
+    body.over-collapsed .scoreboard.versus .flabel{ display:block; }
+  }
+  /* ---- mode choice + VS side chips ---- */
+  .mode-row{
+    flex:0 0 auto; display:grid; grid-template-columns:1fr 1fr; gap:7px;
+  }
+  .mode-btn{
+    font-family:"Fredoka",sans-serif; font-weight:700; font-size:15.5px;
+    letter-spacing:.03em; line-height:1.1; color:#d8bfa0; cursor:pointer;
+    min-height:42px; padding:6px 8px; border:2px solid #241207; border-radius:10px;
+    background:
+      repeating-linear-gradient(93deg, rgba(0,0,0,.15) 0 2px, transparent 2px 24px),
+      linear-gradient(180deg,#46301a,#33200e 60%,#2a1a0a);
+    box-shadow:inset 0 1px 0 rgba(255,214,150,.18), 0 3px 8px rgba(0,0,0,.45);
+    text-shadow:0 1.5px 0 rgba(20,10,3,.9);
+  }
+  .mode-btn[aria-pressed="true"]{
+    color:#33200a; border-color:#6e4d14; text-shadow:none;
+    background:linear-gradient(180deg,#f0c26a,#e0a53c 58%,#c78d2c);
+    box-shadow:inset 0 1px 0 rgba(255,240,200,.8), 0 0 0 2px rgba(240,184,74,.55),
+      0 4px 10px rgba(0,0,0,.5);
+  }
+  .mode-btn.mode-vs[aria-pressed="true"]{
+    color:#ffe9c4; border-color:#5c2412; text-shadow:0 1.5px 0 rgba(30,10,3,.9);
+    background:
+      repeating-linear-gradient(93deg, rgba(0,0,0,.13) 0 2px, transparent 2px 24px),
+      linear-gradient(180deg,#c44e2c,#a03a1c 58%,#82300f);
+    box-shadow:inset 0 1px 0 rgba(255,200,160,.5), 0 0 0 2px rgba(217,106,68,.65),
+      0 4px 10px rgba(0,0,0,.5);
+  }
+  .mode-btn:focus-visible,.slot-btn:focus-visible{ outline:3px solid #f0b84a; outline-offset:2px; }
+  .slot-row{
+    flex:0 0 auto; display:flex; align-items:stretch; gap:7px;
+  }
+  .slot-row[hidden]{ display:none; }
+  .slot-btn{
+    flex:1 1 0; min-width:0; cursor:pointer; text-align:center;
+    font-family:"Nunito",sans-serif; color:#d8bfa0;
+    padding:4px 8px 5px; border:2px solid #241207; border-radius:10px;
+    background:
+      repeating-linear-gradient(93deg, rgba(0,0,0,.15) 0 2px, transparent 2px 24px),
+      linear-gradient(180deg,#46301a,#33200e 60%,#2a1a0a);
+    box-shadow:inset 0 1px 0 rgba(255,214,150,.18), 0 3px 8px rgba(0,0,0,.45);
+  }
+  .slot-btn small{
+    display:block; font-size:9px; font-weight:900; letter-spacing:.14em;
+    text-transform:uppercase; color:#c4a87e; line-height:1.25;
+  }
+  .slot-btn b{
+    display:block; font-family:"Fredoka",sans-serif; font-weight:700; font-size:16px;
+    line-height:1.12; color:#f3ddb2; white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis; text-shadow:0 1.5px 0 rgba(20,10,3,.95);
+  }
+  .slot-btn[aria-pressed="true"]{
+    border-color:#f0b84a;
+    background:
+      repeating-linear-gradient(93deg, rgba(0,0,0,.13) 0 2px, transparent 2px 24px),
+      linear-gradient(180deg,#7d5230,#5d3a19 60%,#4a2c10);
+    box-shadow:0 0 0 2px rgba(240,184,74,.7), 0 4px 10px rgba(0,0,0,.5);
+  }
+  .slot-btn[data-slot="opponent"][aria-pressed="true"]{
+    border-color:#ff9a66;
+    box-shadow:0 0 0 2px rgba(217,106,68,.75), 0 4px 10px rgba(0,0,0,.5);
+  }
+  .slot-btn[aria-pressed="true"] small{ color:#f0c26a; }
+  .slot-btn[data-slot="opponent"][aria-pressed="true"] small{ color:#ff9a66; }
+  .slot-vs{
+    flex:0 0 auto; align-self:center; width:34px; height:34px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Fredoka",sans-serif; font-weight:700; font-size:13px;
+    color:#ffe9c4; border:2px solid #5c2412;
+    background:radial-gradient(circle at 35% 30%,#e88a5c,#b34a26 72%);
+    box-shadow:0 2px 6px rgba(0,0,0,.5);
+  }
+  /* ---- one roster of six ---- */
+  .overlay .roster-grid{
+    flex:2.7 1 0; min-height:0; margin:0;
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-rows:1fr 1fr; gap:7px;
+  }
+  .panel .roster-grid{ gap:7px; }
+  .panel .roster-grid .card-art{ flex:none; height:84px; }
+  .panel .mode-row{ margin:2px 0 7px; }
+  .panel .slot-row{ margin:0 0 2px; }
+  .panel .mode-btn{ min-height:40px; font-size:14px; }
+  .panel .slot-btn b{ font-size:14.5px; }
+  .roster-card.locked{ opacity:1; cursor:default; }
+  .roster-card.locked .card-art img{
+    top:21px; height:calc(100% - 21px); filter:brightness(.64) saturate(.62);
+  }
+  .roster-card.locked .card-plate{ background:linear-gradient(180deg,#4d4438,#373026); }
+  .roster-card.locked .cname{ color:#e2d3b4; }
+  .roster-card.locked .cmeta{ color:#b8a888; }
+  .roster-card:not(.locked):hover{ border-color:#f0b84a; }
+  .roster-card[data-dog="shorty"] .card-art img{ object-position:50% 30%; }
+  .roster-card[data-dog="sarge"] .card-art img{ object-position:50% 16%; }
+  .roster-card[data-dog="fifi"] .card-art img{ object-position:50% 10%; }
+  /* which side a dog is on, right on the card */
+  .side-badge{
+    position:absolute; top:-6px; left:-4px; z-index:3; display:block;
+    font-family:"Fredoka",sans-serif; font-weight:700; font-size:10.5px;
+    letter-spacing:.08em; line-height:1; padding:4px 7px 5px; border-radius:99px;
+    box-shadow:0 3px 7px rgba(0,0,0,.5);
+  }
+  .side-badge.you{
+    color:#33200a; border:2px solid #6e4d14;
+    background:radial-gradient(circle at 35% 30%,#ffd98a,#e0a53c 72%);
+  }
+  .side-badge.foe{
+    color:#ffe9c4; border:2px solid #5c2412;
+    background:radial-gradient(circle at 35% 30%,#e88a5c,#b34a26 72%);
+  }
+  @media (max-width:600px){
+    .mode-btn{ min-height:40px; font-size:15px; }
+    .slot-btn b{ font-size:15px; }
+    .slot-vs{ width:31px; height:31px; font-size:12px; }
+  }
+  @media (max-height:720px){
+    .overlay .roster-grid{ flex:2.35 1 0; gap:5px; }
+    .mode-btn{ min-height:38px; font-size:14px; padding:4px 6px; }
+    .slot-btn{ padding:3px 6px 4px; }
+    .slot-btn b{ font-size:14px; }
+    .slot-vs{ width:29px; height:29px; }
+    .roster-card.locked .card-art img{ top:17px; height:calc(100% - 17px); }
+  }
+  @media (max-height:560px){
+    .overlay .roster-grid{ flex:none; height:400px; }
+  }
+  body.over-collapsed .overlay .roster-grid{ flex:2.6 1 0; }
+  @media (max-height:700px){
+    body.over-collapsed .overlay .roster-grid{ flex:none; height:368px; }
+  }
+
+  /* the roster plank carries a longer heading plus the profile
+     meta, and six names have to fit three columns — trim the type
+     so nothing clips at 360px or in the 292px side panel */
+  .overlay .select-sep{ gap:7px; }
+  .overlay .select-sep h2{ font-size:clamp(12.5px,3.7vw,19px); letter-spacing:.02em; }
+  .overlay .rivals-meta{ flex:0 0 auto; }
+  .overlay .rivals-meta .profile-line{ font-size:11.5px; }
+  .overlay .rivals-meta .profile-line b{ font-size:13.5px; }
+  .overlay .rivals-meta .unlock-next{ font-size:10px; }
+  .roster-card .cmeta{ font-size:9.5px; letter-spacing:0; }
+  .panel .sep-dogs .sep-note{ display:none; }
+  .panel .select-sep h2{ font-size:13.5px; letter-spacing:.02em; }
+  .panel .roster-card .cname{ font-size:11px; letter-spacing:0; }
+  @media (max-width:600px){
+    .roster-card .cmeta{ font-size:8.5px; }
+    .overlay .rivals-meta .profile-line{ font-size:11px; }
+  }
+
+  /* ---- venue select on the menu screen (Kenneth, 2026-12-19:
+     "Oh duh we need add venue select on menu screen too and
+     there's 3 venues right?") ----
+     Three alleys that play plus City Club still locked, as a slim
+     strip under the cats. The roster and cat rows are flex, so
+     they give the strip its height instead of the screen growing
+     a scrollbar — at 390x844 the whole menu still fits, VS chips
+     included, and short phones trim the thumbnails first. The
+     side panel keeps its venue grid too; renderVenues fills both
+     from one place and setVenue saves the choice to the profile,
+     so the two can't disagree and the alley sticks next launch. */
+  .sep-venue{ --sep-accent:#d96a44; }
+  .sep-venue .sep-icon{
+    color:#ffe9c4; border-color:#5c2412;
+    background:radial-gradient(circle at 35% 30%,#e88a5c,#b34a26 72%);
+  }
+  .sep-venue h2 span{ color:#ff9a66; }
+  .sep-venue .sep-note b{ color:#ffb08a; }
+  .overlay .venue-grid{
+    flex:0 0 auto; display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:7px; margin:0;
+  }
+  .venue-card{
+    position:relative; min-height:0; min-width:0; padding:4px 4px 5px;
+    color:#f3ddb2; border:2px solid #241207; border-radius:11px; cursor:pointer;
+    background:
+      repeating-linear-gradient(93deg, rgba(0,0,0,.15) 0 2px, transparent 2px 22px),
+      linear-gradient(180deg,#6b4525,#4e3015 60%,#3d240e);
+    box-shadow:inset 0 1px 0 rgba(255,214,150,.30), 0 4px 10px rgba(0,0,0,.45);
+  }
+  .venue-card img{
+    width:100%; height:44px; object-fit:cover; object-position:50% 38%;
+    border:1.5px solid rgba(20,10,3,.85); border-radius:7px; display:block;
+  }
+  .venue-card .vname{
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    min-height:24px; margin-top:3px; padding:0 1px;
+    font-size:10.5px; line-height:1.12; letter-spacing:.01em; color:#f8e7c2;
+    text-shadow:0 1.5px 0 rgba(25,12,3,.95);
+  }
+  .venue-card .vmeta{
+    font-size:8.5px; letter-spacing:.06em; color:#e8bd7c; line-height:1.25;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .venue-card.selected{
+    border-color:#f0b84a;
+    background:
+      repeating-linear-gradient(93deg, rgba(0,0,0,.15) 0 2px, transparent 2px 22px),
+      linear-gradient(180deg,#7d5230,#5d3a19 60%,#4a2c10);
+    box-shadow:0 0 0 2px rgba(240,184,74,.75), 0 4px 12px rgba(0,0,0,.5);
+  }
+  .venue-card.selected::after{
+    content:"\2713"; position:absolute; top:-6px; right:-4px; z-index:3;
+    width:22px; height:22px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Fredoka",sans-serif; font-weight:700; font-size:14px;
+    color:#33200a; background:radial-gradient(circle at 35% 30%,#ffd98a,#e0a53c 70%);
+    border:2px solid #6e4d14; box-shadow:0 3px 7px rgba(0,0,0,.5);
+  }
+  .venue-card.selected .vmeta{ color:#f0c26a; }
+  .venue-card:not(.locked):hover{ border-color:#f0b84a; }
+  .venue-card:focus-visible{ outline:3px solid #f0b84a; outline-offset:2px; }
+  .venue-card.locked{ opacity:1; cursor:default; }
+  .venue-card.locked img{ filter:grayscale(.72) brightness(.68); }
+  .venue-card.locked .vname{ color:#d8c8a8; }
+  .venue-card.locked .vmeta{ color:#b8a888; }
+  .venue-lock{ width:20px; right:7px; top:26px; bottom:auto; }
+  .panel .venue-card{ color:#f3ddb2; }
+  .panel .venue-card img{ height:52px; }
+  .panel .venue-card .vmeta{ color:#e8bd7c; }
+  .panel .venue-card.selected .vmeta{ color:#f0c26a; }
+  @media (max-height:760px){
+    .overlay .venue-card img{ height:36px; }
+    .overlay .venue-card .vname{ min-height:21px; font-size:10px; }
+    .venue-lock{ top:20px; width:18px; }
+  }
+  @media (max-height:680px){
+    .overlay .venue-card img{ height:30px; }
+    .overlay .venue-card{ padding:3px 3px 4px; }
+    .overlay .venue-card .vname{ min-height:19px; font-size:9.5px; margin-top:2px; }
+    .overlay .venue-card .vmeta{ font-size:8px; }
+    .venue-lock{ top:15px; width:16px; }
+  }
+
+  /* short phones: the venue strip is real height, so the fixed
+     rows give it back — slimmer controls, chips, and planks, and
+     the dog and cat cards keep enough portrait to read */
+  @media (max-height:700px){
+    .overlay-card{ gap:3px; }
+    .overlay .tc-btn{ min-height:40px; }
+    .mode-btn{ min-height:34px; font-size:13.5px; }
+    .slot-btn{ padding:2px 6px 3px; }
+    .slot-btn small{ font-size:8px; }
+    .slot-btn b{ font-size:13.5px; }
+    .slot-vs{ width:27px; height:27px; font-size:11px; }
+    .overlay .select-sep{ padding:2px 8px 2px 12px; }
+    .overlay .sep-icon{ width:23px; height:23px; }
+    .overlay .sep-icon svg{ width:15px; height:15px; }
+    .overlay .unlock-bar{ height:3px; }
+    .overlay .venue-card img{ height:28px; }
+    .overlay .venue-card .vname{ min-height:18px; }
+    .venue-lock{ top:13px; }
+  }
+
+  /* game over pins the strip and adds the final line, so the
+     menu rows trim the same way short phones do */
+  body.over-collapsed .mode-btn{ min-height:34px; font-size:13.5px; }
+  body.over-collapsed .slot-btn{ padding:2px 6px 3px; }
+  body.over-collapsed .slot-btn small{ font-size:8px; }
+  body.over-collapsed .slot-btn b{ font-size:13.5px; }
+  body.over-collapsed .slot-vs{ width:27px; height:27px; font-size:11px; }
+  body.over-collapsed .overlay .venue-card img{ height:30px; }
+  body.over-collapsed .overlay .venue-card .vname{ min-height:19px; font-size:10px; }
+  body.over-collapsed .venue-lock{ top:14px; width:17px; }
+  body.over-collapsed .roster-card.locked .card-art img{ top:17px; height:calc(100% - 17px); }
 </style>
 </head>
 <body>
@@ -1218,35 +1567,24 @@
           </div>
           <p class="final-line" id="finalLine" role="status" hidden></p>
           <h1 class="sr-only">Bowling Alley Cats — player select</h1>
-          <p class="select-hint">Pick a bowler and a ball, then <b>New Game</b> up top.</p>
-          <div class="select-sep sep-dogs"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.2"/><ellipse cx="4.6" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.6 10.5)"/><ellipse cx="8.6" cy="7.2" rx="2.2" ry="3" transform="rotate(-6 8.6 7.2)"/><ellipse cx="15.4" cy="7.2" rx="2.2" ry="3" transform="rotate(6 15.4 7.2)"/><ellipse cx="19.4" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.4 10.5)"/></svg></span><h2>Choose your <span>bowler</span></h2><span class="sep-note"><b>The dogs</b>they bowl</span></div>
-          <div class="dog-select" role="group" aria-label="Dog bowler select">
-        <button class="dog-card sel-card" type="button" data-dog="buster" aria-pressed="true" aria-label="Buster the Bulldog, power. Extra ball speed, a touch less finesse.">
-          <span class="card-art"><img src="assets/select/buster.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Buster</span><span class="cmeta">Bulldog · Power</span></span>
-          <span class="cdesc">Extra ball speed, a touch less finesse</span>
-        </button>
-        <button class="dog-card sel-card" type="button" data-dog="pip" aria-pressed="false" aria-label="Pip the Fox Terrier, revs. Stronger hook response, jumpy delivery.">
-          <span class="card-art"><img src="assets/select/pip.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Pip</span><span class="cmeta">Terrier · Revs</span></span>
-          <span class="cdesc">Stronger hook response, jumpy delivery</span>
-        </button>
-        <button class="dog-card sel-card" type="button" data-dog="duke" aria-pressed="false" aria-label="Duke the Hound, control. Steadier aim, smoother delivery.">
-          <span class="card-art"><img src="assets/select/duke.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Duke</span><span class="cmeta">Hound · Control</span></span>
-          <span class="cdesc">Steadier aim, smoother delivery</span>
-        </button>
-      </div>
-      <div class="rivals-bar select-sep sep-rivals">
-            <span class="sep-icon" aria-hidden="true">VS</span>
-            <h2>Rival <span>dogs</span></h2>
+          <p class="select-hint" data-select-hint>Pick a bowler and a ball, then <b>New Game</b> up top.</p>
+          <div class="mode-row" role="group" aria-label="Game mode">
+            <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true">Single Player</button>
+            <button class="mode-btn mode-vs" type="button" data-mode="versus" aria-pressed="false">VS Mode</button>
+          </div>
+          <div class="slot-row" data-slot-row role="group" aria-label="Who bowls which side" hidden>
+            <button class="slot-btn" type="button" data-slot="player" aria-pressed="false"><small>You</small><b data-slot-name="player">Buster</b></button>
+            <span class="slot-vs" aria-hidden="true">VS</span>
+            <button class="slot-btn" type="button" data-slot="opponent" aria-pressed="true"><small>Opponent</small><b data-slot-name="opponent">Pip</b></button>
+          </div>
+          <div class="rivals-bar select-sep sep-dogs"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.2"/><ellipse cx="4.6" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.6 10.5)"/><ellipse cx="8.6" cy="7.2" rx="2.2" ry="3" transform="rotate(-6 8.6 7.2)"/><ellipse cx="15.4" cy="7.2" rx="2.2" ry="3" transform="rotate(6 15.4 7.2)"/><ellipse cx="19.4" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.4 10.5)"/></svg></span><h2 data-dogs-title>Choose your <span>bowler</span></h2>
             <div class="rivals-meta">
               <div class="profile-line" id="profileLine">Profile total: <b>0</b> points</div>
               <p class="unlock-next" id="unlockNext"></p>
             </div>
           </div>
           <div class="unlock-bar"><div id="unlockFill" style="width:0%"></div></div>
-          <div class="opp-grid" id="oppGrid" role="group" aria-label="Locked rival bowlers"></div>
+          <div class="dog-select roster-grid" role="group" aria-label="Dog roster" data-roster></div>
           <div class="select-sep sep-cats"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.4 8.6 6.2a8.6 8.6 0 0 1 6.8 0l3.4-2.8-.7 5.1a7.4 7.4 0 1 1-12.2 0z"/><circle cx="9" cy="13.4" r="1.15" fill="#0a4f4c"/><circle cx="15" cy="13.4" r="1.15" fill="#0a4f4c"/><path d="M11 16.6h2l-1 1.3z" fill="#0a4f4c"/></svg></span><h2>Select your <span>ball</span></h2><span class="sep-note"><b>The cats</b>they are the balls</span></div>
           <div class="cat-select" role="group" aria-label="Ball select" data-cat-grid>
         <button class="cat-card sel-card" type="button" data-cat="cheddar" aria-pressed="false" aria-label="Cheddar, 16 pounds. Heavy spherical mass, plows through.">
@@ -1265,6 +1603,8 @@
           <span class="cdesc">Soft fluffy roll, deflects most</span>
         </button>
       </div>
+          <div class="select-sep sep-venue"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 2.2h3.6v2.6l1.7 2.7c.3.5.5 1 .5 1.6v11a1.7 1.7 0 0 1-1.7 1.7H9.7A1.7 1.7 0 0 1 8 20.1v-11c0-.6.2-1.1.5-1.6l1.7-2.7z"/><rect x="9.6" y="12.4" width="4.8" height="4.6" rx="1" fill="#5c2412"/></svg></span><h2>Pick your <span>venue</span></h2><span class="sep-note"><b>Three alleys</b>same lane, same rats</span></div>
+          <div class="venue-grid" id="venueGrid" role="group" aria-label="Venue select"></div>
       </div>
       </div>
     </div>
@@ -1272,30 +1612,21 @@
     <div class="side-col">
     <aside class="panel player-panel" aria-label="Player select">
       <h2 class="player-title">Player select</h2>
-      <div class="select-sep sep-dogs"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.2"/><ellipse cx="4.6" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.6 10.5)"/><ellipse cx="8.6" cy="7.2" rx="2.2" ry="3" transform="rotate(-6 8.6 7.2)"/><ellipse cx="15.4" cy="7.2" rx="2.2" ry="3" transform="rotate(6 15.4 7.2)"/><ellipse cx="19.4" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.4 10.5)"/></svg></span><h2>Choose your <span>bowler</span></h2><span class="sep-note"><b>The dogs</b></span></div>
-      <div class="dog-select" role="group" aria-label="Dog bowler select">
-        <button class="dog-card sel-card" type="button" data-dog="buster" aria-pressed="true" aria-label="Buster the Bulldog, power. Extra ball speed, a touch less finesse.">
-          <span class="card-art"><img src="assets/select/buster.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Buster</span><span class="cmeta">Bulldog · Power</span></span>
-          <span class="cdesc">Extra ball speed, a touch less finesse</span>
-        </button>
-        <button class="dog-card sel-card" type="button" data-dog="pip" aria-pressed="false" aria-label="Pip the Fox Terrier, revs. Stronger hook response, jumpy delivery.">
-          <span class="card-art"><img src="assets/select/pip.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Pip</span><span class="cmeta">Terrier · Revs</span></span>
-          <span class="cdesc">Stronger hook response, jumpy delivery</span>
-        </button>
-        <button class="dog-card sel-card" type="button" data-dog="duke" aria-pressed="false" aria-label="Duke the Hound, control. Steadier aim, smoother delivery.">
-          <span class="card-art"><img src="assets/select/duke.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Duke</span><span class="cmeta">Hound · Control</span></span>
-          <span class="cdesc">Steadier aim, smoother delivery</span>
-        </button>
+      <div class="mode-row" role="group" aria-label="Game mode">
+        <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true">Single Player</button>
+        <button class="mode-btn mode-vs" type="button" data-mode="versus" aria-pressed="false">VS Mode</button>
       </div>
-      <div class="select-sep sep-rivals"><span class="sep-icon" aria-hidden="true">VS</span><h2>Rival <span>dogs</span></h2><span class="sep-note"><b>Locked</b>earn points</span></div>
-      <p class="locked-note">Shorty, Sarge, and Madame Fifi unlock at 1,500 / 3,000 / 4,500 cumulative profile points. Tap an unlocked rival to bowl versus them.</p>
+      <div class="slot-row" data-slot-row role="group" aria-label="Who bowls which side" hidden>
+        <button class="slot-btn" type="button" data-slot="player" aria-pressed="false"><small>You</small><b data-slot-name="player">Buster</b></button>
+        <span class="slot-vs" aria-hidden="true">VS</span>
+        <button class="slot-btn" type="button" data-slot="opponent" aria-pressed="true"><small>Opponent</small><b data-slot-name="opponent">Pip</b></button>
+      </div>
+      <div class="select-sep sep-dogs"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.2"/><ellipse cx="4.6" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.6 10.5)"/><ellipse cx="8.6" cy="7.2" rx="2.2" ry="3" transform="rotate(-6 8.6 7.2)"/><ellipse cx="15.4" cy="7.2" rx="2.2" ry="3" transform="rotate(6 15.4 7.2)"/><ellipse cx="19.4" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.4 10.5)"/></svg></span><h2 data-dogs-title>Choose your <span>bowler</span></h2><span class="sep-note"><b>The dogs</b></span></div>
+      <div class="dog-select roster-grid" role="group" aria-label="Dog roster" data-roster></div>
+      <p class="locked-note">Every dog can be your bowler or your VS opponent. Shorty, Sarge, and Madame Fifi stay locked until 1,500 / 3,000 / 4,500 cumulative profile points — then they open up for both sides.</p>
       <div class="profile-line" id="profileLinePanel">Profile total: <b>0</b> points</div>
       <div class="unlock-bar"><div id="unlockFillPanel" style="width:0%"></div></div>
       <p class="unlock-next" id="unlockNextPanel"></p>
-      <div class="opp-grid" id="oppGridPanel" role="group" aria-label="Versus opponents"></div>
       <div class="select-sep sep-cats"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.4 8.6 6.2a8.6 8.6 0 0 1 6.8 0l3.4-2.8-.7 5.1a7.4 7.4 0 1 1-12.2 0z"/><circle cx="9" cy="13.4" r="1.15" fill="#0a4f4c"/><circle cx="15" cy="13.4" r="1.15" fill="#0a4f4c"/><path d="M11 16.6h2l-1 1.3z" fill="#0a4f4c"/></svg></span><h2>Select your <span>ball</span></h2><span class="sep-note"><b>The cats</b></span></div>
       <div class="cat-select" role="group" aria-label="Ball select" data-cat-grid>
         <button class="cat-card sel-card" type="button" data-cat="cheddar" aria-pressed="false" aria-label="Cheddar, 16 pounds. Heavy spherical mass, plows through.">
@@ -1353,7 +1684,7 @@
 
       <h2>Pick your venue</h2>
       <div class="venue-grid" id="venueGridPanel" role="group" aria-label="Venue select"></div>
-      <p class="hint">You and your rival alternate frames on the same lane. Every final game score — solo or versus — adds to your profile total and unlocks the next rival.</p>
+      <p class="hint">Single Player is you against the lane. VS Mode puts any unlocked dog on the other side, alternating frames with you on the same lane. Every final game score adds to your profile total and unlocks the next dog.</p>
 
       <div class="btn-row">
         <button id="soundBtn" type="button" aria-pressed="true">Sound on</button>
@@ -1369,11 +1700,13 @@
           <li><b>3. Swipe up</b> to bowl, from the dog, the handle, or anywhere. Fast swipe = more speed; curving the end of the swipe left or right hooks the cat that way. The arrow you set is the line he bowls. Works with a mouse drag too.</li>
           <li>Prefer sliders? "Fine-tune instead" in the panel sets the same things one at a time. Keys: A/D move the dog, &larr;/&rarr; pivot the arrow, Q/E curve, Space bowls, P pauses, T stops the timer.</li>
           <li>The dog takes his <b>stance</b> well back on the approach, walks up to the foul line with a full bowling motion — pushaway, backswing, slide, release over the line — and the cat <b>soars</b> off his paw, lands partway down, and only then starts to curve. The hook bites hardest near the bottles.</li>
-          <li><b>Bowlers:</b> Buster the Bulldog brings power, Pip the Fox Terrier brings revs and hook, Duke the Hound brings control. The two cats not bowling sleep on the bench between rolls.</li>
+          <li><b>Single Player or VS Mode:</b> pick the mode at the top of player select. In VS Mode, tap the You chip or the Opponent chip, then tap a dog — every unlocked dog can bowl either side, and the opponent bowls their own frames, spares included. New Game starts whichever mode you picked.</li>
+          <li><b>The dogs:</b> Buster the Bulldog brings power, Pip the Fox Terrier brings revs and hook, and Duke the Hound brings control. Shorty the Dachshund, Sarge the German Shepherd, and Madame Fifi the Standard Poodle stay locked until 1,500 / 3,000 / 4,500 cumulative profile points; once a dog unlocks, they're yours to bowl as and yours to bowl against. As opponents, Pip is jumpy and gutter-prone, Buster is a heavy hitter, Duke is steady, and Madame Fifi is still the pro at the top. The two cats not bowling sleep on the bench between rolls.</li>
           <li>Knock any bottles down and the tail wags. Strike: jumping, wagging, <b>GOOD BOY!</b> Gutter: head to the sky, ears drooped, a sad howl. <b>GUTTER CAT.</b></li>
-          <li>Ten frames, regulation scoring. Frame 10: a strike earns two bonus rolls, a spare earns one. Perfect game: <b>300</b>.</li>
+          <li>Ten frames, regulation scoring. Frame 10: a strike earns two bonus rolls, a spare earns one. Perfect game: <b>300</b>. The board up top keeps it to one line per bowler — frames 1–5 before halftime, frames 6–10 after the Pin Rats' show — with your running score riding at the end of the line the whole game.</li>
           <li>The 25-second clock runs while you line up and resets every frame. It stops the moment the walk-up starts, and holds while the How to bowl help is open, while the game is paused, or while Stop Timer is on. Run it out and the cat rolls with your current aim.</li>
           <li>The <b>Pin Rats</b> do the pinsetter's job, in and out of their open manhole at the right end of the deck: one rat per fallen bottle drags it down the hole (gutter bottles too), standing bottles are left exactly where they are unless one got knocked off its spot and needs respotting, and at the start of every frame the crew climbs out carrying fresh bottles and sets up the full rack before your clock starts.</li>
+          <li><b>Venues:</b> Downtown Dive, Neighborhood Lanes, and Uptown Bowl all play, in either mode — pick one on the menu screen or in the panel, and the game remembers it. The lane geometry never moves; the backstop does (road-work barricade, old couch, green dumpster), and The Pin Rats use the same open manhole everywhere. City Club is still locked.</li>
           <li><b>Halftime:</b> after frame five, The Pin Rats put on a little show before they set frame six — a different one most games, and it's how you'll learn the crew's names. It runs about six seconds; tap to skip it. The clock waits.</li>
         </ul>
       </details>
@@ -1385,7 +1718,7 @@
       <details class="how">
         <summary>Credits &amp; licenses</summary>
         <ul>
-          <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Buster, Pip, Duke, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, and the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet.</li>
+          <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Duke, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, and the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet.</li>
           <li><b>The Pin Rats:</b> their pitter-patter feet while they're getting pins, and their singing — the barbershop quartet, the punk band, and Patch's stadium number — are synthesized in the browser, note by note, one voice per rat. No rats were recorded.</li>
           <li><b>Ball rolling:</b> a synthesized rumble generated in the browser — filtered noise, no recording, so it can never clack or chug like a train.</li>
           <li><b>Dog howl:</b> a real dog, not a synth — &ldquo;Dog single howl&rdquo; by <a href="https://freesound.org/people/Jace/sounds/155322/">Jace on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed to 1.7s and normalized for the game).</li>
@@ -1497,7 +1830,7 @@ var MANHOLE = (function(){
   return { x:CX+half*1.755, y:y, rx:rx, ry:rx*0.40,
            pxM:half/0.5903 };   /* 0.5903 m = PHYS.LANE_HALF */
 })();
-var RAT_DOORS = { downtown:MANHOLE, neighborhood:MANHOLE };
+var RAT_DOORS = { downtown:MANHOLE, neighborhood:MANHOLE, uptown:MANHOLE };
 function ratDoor(){ return MANHOLE; }
 function drawManhole(){
   var m=MANHOLE;
@@ -2229,6 +2562,12 @@ var S = {
   dogAlpha:1, rats:null, mouse:null, forceMouse:false, sweepDur:1.85, timeScale:1,
   mouseRolls:0, mouseHits:0,
   mode:'solo', opponent:null, turn:'player',
+  /* what player select has picked for the NEXT game (Kenneth,
+     2026-12-19): the mode, the dog on the other side in VS, and
+     which side the next roster tap fills. The game in progress
+     keeps S.mode/S.opponent until New Game applies these. */
+  setupMode:'solo', setupOpponentId:'pip', pickSlot:'opponent',
+  scoreHalf:0,   /* 0: frames 1-5 on the board; 1: 6-10, from halftime's end */
   aiFrames:[[],[],[],[],[],[],[],[],[],[]], aiAim:null, aiTimer:0,
   profile:{ total:0, games:0, wins:0 }, profileCounted:false, venue:'downtown',
   setupT:0, setupDur:2.05, afterSetupStatus:null, pendingCoach:false,
@@ -2284,18 +2623,22 @@ var DOGS = {
            powerAdd:-0.02, hookMul:1.30, angleMul:1.00, hMul:0.94, width:0.78, control:1.12 },
   duke:  { name:'Duke', breed:'Hound', trait:'Control',
            powerAdd:0.00, hookMul:1.00, angleMul:0.82, hMul:1.08, width:0.74, control:0.85 },
-  /* AI rivals (Kenneth's concept, 2026-12-16): not player-selectable.
-     lineOff is where the body center sits against the aim line —
-     Sarge bowls left-pawed, so his body stands right of the line
-     and the cat in his raised left paw sits on it. */
+  /* Kenneth's concept dogs (2026-12-16), locked at first and
+     playable on either side once unlocked (2026-12-19), so they
+     carry a control trait like everyone else: Shorty is a little
+     jumpy, Sarge repeats his line, Madame Fifi has the steadiest
+     release in the alley. lineOff is where the body center sits
+     against the aim line — Sarge bowls left-pawed, so his body
+     stands right of the line and the cat in his raised left paw
+     sits on it. */
   shorty:{ name:'Shorty', breed:'Dachshund', trait:'Cheerful',
            powerAdd:-0.03, hookMul:1.05, angleMul:1.05, hMul:0.74, width:1.02,
-           lineOff:0.30 },
+           control:1.08, lineOff:0.30 },
   sarge: { name:'Sarge', breed:'German Shepherd', trait:'Disciplined',
            powerAdd:0.03, hookMul:1.00, angleMul:0.95, hMul:1.05, width:0.86,
-           lineOff:-0.16 },
+           control:0.90, lineOff:-0.16 },
   fifi:  { name:'Madame Fifi', breed:'Standard Poodle', trait:'Pro',
-           powerAdd:0.01, hookMul:1.12, angleMul:0.88, hMul:1.04, width:0.68,
+           powerAdd:0.01, hookMul:1.12, angleMul:0.88, hMul:1.04, width:0.68, control:0.82,
            /* slender sprite: cradle sits ~0.15h right of body center,
               so the body stands closer to the aim line */
            lineOff:0.15 }
@@ -2368,19 +2711,44 @@ function applyReleaseError(shot,exec){
   out.releaseF=f;
   return out;
 }
-/* ---------- versus mode (Kenneth, 2026-12-16) ----------
-   Three AI rivals unlock at cumulative profile totals of
-   1,500 / 3,000 / 4,500 points — the sum of final game scores
-   across every game, solo or versus, persisted in localStorage
-   on this device. A match alternates frames on the same lane:
-   the rival dog bowls animated with skill-based aim/power/hook
-   error (casual ~90-130, solid ~130-170, pro ~170-220). */
-/* Rivals from Kenneth's approved concept sheet (2026-12-16), cats
-   as painted in their arms: Shorty+Cheddar, Sarge+Pocket,
-   Madame Fifi+Mochi. Unlocks and skill bands unchanged from the
-   placeholder rivals; baseAim re-centered per dog+cat so the
-   error-free line is the pocket. */
+/* ---------- VS mode (Kenneth, 2026-12-16; roster opened up
+   2026-12-19) ----------
+   Every dog has an AI game in him, so every dog can be the
+   opponent — Buster, Pip, and Duke from the first launch, and
+   Shorty / Sarge / Madame Fifi once the cumulative profile total
+   (the sum of final game scores, solo or VS, persisted in
+   localStorage on this device) reaches 1,500 / 3,000 / 4,500.
+   Unlocking a dog opens the same card both ways: playable as your
+   bowler and available across the lane. A match alternates frames
+   on the same lane; the opponent bowls animated with skill-based
+   aim/power/hook error, spares included.
+   Cats follow Kenneth's concept sheets where he painted them
+   (Shorty+Cheddar, Sarge+Pocket, Madame Fifi+Mochi); the home
+   three got theirs by character — Buster hauls Cheddar, Pip revs
+   Pocket, Duke rolls Mochi soft and straight. baseAim is centered
+   per dog+cat so the error-free line strikes the pocket (checked
+   through the real physics), and the home three's skill spread
+   was set by simulating full AI games: Pip jumpy and gutter-prone
+   (~90-135, avg ~106), Buster a heavy hitter (~125-175, avg
+   ~154), Duke steady but not the pro (~145-200, avg ~174).
+   Madame Fifi stays the top of the ladder. Order matters here:
+   unlocks run 0,0,0,1500,3000,4500 so nextUnlock reads it straight. */
 var OPPONENTS=[
+  { id:'buster', name:'Buster', shortName:'Buster', title:'Alley Heavy Hitter', unlock:0,
+    dogId:'buster', catId:'cheddar', range:'~125–175',
+    baseAim:{ stance:-0.30, angle:0.80, hook:-0.39, power:0.86 },
+    skill:{ stanceErr:0.14, angleErr:0.28, hookErr:0.26,
+            power:0.86, powerErr:0.08 } },
+  { id:'pip', name:'Pip', shortName:'Pip', title:'Jumpy Hook Artist', unlock:0,
+    dogId:'pip', catId:'pocket', range:'~90–135',
+    baseAim:{ stance:-0.30, angle:0.80, hook:-0.24, power:0.90 },
+    skill:{ stanceErr:0.19, angleErr:0.38, hookErr:0.34,
+            power:0.90, powerErr:0.11 } },
+  { id:'duke', name:'Duke', shortName:'Duke', title:'Steady Control', unlock:0,
+    dogId:'duke', catId:'mochi', range:'~145–200',
+    baseAim:{ stance:-0.30, angle:0.80, hook:-0.39, power:0.89 },
+    skill:{ stanceErr:0.135, angleErr:0.27, hookErr:0.26,
+            power:0.89, powerErr:0.08 } },
   { id:'shorty', name:'Shorty', shortName:'Shorty', title:'Cheerful Beginner', unlock:1500,
     dogId:'shorty', catId:'cheddar', range:'~90–130',
     baseAim:{ stance:-0.30, angle:0.85, hook:-0.40, power:0.95 },
@@ -2397,15 +2765,43 @@ var OPPONENTS=[
     skill:{ stanceErr:0.045, angleErr:0.08, hookErr:0.085,
             power:0.91, powerErr:0.035 } }
 ];
+/* the roster, in select-screen order, with the words each card
+   carries when the dog is on your side of the lane */
+var ROSTER=['buster','pip','duke','shorty','sarge','fifi'];
+var DOG_CARD={
+  buster:{ meta:'Bulldog · Power', desc:'Extra ball speed, a touch less finesse',
+           blurb:'Buster it is — extra speed on the cat, mind the finesse.' },
+  pip:   { meta:'Terrier · Revs', desc:'Stronger hook response, jumpy delivery',
+           blurb:'Pip it is — big revs, big hook. Hang on to the curve.' },
+  duke:  { meta:'Hound · Control', desc:'Steadier aim, smoother delivery',
+           blurb:'Duke it is — steady aim, smooth as you like.' },
+  shorty:{ meta:'Dachshund · Heart', desc:'Small dog, big lane — light speed, lively hook',
+           blurb:'Shorty it is — small dog, big lane. The hook is lively, so go easy.' },
+  sarge: { meta:'Shepherd · Steady', desc:'Left-pawed and steady — repeats his line',
+           blurb:'Sarge it is — left-pawed, disciplined, and he repeats his line.' },
+  fifi:  { meta:'Poodle · Pro', desc:'The pro — steadiest release in the alley',
+           blurb:'Madame Fifi it is — the steadiest release in the alley. Naturally.' }
+};
+function dogUnlocked(id){
+  var o=opponentById(id);
+  return !!o && S.profile.total>=o.unlock;
+}
 /* ---------- venues (Kenneth, 2026-12-16) ----------
    Venue 2, Neighborhood Lanes, is playable: backdrop from his
    no-bowler concept with lane/rack/bench cats painted out, the
    live lane drawn over it on the exact Downtown Dive geometry —
    same physics, controls, rats, and rat door; its pit backstop is
    an old dumped couch spray-painted NEIGHBORHOOD LANES (Downtown Dive
-   keeps the road-work barricade). Solo and versus both run in either
-   venue; Uptown Bowl and City Club show locked with their
-   concept thumbs. */
+   keeps the road-work barricade). Venue 3, Uptown Bowl, joined
+   the space on 2026-12-19 from the unpushed Dec 18 copy when
+   Kenneth asked for venue select on the menu screen — "there's 3
+   venues right?" — so the menu offers three that actually play:
+   his service alley between the brownstones, the green dumpster
+   for a backstop, the same locked geometry and the same manhole
+   as everywhere else. Single Player and VS both run in all three,
+   the choice saves to the profile, and City Club stays locked
+   with its concept thumb. (Park Avenue Alley isn't in this space
+   or the unpushed copy, so nothing here invents it.) */
 var VENUES=[
   { id:'downtown', name:'Downtown Dive', num:1, art:'alley',
     thumb:'assets/downtown-dive.jpg', barrier:'\u2605 DOWNTOWN DIVE \u2605',
@@ -2413,8 +2809,9 @@ var VENUES=[
   { id:'neighborhood', name:'Neighborhood Lanes', num:2, art:'alley2',
     thumb:'assets/neighborhood-lanes.jpg', barrier:'\u2605 NEIGHBORHOOD LANES \u2605',
     sub:'the back alley', locked:false },
-  { id:'uptown', name:'Uptown Bowl', num:3, art:null,
-    thumb:'assets/venue-uptown.jpg', barrier:'', sub:'', locked:true },
+  { id:'uptown', name:'Uptown Bowl', num:3, art:'alley3',
+    thumb:'assets/uptown-bowl.jpg', barrier:'\u2605 UPTOWN BOWL \u2605',
+    sub:'the service alley', locked:false },
   { id:'city', name:'City Club', num:4, art:null,
     thumb:'assets/venue-city.jpg', barrier:'', sub:'', locked:true }
 ];
@@ -2450,13 +2847,20 @@ function renderVenues(){
         +' aria-pressed="'+sel+'" aria-label="'+v.name
         +(v.locked?', locked, coming soon':', venue '+v.num)+'">'
         +'<img src="'+v.thumb+'" alt="">'
+        +(v.locked?'<span class="padlock venue-lock" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="#e8c37a" stroke-width="3"/><rect x="2.5" y="11" width="19" height="15" rx="3" fill="#c99a3f" stroke="#6e4d14" stroke-width="1.6"/><circle cx="12" cy="17.5" r="2.6" fill="#3a2a10"/><rect x="10.8" y="17.5" width="2.4" height="4.6" fill="#3a2a10"/></svg></span>':'')
         +'<div class="vname">'+v.name+'</div>'
-        +'<div class="vmeta">'+(v.locked?'Locked \u00b7 coming':(sel?'Bowling here':'Venue '+v.num))+'</div>'
+        +'<div class="vmeta">'+(v.locked?'Locked':(sel?'Bowling here':'Venue '+v.num))+'</div>'
         +'</button>';
     }).join('');
     grid.querySelectorAll('[data-venue]').forEach(function(btn){
       btn.addEventListener('click',function(){
-        setVenue(btn.getAttribute('data-venue'));
+        var v=venueById(btn.getAttribute('data-venue'));
+        if(setVenue(v.id) && typeof setStatus==='function')
+          setStatus(v.name+' \u2014 '+v.sub+'. Same lane, same Pin Rats, '
+            +({downtown:'and the road-work barricade for a backstop.',
+               neighborhood:'and the old couch for a backstop.',
+               uptown:'and the green dumpster rolled across the end of it.'}[v.id]||'')
+            +' The choice sticks until you change it.');
       });
     });
   });
@@ -2477,7 +2881,7 @@ function loadProfile(){
       if(p && typeof p.total==='number')
         return { total:Math.max(0,Math.floor(p.total)),
                  games:p.games|0, wins:p.wins|0,
-                 venue:(p.venue==='neighborhood'?'neighborhood':'downtown') };
+                 venue:((p.venue==='neighborhood'||p.venue==='uptown')?p.venue:'downtown') };
     }
   }catch(e){}
   return { total:0, games:0, wins:0, venue:'downtown' };
@@ -2520,7 +2924,7 @@ function renderProfile(){
     +(S.profile.games?' · '+S.profile.games+' game'+(S.profile.games===1?'':'s'):'');
   var nextText=next
     ? (next.unlock-total).toLocaleString()+' pts to '+next.name
-    : 'All rivals unlocked';
+    : 'All dogs unlocked';
   [['profileLine','unlockFill','unlockNext'],
    ['profileLinePanel','unlockFillPanel','unlockNextPanel']].forEach(function(ids){
     var a=document.getElementById(ids[0]),
@@ -2531,38 +2935,104 @@ function renderProfile(){
     if(c) c.textContent=nextText;
   });
   renderBallCards();   /* raccoon card hook — see its comment */
-  ['oppGrid','oppGridPanel'].forEach(function(gid){
-    var grid=document.getElementById(gid);
-    if(!grid) return;
-    grid.innerHTML=OPPONENTS.map(function(o){
-      var unlocked=total>=o.unlock;
-      /* Kenneth, 2026-12-17: locked rivals stay visible and dimmed,
-         names showing, unlock points across the top of the card.
-         The portrait art carries no baked padlock or points, so the
-         same card looks right once it's unlocked — the dim, banner,
-         and padlock here are live UI, not paint. */
-      return '<button class="opp-card sel-card'+(unlocked?'':' locked')+'" type="button"'
-        +' data-opponent="'+o.id+'" '+(unlocked?'':'disabled aria-disabled="true"')
-        +' aria-label="'+(unlocked
-            ? 'Bowl versus '+o.name+', '+o.title+', bowls '+o.range+'. Tap to challenge.'
-            : o.name+', '+o.title+', locked until '+o.unlock.toLocaleString()+' profile points')+'">'
-        +'<span class="card-art"><img src="assets/select/'+o.id+'.webp" alt="" draggable="false">'
-        +(unlocked?'':'<span class="pts-banner">'+o.unlock.toLocaleString()+' PTS</span>'
+  renderSetup();
+}
+/* ---------- player select setup (Kenneth, 2026-12-19) ----------
+   One roster of six serves every choice. Single Player: a tap
+   picks your bowler. VS Mode: the You / Opponent chips say which
+   side the next tap fills, both sides read right on the cards
+   (YOU and VS badges), and picking the dog who's already on the
+   other side simply swaps them — nobody bowls against himself,
+   and no card ever needs disabling to prevent it. Locked dogs
+   stay visible and dimmed, names showing, unlock points across
+   the top (Kenneth, 2026-12-17); the portrait art carries no
+   baked padlock or points, so the same card looks right the
+   moment it unlocks, playable and available for VS at once.
+   The overlay and the side panel render from this one function,
+   so they can't disagree. */
+function renderSetup(){
+  var vs=S.setupMode==='versus';
+  var slot=vs?S.pickSlot:'player';
+  document.querySelectorAll('[data-mode]').forEach(function(b){
+    b.setAttribute('aria-pressed',String(b.getAttribute('data-mode')===S.setupMode));
+  });
+  document.querySelectorAll('[data-slot-row]').forEach(function(r){ r.hidden=!vs; });
+  document.querySelectorAll('[data-slot]').forEach(function(b){
+    b.setAttribute('aria-pressed',String(b.getAttribute('data-slot')===S.pickSlot));
+  });
+  document.querySelectorAll('[data-slot-name="player"]').forEach(function(el){
+    el.textContent=DOGS[S.dogId].name;
+  });
+  document.querySelectorAll('[data-slot-name="opponent"]').forEach(function(el){
+    el.textContent=DOGS[S.setupOpponentId].name;
+  });
+  document.querySelectorAll('[data-dogs-title]').forEach(function(h){
+    h.innerHTML=(slot==='opponent')
+      ? 'Choose your <span>opponent</span>'
+      : 'Choose your <span>bowler</span>';
+  });
+  document.querySelectorAll('[data-select-hint]').forEach(function(h){
+    h.innerHTML=vs
+      ? DOGS[S.dogId].name+' vs '+DOGS[S.setupOpponentId].name
+        +' — <b>New Game</b> up top starts the match.'
+      : 'Pick a bowler and a ball, then <b>New Game</b> up top.';
+  });
+  document.querySelectorAll('[data-roster]').forEach(function(grid){
+    grid.innerHTML=ROSTER.map(function(id){
+      var dog=DOGS[id], card=DOG_CARD[id], opp=opponentById(id);
+      var unlocked=dogUnlocked(id);
+      var picked=(slot==='opponent') ? S.setupOpponentId===id : S.dogId===id;
+      var badge='';
+      if(vs && S.dogId===id) badge='<span class="side-badge you">YOU</span>';
+      else if(vs && S.setupOpponentId===id) badge='<span class="side-badge foe">VS</span>';
+      var meta=(slot==='opponent') ? 'Bowls '+opp.range : card.meta;
+      var desc=(slot==='opponent')
+        ? opp.title+' · bowls '+CATS[opp.catId].name+' · '+opp.range : card.desc;
+      var label=!unlocked
+        ? dog.name+' the '+dog.breed+', locked until '
+          +opp.unlock.toLocaleString()+' profile points. Once unlocked, '
+          +'playable as your bowler and available as a VS opponent.'
+        : (slot==='opponent')
+          ? 'Pick '+dog.name+' as your opponent. '+opp.title+', bowls '
+            +CATS[opp.catId].name+', usually scores '+opp.range+'.'
+          : 'Bowl as '+dog.name+' the '+dog.breed+'. '+card.desc+'.';
+      return '<button class="dog-card sel-card roster-card'+(unlocked?'':' locked')
+        +'" type="button" data-dog="'+id+'" '
+        +(unlocked?'aria-pressed="'+picked+'"':'disabled aria-disabled="true" aria-pressed="false"')
+        +' aria-label="'+label+'">'
+        +badge
+        +'<span class="card-art"><img src="assets/select/'+id+'.webp" alt="" draggable="false">'
+        +(unlocked?'':'<span class="pts-banner">'+opp.unlock.toLocaleString()+' PTS</span>'
                       +'<span class="padlock" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="#e8c37a" stroke-width="3"/><rect x="2.5" y="11" width="19" height="15" rx="3" fill="#c99a3f" stroke="#6e4d14" stroke-width="1.6"/><circle cx="12" cy="17.5" r="2.6" fill="#3a2a10"/><rect x="10.8" y="17.5" width="2.4" height="4.6" fill="#3a2a10"/></svg></span>')
         +'</span>'
-        +'<span class="card-plate"><span class="oname">'+o.name+'</span>'
-        +'<span class="otitle">'+(unlocked?'Bowl vs '+o.range:({shorty:'Beginner',sarge:'Disciplined',fifi:'Pro champion'}[o.id]||o.title))+'</span></span>'
+        +'<span class="card-plate"><span class="cname">'+dog.name+'</span>'
+        +'<span class="cmeta">'+meta+'</span></span>'
+        +'<span class="cdesc">'+desc+'</span>'
         +'</button>';
     }).join('');
-    grid.querySelectorAll('[data-opponent]').forEach(function(btn){
-      btn.addEventListener('click',function(){
-        var opp=opponentById(btn.getAttribute('data-opponent'));
-        if(!opp || S.profile.total<opp.unlock) return;
-        audio(); S.started=true; overlayEl.hidden=true;
-        newGame('versus',opp.id);
-      });
-    });
   });
+}
+function setSetupMode(mode,quiet){
+  S.setupMode=(mode==='versus')?'versus':'solo';
+  /* coming into VS, your bowler is already picked — the choice
+     in front of you is who stands across the lane */
+  if(S.setupMode==='versus') S.pickSlot='opponent';
+  renderSetup();
+  if(quiet) return;
+  setStatus(S.setupMode==='versus'
+    ? 'VS Mode — '+DOGS[S.dogId].name+' vs '+DOGS[S.setupOpponentId].name
+      +'. Tap a dog to change the opponent, or the You chip to change your bowler. New Game starts the match.'
+    : 'Single Player — just you and the lane. Pick any unlocked dog, then New Game.');
+}
+function setPickSlot(slot){
+  S.pickSlot=(slot==='opponent')?'opponent':'player';
+  renderSetup();
+}
+function selectOpponent(dogId){
+  if(!DOGS[dogId]) return;
+  if(dogId===S.dogId) S.dogId=S.setupOpponentId;   /* swap sides */
+  S.setupOpponentId=dogId;
+  renderSetup();
 }
 function gauss(){
   return (Math.random()+Math.random()+Math.random()-1.5)/1.5;
@@ -2629,6 +3099,23 @@ function loadArt(key,src){
 }
 loadArt('alley','assets/downtown-dive.jpg');
 loadArt('alley2','assets/neighborhood-lanes.jpg');
+/* Uptown Bowl (venue 3, built 2026-12-18, integrated 2026-12-19): Kenneth's
+   redone service-alley concept (brownstones, brass-and-teal cat
+   bench, chalkboard reading LANE 3) with the painted lane, rack,
+   bench cats, and overhead string lights painted out. No roof,
+   no hanging lights — an alley doesn't get either; wall lanterns,
+   the neon sign, and the cafe windows carry the light. The live
+   lane draws on the identical locked geometry as venues 1-2:
+   foul y=798 half 243, deck y=459 half 56, head bottle y=537,
+   manhole derived from that geometry.
+   Perspective pass (Kenneth, 2026-12-18): the painting's rails
+   converged near the lane's vanishing point but sat too narrow
+   at every depth, so the slab covered the bench and trash can
+   while the cafe read tiny. A homography maps the painted rails
+   (360/525 at y=460, 105/785 at y=798) to just outside the live
+   gutters (340/560, 30/870). Props now sit at lane scale, and
+   the cafe doors clear the lowered dumpster. */ 
+loadArt('alley3','assets/uptown-bowl.jpg');
 /* Pin Rats crew, cut from Kenneth's concept sheet: Scruffy Grey
    (flat cap), Bronzo (bandana dragger), Patch (apron carrier),
    Tiny (tool-belt respotter), Inky (all-fours scamperer) */
@@ -2705,39 +3192,61 @@ function rollSymbol(f, i, frames){
   if(i===2 && fr[0]===10 && fr[1]!==10 && fr[1]+v===10) return '/';
   return String(v);
 }
-function scoreboardRow(frames,name,sub,isTurn){
+/* One line of frames per bowler (Kenneth, 2026-12-19): frames
+   1-5 before halftime, frames 6-10 after the Pin Rats' show.
+   S.scoreHalf flips in finishHalftime, so the board keeps the
+   first half up through the whole show and only turns the page
+   when frame six is actually coming. The running score rides in
+   a plate at the end of the line — the latest total that's
+   actually resolved, a dash while a strike or spare is still
+   waiting on bonus rolls — so flipping the line never hides
+   where anybody stands. Game over keeps 6-10 plus the final
+   score, which is exactly the line the select screen pins. */
+function scoreHalfNow(){
+  return (S.scoreHalf || S.phase==='over' || S.frame>=6) ? 1 : 0;
+}
+function scoreboardRow(frames,name,sub,isTurn,half){
   var totals=frameTotals(frames), html='';
   if(isVersus())
     html += '<div class="sb-name"><span class="n1">'+name+'</span>'
           + '<span class="n2">'+sub+'</span></div>';
-  for(var f=0;f<10;f++){
+  for(var f=half*5;f<half*5+5;f++){
     var cells = f<9 ? 2 : 3, rolls='';
     for(var i=0;i<cells;i++){
       var sym=rollSymbol(f,i,frames);
       rolls += '<span class="roll'+(sym==='X'?' strike':'')+'">'+(sym||'&nbsp;')+'</span>';
     }
-    html += '<div class="frame'+((S.started && S.phase!=='over' && isTurn && f===S.frame)?' active':'')+'">'
-          + '<div class="fmain"><div class="flabel">Frame '+(f+1)+'</div><div class="rolls">'+rolls+'</div></div>'
+    html += '<div class="frame'+(f===9?' f10':'')
+          +((S.started && S.phase!=='over' && isTurn && f===S.frame)?' active':'')
+          +'" aria-label="Frame '+(f+1)+'">'
+          + '<div class="fmain"><div class="flabel"><span class="fword">Frame </span>'+(f+1)+'</div><div class="rolls">'+rolls+'</div></div>'
           + '<div class="total">'+(totals[f]===null?'&nbsp;':totals[f])+'</div></div>';
   }
+  var score=null;
+  totals.forEach(function(t){ if(t!==null) score=t; });
+  html += '<div class="sb-score" aria-label="Score '+(score===null?'not yet resolved':score)+'">'
+        + '<span class="slabel">Score</span>'
+        + '<span class="sval">'+(score===null?'\u2014':score)+'</span></div>';
   return html;
 }
 function renderScoreboard(){
   var board=document.getElementById('scoreboard');
+  var half=scoreHalfNow();
+  board.setAttribute('aria-label','Frames '+(half?'6 to 10':'1 to 5')+' and scoring');
   if(isVersus()){
-    board.className='scoreboard versus';
+    board.className='scoreboard versus'+(half?' half2':'');
     board.innerHTML=
       '<div class="sb-row'+(S.turn==='player'?' turn':'')+'">'
       + scoreboardRow(S.frames,'You',DOGS[S.dogId].name+' · '+CATS[S.catId].name,
-                      S.turn==='player')
+                      S.turn==='player',half)
       + '</div>'
       + '<div class="sb-row'+(S.turn==='ai'?' turn':'')+'">'
       + scoreboardRow(S.aiFrames,S.opponent.shortName||S.opponent.name,
-                      S.opponent.title,S.turn==='ai')
+                      S.opponent.title,S.turn==='ai',half)
       + '</div>';
   } else {
-    board.className='scoreboard';
-    board.innerHTML=scoreboardRow(S.frames,'You','',true);
+    board.className='scoreboard'+(half?' half2':'');
+    board.innerHTML=scoreboardRow(S.frames,'You','',true,half);
   }
 }
 function setStatus(t){ S.message=t; statusEl.textContent=t; }
@@ -3264,6 +3773,11 @@ function newGame(mode,opponentId){
   statHit('games-started');
   if(mode){ S.mode=mode; S.opponent=opponentById(opponentId); }
   if(S.mode==='versus' && !S.opponent) S.mode='solo';
+  /* player select always shows the game that's actually running,
+     so a rematch is one tap and a mode change is a deliberate one */
+  S.setupMode=S.mode;
+  if(S.opponent) S.setupOpponentId=S.opponent.id;
+  S.scoreHalf=0;
   S.frames=[[],[],[],[],[],[],[],[],[],[]];
   S.aiFrames=[[],[],[],[],[],[],[],[],[],[]];
   S.frame=0; S.turn='player'; S.aiAim=null; S.aiTimer=0;
@@ -3864,7 +4378,8 @@ function gameOver(){
       +S.profile.total.toLocaleString()+' points.'
       +(unlockedNow.length
         ? ' Unlocked: '+unlockedNow.map(function(o){
-            return o.name+' — '+o.title; }).join(', ')+'!'
+            return o.name+' — '+o.title; }).join(', ')
+            +'! Playable as your bowler now, and available across the lane in VS Mode.'
         : '')
       +' Hit New game to run it back.');
     setMood(won?'jump':'watch');
@@ -3889,7 +4404,8 @@ function gameOver(){
   setStatus(verdict+' Profile total: '+S.profile.total.toLocaleString()+' points.'
     +(unlockedNow.length
       ? ' Unlocked: '+unlockedNow.map(function(o){
-          return o.name+' — '+o.title; }).join(', ')+'!'
+          return o.name+' — '+o.title; }).join(', ')
+            +'! Playable as your bowler now, and available across the lane in VS Mode.'
       : '')
     +' Hit New game to run it back.');
   if(S.dogMood!=='howl') setMood(score>=170?'jump':'watch');
@@ -4289,7 +4805,7 @@ function drawBackdrop(){
   var art=ART[curVenue().art];
   if(art){
     ctx.drawImage(art,0,0,W,H);
-    if(S.venue==='neighborhood') drawLaneOverlay();
+    if(S.venue==='neighborhood'||S.venue==='uptown') drawLaneOverlay();
     drawGutters();
     return;
   }
@@ -4362,6 +4878,26 @@ function drawLaneOverlay(){
     var a=pt(side,botY), b=pt(side,topY);
     ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
   });
+  /* Uptown is a night alley: the same boards under lantern light,
+     not Neighborhood's daylight honey. Tint only — the geometry,
+     arrows, and gutters don't move a pixel. */
+  if(S.venue==='uptown'){
+    var ng=ctx.createLinearGradient(0,topY,0,botY);
+    ng.addColorStop(0,'rgba(38,26,66,0.34)');
+    ng.addColorStop(0.45,'rgba(66,34,52,0.22)');
+    ng.addColorStop(1,'rgba(90,46,26,0.16)');
+    polyPts([pt(-1.62,botY),pt(1.62,botY),pt(1.62,topY),pt(-1.62,topY)],ng);
+    /* warm pools where the wall lanterns actually fall */
+    [[-0.55,560,150],[0.6,640,180],[-0.35,800,230],[0.45,980,280]].forEach(function(L){
+      var c=pt(L[0],L[1]);
+      var rg=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],L[2]);
+      rg.addColorStop(0,'rgba(255,190,110,0.20)');
+      rg.addColorStop(1,'rgba(255,190,110,0)');
+      ctx.fillStyle=rg;
+      ctx.save(); ctx.translate(c[0],c[1]); ctx.scale(1,0.42); ctx.translate(-c[0],-c[1]);
+      ctx.beginPath(); ctx.arc(c[0],c[1],L[2],0,6.283); ctx.fill(); ctx.restore();
+    });
+  }
 }
 /* Downtown Dive's storm drain (Kenneth, 2026-12-17): where the
    barricade stands is exactly where a curb would run, so the pit
@@ -4631,8 +5167,121 @@ function drawCouch(){
   ctx.restore();
   ctx.restore();
 }
+/* Uptown Bowl's pit backstop: the green service dumpster from
+   Kenneth's painting, rolled across the end of the lane in front
+   of the cafe door. Same footprint and same physics cushion as
+   the barricade and the couch (bx CX-116, width 232, feet y=476),
+   so the cat and bottles bounce exactly as they do everywhere
+   else. Lid shut — Bandit's cameo dumpster is the one on the
+   left wall, not the one taking milk bottles at speed. */
+function drawDumpster(){
+  ctx.save();
+  /* Drawn a little lower and narrower than its physics footprint
+     (Kenneth, 2026-12-18: the cafe doorway has to be MORE
+     visible, not hidden). The cushion the cat bounces off hasn't
+     moved a pixel; the bin just stops standing in front of the
+     glass doors and tables behind it. */
+  ctx.translate(CX,476); ctx.scale(0.92,0.76); ctx.translate(-CX,-476);
+  var bx=CX-116, bw=232, top=402, feet=476;
+  ellipse(CX,feet+3,126,9,'rgba(16,12,6,0.55)');
+  var ink='rgba(8,20,16,0.8)';
+  function part(x,y,w,h,r,fill){
+    rr(x,y,w,h,r); ctx.fillStyle=fill; ctx.fill();
+    ctx.strokeStyle=ink; ctx.lineWidth=2; ctx.stroke();
+  }
+  /* caster wheels, one cocked sideways the way they always are */
+  [[-92,0],[92,0.5]].forEach(function(c){
+    var lx=CX+c[0];
+    ctx.fillStyle='#3a4046'; ctx.fillRect(lx-3,458,6,9);
+    ctx.save(); ctx.translate(lx,470); ctx.rotate(c[1]);
+    ellipse(0,0,10,7,'#14171b');
+    ellipse(0,0,4,2.8,'#5c666f');
+    ctx.restore();
+  });
+  /* body: tapered steel bin, warm lantern light from the left */
+  ctx.beginPath();
+  ctx.moveTo(bx+4,top+16); ctx.lineTo(bx+bw-4,top+16);
+  ctx.lineTo(bx+bw-14,462); ctx.lineTo(bx+14,462); ctx.closePath();
+  var g=ctx.createLinearGradient(bx,0,bx+bw,0);
+  g.addColorStop(0,'#2f7a5c'); g.addColorStop(0.28,'#1f5c44');
+  g.addColorStop(0.72,'#174736'); g.addColorStop(1,'#0f3327');
+  ctx.fillStyle=g; ctx.fill();
+  ctx.strokeStyle=ink; ctx.lineWidth=2.4; ctx.stroke();
+  ctx.save(); ctx.clip();
+  /* pressed vertical ribs */
+  for(var i=0;i<9;i++){
+    var rx=bx+18+i*24.5;
+    ctx.fillStyle='rgba(6,24,17,0.55)'; ctx.fillRect(rx,top+16,3.4,448-top);
+    ctx.fillStyle='rgba(150,230,190,0.16)'; ctx.fillRect(rx+3.4,top+16,2.2,448-top);
+  }
+  /* horizontal rub rails */
+  [top+22,438].forEach(function(y){
+    ctx.fillStyle='rgba(6,24,17,0.6)'; ctx.fillRect(bx,y,bw,4);
+    ctx.fillStyle='rgba(170,240,200,0.20)'; ctx.fillRect(bx,y+4,bw,2);
+  });
+  /* dents, rust weeping from the fork pockets, cafe grease */
+  ellipse(CX-74,430,20,8,'rgba(8,30,20,0.45)');
+  ellipse(CX+66,418,14,6,'rgba(8,30,20,0.40)');
+  [[-58,446],[58,446]].forEach(function(c){
+    var rg=ctx.createLinearGradient(0,c[1],0,464);
+    rg.addColorStop(0,'rgba(150,82,38,0.75)'); rg.addColorStop(1,'rgba(150,82,38,0)');
+    ctx.fillStyle=rg; ctx.fillRect(CX+c[0]-5,c[1],10,18);
+  });
+  ellipse(CX+30,455,34,5,'rgba(10,16,10,0.5)');
+  /* lantern sheen down the left third */
+  var sh=ctx.createLinearGradient(bx,0,bx+110,0);
+  sh.addColorStop(0,'rgba(255,190,110,0.34)'); sh.addColorStop(1,'rgba(255,190,110,0)');
+  ctx.fillStyle=sh; ctx.fillRect(bx,top+16,110,446);
+  ctx.restore();
+  /* fork pockets */
+  [-58,58].forEach(function(off){
+    part(CX+off-17,442,34,13,3,'#0c2a1e');
+    ctx.fillStyle='rgba(0,0,0,0.85)'; ctx.fillRect(CX+off-13,445,26,7);
+    ctx.fillStyle='rgba(170,240,200,0.25)'; ctx.fillRect(CX+off-17,442,34,2);
+  });
+  /* the shut lid, two halves with a center seam, brass-warm top */
+  [-1,1].forEach(function(side){
+    var x=side<0?bx-2:CX+1, w=bw/2+1;
+    var lg=ctx.createLinearGradient(0,top,0,top+20);
+    lg.addColorStop(0,side<0?'#3d8a68':'#2a6b50');
+    lg.addColorStop(0.55,side<0?'#22614a':'#1a4d39');
+    lg.addColorStop(1,'#0f3327');
+    part(x,top,w,19,5,lg);
+    ctx.strokeStyle='rgba(6,24,17,0.6)'; ctx.lineWidth=2;
+    for(var k=1;k<4;k++){
+      ctx.beginPath(); ctx.moveTo(x+k*w/4,top+2); ctx.lineTo(x+k*w/4,top+17); ctx.stroke();
+    }
+    ctx.fillStyle='rgba(255,205,140,0.35)'; ctx.fillRect(x+3,top+1.5,w-6,2.4);
+    /* lid handle */
+    ctx.strokeStyle='#c8ccd2'; ctx.lineWidth=3; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(x+w/2-11,top+15);
+    ctx.quadraticCurveTo(x+w/2,top+7,x+w/2+11,top+15); ctx.stroke();
+  });
+  /* a milk crate and a bottle somebody left on the lid */
+  ctx.fillStyle='#6b4a26'; rr(CX-106,top-13,34,13,2); ctx.fill();
+  ctx.strokeStyle='rgba(40,24,10,0.8)'; ctx.lineWidth=1.6; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(CX-106,top-7); ctx.lineTo(CX-72,top-7);
+  ctx.moveTo(CX-95,top-13); ctx.lineTo(CX-95,top);
+  ctx.moveTo(CX-83,top-13); ctx.lineTo(CX-83,top); ctx.stroke();
+  /* the name stenciled on the bin, uptown's version of spray paint */
+  var text=curVenue().barrier, bfs=17;
+  ctx.textAlign='center';
+  do{ ctx.font='800 '+bfs+'px Fredoka, sans-serif'; bfs-=0.5; }
+  while(ctx.measureText(text).width>bw-40 && bfs>9);
+  ctx.save(); ctx.translate(CX,top+42);
+  ctx.fillStyle='rgba(6,24,17,0.7)'; ctx.fillText(text,1,1.6);
+  ctx.fillStyle='#f3e3bc'; ctx.fillText(text,0,0);
+  /* stencil wear, seeded still */
+  var seed=987654, tw=ctx.measureText(text).width;
+  function rnd(){ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; }
+  ctx.fillStyle='rgba(23,71,54,0.85)';
+  for(var k2=0;k2<70;k2++) ctx.fillRect((rnd()-0.5)*tw,-13+rnd()*16,2.2,1.6);
+  ctx.restore();
+  ctx.restore();
+}
 function drawPit(){
   if(S.venue==='neighborhood'){ drawCouch(); return; }
+  if(S.venue==='uptown'){ drawDumpster(); return; }
   drawStormDrain();
   ctx.save();
   var bx=CX-114, bw=228, by=418, bh=36;
@@ -4728,6 +5377,8 @@ function drawSleepingCats(){
      the ball, which is exactly as smug as it sounds */
   var spots=S.venue==='neighborhood'
     ? [{x:714,y:610,r:50,rot:-0.10},{x:792,y:692,r:60,rot:0.06},{x:662,y:560,r:38,rot:0.14}]
+    : S.venue==='uptown'
+    ? [{x:792,y:614,r:40,rot:-0.10},{x:850,y:668,r:47,rot:0.06},{x:758,y:592,r:31,rot:0.14}]
     : [{x:714,y:634,r:52,rot:-0.10},{x:799,y:692,r:63,rot:0.06},{x:660,y:584,r:39,rot:0.14}];
   sleepers.forEach(function(id,i){
     var sp=spots[i];
@@ -5994,8 +6645,12 @@ function finishHalftime(){
   stopRatVoices();   /* a skipped show doesn't keep singing */
   var args=S.afterHalftime;
   S.halftime=null; S.afterHalftime=null;
-  if(args) startRatSetup(args[0],args[1]);
-  else { S.phase='aim'; }
+  /* the board turns the page with the show's end, not before it:
+     frames 1-5 stay up while the rats perform, and frame six
+     arrives with 6-10 on the line (Kenneth, 2026-12-19) */
+  if(S.frame>=5) S.scoreHalf=1;
+  if(args) startRatSetup(args[0],args[1]);   /* renders the board */
+  else { S.phase='aim'; renderScoreboard(); }
 }
 /* ---------- the singing (Kenneth, 2026-12-19: "when it's them
    singing it's squeaky rat sounds," and, a minute later,
@@ -7904,6 +8559,15 @@ var CAMEO_SPOTS={
     { id:'garage', kind:'sneak',x0:222,x1:356, y:578, pxM:190, w:2,
       hide:[[182,448,258,578],[330,448,580,545]] },
     { id:'bluebin',kind:'peek', x:228, lip:452, pxM:150, w:2 }
+  ],
+  uptown:[
+    /* re-derived from the perspective-matched backdrop
+       (2026-12-18): every lip sits on the prop that moved */
+    { id:'dumpster',kind:'peek',x:255, lip:438, pxM:182, w:3 },
+    { id:'trash',  kind:'peek', x:125, lip:520, pxM:262, w:3 },
+    { id:'bench',  kind:'peek', x:852, lip:598, pxM:288, w:2 },
+    { id:'planter',kind:'peek', x:630, lip:480, pxM:196, w:2 },
+    { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true }
   ]
 };
 function forceCameo(id){
@@ -9016,7 +9680,11 @@ function startNewGame(){
   var wasStarted=S.started;
   S.started=true; overlayEl.hidden=true;
   setPaused(false,true); setTimerStopped(false,true);
-  newGame();
+  /* New Game starts what player select says it starts — the mode
+     on the buttons and, in VS, the dog on the Opponent chip.
+     (It used to restart whatever mode happened to be running,
+     which is how a VS match could come back uninvited.) */
+  newGame(S.setupMode, S.setupMode==='versus' ? S.setupOpponentId : null);
   say('cat', wasStarted?'Again! Again!':'Let\'s bowl!',1.8);
 }
 document.querySelectorAll('[data-action]').forEach(function(btn){
@@ -9314,24 +9982,53 @@ canvas.addEventListener('pointercancel',function(){
   drag=null; S.preview=null; hideReadout();
 });
 
-/* dog select: front-view cutouts on the cards, back view in game */
+/* Dog select: front-view cutouts on the cards, back view in game.
+   The roster renders fresh on every change (renderSetup), so the
+   clicks are delegated — mode buttons, side chips, and cards in
+   the overlay and the side panel all land in this one place. */
 function selectDog(dogId){
+  if(!DOGS[dogId]) return;
+  if(dogId===S.setupOpponentId) S.setupOpponentId=S.dogId;   /* swap sides */
   S.dogId=dogId;
-  document.querySelectorAll('.dog-card').forEach(function(b2){
-    b2.setAttribute('aria-pressed',String(b2.getAttribute('data-dog')===dogId));
-  });
+  renderSetup();
   syncAimFromSliders();
 }
-document.querySelectorAll('.dog-card').forEach(function(btn){
-  btn.addEventListener('click',function(){
-    audio();
-    selectDog(btn.getAttribute('data-dog'));
-    var blurb={buster:'Buster it is — extra speed on the cat, mind the finesse.',
-               pip:'Pip it is — big revs, big hook. Hang on to the curve.',
-               duke:'Duke it is — steady aim, smooth as you like.'}[S.dogId];
-    setStatus(blurb+(S.phase==='aim'?' Line it up, Boss.':' He bowls next roll.'));
-    tone(520,780,0.14,'triangle',0.10);
-  });
+document.addEventListener('click',function(e){
+  if(!e.target.closest) return;
+  var modeBtn=e.target.closest('[data-mode]');
+  if(modeBtn){
+    audio(); setSetupMode(modeBtn.getAttribute('data-mode'));
+    tone(460,690,0.13,'triangle',0.10);
+    return;
+  }
+  var slotBtn=e.target.closest('[data-slot]');
+  if(slotBtn){
+    audio(); setPickSlot(slotBtn.getAttribute('data-slot'));
+    tone(560,760,0.11,'triangle',0.09);
+    return;
+  }
+  var btn=e.target.closest('.roster-card');
+  if(!btn || btn.disabled) return;
+  var id=btn.getAttribute('data-dog');
+  if(!dogUnlocked(id)) return;
+  audio();
+  if(S.setupMode==='versus' && S.pickSlot==='opponent'){
+    selectOpponent(id);
+    var opp=opponentById(id);
+    setStatus(DOGS[S.dogId].name+' vs '+opp.name+' — '+opp.title.toLowerCase()
+      +', bowls '+CATS[opp.catId].name+', usually scores '+opp.range
+      +'. New Game up top starts the match.');
+    tone(392,587,0.14,'triangle',0.10);
+    return;
+  }
+  selectDog(id);
+  setStatus(DOG_CARD[id].blurb
+    +(S.setupMode==='versus'
+        ? ' Across the lane: '+DOGS[S.setupOpponentId].name+'. New Game starts the match.'
+        : (S.started && S.phase==='aim' && overlayEl.hidden)
+          ? ' Line it up, Boss.'
+          : (S.started && overlayEl.hidden) ? ' That dog bowls your next roll.' : ''));
+  tone(520,780,0.14,'triangle',0.10);
 });
 /* Ball select, integrated: selectBall() is the one place selection
    state changes, clicks are delegated over the flex cat row, and
@@ -9487,7 +10184,10 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              mouseStats:function(){ return { rolls:S.mouseRolls,
                hits:S.mouseHits, forceMouse:S.forceMouse,
                mouseActive:!!(S.mouse&&S.mouse.active) }; },
-             selectDog:selectDog, DOGS:DOGS, CATS:CATS,
+             selectDog:selectDog, selectOpponent:selectOpponent,
+             setSetupMode:setSetupMode, setPickSlot:setPickSlot,
+             dogUnlocked:dogUnlocked, renderSetup:renderSetup,
+             scoreHalfNow:scoreHalfNow, renderScoreboard:renderScoreboard, DOGS:DOGS, CATS:CATS,
              shotFromAim:shotFromAim, readSwipe:readSwipe,
              releaseFactor:releaseFactor, applyReleaseError:applyReleaseError,
              dragState:function(){ return drag?{ mode:drag.mode, zone:drag.zone, lockedAngle:drag.lockedAngle }:null; },
