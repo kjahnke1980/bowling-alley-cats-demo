@@ -9,6 +9,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script>
+/* The menu's first theme, drawn from all four before the page
+   paints, so a fresh load can start anywhere and the retired
+   harvest colors never flash. drawMenuTheme() in the game script
+   remembers this one and draws every later arrival from the
+   other three, which keeps all four in rotation without ever
+   showing the same background twice in a row. */
+(function(){
+  var t=['night','classic','plum','blue'];
+  document.documentElement.setAttribute('data-menu-theme',
+    t[Math.floor(Math.random()*t.length)]);
+})();
+</script>
 <style>
   * { box-sizing: border-box; }
   :root{
@@ -2891,9 +2904,733 @@
     text-transform:uppercase;
   }
 
+  /* ================================================================
+     "Choose bowler" gets its own line (Kenneth, 2026-12-19:
+     "Choose bowler single line put under that wording line and
+     keep font size different"). The heading wasn't wrapping —
+     what his phone was showing him was a heading that had to
+     share its plank with the points, which sat stacked in two
+     lines on the right ("0 pts" over "1,500 to Shorty") and
+     made the whole plank read as one crowded block of wording,
+     taller than the ball and venue planks for no good reason.
+
+     Now the plank reads top to bottom the way he asked for it.
+     "Choose bowler" sits alone on a single line, and it can't
+     wrap or share that line even when it becomes the longer
+     "Choose opponent" in VS Mode. A painted gold rule runs
+     under that wording, and the points go under the rule as
+     one smaller line of their own, so the heading still reads
+     as a heading and the points still read as a footnote to it.
+
+     The rule isn't decoration piled on top of the old progress
+     bar, either — it IS that bar, moved in from under the plank
+     where it was a faint three-pixel strip nobody could read.
+     At zero points it's a muted gold line; as the next dog gets
+     closer, the bright fill travels along it, with the numbers
+     directly underneath saying exactly how far there is to go.
+
+     The paw medallion spans the stack instead of sitting on the
+     heading line alone, which is most of why this costs so
+     little height. What's left comes out of the menu's outer
+     padding, the sticky header's bottom padding, and the hint
+     line that only ever shows on a wide screen. The dog, ball,
+     and venue pictures keep every pixel they fought for.
+     ================================================================ */
+  .overlay .select-sep h2{ white-space:nowrap; }
+  .overlay .sep-dogs{ align-items:center; padding:2px 10px 3px 10px; }
+  .overlay .sep-stack{
+    flex:1 1 auto; min-width:0;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .overlay .sep-dogs h2,body.over-collapsed .overlay .sep-dogs h2{
+    line-height:1.08;
+  }
+  /* the line under the wording, carrying the unlock progress */
+  .overlay .sep-dogs .unlock-bar.sep-rule{
+    flex:0 0 auto; height:3px; margin:2px 0 2px; border-radius:99px;
+    background:linear-gradient(90deg, rgba(201,154,63,.78),
+      rgba(201,154,63,.62) 72%, rgba(201,154,63,.34));
+    box-shadow:inset 0 1px 0 rgba(20,10,3,.55),
+      0 1px 0 rgba(255,214,150,.16);
+  }
+  .overlay .sep-dogs .unlock-bar.sep-rule > div{
+    background:linear-gradient(90deg,#e0a53c,#ffd98a);
+    box-shadow:0 0 7px rgba(240,184,74,.85);
+  }
+  /* one smaller line of points under the rule */
+  .overlay .sep-dogs .rivals-meta{
+    margin:0; display:flex; align-items:baseline; gap:6px;
+    text-align:left; line-height:1.15; white-space:nowrap;
+  }
+  .overlay .sep-dogs .rivals-meta .profile-line{
+    font-size:10.5px; white-space:nowrap;
+  }
+  .overlay .sep-dogs .rivals-meta .profile-line b{ font-size:12px; }
+  .overlay .sep-dogs .rivals-meta .unlock-next{
+    font-size:10.5px; white-space:nowrap;
+  }
+  .overlay .sep-dogs .rivals-meta .unlock-next::before{
+    content:"\00B7"; margin-right:6px; color:#a98a5f; font-weight:900;
+  }
+  /* where the height came from, none of it pictures */
+  .overlay-card{
+    padding-top:calc(4px + env(safe-area-inset-top,0px));
+    padding-bottom:calc(4px + env(safe-area-inset-bottom,0px));
+  }
+  .overlay .select-sticky{ padding-bottom:3px; }
+  .overlay .select-hint{ font-size:11.5px; line-height:1.2; }
+  /* Madame Fifi matched to the rest of the row (Kenneth,
+     2026-12-19: "Match Fifi to rest"). Her new card faces the
+     viewer with her head at the others' scale instead of
+     standing far away in profile, and the crop window moves
+     right with her, since she settles her weight on one hip
+     and her body isn't at the painting's center. Sarge's card
+     is approved exactly as it stands and wasn't touched. */
+  .overlay .roster-card[data-dog="fifi"] .card-art img{ object-position:63% 4%; }
+  .panel .roster-card[data-dog="fifi"] .card-art img{ object-position:60% 4%; }
+
+  /* ================================================================
+     The store, not open yet (Kenneth, 2026-12-19: "on menu select
+     screen go ahead put a store button, but then hang a coming
+     soon sign from it"). He'd ruled placeholders out earlier,
+     because we'll have to build a store first, and this is him
+     overruling himself for this one button — so the shop is here,
+     and the sign is honest about the rest.
+
+     The shop stands beside Start Bowling and the mode choice
+     rather than under them. That header was already two rows tall,
+     which is exactly the height a little shopfront needs, so the
+     store costs width and nothing else: the dog, ball, and alley
+     pictures keep every pixel of height they had. The mode buttons
+     just learned to keep their labels on one line in the narrower
+     space they're left with.
+
+     It's painted the way the rest of the menu is painted — a wood
+     name plank with screws, a striped awning with a scalloped
+     edge, a dark window with a warm glow and milk bottles on the
+     shelf behind the glass. The sign is a physical object in that
+     window, not a badge: a cream board hung crooked from a ring
+     under the awning on two chains, through eyelets in its top
+     corners. Tapping the shop doesn't open an empty screen. It
+     rattles the sign on its chains, quietly, and that's all the
+     store does until there's a store.
+     ================================================================ */
+  .overlay .menu-head{ display:flex; gap:6px; flex:0 0 auto; min-width:0; }
+  .overlay .menu-head-main{
+    flex:1 1 auto; min-width:0;
+    display:flex; flex-direction:column; gap:4px;
+  }
+  /* one line each, however narrow the phone — a wrapped label
+     would grow the header and take the height out of the pictures */
+  .overlay .menu-head-main .mode-row{ gap:5px; }
+  .overlay .menu-head-main .mode-btn{
+    font-size:clamp(12px,3.6vw,15px); padding:5px 3px;
+    white-space:nowrap; min-width:0;
+  }
+  .overlay .top-controls [data-action="start"]{ white-space:nowrap; }
+
+  /* The button is the building now (Kenneth, 2026-12-19:
+     "let's shape the button it like a building"). No rectangle
+     with a shop painted on it — the button itself has no border
+     and no background, so the silhouette you see is the store:
+     chimney, shingled pitched roof with real overhang, a teal
+     gable with a round window, the STORE plank, striped awning,
+     door, glowing window, stone step. It sits in exactly the
+     slot the old shopfront sat in, so the header hasn't grown
+     and the pictures still haven't paid for any of this.
+
+     The sign is the joke, and he sized it himself: "Tiny nail
+     holding a disproportionately compared to store size large
+     'coming soon'. Large but not cover the house." The board
+     runs nearly nine-tenths the width of the walls and swallows
+     most of the storefront, while the roof, gable, name plank,
+     awning ends, and step all stay in view, so the house still
+     reads as a house. One tiny nail in the gable holds the
+     whole thing up. A piece of string runs from the sign's top
+     left corner and another from its top right, the two runs
+     angling toward each other until they meet at the nail, so
+     string and sign make a proper triangle. The board hangs
+     crooked, because one nail was never going to hold it level.
+
+     Tapping the store finally gets an answer: the sign swings
+     on its string with the wooden rattle it already had, and a
+     small dialogue box pops up above the roof — "come / back /
+     later," three words on three lines, tail pointing down at
+     the shop. The store lives at the very top of the screen, so
+     the box leans up and to the left over the empty end of
+     Start Bowling rather than off the top of the phone. It
+     dismisses itself after a moment, or on the next tap
+     anywhere. Nothing opens. There's still no store. */
+  .store-btn{
+    position:relative; z-index:20;  /* the dialogue leans over Start Bowling, so it has to win that argument */
+    flex:0 0 clamp(86px,27vw,112px); min-height:0; min-width:0;
+    padding:0; cursor:pointer; text-align:center;
+    font-family:"Fredoka",sans-serif;
+    border:none; background:none; box-shadow:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .store-btn > svg{
+    display:block; width:100%; height:100%; overflow:visible;
+    filter:drop-shadow(0 4px 5px rgba(0,0,0,.45));
+    transition:filter .15s;
+  }
+  .store-btn:hover > svg{ filter:drop-shadow(0 4px 5px rgba(0,0,0,.45)) brightness(1.07); }
+  .store-btn:active > svg{ transform:translateY(1px); }
+  .store-btn:focus-visible{ outline:3px solid #f0b84a; outline-offset:1px; border-radius:10px; }
+  /* the whole hanging object — both runs of string and the
+     board — swings around the nail, because that's the one
+     point the weight actually hangs from. The nail itself
+     stays put; it's driven into the gable. */
+  .hanging-sign{
+    transform-box:view-box; transform-origin:58px 40px;
+    transform:rotate(-2.2deg);
+  }
+  .hanging-sign.rattling{ animation:signRattle 1.5s ease-in-out; }
+  @keyframes signRattle{
+    0%{ transform:rotate(-2.2deg); }
+    14%{ transform:rotate(7deg); }
+    34%{ transform:rotate(-7deg); }
+    54%{ transform:rotate(4deg); }
+    72%{ transform:rotate(-4.4deg); }
+    87%{ transform:rotate(-1deg); }
+    100%{ transform:rotate(-2.2deg); }
+  }
+  /* "come / back / later" — it springs up out of its own tail,
+     the way a speech bubble should, then thinks better of it */
+  .store-speech{
+    transform-box:view-box; transform-origin:48px 53px;
+    opacity:0; transform:scale(.55) translateY(7px);
+    pointer-events:none;
+    transition:opacity .16s ease-out, transform .34s cubic-bezier(.2,1.55,.4,1);
+  }
+  .store-speech.show{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce){
+    .hanging-sign.rattling{ animation:none; }
+    .store-btn:active > svg{ transform:none; }
+    .store-speech{ transform:none; transition:opacity .16s ease-out; }
+  }
+
+
+  /* ================================================================
+     Four menus that take turns at random (Kenneth, 2026-12-19:
+     "Ok let's alternate and randomize the menu select background
+     scene with these 4 options," then, settling the mechanism,
+     "every time someone goes to select screen the backgrounds a
+     different background is it randomly alternates from the four
+     background you created"). The harvest browns, golds, and
+     oranges are retired from this screen. Night Alley Neon,
+     Classic Cream Red & Teal, Deep Plum Arcade, and the light
+     blue from the title sequence rotate instead: a fresh load can
+     start on any of the four, and every arrival after that draws
+     at random from the three you didn't just see, so the
+     background is always different and none of them drops out.
+     The draw happens only when the menu arrives — once it's on
+     screen it stays that theme until you leave and come back.
+
+     This is the same override approach the previews used, one
+     palette of variables per theme laid over the menu as it
+     stands. Nothing here sets a size, a position, or a layout,
+     so every element keeps its exact place, and the painted dogs,
+     cats, and venue pictures aren't touched at all. The bowling
+     pattern behind everything got one recolored copy per theme,
+     and the store repaints with the room — roof, gable, awning,
+     sign, and the "come back later" bubble, which stays light
+     with dark words in all four so it can always be read.
+     ================================================================ */
+  html[data-menu-theme="night"]{
+    --mt-pattern:url("assets/menu-pattern-night.svg");
+    --mt-bg1:#0d3d56; --mt-bg2:#082a42; --mt-bg3:#051a2c;
+    --mt-glow1:rgba(45,220,225,.18); --mt-glow2:rgba(245,45,130,.13);
+    --mt-sticky1:rgba(10,47,70,.99); --mt-sticky2:rgba(8,38,59,.97);
+    --mt-ink:#e8f8ff; --mt-ink-dim:#a9d3e6; --mt-accent:#3ee6e0;
+    --mt-start1:#ff5ca8; --mt-start2:#f21d7e; --mt-start3:#c90d65;
+    --mt-start-text:#fff; --mt-start-line:#5c0730;
+    --mt-flash:#3ee6e0; --mt-flash-soft:rgba(62,230,224,.85);
+    --mt-on1:#3ee6e0; --mt-on2:#12b5c4; --mt-on-text:#03303d; --mt-on-line:#065a6b;
+    --mt-vs1:#ff5ca8; --mt-vs2:#d1116f; --mt-vs-text:#fff; --mt-vs-line:#5c0730;
+    --mt-off1:#123e5c; --mt-off2:#0a2a44; --mt-off-text:#c9ecf7; --mt-off-line:#041826;
+    --mt-sep1:#0e3552; --mt-sep2:#0a2944; --mt-sep3:#071f36;
+    --mt-sep-line:#031423; --mt-sep-text:#f2fbff; --mt-sep-shadow:0 1.5px 0 rgba(2,10,20,.9);
+    --mt-dog:#3ee6e0; --mt-cat:#ff7ab8; --mt-venue:#b79cff;
+    --mt-dog-icon:#17c3cf; --mt-cat-icon:#f21d7e; --mt-venue-icon:#7d5cff;
+    --mt-icon-text:#04222e; --mt-icon-text2:#fff;
+    --mt-profile:#a9d3e6; --mt-profile-b:#fff; --mt-rule:rgba(62,230,224,.45); --mt-rule-fill:#3ee6e0;
+    --mt-frame1:#10354f; --mt-frame2:#081f33; --mt-frame-line:#031423;
+    --mt-ring:#2fe0dc; --mt-check:#2fe0dc; --mt-check-text:#03303d; --mt-check-line:#065a6b;
+    --mt-plate1:rgba(7,32,51,.92); --mt-plate2:rgba(4,20,35,.96);
+    --mt-plate-line:rgba(62,230,224,.45); --mt-plate-text:#f2fbff; --mt-meta:#3ee6e0;
+    --mt-locked1:rgba(16,34,50,.94); --mt-locked2:rgba(8,20,34,.97); --mt-locked-text:#b8d2e2;
+    --mt-pts:rgba(4,20,35,.92); --mt-pts-text:#ff7ab8;
+    --mt-arrow1:#ff5ca8; --mt-arrow2:#c90d65; --mt-arrow-text:#fff; --mt-arrow-line:#5c0730;
+    --mt-shade:rgba(3,16,30,.95); --mt-vmeta:#8fe8f2; --mt-vsel:#3ee6e0;
+    --mt-you:#2fe0dc; --mt-you-text:#03303d; --mt-foe:#f21d7e; --mt-foe-text:#fff;
+    --mt-mystery1:#14507a; --mt-mystery2:#071f36; --mt-mystery-q:#3ee6e0;
+    --mt-store-line:#031423; --mt-roof1:#ff5ca8; --mt-roof2:#c90d65; --mt-roofr1:#e02b86; --mt-roofr2:#9c0a52;
+    --mt-gable1:#155a7d; --mt-gable2:#0a3350; --mt-wall1:#cfeef8; --mt-wall2:#8fc3dc;
+    --mt-plank1:#0a2944; --mt-plank2:#051a2c; --mt-store-text:#3ee6e0;
+    --mt-sign1:#eafcff; --mt-sign2:#bdeef8; --mt-sign3:#8fd4e8;
+    --mt-sign-text:#c90d65; --mt-sign-text2:#0a3350; --mt-trim:#0e5a6b; --mt-door:#0e6b7d;
+    --mt-awn1:#f21d7e; --mt-awn2:#d9f4fb; --mt-bubble1:#ffffff; --mt-bubble2:#d9f4fb; --mt-bubble-text:#07304a;
+    --mt-focus:#3ee6e0;
+  }
+  html[data-menu-theme="classic"]{
+    --mt-pattern:url("assets/menu-pattern-classic.svg");
+    --mt-bg1:#f6ecd4; --mt-bg2:#f0e2c2; --mt-bg3:#e7d5ae;
+    --mt-glow1:rgba(255,255,255,.55); --mt-glow2:rgba(18,110,100,.10);
+    --mt-sticky1:rgba(246,236,212,.99); --mt-sticky2:rgba(243,230,198,.97);
+    --mt-ink:#0d4a46; --mt-ink-dim:#2c6b64; --mt-accent:#c23227;
+    --mt-start1:#e8553f; --mt-start2:#d13327; --mt-start3:#a81f18;
+    --mt-start-text:#fff8ec; --mt-start-line:#641009;
+    --mt-flash:#12706a; --mt-flash-soft:rgba(18,112,106,.75);
+    --mt-on1:#1a857c; --mt-on2:#0f655e; --mt-on-text:#fff8ec; --mt-on-line:#073c38;
+    --mt-vs1:#e8553f; --mt-vs2:#b5271c; --mt-vs-text:#fff8ec; --mt-vs-line:#641009;
+    --mt-off1:#fdf6e3; --mt-off2:#f0e0bc; --mt-off-text:#0d4a46; --mt-off-line:#0d5a54;
+    --mt-sep1:#17786f; --mt-sep2:#12665e; --mt-sep3:#0d554f;
+    --mt-sep-line:#06332f; --mt-sep-text:#fff8ec; --mt-sep-shadow:0 1.5px 0 rgba(4,35,32,.85);
+    --mt-dog:#ffb08a; --mt-cat:#7fe0d0; --mt-venue:#ffd98a;
+    --mt-dog-icon:#d13327; --mt-cat-icon:#f6ecd4; --mt-venue-icon:#d13327;
+    --mt-icon-text:#fff8ec; --mt-icon-text2:#0d4a46;
+    --mt-profile:#cde8e0; --mt-profile-b:#fff8ec; --mt-rule:rgba(246,236,212,.55); --mt-rule-fill:#ffb08a;
+    --mt-frame1:#146a62; --mt-frame2:#0d4f4a; --mt-frame-line:#06332f;
+    --mt-ring:#d13327; --mt-check:#d13327; --mt-check-text:#fff8ec; --mt-check-line:#641009;
+    --mt-plate1:rgba(253,246,227,.95); --mt-plate2:rgba(240,224,188,.97);
+    --mt-plate-line:rgba(13,74,70,.7); --mt-plate-text:#0d4a46; --mt-meta:#c23227;
+    --mt-locked1:rgba(232,220,192,.95); --mt-locked2:rgba(214,198,162,.97); --mt-locked-text:#3d5a54;
+    --mt-pts:rgba(13,74,70,.94); --mt-pts-text:#ffd98a;
+    --mt-arrow1:#e8553f; --mt-arrow2:#a81f18; --mt-arrow-text:#fff8ec; --mt-arrow-line:#641009;
+    --mt-shade:rgba(6,40,38,.95); --mt-vmeta:#a8e6da; --mt-vsel:#ffd98a;
+    --mt-you:#12706a; --mt-you-text:#fff8ec; --mt-foe:#d13327; --mt-foe-text:#fff8ec;
+    --mt-mystery1:#1a857c; --mt-mystery2:#0d4f4a; --mt-mystery-q:#ffd98a;
+    --mt-store-line:#06332f; --mt-roof1:#e8553f; --mt-roof2:#a81f18; --mt-roofr1:#c73a28; --mt-roofr2:#85170f;
+    --mt-gable1:#1a857c; --mt-gable2:#0d554f; --mt-wall1:#fdf6e3; --mt-wall2:#ecd9b0;
+    --mt-plank1:#0f655e; --mt-plank2:#0a4540; --mt-store-text:#ffd98a;
+    --mt-sign1:#fff8e6; --mt-sign2:#f6ecd4; --mt-sign3:#e6d3a8;
+    --mt-sign-text:#c23227; --mt-sign-text2:#0d4a46; --mt-trim:#0d554f; --mt-door:#12706a;
+    --mt-awn1:#d13327; --mt-awn2:#f6ecd4; --mt-bubble1:#fffdf4; --mt-bubble2:#f6ecd4; --mt-bubble-text:#0d4a46;
+    --mt-focus:#c23227;
+  }
+  html[data-menu-theme="plum"]{
+    --mt-pattern:url("assets/menu-pattern-plum.svg");
+    --mt-bg1:#3d1663; --mt-bg2:#2c0f4d; --mt-bg3:#1c0736;
+    --mt-glow1:rgba(250,60,170,.16); --mt-glow2:rgba(50,200,240,.12);
+    --mt-sticky1:rgba(52,17,86,.99); --mt-sticky2:rgba(42,13,72,.97);
+    --mt-ink:#f4eaff; --mt-ink-dim:#cdb2ee; --mt-accent:#5cd8f5;
+    --mt-start1:#4fd0f5; --mt-start2:#17a8e0; --mt-start3:#0d7cb8;
+    --mt-start-text:#04263d; --mt-start-line:#05405f;
+    --mt-flash:#fa3caa; --mt-flash-soft:rgba(250,60,170,.85);
+    --mt-on1:#ff6ec0; --mt-on2:#e81d97; --mt-on-text:#fff; --mt-on-line:#6b0650;
+    --mt-vs1:#4fd0f5; --mt-vs2:#0d8cc4; --mt-vs-text:#04263d; --mt-vs-line:#05405f;
+    --mt-off1:#3a1766; --mt-off2:#290d4a; --mt-off-text:#e0ccff; --mt-off-line:#15042c;
+    --mt-sep1:#34125e; --mt-sep2:#280c4c; --mt-sep3:#1e073c;
+    --mt-sep-line:#10022a; --mt-sep-text:#f8f0ff; --mt-sep-shadow:0 1.5px 0 rgba(10,2,26,.9);
+    --mt-dog:#ff7ac4; --mt-cat:#5cd8f5; --mt-venue:#b8f06a;
+    --mt-dog-icon:#e81d97; --mt-cat-icon:#17a8e0; --mt-venue-icon:#8fd93a;
+    --mt-icon-text:#fff; --mt-icon-text2:#1c0736;
+    --mt-profile:#cdb2ee; --mt-profile-b:#fff; --mt-rule:rgba(255,122,196,.5); --mt-rule-fill:#ff7ac4;
+    --mt-frame1:#33115c; --mt-frame2:#200840; --mt-frame-line:#10022a;
+    --mt-ring:#fa3caa; --mt-check:#fa3caa; --mt-check-text:#fff; --mt-check-line:#6b0650;
+    --mt-plate1:rgba(38,11,70,.93); --mt-plate2:rgba(22,5,46,.97);
+    --mt-plate-line:rgba(250,60,170,.5); --mt-plate-text:#f8f0ff; --mt-meta:#5cd8f5;
+    --mt-locked1:rgba(44,22,74,.95); --mt-locked2:rgba(28,12,54,.97); --mt-locked-text:#cdb2ee;
+    --mt-pts:rgba(22,5,46,.93); --mt-pts-text:#b8f06a;
+    --mt-arrow1:#ff6ec0; --mt-arrow2:#c40d7e; --mt-arrow-text:#fff; --mt-arrow-line:#6b0650;
+    --mt-shade:rgba(16,3,36,.95); --mt-vmeta:#cdb2ee; --mt-vsel:#b8f06a;
+    --mt-you:#fa3caa; --mt-you-text:#fff; --mt-foe:#17a8e0; --mt-foe-text:#04263d;
+    --mt-mystery1:#55208f; --mt-mystery2:#200840; --mt-mystery-q:#ff7ac4;
+    --mt-store-line:#10022a; --mt-roof1:#ff6ec0; --mt-roof2:#c40d7e; --mt-roofr1:#e83aa4; --mt-roofr2:#9c0a66;
+    --mt-gable1:#55208f; --mt-gable2:#34125e; --mt-wall1:#e6d6ff; --mt-wall2:#b794e8;
+    --mt-plank1:#280c4c; --mt-plank2:#180536; --mt-store-text:#5cd8f5;
+    --mt-sign1:#f8efff; --mt-sign2:#e6d6ff; --mt-sign3:#c8a8f2;
+    --mt-sign-text:#c40d7e; --mt-sign-text2:#34125e; --mt-trim:#34125e; --mt-door:#55208f;
+    --mt-awn1:#e81d97; --mt-awn2:#e6d6ff; --mt-bubble1:#ffffff; --mt-bubble2:#ecdefe; --mt-bubble-text:#34125e;
+    --mt-focus:#5cd8f5;
+  }
+  html[data-menu-theme="blue"]{
+    --mt-pattern:url("assets/menu-pattern-blue.svg");
+    --mt-bg1:#bde0f6; --mt-bg2:#a3d2f2; --mt-bg3:#87bfe9;
+    --mt-glow1:rgba(255,255,255,.65); --mt-glow2:rgba(255,255,255,.35);
+    --mt-sticky1:rgba(189,224,246,.99); --mt-sticky2:rgba(175,214,244,.97);
+    --mt-ink:#14365c; --mt-ink-dim:#2c5a8c; --mt-accent:#c23227;
+    --mt-start1:#f0604a; --mt-start2:#dc3324; --mt-start3:#b01e14;
+    --mt-start-text:#fff; --mt-start-line:#6e0f08;
+    --mt-flash:#1d4e82; --mt-flash-soft:rgba(29,78,130,.7);
+    --mt-on1:#2a639e; --mt-on2:#1d4e82; --mt-on-text:#fff; --mt-on-line:#0e2c4e;
+    --mt-vs1:#f0604a; --mt-vs2:#c4271a; --mt-vs-text:#fff; --mt-vs-line:#6e0f08;
+    --mt-off1:#ffffff; --mt-off2:#e3f0fb; --mt-off-text:#1d4e82; --mt-off-line:#5d8fc0;
+    --mt-sep1:#ffffff; --mt-sep2:#eef6fd; --mt-sep3:#dfeefb;
+    --mt-sep-line:#7fa8d4; --mt-sep-text:#14365c; --mt-sep-shadow:none;
+    --mt-dog:#d13327; --mt-cat:#0f7a70; --mt-venue:#1d6fc4;
+    --mt-dog-icon:#dc3324; --mt-cat-icon:#12907f; --mt-venue-icon:#2a7cd6;
+    --mt-icon-text:#fff; --mt-icon-text2:#fff;
+    --mt-profile:#2c5a8c; --mt-profile-b:#14365c; --mt-rule:rgba(29,78,130,.35); --mt-rule-fill:#dc3324;
+    --mt-frame1:#ffffff; --mt-frame2:#dfeefb; --mt-frame-line:#7fa8d4;
+    --mt-ring:#dc3324; --mt-check:#dc3324; --mt-check-text:#fff; --mt-check-line:#6e0f08;
+    --mt-plate1:rgba(255,255,255,.96); --mt-plate2:rgba(227,240,251,.98);
+    --mt-plate-line:rgba(29,78,130,.55); --mt-plate-text:#14365c; --mt-meta:#c23227;
+    --mt-locked1:rgba(235,242,250,.96); --mt-locked2:rgba(210,226,242,.98); --mt-locked-text:#3d5f85;
+    --mt-pts:rgba(20,54,92,.94); --mt-pts-text:#fff;
+    --mt-arrow1:#2a639e; --mt-arrow2:#173d6b; --mt-arrow-text:#fff; --mt-arrow-line:#0e2c4e;
+    --mt-shade:rgba(10,34,66,.95); --mt-vmeta:#a8d2f5; --mt-vsel:#ffb8a8;
+    --mt-you:#1d4e82; --mt-you-text:#fff; --mt-foe:#dc3324; --mt-foe-text:#fff;
+    --mt-mystery1:#4a8fd0; --mt-mystery2:#1d4e82; --mt-mystery-q:#fff;
+    --mt-store-line:#0e2c4e; --mt-roof1:#f0604a; --mt-roof2:#b01e14; --mt-roofr1:#dc4030; --mt-roofr2:#8c150c;
+    --mt-gable1:#2a639e; --mt-gable2:#173d6b; --mt-wall1:#ffffff; --mt-wall2:#cfe4f6;
+    --mt-plank1:#1d4e82; --mt-plank2:#123259; --mt-store-text:#a8d2f5;
+    --mt-sign1:#ffffff; --mt-sign2:#eef6fd; --mt-sign3:#cfe4f6;
+    --mt-sign-text:#c23227; --mt-sign-text2:#14365c; --mt-trim:#173d6b; --mt-door:#2a639e;
+    --mt-awn1:#dc3324; --mt-awn2:#ffffff; --mt-bubble1:#ffffff; --mt-bubble2:#e3f0fb; --mt-bubble-text:#14365c;
+    --mt-focus:#c23227;
+  }
+
+  /* the room itself, and the header that sticks to its top */
+  html[data-menu-theme] .overlay{
+    background:
+      radial-gradient(125% 72% at 50% -6%, var(--mt-glow1), transparent 56%),
+      radial-gradient(120% 66% at 50% 108%, var(--mt-glow2), transparent 58%),
+      var(--mt-pattern) center top/192px 192px repeat,
+      linear-gradient(180deg,var(--mt-bg1),var(--mt-bg2) 46%,var(--mt-bg3));
+  }
+  html[data-menu-theme] .overlay .select-sticky{
+    background:
+      var(--mt-pattern) center top/192px 192px repeat,
+      linear-gradient(180deg,var(--mt-sticky1),var(--mt-sticky2));
+    box-shadow:0 7px 14px rgba(0,0,0,.22);
+  }
+  html[data-menu-theme] body.over-collapsed .topbar{
+    background:
+      var(--mt-pattern) center top/192px 192px repeat,
+      linear-gradient(180deg,var(--mt-bg1),var(--mt-bg2));
+  }
+  html[data-menu-theme] .overlay .select-hint{ color:var(--mt-ink-dim); }
+  html[data-menu-theme] .overlay .select-hint b{ color:var(--mt-accent); }
+  html[data-menu-theme] .overlay .final-line{ color:var(--mt-ink); text-shadow:none; }
+  html[data-menu-theme] .overlay .final-line b{ color:var(--mt-accent); }
+
+  /* Start Bowling keeps flashing, in this theme's colors */
+  html[data-menu-theme] .overlay .tc-btn.tc-new{
+    color:var(--mt-start-text); border-color:var(--mt-start-line);
+    background:
+      repeating-linear-gradient(93deg, rgba(0,0,0,.10) 0 2px, transparent 2px 26px),
+      linear-gradient(180deg,var(--mt-start1),var(--mt-start2) 55%,var(--mt-start3));
+    text-shadow:0 1.5px 0 rgba(0,0,0,.28);
+  }
+  html[data-menu-theme] .overlay .top-controls [data-action="start"]{
+    animation:mtStartFlash 1.35s ease-in-out infinite;
+  }
+  @keyframes mtStartFlash{
+    0%,100%{
+      filter:brightness(1); border-color:var(--mt-start-line);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 3px 8px rgba(0,0,0,.35),
+        0 0 0 0 transparent;
+    }
+    50%{
+      filter:brightness(1.14); border-color:var(--mt-flash);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 3px 8px rgba(0,0,0,.35),
+        0 0 0 3.5px var(--mt-flash), 0 0 22px var(--mt-flash-soft);
+    }
+  }
+  @media (prefers-reduced-motion: reduce){
+    html[data-menu-theme] .overlay .top-controls [data-action="start"]{
+      animation:none; filter:brightness(1.08); border-color:var(--mt-flash);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 3px 8px rgba(0,0,0,.35),
+        0 0 0 3.5px var(--mt-flash), 0 0 14px var(--mt-flash-soft);
+    }
+  }
+
+  /* mode choice and the VS side chips */
+  html[data-menu-theme] .overlay .mode-btn,
+  html[data-menu-theme] .overlay .slot-btn{
+    color:var(--mt-off-text); border-color:var(--mt-off-line);
+    background:
+      repeating-linear-gradient(93deg, rgba(0,0,0,.07) 0 2px, transparent 2px 24px),
+      linear-gradient(180deg,var(--mt-off1),var(--mt-off2));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 3px 8px rgba(0,0,0,.25);
+    text-shadow:none;
+  }
+  html[data-menu-theme] .overlay .mode-btn[aria-pressed="true"]{
+    color:var(--mt-on-text); border-color:var(--mt-on-line);
+    background:linear-gradient(180deg,var(--mt-on1),var(--mt-on2));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 4px 10px rgba(0,0,0,.3);
+  }
+  html[data-menu-theme] .overlay .mode-btn.mode-vs[aria-pressed="true"]{
+    color:var(--mt-vs-text); border-color:var(--mt-vs-line); text-shadow:none;
+    background:linear-gradient(180deg,var(--mt-vs1),var(--mt-vs2));
+  }
+  html[data-menu-theme] .overlay .slot-btn small{ color:var(--mt-off-text); opacity:.75; }
+  html[data-menu-theme] .overlay .slot-btn b{ color:var(--mt-off-text); text-shadow:none; }
+  html[data-menu-theme] .overlay .slot-btn[aria-pressed="true"]{
+    border-color:var(--mt-ring);
+    box-shadow:0 0 0 2px var(--mt-ring), 0 4px 10px rgba(0,0,0,.3);
+  }
+  html[data-menu-theme] .overlay .slot-btn[aria-pressed="true"] small{ color:var(--mt-ring); opacity:1; }
+  html[data-menu-theme] .overlay .slot-vs{
+    color:var(--mt-foe-text); border-color:var(--mt-vs-line);
+    background:radial-gradient(circle at 35% 30%,var(--mt-vs1),var(--mt-vs2) 72%);
+  }
+
+  /* the three section planks, each with its own accent */
+  html[data-menu-theme] .overlay .select-sep{
+    border-color:var(--mt-sep-line);
+    background:
+      repeating-linear-gradient(91deg, rgba(0,0,0,.06) 0 2px, transparent 2px 34px),
+      repeating-linear-gradient(0deg, transparent 0 15px, rgba(0,0,0,.08) 15px 17px),
+      linear-gradient(180deg,var(--mt-sep1),var(--mt-sep2) 60%,var(--mt-sep3));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 4px 10px rgba(0,0,0,.28);
+  }
+  html[data-menu-theme] .overlay .select-sep h2{
+    color:var(--mt-sep-text); text-shadow:var(--mt-sep-shadow);
+  }
+  html[data-menu-theme] .overlay .sep-dogs{ --sep-accent:var(--mt-dog); }
+  html[data-menu-theme] .overlay .sep-cats{ --sep-accent:var(--mt-cat); }
+  html[data-menu-theme] .overlay .sep-venue{ --sep-accent:var(--mt-venue); }
+  html[data-menu-theme] .overlay .sep-dogs h2 span{ color:var(--mt-dog); }
+  html[data-menu-theme] .overlay .sep-cats h2 span{ color:var(--mt-cat); }
+  html[data-menu-theme] .overlay .sep-venue h2 span{ color:var(--mt-venue); }
+  html[data-menu-theme] .overlay .sep-icon{
+    color:var(--mt-icon-text); border-color:var(--mt-sep-line);
+    background:radial-gradient(circle at 35% 30%,var(--mt-dog-icon),var(--mt-dog-icon) 72%);
+  }
+  html[data-menu-theme] .overlay .sep-cats .sep-icon{
+    color:var(--mt-icon-text2);
+    background:radial-gradient(circle at 35% 30%,var(--mt-cat-icon),var(--mt-cat-icon) 72%);
+  }
+  html[data-menu-theme] .overlay .sep-venue .sep-icon{
+    color:var(--mt-icon-text);
+    background:radial-gradient(circle at 35% 30%,var(--mt-venue-icon),var(--mt-venue-icon) 72%);
+  }
+  /* the little cut-outs in the glyphs match the medallion they sit on */
+  html[data-menu-theme] .overlay .sep-cats .sep-icon svg [fill]{ fill:var(--mt-cat-icon); }
+  html[data-menu-theme] .overlay .sep-venue .sep-icon svg [fill]{ fill:var(--mt-venue-icon); }
+  html[data-menu-theme] .overlay .profile-line{ color:var(--mt-profile); }
+  html[data-menu-theme] .overlay .profile-line b{ color:var(--mt-profile-b); }
+  html[data-menu-theme] .overlay .unlock-next{ color:var(--mt-profile); }
+  html[data-menu-theme] .overlay .sep-dogs .rivals-meta .unlock-next::before{ color:var(--mt-profile); }
+  html[data-menu-theme] .overlay .sep-dogs .unlock-bar.sep-rule{
+    background:var(--mt-rule); box-shadow:none;
+  }
+  html[data-menu-theme] .overlay .sep-dogs .unlock-bar.sep-rule > div{
+    background:var(--mt-rule-fill); box-shadow:0 0 7px var(--mt-rule-fill);
+  }
+
+  /* card frames, name plates, locks, and the selected ring.
+     The paintings inside them don't change in any theme. */
+  html[data-menu-theme] .overlay .sel-card,
+  html[data-menu-theme] .overlay .venue-card{
+    color:var(--mt-plate-text); border-color:var(--mt-frame-line);
+    background:
+      repeating-linear-gradient(93deg, rgba(0,0,0,.07) 0 2px, transparent 2px 22px),
+      linear-gradient(180deg,var(--mt-frame1),var(--mt-frame2));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 5px 12px rgba(0,0,0,.3);
+  }
+  html[data-menu-theme] .overlay .sel-card .card-art{ border-color:var(--mt-frame-line); }
+  html[data-menu-theme] .overlay .sel-card .card-plate{
+    border-color:var(--mt-plate-line);
+    background:linear-gradient(180deg,var(--mt-plate1),var(--mt-plate2));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 2px 5px rgba(0,0,0,.3);
+  }
+  html[data-menu-theme] .overlay .sel-card .cname,
+  html[data-menu-theme] .overlay .sel-card .oname{
+    color:var(--mt-plate-text); text-shadow:none;
+  }
+  html[data-menu-theme] .overlay .sel-card .cmeta,
+  html[data-menu-theme] .overlay .roster-card .cmeta,
+  html[data-menu-theme] .overlay .sel-card .otitle{ color:var(--mt-meta); }
+  html[data-menu-theme] .overlay .roster-card.locked .card-plate{
+    background:linear-gradient(180deg,var(--mt-locked1),var(--mt-locked2));
+  }
+  html[data-menu-theme] .overlay .roster-card.locked .cname{ color:var(--mt-locked-text); }
+  html[data-menu-theme] .overlay .roster-card.locked .cmeta{ color:var(--mt-locked-text); opacity:.85; }
+  html[data-menu-theme] .overlay .pts-banner{
+    color:var(--mt-pts-text); text-shadow:none;
+    background:var(--mt-pts); border-bottom-color:var(--mt-frame-line);
+  }
+  html[data-menu-theme] .overlay .padlock [fill="#c99a3f"]{ fill:var(--mt-check); }
+  html[data-menu-theme] .overlay .padlock [stroke="#e8c37a"]{ stroke:var(--mt-check); }
+  html[data-menu-theme] .overlay .padlock [stroke="#6e4d14"]{ stroke:var(--mt-check-line); }
+  html[data-menu-theme] .overlay .padlock [fill="#3a2a10"]{ fill:var(--mt-check-line); }
+  html[data-menu-theme] .overlay .slide-track .sel-card[aria-pressed="true"],
+  html[data-menu-theme] .overlay .slide-track .venue-card.selected,
+  html[data-menu-theme] .overlay .sel-card[aria-pressed="true"],
+  html[data-menu-theme] .overlay .venue-card.selected{
+    border-color:var(--mt-ring);
+    background:
+      repeating-linear-gradient(93deg, rgba(0,0,0,.07) 0 2px, transparent 2px 22px),
+      linear-gradient(180deg,var(--mt-frame1),var(--mt-frame2));
+    box-shadow:0 0 0 2.5px var(--mt-ring), 0 8px 20px rgba(0,0,0,.35);
+  }
+  html[data-menu-theme] .overlay .sel-card[aria-pressed="true"]::after,
+  html[data-menu-theme] .overlay .venue-card.selected::after{
+    color:var(--mt-check-text); background:var(--mt-check);
+    border-color:var(--mt-check-line);
+  }
+  html[data-menu-theme] .overlay .roster-card:not(.locked):hover,
+  html[data-menu-theme] .overlay .venue-card:not(.locked):hover{ border-color:var(--mt-ring); }
+  html[data-menu-theme] .overlay .side-badge.you{
+    color:var(--mt-you-text); border-color:var(--mt-frame-line); background:var(--mt-you);
+  }
+  html[data-menu-theme] .overlay .side-badge.foe{
+    color:var(--mt-foe-text); border-color:var(--mt-frame-line); background:var(--mt-foe);
+  }
+  html[data-menu-theme] .overlay .mystery-art{
+    background:
+      repeating-linear-gradient(91deg, rgba(0,0,0,.10) 0 2px, transparent 2px 30px),
+      repeating-linear-gradient(0deg, transparent 0 26px, rgba(0,0,0,.12) 26px 28px),
+      radial-gradient(85% 75% at 50% 36%, var(--mt-mystery1), var(--mt-mystery2) 70%);
+  }
+  html[data-menu-theme] .overlay .mystery-q{
+    color:var(--mt-mystery-q);
+    text-shadow:0 3px 0 rgba(0,0,0,.35), 0 7px 18px rgba(0,0,0,.45);
+  }
+  html[data-menu-theme] .overlay .mystery-bar{ background:rgba(0,0,0,.4); border-color:var(--mt-frame-line); }
+  html[data-menu-theme] .overlay .mystery-bar i{ background:var(--mt-ring); }
+
+  /* arrows, and the words laid over the alley pictures */
+  html[data-menu-theme] .overlay .slide-arrow{
+    color:var(--mt-arrow-text); border-color:var(--mt-arrow-line);
+    background:linear-gradient(180deg,var(--mt-arrow1),var(--mt-arrow2));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 5px 14px rgba(0,0,0,.4);
+  }
+  html[data-menu-theme] .overlay .venue-card::before{
+    background:linear-gradient(180deg, transparent, var(--mt-shade) 72%);
+  }
+  html[data-menu-theme] .overlay .venue-card .vname{ color:#fff; text-shadow:0 1.5px 0 rgba(0,0,0,.8); }
+  html[data-menu-theme] .overlay .venue-card .vmeta{ color:var(--mt-vmeta); }
+  html[data-menu-theme] .overlay .venue-card.locked .vname{ color:#e8eef4; }
+  html[data-menu-theme] .overlay .venue-card.locked .vmeta{ color:var(--mt-vmeta); }
+  html[data-menu-theme] .overlay .venue-card.selected .vmeta{
+    color:var(--mt-vsel); text-shadow:0 1.5px 0 rgba(0,0,0,.85);
+  }
+  html[data-menu-theme] .overlay .sel-card:focus-visible,
+  html[data-menu-theme] .overlay .venue-card:focus-visible,
+  html[data-menu-theme] .overlay .slide-arrow:focus-visible,
+  html[data-menu-theme] .overlay .mode-btn:focus-visible,
+  html[data-menu-theme] .overlay .slot-btn:focus-visible,
+  html[data-menu-theme] .overlay .store-btn:focus-visible{ outline-color:var(--mt-focus); }
+
+  /* the store repaints with the room. Its shape, the oversized
+     sign, the string, and the one tiny nail don't move; the
+     dialogue bubble stays light with dark words everywhere. */
+  html[data-menu-theme] .overlay #stRoofL stop:first-child{ stop-color:var(--mt-roof1); }
+  html[data-menu-theme] .overlay #stRoofL stop:last-child{ stop-color:var(--mt-roof2); }
+  html[data-menu-theme] .overlay #stRoofR stop:first-child{ stop-color:var(--mt-roofr1); }
+  html[data-menu-theme] .overlay #stRoofR stop:last-child{ stop-color:var(--mt-roofr2); }
+  html[data-menu-theme] .overlay #stGable stop:first-child{ stop-color:var(--mt-gable1); }
+  html[data-menu-theme] .overlay #stGable stop:last-child{ stop-color:var(--mt-gable2); }
+  html[data-menu-theme] .overlay #stWall stop:first-child{ stop-color:var(--mt-wall1); }
+  html[data-menu-theme] .overlay #stWall stop:last-child{ stop-color:var(--mt-wall2); }
+  html[data-menu-theme] .overlay #stPlank stop:first-child{ stop-color:var(--mt-plank1); }
+  html[data-menu-theme] .overlay #stPlank stop:last-child{ stop-color:var(--mt-plank2); }
+  html[data-menu-theme] .overlay #stSign stop:first-child{ stop-color:var(--mt-sign1); }
+  html[data-menu-theme] .overlay #stSign stop:nth-child(2){ stop-color:var(--mt-sign2); }
+  html[data-menu-theme] .overlay #stSign stop:last-child{ stop-color:var(--mt-sign3); }
+  html[data-menu-theme] .overlay #stBubble stop:first-child{ stop-color:var(--mt-bubble1); }
+  html[data-menu-theme] .overlay #stBubble stop:last-child{ stop-color:var(--mt-bubble2); }
+  html[data-menu-theme] .overlay #stAwning rect:first-child{ fill:var(--mt-awn1); }
+  html[data-menu-theme] .overlay #stAwning rect:last-child{ fill:var(--mt-awn2); }
+  html[data-menu-theme] .overlay .store-btn [stroke="#241207"]{ stroke:var(--mt-store-line); }
+  html[data-menu-theme] .overlay .store-btn [fill="#17534e"]{ fill:var(--mt-trim); }
+  html[data-menu-theme] .overlay .store-btn [fill="#1d5f57"]{ fill:var(--mt-door); }
+  html[data-menu-theme] .overlay .store-btn [fill="#f0c26a"]{ fill:var(--mt-store-text); }
+  html[data-menu-theme] .overlay .store-btn [fill="#93301c"]{ fill:var(--mt-sign-text); }
+  html[data-menu-theme] .overlay .store-btn [fill="#5d3c1a"]{ fill:var(--mt-sign-text2); }
+  html[data-menu-theme] .overlay .store-btn [fill="#6b5a48"]{ fill:var(--mt-trim); }
+  html[data-menu-theme] .overlay .store-speech [fill="#3a2412"]{ fill:var(--mt-bubble-text); }
+  html[data-menu-theme] .overlay .store-speech [stroke="#3a2412"]{ stroke:var(--mt-bubble-text); }
+  html[data-menu-theme] .overlay .store-speech [stroke="#f3e2ba"]{ stroke:var(--mt-bubble2); }
+
+
+  /* ================================================================
+     The title opening, home at last (Kenneth, 2026-12-19). This is
+     the sequence he approved in its own preview space, carried over
+     as built: the paw and "Tap to play" with nothing else on
+     screen, no skip before the opening starts, a small "Skip" once
+     it's running, and a fade into the real menu underneath — the
+     same menu, already drawn in one of its four backgrounds, with
+     the store and the carousels exactly where they live. The layer
+     sits above everything, menu included, and the script removes it
+     from the page for good once the fade lands, so coming back to
+     the menu from a game never replays it.
+     ================================================================ */
+  @font-face{ font-family:"Luckiest Guy"; src:url(assets/title/luckiest.ttf); font-display:swap; }
+  /* the title keeps its own Fredoka files, so the poster lettering
+     never waits on a font CDN and the game's own Fredoka is left alone */
+  @font-face{ font-family:"Title Fredoka"; src:url(assets/title/fredoka500.ttf); font-weight:500 600; font-display:swap; }
+  @font-face{ font-family:"Title Fredoka"; src:url(assets/title/fredoka700.ttf); font-weight:700; font-display:swap; }
+  body.title-up{ overflow:hidden; }
+  #titleOpening{
+    position:fixed; inset:0; z-index:200; overflow:hidden;
+    background:#a8dcf2;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Title Fredoka", system-ui, sans-serif;
+    user-select:none; -webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent;
+    transition:opacity .85s ease;
+  }
+  #titleOpening.leaving{ opacity:0; pointer-events:none; }
+  #titleOpening.leaving.fast{ transition-duration:.35s; }
+  #titleStage{ position:relative; flex:none; }
+  #titleCanvas{ display:block; width:100%; height:100%; }
+  #titleTap{
+    position:absolute; inset:0; border:0; cursor:pointer; background:transparent;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
+    font-family:inherit; padding:0;
+  }
+  #titleTap:focus-visible{ outline:3px solid #173a4d; outline-offset:-8px; }
+  #titleTap .paw{ width:86px; height:86px; animation:titlePawPulse 1.6s ease-in-out infinite; filter:drop-shadow(0 6px 0 rgba(23,58,77,.18)); }
+  #titleTap .big{
+    font-family:"Luckiest Guy", "Title Fredoka", sans-serif; color:#fff7e0; letter-spacing:.02em;
+    font-size:clamp(30px,7.5vmin,46px); line-height:1;
+    text-shadow:0 3px 0 #173a4d, 3px 0 0 #173a4d, -3px 0 0 #173a4d, 0 -3px 0 #173a4d, 0 9px 0 rgba(23,58,77,.25);
+  }
+  @keyframes titlePawPulse{ 0%,100%{transform:scale(1) rotate(-6deg)} 50%{transform:scale(1.12) rotate(6deg)} }
+  /* No skip before the opening (Kenneth, 2026-12-19). The Skip
+     button only appears once someone has tapped to play, and it
+     just says "Skip". The button itself is the tap target, so a
+     stray tap elsewhere on the stage won't cut the sequence off. */
+  #titleSkip{
+    position:absolute; right:14px; z-index:5; cursor:pointer;
+    font-family:inherit; border:0; background:transparent; padding:0;
+    display:none;
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  #titleSkip .skip-pill{
+    display:flex; align-items:center; justify-content:center;
+    min-width:76px; min-height:44px;
+    background:rgba(23,58,77,.82); color:#fff7e0;
+    border:2px solid rgba(255,247,224,.65); border-radius:999px;
+    padding:9px 20px 10px; font-weight:700; font-size:15px; letter-spacing:.02em;
+    box-shadow:0 6px 16px rgba(23,58,77,.3);
+    animation:titleSkipBreathe 1.8s ease-in-out infinite;
+  }
+  @keyframes titleSkipBreathe{ 0%,100%{opacity:.78} 50%{opacity:1} }
+  @media (prefers-reduced-motion: reduce){
+    #titleTap .paw, #titleSkip .skip-pill{ animation:none; }
+    #titleOpening, #titleOpening.leaving.fast{ transition-duration:.01s; }
+  }
 </style>
 </head>
 <body>
+<div id="titleOpening">
+  <div id="titleStage">
+    <canvas id="titleCanvas" width="720" height="1280" role="img"
+      aria-label="Animated title opening: a bowling lane slides in, milk bottle pins drop into place, Buster the bulldog gives a little ruff ruff as he twangs like a spring doorstop and releases a curled-up cat down the lane for a strike, and the title Bowling Alley Cats builds itself, The Pin Rats scamper in beside their gold star, and after a short hold the title fades into the menu."></canvas>
+    <button id="titleTap" type="button" aria-label="Play the title opening">
+      <svg class="paw" viewBox="0 0 100 100" aria-hidden="true">
+        <g fill="#f2762e" stroke="#173a4d" stroke-width="4">
+          <ellipse cx="50" cy="68" rx="24" ry="19"/>
+          <ellipse cx="16" cy="46" rx="10" ry="14" transform="rotate(-22 16 46)"/>
+          <ellipse cx="36" cy="28" rx="11" ry="15" transform="rotate(-7 36 28)"/>
+          <ellipse cx="63" cy="28" rx="11" ry="15" transform="rotate(7 63 28)"/>
+          <ellipse cx="84" cy="46" rx="10" ry="14" transform="rotate(22 84 46)"/>
+        </g>
+      </svg>
+      <span class="big">Tap to play</span>
+    </button>
+    <button id="titleSkip" type="button" aria-label="Skip">
+      <span class="skip-pill">Skip</span>
+    </button>
+  </div>
+</div>
 <div class="wrap">
 
   <div class="top-controls" role="group" aria-label="Game controls">
@@ -2930,15 +3667,127 @@
       <div class="overlay" id="overlay">
         <div class="overlay-card">
           <div class="select-sticky">
-          <div class="top-controls" role="group" aria-label="Game controls">
-            <button class="tc-btn tc-new" type="button" data-action="start">Start Bowling</button>
+          <div class="menu-head">
+            <div class="menu-head-main">
+              <div class="top-controls" role="group" aria-label="Game controls">
+                <button class="tc-btn tc-new" type="button" data-action="start">Start Bowling</button>
+              </div>
+              <div class="mode-row" role="group" aria-label="Game mode">
+                <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true">Single Player</button>
+                <button class="mode-btn mode-vs" type="button" data-mode="versus" aria-pressed="false">VS Mode</button>
+              </div>
+            </div>
+            <button class="store-btn" id="storeBtn" type="button" aria-label="Store — coming soon. The store isn't open yet. Tap and it'll tell you to come back later.">
+              <svg viewBox="0 0 116 96" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+                <defs>
+                  <linearGradient id="stRoofL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c0522f"/><stop offset="1" stop-color="#8a3018"/></linearGradient>
+                  <linearGradient id="stRoofR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a03d20"/><stop offset="1" stop-color="#6e2410"/></linearGradient>
+                  <linearGradient id="stGable" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e7d73"/><stop offset="1" stop-color="#17534e"/></linearGradient>
+                  <linearGradient id="stWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d7a8"/><stop offset="1" stop-color="#d3ac72"/></linearGradient>
+                  <linearGradient id="stPlank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2e16"/><stop offset="1" stop-color="#2a190a"/></linearGradient>
+                  <linearGradient id="stGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2c2c"/><stop offset="1" stop-color="#33200e"/></linearGradient>
+                  <radialGradient id="stGlow" cx=".5" cy=".9" r=".85"><stop offset="0" stop-color="rgba(240,170,70,.55)"/><stop offset="1" stop-color="rgba(240,170,70,0)"/></radialGradient>
+                  <linearGradient id="stSign" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e5bc"/><stop offset=".62" stop-color="#e4c893"/><stop offset="1" stop-color="#cfa96e"/></linearGradient>
+                  <linearGradient id="stBubble" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8e6"/><stop offset="1" stop-color="#f0dcb2"/></linearGradient>
+                  <pattern id="stAwning" width="13" height="10" patternUnits="userSpaceOnUse"><rect width="6.5" height="10" fill="#a83a24"/><rect x="6.5" width="6.5" height="10" fill="#e8cf9f"/></pattern>
+                </defs>
+                <ellipse cx="58" cy="93.5" rx="52" ry="3.6" fill="rgba(0,0,0,.4)"/>
+                <!-- chimney, behind the right slope -->
+                <g stroke="#241207" stroke-width="1.8" stroke-linejoin="round">
+                  <rect x="88" y="12" width="13" height="26" fill="#8a4a34"/>
+                  <rect x="85" y="8" width="19" height="6.5" rx="2" fill="#4a2c18"/>
+                </g>
+                <path d="M88 19h13M88 26h13M88 33h13M94.5 12v7M91 19v7M97 26v7" stroke="rgba(36,18,7,.55)" stroke-width="1.2" fill="none"/>
+                <!-- gable -->
+                <path d="M58 19 102 43 14 43Z" fill="url(#stGable)" stroke="#241207" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M30 35v8M42 29v14M74 29v14M86 35v8" stroke="rgba(8,32,30,.55)" stroke-width="1.4"/>
+                <!-- round window up in the peak, lamp left on -->
+                <circle cx="58" cy="30" r="7" fill="#33200e" stroke="#e8cf9f" stroke-width="2.2"/>
+                <circle cx="58" cy="30" r="5.4" fill="url(#stGlow)"/>
+                <circle cx="58" cy="30" r="5.4" fill="rgba(240,170,70,.35)"/>
+                <path d="M58 24.6v10.8M52.6 30h10.8" stroke="#e8cf9f" stroke-width="1.5"/>
+                <!-- the roof: two shingled slopes and a ridge cap -->
+                <g stroke="#241207" stroke-width="2" stroke-linejoin="round">
+                  <path d="M58 7 2 38 9.5 44.5 58 20Z" fill="url(#stRoofL)"/>
+                  <path d="M58 7 114 38 106.5 44.5 58 20Z" fill="url(#stRoofR)"/>
+                </g>
+                <g stroke="rgba(52,16,6,.5)" stroke-width="1.4" fill="none">
+                  <path d="M4.5 40 58 11.5M7 42.5 58 16"/>
+                  <path d="M111.5 40 58 11.5M109 42.5 58 16"/>
+                  <path d="M22 35.5l2.5 4M36 28l2.5 4M16 31l2.5 4M44 21l2.5 4M94 35.5l-2.5 4M80 28l-2.5 4M100 31l-2.5 4M72 21l-2.5 4"/>
+                </g>
+                <path d="M52 9.5 58 6.5 64 9.5 61.5 13 58 11.5 54.5 13Z" fill="#5d2412" stroke="#241207" stroke-width="1.5" stroke-linejoin="round"/>
+                <!-- walls, so the awning and plank have something to hang on -->
+                <rect x="14" y="52" width="88" height="40" fill="url(#stWall)" stroke="#241207" stroke-width="2"/>
+                <path d="M14 61h88M14 69h88M14 77h88M14 85h88" stroke="rgba(122,82,44,.45)" stroke-width="1.3"/>
+                <rect x="14" y="52" width="5.5" height="40" fill="#17534e"/>
+                <rect x="96.5" y="52" width="5.5" height="40" fill="#17534e"/>
+                <!-- door on the left, glowing window on the right; the sign is about to eat most of both -->
+                <g stroke="#241207" stroke-width="1.8">
+                  <rect x="20" y="64" width="17" height="28" rx="1.5" fill="#1d5f57"/>
+                  <rect x="23" y="67" width="11" height="11" fill="url(#stGlass)"/>
+                  <rect x="68" y="66" width="29" height="20" rx="1.5" fill="url(#stGlass)"/>
+                </g>
+                <rect x="68" y="66" width="29" height="20" fill="url(#stGlow)"/>
+                <g fill="rgba(232,207,159,.5)" stroke="rgba(20,10,3,.6)" stroke-width=".8">
+                  <path d="M73 71h3.4v2l1.4 2v8a1.4 1.4 0 0 1-1.4 1.4H73A1.4 1.4 0 0 1 71.6 83v-8l1.4-2z"/>
+                  <path d="M90 71h3.4v2l1.4 2v8a1.4 1.4 0 0 1-1.4 1.4H90A1.4 1.4 0 0 1 88.6 83v-8l1.4-2z"/>
+                </g>
+                <path d="M82.5 66v20" stroke="#241207" stroke-width="1.6"/>
+                <circle cx="34.5" cy="80" r="1.7" fill="#e0a53c" stroke="#6e4d14" stroke-width=".8"/>
+                <!-- striped awning, scalloped edge -->
+                <path d="M17 54h82v4.5q-5.125 5.5-10.25 0q-5.125 5.5-10.25 0q-5.125 5.5-10.25 0q-5.125 5.5-10.25 0q-5.125 5.5-10.25 0q-5.125 5.5-10.25 0q-5.125 5.5-10.25 0q-5.125 5.5-10.25 0z" fill="url(#stAwning)" stroke="rgba(36,18,7,.9)" stroke-width="1.5"/>
+                <path d="M17 54h82v3H17z" fill="rgba(30,12,4,.28)"/>
+                <!-- the name plank, screwed on at both ends -->
+                <rect x="10" y="42" width="96" height="13.5" rx="3" fill="url(#stPlank)" stroke="#180c04" stroke-width="2"/>
+                <path d="M12 45.5h92" stroke="rgba(255,214,150,.18)" stroke-width="1.2"/>
+                <text x="60.5" y="52.6" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="11.5" letter-spacing="4.5" fill="#f0c26a">STORE</text>
+                <g fill="#a3803f" stroke="#180c04" stroke-width=".7">
+                  <circle cx="15.5" cy="48.8" r="1.9"/><circle cx="100.5" cy="48.8" r="1.9"/>
+                </g>
+                <path d="M14.2 47.6l2.6 2.4M99.2 50l2.6-2.4" stroke="#180c04" stroke-width=".9"/>
+                <!-- stone foundation and the step nobody gets to use yet -->
+                <rect x="12" y="90" width="92" height="5" rx="1.5" fill="#6b5a48" stroke="#241207" stroke-width="1.8"/>
+                <path d="M30 90v5M50 90v5M70 90v5M88 90v5" stroke="rgba(20,10,3,.55)" stroke-width="1.2"/>
+                <!-- two tiny cracks in the gable, because look what that nail is holding -->
+                <path d="M58 40l-4.5-2M58 40l4-3" stroke="rgba(8,32,30,.7)" stroke-width="1" fill="none"/>
+                <!-- the sign: one piece of string, top corner to top corner by way of the nail -->
+                <g class="hanging-sign" id="storeSign">
+                  <path d="M58 40 23.5 62M58 40 92.5 62" stroke="#3a2412" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                  <path d="M58 40 23.5 62M58 40 92.5 62" stroke="#e0c08a" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                  <path d="M58 40 23.5 62M58 40 92.5 62" stroke="rgba(90,62,30,.85)" stroke-width="1.5" stroke-dasharray="1.6 2.4" fill="none"/>
+                  <rect x="19" y="58.5" width="78" height="32" rx="4" fill="url(#stSign)" stroke="#4a2c12" stroke-width="2.2"/>
+                  <rect x="22.5" y="62" width="71" height="25" rx="2.5" fill="none" stroke="rgba(147,48,28,.5)" stroke-width="1.2"/>
+                  <path d="M21 67h74M21 84h74" stroke="rgba(122,82,44,.22)" stroke-width="1.4"/>
+                  <text x="58.4" y="75.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="15" letter-spacing=".6" fill="#93301c">COMING</text>
+                  <text x="61" y="87.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="12" letter-spacing="6" fill="#5d3c1a">SOON</text>
+                  <g>
+                    <circle cx="23.5" cy="62" r="2.7" fill="#a3803f" stroke="#4a2c12" stroke-width="1"/>
+                    <circle cx="92.5" cy="62" r="2.7" fill="#a3803f" stroke="#4a2c12" stroke-width="1"/>
+                    <circle cx="23.5" cy="62" r="1.2" fill="#2a190a"/>
+                    <circle cx="92.5" cy="62" r="1.2" fill="#2a190a"/>
+                  </g>
+                </g>
+                <!-- the nail. That's it. That's the whole hardware budget. -->
+                <ellipse cx="59" cy="41.6" rx="2.6" ry="1.2" fill="rgba(0,0,0,.4)"/>
+                <circle cx="58" cy="40" r="2.4" fill="#c8ccd2" stroke="#33383f" stroke-width="1"/>
+                <circle cx="57.2" cy="39.2" r=".8" fill="#f4f7fa"/>
+                <!-- the store's whole vocabulary -->
+                <g class="store-speech" id="storeSpeech">
+                  <path d="M27 40h14L48 53Z" fill="url(#stBubble)" stroke="#3a2412" stroke-width="2" stroke-linejoin="round"/>
+                  <rect x="-8" y="1" width="54" height="42" rx="11" fill="url(#stBubble)" stroke="#3a2412" stroke-width="2"/>
+                  <path d="M28.5 41.6h11" stroke="#f3e2ba" stroke-width="2.6"/>
+                  <g font-family="Fredoka,sans-serif" font-weight="600" font-size="12" fill="#3a2412" text-anchor="middle">
+                    <text x="19" y="14.5">come</text>
+                    <text x="19" y="26.5">back</text>
+                    <text x="19" y="38.5">later</text>
+                  </g>
+                </g>
+              </svg>
+            </button>
           </div>
           <p class="final-line" id="finalLine" role="status" hidden></p>
           <h1 class="sr-only">Bowling Alley Cats — player select</h1>
-          <div class="mode-row" role="group" aria-label="Game mode">
-            <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true">Single Player</button>
-            <button class="mode-btn mode-vs" type="button" data-mode="versus" aria-pressed="false">VS Mode</button>
-          </div>
           <div class="slot-row" data-slot-row role="group" aria-label="Who bowls which side" hidden>
             <button class="slot-btn" type="button" data-slot="player" aria-pressed="false"><small>You</small><b data-slot-name="player">Buster</b></button>
             <span class="slot-vs" aria-hidden="true">VS</span>
@@ -2946,13 +3795,16 @@
           </div>
           </div>
           <p class="select-hint" data-select-hint>Pick a bowler and a ball, then <b>Start Bowling</b> up top.</p>
-          <div class="rivals-bar select-sep sep-dogs"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.2"/><ellipse cx="4.6" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.6 10.5)"/><ellipse cx="8.6" cy="7.2" rx="2.2" ry="3" transform="rotate(-6 8.6 7.2)"/><ellipse cx="15.4" cy="7.2" rx="2.2" ry="3" transform="rotate(6 15.4 7.2)"/><ellipse cx="19.4" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.4 10.5)"/></svg></span><h2 data-dogs-title>Choose <span>bowler</span></h2>
-            <div class="rivals-meta">
-              <div class="profile-line" id="profileLine">Profile total: <b>0</b> points</div>
-              <p class="unlock-next" id="unlockNext"></p>
+          <div class="rivals-bar select-sep sep-dogs"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.2"/><ellipse cx="4.6" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.6 10.5)"/><ellipse cx="8.6" cy="7.2" rx="2.2" ry="3" transform="rotate(-6 8.6 7.2)"/><ellipse cx="15.4" cy="7.2" rx="2.2" ry="3" transform="rotate(6 15.4 7.2)"/><ellipse cx="19.4" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.4 10.5)"/></svg></span>
+            <div class="sep-stack">
+              <h2 data-dogs-title>Choose <span>bowler</span></h2>
+              <div class="unlock-bar sep-rule" aria-hidden="true"><div id="unlockFill" style="width:0%"></div></div>
+              <div class="rivals-meta">
+                <div class="profile-line" id="profileLine">Profile total: <b>0</b> points</div>
+                <p class="unlock-next" id="unlockNext"></p>
+              </div>
             </div>
           </div>
-          <div class="unlock-bar"><div id="unlockFill" style="width:0%"></div></div>
           <div class="slide-row slide-dogs" data-slide="dogs">
             <button class="slide-arrow prev" type="button" aria-label="More dogs, slide back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <div class="dog-select roster-grid slide-track" role="group" aria-label="Dog roster, slide sideways for more dogs" data-roster></div>
@@ -2962,20 +3814,25 @@
           <div class="slide-row slide-cats" data-slide="cats">
             <button class="slide-arrow prev" type="button" aria-label="More cats, slide back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <div class="cat-select slide-track" role="group" aria-label="Ball select, slide sideways for more cats" data-cat-grid>
-        <button class="cat-card sel-card" type="button" data-cat="cheddar" aria-pressed="false" aria-label="Cheddar, 16 pounds. Heavy spherical mass, plows through.">
-          <span class="card-art"><img src="assets/select/cheddar.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Cheddar</span><span class="cmeta">16 LB</span></span>
-          <span class="cdesc">Heavy spherical mass, plows through</span>
+        <!-- lightest to heaviest, left to right (Kenneth, 2026-12-19):
+             Mochi 12, Pocket 14 in the middle where he was, Cheddar 16
+             on the far right. Selection rides on data-cat, never on the
+             slot, and renderBallCards still appends the question marks
+             or Bandit after all three cats. -->
+        <button class="cat-card sel-card" type="button" data-cat="mochi" aria-pressed="false" aria-label="Mochi, 12 pounds. Soft fluffy roll, deflects most.">
+          <span class="card-art"><img src="assets/select/mochi.webp" alt="" draggable="false"></span>
+          <span class="card-plate"><span class="cname">Mochi</span><span class="cmeta">12 LB</span></span>
+          <span class="cdesc">Soft fluffy roll, deflects most</span>
         </button>
         <button class="cat-card sel-card" type="button" data-cat="pocket" aria-pressed="true" aria-label="Pocket, 14 pounds. Sleek tuxedo, strongest clean hook.">
           <span class="card-art"><img src="assets/select/pocket.webp" alt="" draggable="false"></span>
           <span class="card-plate"><span class="cname">Pocket</span><span class="cmeta">14 LB</span></span>
           <span class="cdesc">Sleek tuxedo, strongest clean hook</span>
         </button>
-        <button class="cat-card sel-card" type="button" data-cat="mochi" aria-pressed="false" aria-label="Mochi, 12 pounds. Soft fluffy roll, deflects most.">
-          <span class="card-art"><img src="assets/select/mochi.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Mochi</span><span class="cmeta">12 LB</span></span>
-          <span class="cdesc">Soft fluffy roll, deflects most</span>
+        <button class="cat-card sel-card" type="button" data-cat="cheddar" aria-pressed="false" aria-label="Cheddar, 16 pounds. Heavy spherical mass, plows through.">
+          <span class="card-art"><img src="assets/select/cheddar.webp" alt="" draggable="false"></span>
+          <span class="card-plate"><span class="cname">Cheddar</span><span class="cmeta">16 LB</span></span>
+          <span class="cdesc">Heavy spherical mass, plows through</span>
         </button>
       </div>
             <button class="slide-arrow next" type="button" aria-label="More cats, slide forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5 16 12l-7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -3010,20 +3867,20 @@
       <p class="unlock-next" id="unlockNextPanel"></p>
       <div class="select-sep sep-cats"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.4 8.6 6.2a8.6 8.6 0 0 1 6.8 0l3.4-2.8-.7 5.1a7.4 7.4 0 1 1-12.2 0z"/><circle cx="9" cy="13.4" r="1.15" fill="#0a4f4c"/><circle cx="15" cy="13.4" r="1.15" fill="#0a4f4c"/><path d="M11 16.6h2l-1 1.3z" fill="#0a4f4c"/></svg></span><h2>Select <span>ball</span></h2></div>
       <div class="cat-select" role="group" aria-label="Ball select" data-cat-grid>
-        <button class="cat-card sel-card" type="button" data-cat="cheddar" aria-pressed="false" aria-label="Cheddar, 16 pounds. Heavy spherical mass, plows through.">
-          <span class="card-art"><img src="assets/select/cheddar.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Cheddar</span><span class="cmeta">16 LB</span></span>
-          <span class="cdesc">Heavy spherical mass, plows through</span>
+        <button class="cat-card sel-card" type="button" data-cat="mochi" aria-pressed="false" aria-label="Mochi, 12 pounds. Soft fluffy roll, deflects most.">
+          <span class="card-art"><img src="assets/select/mochi.webp" alt="" draggable="false"></span>
+          <span class="card-plate"><span class="cname">Mochi</span><span class="cmeta">12 LB</span></span>
+          <span class="cdesc">Soft fluffy roll, deflects most</span>
         </button>
         <button class="cat-card sel-card" type="button" data-cat="pocket" aria-pressed="true" aria-label="Pocket, 14 pounds. Sleek tuxedo, strongest clean hook.">
           <span class="card-art"><img src="assets/select/pocket.webp" alt="" draggable="false"></span>
           <span class="card-plate"><span class="cname">Pocket</span><span class="cmeta">14 LB</span></span>
           <span class="cdesc">Sleek tuxedo, strongest clean hook</span>
         </button>
-        <button class="cat-card sel-card" type="button" data-cat="mochi" aria-pressed="false" aria-label="Mochi, 12 pounds. Soft fluffy roll, deflects most.">
-          <span class="card-art"><img src="assets/select/mochi.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Mochi</span><span class="cmeta">12 LB</span></span>
-          <span class="cdesc">Soft fluffy roll, deflects most</span>
+        <button class="cat-card sel-card" type="button" data-cat="cheddar" aria-pressed="false" aria-label="Cheddar, 16 pounds. Heavy spherical mass, plows through.">
+          <span class="card-art"><img src="assets/select/cheddar.webp" alt="" draggable="false"></span>
+          <span class="card-plate"><span class="cname">Cheddar</span><span class="cmeta">16 LB</span></span>
+          <span class="cdesc">Heavy spherical mass, plows through</span>
         </button>
       </div>
       </aside>
@@ -3063,8 +3920,8 @@
       <details class="how">
         <summary>Credits &amp; licenses</summary>
         <ul>
-          <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Duke, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, and the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet.</li>
-          <li><b>The Pin Rats:</b> their pitter-patter feet while they're getting pins, and their singing — the barbershop quartet, the punk band, and Patch's stadium number — are synthesized in the browser, note by note, one voice per rat, and so are the drum rolls and rim shots under four of the shows. No rats were recorded.</li>
+          <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Duke, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet, and painterly chase sprites for the power-down grades, the dog catcher, and every bowler down on all fours, painted from his power-down concept sheet.</li>
+          <li><b>The Pin Rats:</b> their pitter-patter feet while they're getting pins, and their singing — the barbershop quartet, the punk band, and Patch's stadium number — are synthesized in the browser, note by note, one voice per rat, and so are the drum rolls and rim shots under seven of the shows. No rats were recorded.</li>
           <li><b>Ball rolling:</b> a synthesized rumble generated in the browser — filtered noise, no recording, so it can never clack or chug like a train.</li>
           <li><b>Dog howl:</b> a real dog, not a synth — &ldquo;Dog single howl&rdquo; by <a href="https://freesound.org/people/Jace/sounds/155322/">Jace on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed to 1.7s and normalized for the game).</li>
           <li><b>Pin crash:</b> real bowling pins, not glass — &ldquo;Bowling Strike&rdquo; by <a href="https://freesound.org/people/SieuAmThanh/sounds/514385/">SieuAmThanh on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed and normalized for the game).</li>
@@ -4027,7 +4884,13 @@ var S = {
   setupT:0, setupDur:2.05, afterSetupStatus:null, pendingCoach:false,
   halftime:null, halftimeDone:false, afterHalftime:null,
   cameo:null, cameoNext:nextCameoDelay(), cameoLast:null,
-  reveal:null, pendingReveal:0, debugHold:false
+  reveal:null, pendingReveal:0, debugHold:false,
+  /* Demo power-downs (Kenneth, 2026-12-19). The finished game
+     sells these in the store and an opponent plays one on you;
+     the demo only shows them off, so its triggers live here,
+     separate from the character table below. */
+  powerDown:null, pendingPowerDown:null,
+  demoVsPowerFrame:null, demoVsPowerDone:false
 };
 var aim = { stance:0.16, angle:0, hook:0, power:0.82 };   /* angle/hook/power are the last flick's, set by the swipe itself */
 /* The untouched default is a friendly house ball, NOT a strike
@@ -4362,7 +5225,7 @@ var PROFILE_KEY='bowling-alley-cats-profile-v1';
    are, because wiping those every build would make the unlocks
    untestable.
    ================================================================ */
-var CUE_BUILD_VERSION='2026-12-19-red-curve-rimshots';
+var CUE_BUILD_VERSION='2026-12-19-powerdown-chases-rimshots';
 /* The fade (Kenneth, 2026-12-19: "in your second game same as
    first but arrows and line retire after 2nd frame then your 3rd
    game retire after 1st frame then stay gone all replaced by
@@ -4803,6 +5666,74 @@ var POSE_NAMES=['stance','stanceR','push','stepA','stepB','backswing',
 ['buster','pip','duke','shorty','sarge','fifi'].forEach(function(id){
   POSE_NAMES.forEach(function(p){
     loadArt('sprite:'+id+':'+p,'assets/sprites/'+id+'-'+p+'.webp');
+  });
+});
+/* ================================================================
+   Power-down grades (Kenneth, 2026-12-19)
+
+   Every venue has somebody whose evening the bowling is
+   ruining. The humans get fancier as the venues do and the
+   weapons get sillier — a stockpot, a rake, a rolled newspaper,
+   bare hands, an umbrella — but the fury never drops. A venue
+   character costs the bowler ONE roll. The dog catcher stays
+   his own thing, exactly as Kenneth set him: he isn't tied to
+   a venue, he costs BOTH rolls, he'll cost more in the store,
+   he chases with a catch pole, and nobody ever sees him catch
+   anyone. Those lost rolls belong to the store versions,
+   where each listing will say what it does; Kenneth corrected
+   the demo the same day — "in demo the level specific
+   characters and dog catcher will run dog off but will not
+   lose any turn at all" — so the chase here is pure show and
+   the scorebook never hears about it.
+
+   In the finished game an opponent triggers these and the
+   store sells them. Nothing here builds that store or pretends
+   a purchase happened. storeTier only records the pricing
+   relationship Kenneth settled (catcher above every grade),
+   and the demo triggers in finishRoll / finishRatSetup are a
+   showcase with a sign that says so. City Club and Park Avenue
+   aren't playable yet, so their men carry their full design
+   with art:null; painting two chase frames and naming them
+   here is all a future venue needs.
+   ================================================================ */
+var POWER_DOWN_GRADES={
+  downtown:{ id:'cook', venue:'downtown', art:'pd-cook', rolls:1, storeTier:1,
+    who:'The short-order cook', short:'cook', prop:'stockpot',
+    burst:'The diner door bangs open — the short-order cook has had enough!',
+    h:468, voice:{ f:92, rasp:1.0, wet:1, pan:-0.25 } },
+  neighborhood:{ id:'neighbor', venue:'neighborhood', art:'pd-neighbor', rolls:1, storeTier:1,
+    who:'The neighbor', short:'neighbor', prop:'rake',
+    burst:'A gate slams — the neighbor is coming over the fence with a rake!',
+    h:512, voice:{ f:118, rasp:0.8, wet:0.2, pan:-0.2 } },
+  uptown:{ id:'cafe', venue:'uptown', art:'pd-cafe', rolls:1, storeTier:1,
+    who:'The cafe owner', short:'cafe owner', prop:'rolled-up newspaper',
+    burst:'The cafe door flies open — the owner has a rolled-up newspaper and a grievance!',
+    h:500, voice:{ f:132, rasp:0.65, wet:0, pan:-0.15 } },
+  /* designed, not playable: no venue, no art, no invented chase */
+  city:{ id:'valet', venue:'city', art:null, rolls:1, storeTier:1,
+    who:'The parking valet', short:'valet', prop:'bare hands, clapping',
+    burst:'', h:505, voice:{ f:145, rasp:0.5, wet:0, pan:-0.15 } },
+  park:{ id:'doorman', venue:'park', art:null, rolls:1, storeTier:1,
+    who:'The doorman', short:'doorman', prop:'umbrella',
+    burst:'', h:520, voice:{ f:104, rasp:0.35, wet:0, pan:-0.15 } }
+};
+var DOG_CATCHER={ id:'catcher', venue:null, art:'pd-catcher', rolls:2,
+  /* Kenneth: "remember dog catcher will cost more in store" */
+  storeTier:3, who:'The dog catcher', short:'dog catcher', prop:'catch pole',
+  burst:'The dog catcher. Catch pole out, loop open — and he means it.',
+  h:522, voice:{ f:100, rasp:0.9, wet:0.1, pan:-0.2 } };
+function powerDownGrade(){
+  var g=POWER_DOWN_GRADES[S.venue];
+  return (g&&g.art)?g:POWER_DOWN_GRADES.downtown;
+}
+/* Painterly chase frames, painted from Kenneth's concept sheet:
+   two sprint frames per man and two true gallop frames per dog,
+   every dog down on all fours in his own shirt with the worry
+   all over his face. */
+['pd-cook','pd-neighbor','pd-cafe','pd-catcher',
+ 'buster','pip','duke','shorty','sarge','fifi'].forEach(function(id){
+  [0,1].forEach(function(i){
+    loadArt('chase:'+id+':'+i,'assets/sprites/'+id+'-chase'+i+'.webp');
   });
 });
 
@@ -5565,6 +6496,7 @@ function stopAllSounds(){
   barkSrcs.forEach(function(s){ try{s.stop();}catch(e){} }); barkSrcs=[];
   stopRatVoices();
   stopHalftimeRimshots();
+  stopPowerDownSounds();
   ['pin','howl','bark'].forEach(function(k){
     if(sndEls[k]){ try{sndEls[k].pause();}catch(e){} }
   });
@@ -5599,6 +6531,15 @@ function newGame(mode,opponentId){
   S.halftime=null; S.halftimeDone=false; S.afterHalftime=null;
   S.reveal=null; S.pendingReveal=0;
   S.cameo=null; S.cameoNext=nextCameoDelay();
+  S.powerDown=null; S.pendingPowerDown=null;
+  S.demoVsPowerDone=false;
+  /* One VS showcase every game, always at the AI's expense
+     (Kenneth, 2026-12-19). Frames two through eight only: frame
+     one belongs to learning the lane, and the tenth shouldn't
+     turn on a demo gag. The frame is drawn now and spent in
+     finishRatSetup, so a finished match can't miss it or get it
+     twice. */
+  S.demoVsPowerFrame=isVersus() ? 1+Math.floor(Math.random()*7) : null;
   /* Frame 1 starts like every frame: the Pin Rats climb out of
      their door carrying the bottles and set up the rack;
      aim and the 25-second clock only start once they're back
@@ -5914,6 +6855,23 @@ function finishRoll(){
     S.profile.cuesDone=S.profile.cueStage>=4;
     saveProfile();
   }
+  /* The single-player showcase waits its turn (Kenneth,
+     2026-12-19: three strikes in a row brings the venue
+     character, three more in a row brings the dog catcher).
+     Nothing interrupts the turkey. The spin, the banner, the
+     rats' sweep, halftime if frame five just ended, and the
+     next rack's setup all play first; finishRatSetup starts
+     the chase only once the dog is back at stance holding the
+     cat. Because the demo chase costs no turn at all, the
+     streak stays alive on the books, so "three more" means
+     exactly what it says: six in a row. A turkey that ends
+     the game still gets its chase, after the sweep and before
+     the final score. */
+  if(!isVersus() && streak>=3 && streak%3===0){
+    S.pendingPowerDown={ kind:streak===3?'venue':'catcher',
+                         source:'solo-turkey',
+                         after:next.type==='over'?'over':null };
+  }
   S.pendingNext=next; S.phase='sweeping'; S.sweepT=0;
   startRatSweep(next);
   /* the spin finishes before setup starts; the frame clock only
@@ -6030,8 +6988,15 @@ function startRatSetup(afterStatus,duringStatus){
   if(anyRollsBowled()) showScorePop(); else hideScorePop();
 }
 function finishRatSetup(){
-  S.rats=null; S.phase='aim'; S.aiTimer=0;
-  hideScorePop(); armInputSoon(260);
+  S.rats=null; S.aiTimer=0;
+  hideScorePop();
+  /* The rack is set and the bowler is at stance holding the
+     cat. This is the one honest moment for a demo chase: the
+     celebration is over, the clock hasn't started, and the
+     roll on the table is the roll the character can take. */
+  var due=demoPowerDownDue();
+  if(due){ startPowerDown(due); return; }
+  S.phase='aim'; armInputSoon(260);
   if(isAiTurn()){
     /* rival's frame: no clock, no player input — he bowls
        himself after a short beat (see stepPhysics) */
@@ -6055,6 +7020,13 @@ function applyNext(){
       /* player finished the tenth; rival closes the match */
       S.turn='ai'; S.frame=9;
       startRatSetup(null,'Pin Rats setting up '+S.opponent.name+"'s tenth frame…");
+      return;
+    }
+    if(S.pendingPowerDown && !isVersus()){
+      /* the game-ending turkey earned the chase too; the final
+         score can wait until the dog creeps back */
+      freshRack(false);
+      startPowerDown(S.pendingPowerDown);
       return;
     }
     gameOver(); return;
@@ -6111,6 +7083,476 @@ function applyNext(){
   S.phase='aim'; hideScorePop(); armInputSoon(200);
   renderScoreboard(); updateTimerUI();
 }
+/* ================================================================
+   The chase itself (Kenneth, 2026-12-19)
+
+   One sequence serves every grade and the catcher, because the
+   joke's shape doesn't change: the man bursts in already
+   yelling, the cat gets dropped, the bowler goes back to being
+   a dog on all four legs, and the two of them leave the alley
+   at speed with a little rolling sign behind them. The sign
+   isn't a pop-up. It's about the size the old sliders were,
+   it rides on wheels at the end of a rope, and it carries
+   Kenneth's exact words across two lines.
+
+   The dog always comes back on his own, low and careful, and
+   stands up only once the coast is clear. Nobody is caught,
+   the catcher included. His loop stays empty the whole time.
+   ================================================================ */
+function demoPowerDownDue(){
+  if(S.pendingPowerDown && !isAiTurn()) return S.pendingPowerDown;
+  if(isVersus() && isAiTurn() && !S.demoVsPowerDone
+     && S.frame===S.demoVsPowerFrame
+     && S.aiFrames[S.frame].length===0)
+    return { kind:'venue', source:'vs-demo' };
+  return null;
+}
+function startPowerDown(due){
+  due=due||{ kind:'venue', source:'debug' };
+  var catcher=due.kind==='catcher';
+  var grade=catcher?DOG_CATCHER:powerDownGrade();
+  var dogId=isAiTurn()?S.opponent.dogId:S.dogId;
+  var catId=isAiTurn()?S.opponent.catId:S.catId;
+  S.pendingPowerDown=null;
+  if(due.source==='vs-demo') S.demoVsPowerDone=true;
+  S.shotDogId=dogId; S.shotCatId=catId;
+  S.phase='powerdown'; S.rats=null; S.bubble=null; S.dogAlpha=1;
+  S.cameo=null; hideScorePop();
+  var wait=catcher?0.38:0;   /* he checks twice before trusting the alley again */
+  S.powerDown={
+    kind:due.kind, source:due.source, grade:grade, catcher:catcher,
+    dogId:dogId, catId:catId, ai:isAiTurn(), t:0, applied:false,
+    after:due.after||null, cued:{}, yellNext:0.07, yipNext:0.72,
+    times:{ drop:0.45, fours:0.72, chase:2.18, clear:2.60,
+            signClear:3.02, ret:3.18+wait, home:4.02+wait,
+            stand:4.42+wait, dur:4.72+wait }
+  };
+  setStatus(grade.burst);
+  renderScoreboard(); updateTimerUI();
+  return S.powerDown;
+}
+function applyPowerDownRolls(pd){
+  /* The name stays as a warning label: in the demo this applies
+     nothing. Kenneth, 2026-12-19: "will not lose any turn at
+     all. That's fine because when users see them in store
+     it'll will say what they do." The grade table keeps each
+     character's store cost in rolls, and this function only
+     says what's happening on screen. */
+  if(pd.applied) return;
+  pd.applied=true;
+  var dog=DOGS[pd.dogId].name;
+  setStatus(pd.catcher
+    ? 'The dog catcher runs '+dog+' clean out of the alley — loop still empty. Nobody loses a turn in the demo; the store listing will say what he really does.'
+    : pd.grade.who+' runs '+dog+' clean off the lane. Nobody loses a turn in the demo.');
+  renderScoreboard(); updateTimerUI();
+}
+function finishPowerDown(){
+  var pd=S.powerDown; if(!pd) return;
+  applyPowerDownRolls(pd);
+  S.powerDown=null; S.dogMood='stance'; S.bubble=null;
+  if(pd.after==='over'){ gameOver(); return; }
+  /* Play resumes exactly where it would have anyway: same rack,
+     same bowler, same roll, and the frame clock untouched by
+     the show. */
+  S.phase='aim'; S.aiTimer=0; S.aiAim=null;
+  if(pd.ai){
+    setStatus(S.opponent.name+' creeps back in, picks up '+CATS[pd.catId].name+', and bowls Frame '+(S.frame+1)+' like nothing happened…');
+  } else {
+    if(S.timer<10) S.timer=10;
+    armInputSoon(220);
+    setStatus(DOGS[pd.dogId].name+' is back, '+CATS[pd.catId].name+' is back in paw, and the rack never moved. Tap or drag the dog, then flick up behind the foul line.');
+  }
+  renderScoreboard(); updateTimerUI();
+}
+
+/* ---------- garbled outrage and frightened yips ----------
+   Kenneth's reference was the referee losing it over a
+   shattered backboard, crossed with a riled cartoon mob:
+   plenty of voice, no recoverable words. Each man gets short
+   formant-filtered syllables at his own pitch and rasp, with
+   consonant noise on the front and pitch that lunges around
+   instead of settling into speech. The cook is low and wet,
+   the cafe owner brighter and clipped, and the catcher keeps
+   barking orders nobody can quite make out.
+
+   The dogs answer with the real recorded bark, cut short and
+   pitched up into a yip. The catcher changes the read exactly
+   as directed: more barking, fuller barks, still scared. */
+var pdLive=[];
+function stopPowerDownSounds(){
+  if(!AC){ pdLive=[]; return; }
+  var t=AC.currentTime;
+  pdLive.forEach(function(v){
+    try{
+      v.gain.gain.cancelScheduledValues(t);
+      v.gain.gain.setTargetAtTime(0,t,0.02);
+      v.srcs.forEach(function(o){ try{o.stop(t+0.08);}catch(e){} });
+    }catch(e){}
+  });
+  pdLive=[];
+}
+function pdOutput(ac,pan,vol){
+  var g=ac.createGain(); g.gain.value=vol===undefined?1:vol;
+  var out=g;
+  if(ac.createStereoPanner && pan){
+    var p=ac.createStereoPanner(); p.pan.value=clamp(pan,-0.8,0.8);
+    g.connect(p); out=p;
+  }
+  out.connect(ac.destination);
+  var live={ gain:g, srcs:[] }; pdLive.push(live);
+  return live;
+}
+function garbledYell(grade,pan){
+  if(!S.sound) return;
+  var ac=audio(); if(!ac||ac.state!=='running') return;
+  var v=grade.voice, t=ac.currentTime;
+  var dur=0.10+Math.random()*0.14;
+  var live=pdOutput(ac,pan===undefined?v.pan:pan,1);
+  var g=live.gain;
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(0.20,t+0.018);
+  g.gain.setValueAtTime(0.20,t+dur*0.62);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  var f0=v.f*(0.92+Math.random()*0.42);
+  var f1=f0*(Math.random()<0.45?1.35+Math.random()*0.35:0.68+Math.random()*0.18);
+  /* two moving formants make vowels without ever making words */
+  [[420+Math.random()*360,1],[980+Math.random()*850,0.55]].forEach(function(fm){
+    var f=ac.createBiquadFilter(); f.type='bandpass';
+    f.frequency.setValueAtTime(fm[0],t);
+    f.frequency.exponentialRampToValueAtTime(fm[0]*(0.7+Math.random()*0.8),t+dur);
+    f.Q.value=1.4;
+    var fg=ac.createGain(); fg.gain.value=fm[1];
+    f.connect(fg).connect(g);
+    [[1,'sawtooth',0.75],[0.5,'square',0.28*v.rasp]].forEach(function(o){
+      var osc=ac.createOscillator(), og=ac.createGain();
+      osc.type=o[1]; og.gain.value=o[2];
+      osc.frequency.setValueAtTime(f0*o[0],t);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(38,f1*o[0]),t+dur);
+      osc.connect(og).connect(f);
+      osc.start(t); osc.stop(t+dur+0.04); live.srcs.push(osc);
+    });
+  });
+  /* spit and consonants on the attack */
+  var len=Math.max(1,ac.sampleRate*0.055|0);
+  var buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
+  for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+  var src=ac.createBufferSource(); src.buffer=buf;
+  var hp=ac.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=1500;
+  var ng=ac.createGain(); ng.gain.value=0.10+0.14*v.wet;
+  src.connect(hp).connect(ng).connect(g); src.start(t); live.srcs.push(src);
+  audioLog.push('garbled-yell:'+grade.id);
+}
+function frightenedYip(pd,pan){
+  if(!S.sound) return;
+  var ac=audio(); if(!ac||ac.state!=='running') return;
+  var base={ sarge:0.78, buster:0.82, duke:1.0, fifi:1.14,
+             pip:1.22, shorty:1.30 }[pd.dogId]||1;
+  var live=pdOutput(ac,pan,1), t=ac.currentTime;
+  if(sndBufs.bark){
+    var src=ac.createBufferSource(); src.buffer=sndBufs.bark;
+    src.playbackRate.value=base*(pd.catcher?1.10:1.42)*(0.96+Math.random()*0.10);
+    var g=ac.createGain(); g.gain.value=pd.catcher?0.78:0.62;
+    src.connect(g).connect(live.gain);
+    src.start(t,0.015,pd.catcher?0.30:0.17);
+    live.srcs.push(src);
+  } else {
+    var o=ac.createOscillator(), og=ac.createGain();
+    o.type='triangle';
+    o.frequency.setValueAtTime(760*base,t);
+    o.frequency.exponentialRampToValueAtTime(420*base,t+0.13);
+    og.gain.setValueAtTime(0.16,t);
+    og.gain.exponentialRampToValueAtTime(0.001,t+0.15);
+    o.connect(og).connect(live.gain); o.start(t); o.stop(t+0.18);
+    live.srcs.push(o);
+  }
+  audioLog.push((pd.catcher?'scared-bark:':'yip:')+pd.dogId);
+}
+function stepPowerDown(dt){
+  var pd=S.powerDown; if(!pd){ S.phase='aim'; return; }
+  pd.t+=dt;
+  var T=pd.times;
+  function cue(name,at,fn){
+    if(!pd.cued[name]&&pd.t>=at){ pd.cued[name]=true; fn(); }
+  }
+  cue('burst',0.02,function(){
+    noiseBurst(0.28,360,0.28); tone(96,52,0.24,'sine',0.20);
+    if(pd.grade.id==='cook'){ tone(1240,1180,0.34,'sine',0.10,0.05); tone(1860,1740,0.24,'sine',0.05,0.05); }
+    if(pd.grade.id==='neighbor') noiseBurst(0.34,2400,0.10,0.06);
+    if(pd.grade.id==='cafe') noiseBurst(0.16,1500,0.14,0.08);
+    if(pd.catcher){ tone(1560,1480,0.20,'sine',0.07,0.06); noiseBurst(0.18,3200,0.07,0.06); }
+    S.shake=Math.max(S.shake,5);
+  });
+  cue('catDrop',T.drop+0.18,function(){ sndThud(0.65); });
+  cue('applied',T.fours+0.10,function(){ applyPowerDownRolls(pd); });
+  cue('return',T.ret+0.15,function(){
+    setStatus('The coast is clear. '+DOGS[pd.dogId].name+' is coming back low, and '+CATS[pd.catId].name+' has opinions about being dropped.');
+  });
+  /* voices follow the bodies across the stereo field */
+  var pose=powerDownPose(pd);
+  while(pd.yellNext<=pd.t && pd.yellNext<T.clear){
+    if(pd.t-pd.yellNext<0.25)
+      garbledYell(pd.grade,clamp((pose.charX-CX)/CX*0.75,-0.75,0.75));
+    pd.yellNext+=0.12+Math.random()*0.15;
+  }
+  while(pd.yipNext<=pd.t && pd.yipNext<T.chase+0.15){
+    if(pd.t-pd.yipNext<0.25)
+      frightenedYip(pd,clamp((pose.dogX-CX)/CX*0.75,-0.75,0.75));
+    pd.yipNext+=pd.catcher ? 0.15+Math.random()*0.10
+                           : 0.27+Math.random()*0.15;
+  }
+  if(pd.t>=T.dur) finishPowerDown();
+}
+function powerDownPose(pd){
+  var t=pd.t, T=pd.times;
+  function keys(list){
+    if(t<=list[0][0]) return list[0][1];
+    for(var i=1;i<list.length;i++){
+      if(t<=list[i][0]){
+        var a=list[i-1], b=list[i];
+        var u=clamp((t-a[0])/(b[0]-a[0]),0,1);
+        /* entrances ease out; the chase itself keeps its speed */
+        if(b[2]==='out') u=1-Math.pow(1-u,2.2);
+        if(b[2]==='in') u=u*u*(2-u);
+        if(b[2]==='smooth') u=u*u*(3-2*u);
+        return lerp(a[1],b[1],u);
+      }
+    }
+    return list[list.length-1][1];
+  }
+  var charX=keys([[0,-105],[T.drop,178,'out'],[T.fours,192],
+                  [T.chase,688,'in'],[T.clear,1030]]);
+  if(pd.catcher) charX-=48;   /* the loop stays empty, with daylight in it */
+  /* the gallop starts and ends near where the dog actually
+     stands (stanceX 350, with a lunge in it). It used to begin
+     at 445 and creep home to 458, so the dog teleported most
+     of a body length sideways every time he stood back up. */
+  var dogX;
+  if(t<T.ret) dogX=keys([[0,412],[T.fours,412],[T.chase,982,'in'],[T.clear,1120]]);
+  else dogX=keys([[T.ret,940],[T.home,402,'smooth'],[T.dur,402]]);
+  var signX=keys([[0,-360],[T.fours,-58,'out'],[T.chase,474,'in'],
+                  [T.clear,772],[T.signClear,1100]]);
+  return { charX:charX, dogX:dogX, signX:signX };
+}
+function drawChaseSprite(id,frame,x,baseY,w,flip,bob,rot,alpha){
+  var img=ART['chase:'+id+':'+frame];
+  if(!img) return null;
+  var h=w*img.height/img.width;
+  ctx.save();
+  if(alpha!==undefined) ctx.globalAlpha=clamp(alpha,0,1);
+  ellipse(x,baseY+7,w*0.34,10,'rgba(0,0,0,0.30)');
+  ctx.translate(x,baseY-(bob||0));
+  if(rot) ctx.rotate(rot);
+  ctx.scale(flip?-1:1,1);
+  ctx.drawImage(img,-w/2,-h,w,h);
+  ctx.restore();
+  return { w:w,h:h };
+}
+function drawPowerDownDust(x,y,t,seed,amt){
+  if(amt<=0.02) return;
+  ctx.save();
+  for(var i=0;i<9;i++){
+    var ph=((t*2.6+i/9+seed)%1);
+    var px=x-ph*150+Math.sin(i*7.3)*18;
+    var py=y-8-ph*34+Math.cos(i*4.1)*7;
+    var r=(7+ph*20)*(0.7+((i*37)%10)/22);
+    ctx.globalAlpha=(1-ph)*0.34*amt;
+    ellipse(px,py,r,r*0.62,'#d8bd92');
+  }
+  ctx.restore();
+}
+function drawStoreSign(pd,x,t){
+  var T=pd.times;
+  if(t<T.fours-0.15 || t>T.signClear+0.05) return;
+  var bounce=Math.abs(Math.sin(t*15))*7;
+  var tilt=Math.sin(t*15)*0.035;
+  var baseY=1092-bounce;
+  ctx.save(); ctx.translate(x,baseY); ctx.rotate(tilt);
+  ellipse(0,8,112,9,'rgba(0,0,0,0.32)');
+  /* little rolling sidewalk sign: wood legs, two wheels, and
+     a board only about as wide as the old aim slider was */
+  ctx.strokeStyle='#4a2c14'; ctx.lineWidth=9; ctx.lineCap='round';
+  [-82,82].forEach(function(lx){
+    ctx.beginPath(); ctx.moveTo(lx,-28); ctx.lineTo(lx*0.82,-4); ctx.stroke();
+  });
+  rr(-121,-116,242,88,10);
+  var g=ctx.createLinearGradient(0,-116,0,-28);
+  g.addColorStop(0,'#fff3d6'); g.addColorStop(1,'#e6cf9f');
+  ctx.fillStyle=g; ctx.fill();
+  ctx.strokeStyle='#7c2418'; ctx.lineWidth=6; ctx.stroke();
+  rr(-111,-106,222,68,7);
+  ctx.strokeStyle='rgba(124,36,24,0.45)'; ctx.lineWidth=2; ctx.stroke();
+  ctx.textAlign='center';
+  ctx.fillStyle='#33200f';
+  ctx.font='700 27px Fredoka, sans-serif';
+  ctx.fillText('Available in',0,-76);
+  ctx.fillText('store soon',0,-45);
+  [-76,76].forEach(function(wx,i){
+    ctx.save(); ctx.translate(wx,-3); ctx.rotate(t*9+i*2);
+    ctx.beginPath(); ctx.arc(0,0,17,0,6.283);
+    ctx.fillStyle='#2c2118'; ctx.fill();
+    ctx.strokeStyle='#c99a3f'; ctx.lineWidth=4; ctx.stroke();
+    ctx.strokeStyle='#e6cf9f'; ctx.lineWidth=3;
+    for(var k=0;k<3;k++){
+      ctx.beginPath(); ctx.moveTo(0,0);
+      ctx.lineTo(Math.cos(k*2.1)*14,Math.sin(k*2.1)*14); ctx.stroke();
+    }
+    ctx.restore();
+  });
+  ctx.restore();
+}
+function drawPowerDown(){
+  var pd=S.powerDown; if(!pd) return;
+  var t=pd.t, T=pd.times, pose=powerDownPose(pd);
+  var dog=DOGS[pd.dogId];
+  var stanceX=350, stanceY=1062, stanceH=540*dog.hMul;
+  var catHeld={ x:512, y:stanceY-stanceH*0.68, r:58 };
+  var returning=t>=T.ret;
+  var standing=smooth(T.home+0.05,T.stand,t);
+
+  /* dust first, bodies over it */
+  if(t>T.fours&&t<T.clear){
+    drawPowerDownDust(pose.dogX-130,1088,t,0.2,1);
+    drawPowerDownDust(pose.charX-70,1092,t,0.65,0.8);
+  }
+
+  /* the rope and sign trail the chase, never the camera */
+  if(t>=T.fours-0.15&&t<T.signClear){
+    ctx.save();
+    ctx.strokeStyle='rgba(58,38,20,0.9)'; ctx.lineWidth=4; ctx.lineCap='round';
+    ctx.beginPath();
+    ctx.moveTo(pose.signX+116,1018-Math.abs(Math.sin(t*15))*7);
+    ctx.quadraticCurveTo((pose.signX+pose.charX)/2+30,1052,
+                         pose.charX-72,982);
+    ctx.stroke();
+    ctx.restore();
+  }
+  drawStoreSign(pd,pose.signX,t);
+
+  /* the dropped cat bounces, rolls a little, and waits with
+     dignity until the dog has earned the right to pick him up */
+  var catX,catY,catRot=0;
+  if(t<T.drop){
+    catX=catHeld.x; catY=catHeld.y+Math.sin(t*8)*2;
+  } else if(t<T.home){
+    var du=clamp((t-T.drop)/0.55,0,1);
+    var bounce=Math.abs(Math.sin(du*Math.PI*2.2))*(1-du)*72;
+    catX=lerp(catHeld.x,462,du*du*(3-2*du));
+    catY=lerp(catHeld.y,1024,Math.min(1,du*1.7))-bounce;
+    catRot=du*2.4;
+    if(t>1.62&&t<T.ret)
+      drawBubble(catX,catY-92,'Hey.',true);
+  } else {
+    var pu=smooth(T.home+0.08,T.stand,t);
+    catX=lerp(462,catHeld.x,pu);
+    catY=lerp(1024,catHeld.y,pu)-Math.sin(pu*Math.PI)*54;
+    catRot=2.4*(1-pu);
+  }
+  ellipse(catX,1088,54,9,'rgba(0,0,0,0.28)');
+  drawCatSprite(catX,catY,catHeld.r,catRot,pd.catId);
+  /* the man, sprinting and yelling until he's clean out */
+  if(t<T.clear+0.05){
+    var frame=Math.floor(t/0.16)%2;
+    var img=ART['chase:'+pd.grade.art+':'+frame];
+    var ch=pd.grade.h;
+    var cw=img?ch*img.width/img.height:260;
+    var bob=Math.abs(Math.sin(t*19.6))*16;
+    drawChaseSprite(pd.grade.art,frame,pose.charX,1094,cw,false,bob,
+                    Math.sin(t*19.6)*0.025);
+    /* anger flecks, not words: the voice stays garbled */
+    if(t>0.08&&t<T.chase+0.2){
+      ctx.save(); ctx.strokeStyle='rgba(255,226,170,0.9)';
+      ctx.lineWidth=4; ctx.lineCap='round';
+      var mx=pose.charX+cw*0.16, my=1094-bob-ch*0.76;
+      for(var i=0;i<5;i++){
+        var ph=((t*5.5+i/5)%1);
+        var a=-0.7+i*0.34;
+        var r0=18+ph*34, r1=r0+13;
+        ctx.globalAlpha=1-ph;
+        ctx.beginPath();
+        ctx.moveTo(mx+Math.cos(a)*r0,my+Math.sin(a)*r0);
+        ctx.lineTo(mx+Math.cos(a)*r1,my+Math.sin(a)*r1);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  /* The bowler: upright, dropped to all fours, gone, then back
+     low and upright again only at the very end.
+
+     All six dogs were forced through this chase on 2026-12-19,
+     locked ones included, and the gallop frames themselves were
+     the problem. They'd been sliced out of their sheets with
+     the cuts running through the dogs: every extended frame
+     lost a paw, a tail, or both, and the missing pieces turned
+     up as stray fragments floating in the gathered frame beside
+     it. Pip's gathered frame ran the wrong way entirely, so he
+     flipped direction thirteen times a second. Worse, each
+     frame carried its own trim and the code drew both at one
+     width, so the gathered dog — narrower painting, fragments
+     and all — shrank by up to a third and jumped sideways on
+     every other frame. The pieces are reattached now (the cut
+     edges line up exactly, because they were always the same
+     painting), Pip runs the way he's going, and both frames
+     share one canvas at one painted scale with their centers
+     aligned and their lowest paw on the same baseline.
+
+     Scale is set by height against each dog's upright stance
+     rather than one width for everyone, which is why Shorty no
+     longer gallops taller than Buster. He's a dachshund: long,
+     low, and worried, upright in normal play and properly on
+     all fours here. The worry was already on every face and
+     stays. */
+  var dogH={ buster:218,pip:196,duke:228,shorty:174,sarge:232,fifi:232 }[pd.dogId]||218;
+  var chaseImg=ART['chase:'+pd.dogId+':0'];
+  var dogW=chaseImg?dogH*chaseImg.width/chaseImg.height:400;
+  function upright(alpha,crouch,lean,shake){
+    var img=spriteImg(pd.dogId,'stance');
+    if(!img) return;
+    var meta=SPRITE_META[pd.dogId].poses.stance;
+    var dispH=stanceH*img.height/SPRITE_META[pd.dogId].stanceH;
+    var dispW=img.width*dispH/img.height;
+    ctx.save(); ctx.globalAlpha=clamp(alpha,0,1);
+    ellipse(stanceX,stanceY+7,dispW*0.34,11,'rgba(0,0,0,0.30)');
+    ctx.translate(stanceX+(shake||0),stanceY);
+    ctx.rotate(lean||0); ctx.scale(1,1-(crouch||0)*0.30);
+    ctx.drawImage(img,-meta.ax*dispW,-dispH,dispW,dispH);
+    ctx.restore();
+  }
+  if(t<T.fours){
+    var dropU=smooth(T.drop,T.fours,t);
+    var shake=t>0.25&&t<T.drop?Math.sin(t*75)*4:0;
+    /* a real crossfade: the upright dog used to stay at full
+       strength while the gallop faded in beside him, so for a
+       few frames there were two of him */
+    var u=dropU>0.55?smooth(0.55,1,dropU):0;
+    if(u<1) upright(1-u,dropU,dropU*0.16,shake);
+    if(u>0)
+      drawChaseSprite(pd.dogId,0,pose.dogX,1090,dogW,false,u*8,-0.02*u,u);
+  } else if(t<T.clear){
+    /* the lift belongs to the frame, not to a free-running sine:
+       the extended gallop flies, the gathered one lands, so the
+       paws meet the boards twice a cycle instead of the dog
+       hovering at whatever height the sine happened to be at */
+    var cyc=(t-T.fours)/0.13, f=Math.floor(cyc)%2, ph=cyc%1;
+    var lift=Math.sin(ph*Math.PI);
+    drawChaseSprite(pd.dogId,f,pose.dogX,1090,dogW,false,
+                    f===0?10+lift*10:1+lift*4,
+                    f===0?-0.022:0.030);
+  } else if(returning){
+    if(standing<1){
+      var rcyc=(t-T.ret)/0.21, rf=Math.floor(rcyc)%2, rph=rcyc%1;
+      var creep=t<T.home?(rf===0?5+Math.sin(rph*Math.PI)*5
+                                :Math.sin(rph*Math.PI)*2):0;
+      drawChaseSprite(pd.dogId,rf,pose.dogX,1092,dogW*0.97,true,creep,
+                      rf===0?0.014:-0.020,1-standing);
+    }
+    if(standing>0) upright(standing,1-standing,(1-standing)*-0.08,0);
+  }
+
+
+}
+
 /* Game over collapses to player select by itself (Kenneth,
    2026-12-17 evening: scrolling up from the lane is difficult, so
    the screen does it for him). The final banner lands first and
@@ -6133,6 +7575,31 @@ function clearOverCollapse(){
   document.body.classList.remove('over-collapsed');
   overlayEl.classList.remove('over-entering');
   var fin=document.getElementById('finalLine'); if(fin) fin.hidden=true;
+}
+
+/* A different menu background on every arrival (Kenneth,
+   2026-12-19: "every time someone goes to select screen the
+   backgrounds a different background is it randomly alternates
+   from the four background you created"). The four are Night
+   Alley Neon, Classic Cream Red & Teal, Deep Plum Arcade, and
+   the title sequence's light blue. A fresh load draws from all
+   four before the page paints; after that, this remembers the
+   theme that was just shown and draws at random from the other
+   three. All four stay in rotation, and none repeats back to
+   back. The draw only happens when the menu is actually
+   arriving, so the screen never recolors under somebody who's
+   mid-pick. */
+var MENU_THEMES=['night','classic','plum','blue'];
+var lastMenuTheme=document.documentElement.getAttribute('data-menu-theme');
+function drawMenuTheme(){
+  var shown=document.documentElement.getAttribute('data-menu-theme');
+  if(MENU_THEMES.indexOf(shown)>=0) lastMenuTheme=shown;
+  var pool=MENU_THEMES.filter(function(t){ return t!==lastMenuTheme; });
+  if(!pool.length) pool=MENU_THEMES.slice();
+  var t=pool[Math.floor(Math.random()*pool.length)];
+  lastMenuTheme=t;
+  document.documentElement.setAttribute('data-menu-theme',t);
+  return t;
 }
 function collapseToSelect(){
   /* The raccoon reveal outranks the collapse (integration,
@@ -6157,6 +7624,7 @@ function collapseToSelect(){
   renderScoreboard(); renderProfile(); updateTimerUI();
   overlayEl.classList.add('over-entering');
   document.body.classList.add('over-collapsed');
+  if(overlayEl.hidden) drawMenuTheme();   /* arriving, so draw; already up, leave it alone */
   overlayEl.hidden=false;
   overlayEl.scrollTop=0;   /* never return to a menu scrolled past its own mode choice */
   if(typeof scrollRowsToSelected==='function') scrollRowsToSelected(false);
@@ -6303,6 +7771,7 @@ function maybeCatGone(){
 function stepPhysics(dt){
   if(S.debugHold) return;
   if(S.phase==='halftime'){ stepHalftime(dt); return; }
+  if(S.phase==='powerdown'){ stepPowerDown(dt); return; }
   if(S.phase==='reveal'){ stepReveal(dt); return; }
   if(S.pendingReveal>0 && S.phase==='over'){
     S.pendingReveal-=dt;
@@ -6507,6 +7976,10 @@ function drawScene(){
   drawCameo();      /* somebody small, watching from the edges */
   drawFoulLine();
   drawSleepingCats();
+  if(S.phase==='powerdown'){
+    drawBottles(); drawManholeFront(); drawPowerDown(); drawParticles();
+    return;
+  }
   /* once the cat is into the deck it is behind the bottles it is
      knocking down, so it depth-sorts under them and settles into
      the pit behind the rack instead of riding over the top */
@@ -7251,6 +8724,11 @@ function drawSleepingCats(){
     var top=sp.y-h*anchor;
     /* breathing: a slow, tiny rise, offset per cat */
     var breathe=Math.sin(S.time*1.1+sp.x*0.05)*1.2;
+    /* a chase through the approach wakes the bench up fast */
+    if(S.phase==='powerdown'&&S.powerDown){
+      var pu=clamp((S.powerDown.t-0.38)/0.85,0,1);
+      breathe-=Math.sin(pu*Math.PI)*(18+sp.w*0.08);
+    }
     ellipse(sp.x,sp.y+4,w*0.44,Math.max(4,w*0.07),'rgba(40,24,8,0.35)');
     ctx.drawImage(img,sp.x-w/2,top+breathe,w,h);
     var bob=Math.sin(S.time*1.4+sp.x*0.03)*3;
@@ -8743,11 +10221,15 @@ function guitarProp(h,body,angle,bass){
    and rim shot lands when, trampoline rat lands knocking down
    others, when sawing thru rat, when rat is shot of canon,
    and t shirt is shot from canon lands and unfurls") ----------
-   Four moments, and his "only" is the whole scope. The other
-   nine shows keep exactly the audio they had, and nothing in
-   the bowling itself gets a sting — a rim shot that turns up
-   everywhere stops being a joke and starts being a sound
-   effect.
+   Four moments at first, and his "only" was the whole scope.
+   Later that day Kenneth approved three more — "Include the
+   halftime shows you mentioned and when for the rim shots" —
+   so seven shows carry a sting now. The singing shows stay
+   clean, because a rim shot on top of the quartet would step
+   on the squeaks and the punk band already has drums, and
+   nothing in the bowling itself gets one either. A rim shot
+   that turns up everywhere stops being a joke and starts
+   being a sound effect.
 
    Timing is the joke, so these numbers aren't delays guessed
    to line up with the animation. They're the animation's own
@@ -8755,29 +10237,41 @@ function guitarProp(h,body,angle,bass){
    takes its impact from this table, the magic box starts
    separating on it, the rat cannon recoils and launches Tiny
    on it, and the shirt's flight ends and its splat begins on
-   it. Move a hit here and the picture and the sting move
-   together, which is the only way they stay married through
-   future tuning. Kenneth's wording picked each frame: the
-   cannon's rim shot belongs to the shot itself, not Tiny's
-   landing on the mat, while the shirt's belongs to the
-   landing and unfurl across the screen, not the thump that
-   fired it.
+   it. The three later shows work the same way: Inky's spin
+   ends and his one-paw freeze begins on the break hit, the
+   swim's dive stagger counts backward from Inky's splash,
+   and Bronzo's parachute plummet ends in the faceplant on
+   the chute hit. Move a hit here and the picture and the
+   sting move together, which is the only way they stay
+   married through future tuning. Kenneth's wording picked
+   each frame: the cannon's rim shot belongs to the shot
+   itself, not Tiny's landing on the mat, while the shirt's
+   belongs to the landing and unfurl across the screen, not
+   the thump that fired it.
 
    Each roll is short and it starts where the show gives it
    room — as the trampoline sags under Tiny, while the saw is
-   already working, under the burning fuse, and while the
-   shirt is growing down the lane at the camera. None of the
-   four shows has singing in it, and halftimeBeat sits the
-   backing out for the length of the roll, so the snare isn't
-   fighting a kick drum or a magic twinkle for the same
-   half-second. The payoff sounds that were already there
-   stay: the crash, the boom, and the splat are what happened,
-   and the rim shot is the band commenting on it. */
+   already working, under the burning fuse, while the shirt
+   grows down the lane, through Inky's spin, across the
+   swimmers' dives, and as Bronzo realizes what his own
+   packing did. None of the seven shows has singing in it,
+   and halftimeBeat sits the backing out for the length of
+   the roll, so the snare isn't fighting a kick drum or a
+   magic twinkle for the same half-second. The payoff sounds
+   that were already there stay: the crash, the boom, the
+   splat, and the splash are what happened, and the rim shot
+   is the band commenting on it. */
 var HALFTIME_PAYOFF={
   dunk:  { hit:3.60, roll:0.90 },   /* Tiny lands in the formation; the pins go */
   magic: { hit:4.15, roll:0.80 },   /* the saw finishes through; the box separates */
   cannon:{ hit:3.35, roll:0.70 },   /* the shot itself: recoil, confetti, Tiny away */
-  tshirt:{ hit:3.85, roll:0.62 }    /* the flight ends; the shirt unfurls over the screen */
+  tshirt:{ hit:3.85, roll:0.62 },   /* the flight ends; the shirt unfurls over the screen */
+  'break':{ hit:5.30, roll:0.75, spinStart:4.55, holdEnd:5.75 },
+                                    /* Inky stops dead on one paw */
+  swim:  { hit:5.85, roll:0.72, stagger:0.13, flight:0.38 },
+                                    /* Inky, last in, biggest splash */
+  chute: { hit:3.78, roll:0.68, fold:3.18 }
+                                    /* Bronzo's own packing, face-first */
 };
 
 /* One snare, one cymbal, synthesized like the rest of the
@@ -8957,16 +10451,17 @@ var HALFTIME_SHOWS=[
    captions:[[0.6,2.4,'Inky picked a card. It was the rat card. It is always the rat card.'],
              [3.0,4.6,'Tiny volunteered. Tiny always volunteers.'],
              [5.0,6.2,'Scruffy Grey measured twice. Bronzo held his breath.']] },
- { id:'break', weight:10, dur:6.2, tempo:0.25,
+ { id:'break', weight:10, dur:6.8, tempo:0.25,
    title:'THE BREAKDANCE BATTLE', sub:'cardboard provided',
    captions:[[0.6,2.2,'Tiny opens. Clean, fast, showing off.'],
              [2.8,4.3,'Bronzo answers with a headspin and a landing.'],
-             [4.7,6.2,'Inky has been waiting his whole life for this.']] },
- { id:'swim', weight:6, rare:true, dur:6.2, tempo:0.75,
+             [4.7,6.8,'Inky has been waiting his whole life for this.']] },
+ { id:'swim', weight:6, rare:true, dur:7.2, tempo:0.75,
    title:'SYNCHRONIZED GUTTER SWIMMING', sub:'the gutter, flooded for the occasion',
    captions:[[0.6,2.2,'Four inches of water. The crew trained all winter.'],
              [2.8,4.2,'Inky\u2019s dolphin arc was not in the program.'],
-             [4.7,6.2,'The lift. Tiny trusts them completely.']] },
+             [4.6,5.5,'The lift. Tiny trusts them completely.'],
+             [5.7,7.2,'The dismount. Inky goes last, obviously.']] },
  /* Kenneth's three, 2026-12-18, staged down the lane like the
     rest. Rotation: eight commons at 10, these three at 9, the
     two rares at 6 — 119 total, a rare about one game in ten. */
@@ -8974,7 +10469,7 @@ var HALFTIME_SHOWS=[
    title:'THE PARACHUTE DROP', sub:'out of the open night sky',
    captions:[[0.6,2.2,'The crew drops in. The manhole was right there.'],
              [2.8,4.4,'Bronzo packed his own chute. It shows.'],
-             [4.9,6.4,'Landed it. Mostly on the lane.']] },
+             [4.9,6.4,'Bronzo landed it too. Face first counts.']] },
  { id:'cannon', weight:9, dur:6.4, tempo:0.42,
    title:'THE RAT CANNON', sub:'Tiny volunteered. Again.',
    captions:[[0.6,2.2,'They wheeled it out of the manhole. Somehow.'],
@@ -9201,10 +10696,14 @@ function stepHalftime(dt){
     });
     cue('splat',HALFTIME_PAYOFF.tshirt.hit,function(){ noiseBurst(0.35,900,0.16); });
   }
-  if(h.show.id==='chute') cue('land',3.9,function(){
-    noiseBurst(0.3,700,0.12);
-    [523,659,784].forEach(function(f,i){ tone(f,f,0.2,'triangle',0.10,i*0.08); });
-  });
+  if(h.show.id==='chute'){
+    cue('faceplant',HALFTIME_PAYOFF.chute.hit,function(){
+      noiseBurst(0.34,520,0.22); tone(92,48,0.28,'sine',0.18); S.shake=6;
+    });
+    cue('land',4.82,function(){
+      [523,659,784].forEach(function(f,i){ tone(f,f,0.2,'triangle',0.10,i*0.08); });
+    });
+  }
   if(h.show.id==='dunk'){
     cue('boing',2.85,function(){ tone(160,420,0.28,'sine',0.16); });
     cue('crash',HALFTIME_PAYOFF.dunk.hit,function(){
@@ -9220,8 +10719,18 @@ function stepHalftime(dt){
     cue('whole',5.6,function(){
       [523,659,784,1047].forEach(function(f,i){ tone(f,f,0.26,'triangle',0.11,i*0.08); }); });
   }
-  if(h.show.id==='swim') cue('splash',4.4,function(){ noiseBurst(0.8,900,0.12); });
-  if(h.show.id==='break') cue('win',5.35,function(){
+  if(h.show.id==='swim'){
+    var sp=HALFTIME_PAYOFF.swim;
+    [0,1,2,3].forEach(function(i){
+      cue('dive'+i,sp.hit-(4-i)*sp.stagger,function(){
+        noiseBurst(0.42,950,0.10); noiseBurst(0.24,2600,0.05);
+      });
+    });
+    cue('splash',sp.hit,function(){
+      noiseBurst(0.85,850,0.20); noiseBurst(0.45,2800,0.09); S.shake=4;
+    });
+  }
+  if(h.show.id==='break') cue('win',HALFTIME_PAYOFF['break'].hit+0.10,function(){
     [392,523,659].forEach(function(f,i){ tone(f,f,0.26,'triangle',0.11,i*0.08); }); });
   if(h.show.id==='dance') cue('ta',5.0,function(){
     [523,659,784].forEach(function(f,i){ tone(f,f,0.3,'triangle',0.11,i*0.07); }); });
@@ -9292,10 +10801,39 @@ function drawShowChute(t,show){
           (0.55+0.45*drop);
     var landed=smooth(3.55+i*0.22,3.95+i*0.22,t);
     var bow=smooth(4.6,5.1,t)*(1-smooth(5.45,5.8,t));
+    var rot=Math.sin(t*1.9+i*1.7)*0.10*(1-landed)+bow*0.30;
+    var squash=1-bow*0.10, lift=landed>0&&landed<1?Math.sin(landed*Math.PI)*7:0;
+    /* Bronzo packed his own chute, and the rim shot knows it.
+       His canopy folds at the payoff table's fold time, the
+       descent stops easing and starts accelerating, and he
+       meets the boards face first exactly on the hit. He lies
+       there long enough for the crash cymbal to finish having
+       an opinion, then pushes himself up in time to bow. */
+    if(m.id==='bronzo'){
+      var pay=HALFTIME_PAYOFF.chute;
+      if(t<pay.fold){
+        drop=smooth(0.57,pay.fold,t)*0.66;
+        cy=lerp(startY,566,smooth(0.57,pay.fold,t));
+        landed=0; rot=Math.sin(t*1.9+i*1.7)*0.10;
+      } else if(t<pay.hit){
+        var fu=clamp((t-pay.fold)/(pay.hit-pay.fold),0,1);
+        drop=lerp(0.66,1,fu);
+        cy=lerp(566,landY,fu*fu);
+        cx=lerp(cx,m.x,fu);
+        landed=clamp(fu*2.4,0,1);       /* the canopy gives up first */
+        rot=-1.38*fu*fu; squash=1+fu*0.08; lift=0;
+      } else {
+        drop=1; cy=landY; cx=m.x; landed=1; lift=0;
+        var rec=smooth(pay.hit+0.50,4.72,t);
+        var settle=Math.exp(-(t-pay.hit)*5)*Math.sin((t-pay.hit)*18)*0.05;
+        rot=-1.38*(1-rec)+settle*(1-rec)+bow*0.30*rec;
+        squash=lerp(0.88,1-bow*0.10,rec);
+      }
+      h=crewRat(m.id).h*RAT_LANE_K*laneScaleAtY(Math.min(cy,900))*
+        (0.55+0.45*drop);
+    }
     showRat(m.id,cx,cy,h,{
-      rot:Math.sin(t*1.9+i*1.7)*0.10*(1-landed)+bow*0.30,
-      squash:1-landed*(1-landed)*0.0-bow*0.10,
-      lift:landed>0&&landed<1?Math.sin(landed*Math.PI)*7:0,
+      rot:rot, squash:squash, lift:lift,
       back:function(hh){
         /* canopy + lines, collapsing once his feet touch */
         var cw=hh*1.55*(1-landed*0.72), ch=hh*0.52*(1-landed*0.55);
@@ -9319,11 +10857,27 @@ function drawShowChute(t,show){
         }
         ctx.restore();
       }});
+    if(m.id==='bronzo'&&t>=HALFTIME_PAYOFF.chute.hit){
+      var age=t-HALFTIME_PAYOFF.chute.hit;
+      if(age<0.55){
+        /* dust kicked out from under the faceplant */
+        ctx.save();
+        for(var k=0;k<14;k++){
+          var a=Math.PI+(k/13)*Math.PI;
+          var rr2=24+age*(190+((k*41)%90));
+          ctx.globalAlpha=(1-age/0.55)*0.55;
+          ellipse(m.x-105+Math.cos(a)*rr2,842+Math.sin(a)*rr2*0.22,
+                  8+age*22,5+age*10,'#d8bd92');
+        }
+        ctx.restore();
+      }
+      if(t<4.72) showStars(m.x-205,782,t,77,4);
+    }
     nameTag(m.x,m.y+42,crewRat(m.id).short,
       Math.min(smooth(3.7+i*0.1,4.1+i*0.1,t),1-smooth(5.2,5.7,t)),
       '#8fe3d8',laneScaleAtY(m.y));
   });
-  showConfetti(t,4.75,CX,760,70,4242,1.0);
+  showConfetti(t,4.82,CX,760,70,4242,1.0);
 }
 function drawCannonProp(x,y,s,ang,recoil){
   ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
@@ -10652,7 +12206,7 @@ function drawShowBreak(t,show){
   var turns=[
     { id:'tiny',   home:laneX(-0.68,855), homeY:855, t0:1.3, t1:2.6 },
     { id:'bronzo', home:laneX(0.68,855),  homeY:855, t0:2.7, t1:4.1 },
-    { id:'inky',   home:laneX(-0.82,912), homeY:912, t0:4.2, t1:5.6 }
+    { id:'inky',   home:laneX(-0.82,912), homeY:912, t0:4.2, t1:6.05 }
   ];
   var hype=[ {id:'scruffy',x:laneX(-0.62,738),y:738},
              {id:'patch',x:laneX(0.62,738),y:738} ];
@@ -10688,13 +12242,44 @@ function drawShowBreak(t,show){
     var bwalk=(outU>0&&outU<1)?tripWalk(outU,tripD,-tripDir,2.2)
              :(inU>0&&inU<1)?tripWalk(inU,tripD,tripDir,0.4)
              :e.walk;
+    var pivotX=x, pivotY=y-90*active, spinNow=spin*active;
+    /* Inky's freeze is the rim shot's frame, not a pose near it.
+       The spin runs at full speed into the payoff table's hit,
+       the planted front paw takes over as the pivot on the way
+       down, and at the hit he stops dead on that one paw with
+       his hindquarters and tail kicked high. He holds it dead
+       still while the cymbal hangs, because moving during a
+       freeze would miss the entire point. */
+    if(m.id==='inky'&&t>=HALFTIME_PAYOFF['break'].spinStart){
+      var pay=HALFTIME_PAYOFF['break'];
+      var final=0.92, total=Math.PI*4+final;
+      x=CX-64; y=862; active=1;   /* the planted paw lands at centre */
+      var pawX=x+64, pawY=y+2;
+      if(t<pay.hit){
+        var su=clamp((t-pay.spinStart)/(pay.hit-pay.spinStart),0,1);
+        spinNow=total*Math.pow(su,0.94);
+        lift=lerp(82,0,su*su);
+        pivotX=lerp(x,pawX,su); pivotY=lerp(y-76,pawY,su);
+        bwalk=null;
+      } else if(t<pay.holdEnd){
+        spinNow=final; lift=0; pivotX=pawX; pivotY=pawY; bwalk=null;
+      } else {
+        var ru=smooth(pay.holdEnd,m.t1,t);
+        spinNow=final*(1-ru); lift=Math.sin(ru*Math.PI)*18;
+        x=lerp(CX-64,m.home,ru); y=lerp(862,m.homeY,ru);
+        pivotX=lerp(pawX,x,ru); pivotY=lerp(pawY,y-70,ru);
+        bwalk=tripWalk(ru,tripD,-tripDir,2.2);
+      }
+    }
     ctx.save();
-    ctx.translate(x,y-90*active); ctx.rotate(spin*active);
-    ctx.translate(-x,-(y-90*active));
-    showRat(m.id,x,y,crewRat(m.id).h*RAT_LANE_K*laneScaleAtY(y),{
+    ctx.translate(pivotX,pivotY); ctx.rotate(spinNow);
+    ctx.translate(-pivotX,-pivotY);
+    showRat(m.id,x,y,crewRat(m.id).h*RAT_LANE_K*laneScaleAtY(y)*
+      ((m.id==='inky'&&t>=HALFTIME_PAYOFF['break'].spinStart)?1.34:1),{
       walk:bwalk, lift:lift, shadow:1-active*0.5,
       front:function(hh){
         if(m.id!=='inky') sunglasses(hh,m.id);
+        if(m.id==='inky') return;   /* his freeze needs no floating sweatband */
         /* sweatband */
         var a=RAT_ANCHOR[m.id].head;
         ctx.save(); ctx.translate(a[0]*hh,a[1]*hh-hh*0.045); ctx.rotate(-0.05);
@@ -10708,15 +12293,16 @@ function drawShowBreak(t,show){
       Math.min(smooth(0.7+i*0.1,1.1+i*0.1,t),1-smooth(2.2,2.7,t)),'#7ec8ff',
       laneScaleAtY(m.homeY));
   });
-  if(t>5.3){
+  if(t>HALFTIME_PAYOFF['break'].hit+0.08){
     ctx.save(); ctx.textAlign='center';
-    var u2=smooth(5.3,5.6,t);
-    ctx.translate(CX,468); ctx.scale(u2,u2); ctx.rotate(-0.03);
+    var u2=smooth(HALFTIME_PAYOFF['break'].hit+0.08,
+                  HALFTIME_PAYOFF['break'].hit+0.28,t);
+    ctx.translate(CX,496); ctx.scale(u2,u2); ctx.rotate(-0.03);
     ctx.font='700 58px Fredoka, sans-serif';
     ctx.lineWidth=9; ctx.strokeStyle='rgba(10,30,70,0.95)';
     ctx.strokeText('INKY WINS',0,0); ctx.fillStyle='#7ec8ff'; ctx.fillText('INKY WINS',0,0);
     ctx.restore();
-    showConfetti(t,5.35,CX,700,54,555,1.0);
+    showConfetti(t,HALFTIME_PAYOFF['break'].hit+0.12,CX,700,54,555,1.0);
   }
 }
 function drawShowSwim(t,show){
@@ -10772,7 +12358,20 @@ function drawShowSwim(t,show){
     { id:'inky',   ratio: 1.17,y:865,cap:'#8fe3c0',liftRatio: 0.46 }
   ];
   var sync=smooth(1.0,1.4,t);
-  var liftU=smooth(4.3,4.8,t)*(1-smooth(5.5,6.0,t));
+  var liftU=smooth(4.15,4.65,t);
+  /* The dismount gives the rim shot somewhere honest to land.
+     After the lift the crew dives back into the gutters one at
+     a time, and the stagger counts backward from the payoff
+     table's hit: Scruffy, Patch, Bronzo, Tiny, then Inky last
+     with the biggest splash on the sting itself. */
+  var swimPay=HALFTIME_PAYOFF.swim;
+  var dives={
+    scruffy:{ order:0, ratio:-1.17, y:742 },
+    patch:  { order:1, ratio: 1.17, y:742 },
+    bronzo: { order:2, ratio:-1.17, y:878 },
+    tiny:   { order:3, ratio: 1.17, y:800 },
+    inky:   { order:4, ratio: 1.17, y:892 }
+  };
   swimmers.forEach(function(m,i){
     var spotX=laneX(m.ratio,m.y);
     var e=enterFrom(t,i,spotX,m.y,0.1);
@@ -10799,8 +12398,29 @@ function drawShowSwim(t,show){
       rot=(u-0.5)*1.5;
       scaleY=y;
     }
+    var dive=dives[m.id];
+    var entry=swimPay.hit-(4-dive.order)*swimPay.stagger;
+    var diveStart=entry-swimPay.flight;
+    m._air=false; m._entry=entry; m._dive=dive;
+    if(t>=diveStart){
+      var targetX=laneX(dive.ratio,dive.y);
+      var dir=dive.ratio<0?-1:1;
+      if(t<entry){
+        var du=clamp((t-diveStart)/swimPay.flight,0,1);
+        x=lerp(x,targetX,du*du*(3-2*du));
+        y=lerp(y,dive.y,du)-Math.sin(du*Math.PI)*(m.id==='inky'?158:118);
+        rot=lerp(rot,dir*1.12,du);
+        m._air=true;
+      } else {
+        var age=t-entry;
+        x=targetX;
+        y=dive.y+17-Math.exp(-age*4.5)*Math.abs(Math.sin(age*11))*11;
+        rot=dir*0.13*Math.exp(-age*2.6);
+      }
+      scaleY=dive.y;
+    }
     var h=crewRat(m.id).h*RAT_LANE_K*laneScaleAtY(scaleY);
-    showRat(m.id,x,y,h,{ walk:sync<0.5?e.walk:null,
+    showRat(m.id,x,y,h,{ walk:(sync<0.5&&t<diveStart)?e.walk:null,
       rot:rot, shadow:0.45,
       front:function(hh){
         var a=RAT_ANCHOR[m.id].head;
@@ -10832,7 +12452,7 @@ function drawShowSwim(t,show){
   /* front water over their feet, foam, and splashes */
   gutterWater(-1,true); gutterWater(1,true);
   swimmers.forEach(function(m,i){
-    if(m._x===undefined) return;
+    if(m._x===undefined||m._air) return;
     var feetY=(m.id==='tiny'&&liftU>0.3)?815:m._y;
     var sc=laneScaleAtY(feetY);
     ellipse(m._x,feetY+3,48*sc,9*sc,'rgba(215,248,255,0.35)');
@@ -10843,7 +12463,33 @@ function drawShowSwim(t,show){
       ellipse(sx,sy,3.2,4.4,'rgba(210,245,255,'+(1-ph*0.6)+')');
     }
   });
-  if(liftU>0.2){
+  /* entry crowns: four polite splashes, then Inky's */
+  swimmers.forEach(function(m){
+    var age=t-m._entry;
+    if(age<0||age>0.80) return;
+    var big=m.id==='inky'?1.65:1;
+    var sx=laneX(m._dive.ratio,m._dive.y), sy=m._dive.y+14;
+    var sc=laneScaleAtY(m._dive.y)*big;
+    ctx.save();
+    ctx.strokeStyle='rgba(220,250,255,'+(0.85*(1-age/0.8))+')';
+    ctx.lineWidth=4*sc;
+    [0.45,0.8,1.15].forEach(function(k){
+      ctx.beginPath();
+      ctx.ellipse(sx,sy,(18+age*95*k)*sc,(5+age*24*k)*sc,0,0,6.283);
+      ctx.stroke();
+    });
+    for(var k2=0;k2<(m.id==='inky'?42:24);k2++){
+      var a=-Math.PI/2+(((k2*47)%100)/100-0.5)*1.9;
+      var v=(170+((k2*61)%190))*sc;
+      var px=sx+Math.cos(a)*v*age;
+      var py=sy+Math.sin(a)*v*age+560*age*age*sc;
+      if(py<sy+16)
+        ellipse(px,py,3.4*sc,5.4*sc,
+                'rgba(225,252,255,'+(1-age/0.8)+')');
+    }
+    ctx.restore();
+  });
+  if(liftU>0.2&&t<5.02){
     /* fountain under the lift */
     for(var k2=0;k2<34;k2++){
       var ph2=((t*1.8+k2/34)%1);
@@ -11493,16 +13139,40 @@ function drawTurkeySpin(pose){
   var cx=pose.x+Math.sin(th)*pose.h*0.10;
   var baseY=pose.baseY+(1-Math.cos(th))*pose.h*0.018-pose.hop;
   var sideAx={buster:0.52,pip:0.48,duke:0.63,shorty:0.48,sarge:0.58,fifi:0.56};
+  /* Every dog forced through this spin, locked ones included
+     (Kenneth, 2026-12-19: "make sure all dogs spin and run away
+     is correct even locked out dogs"), and the locked three were
+     where it fell apart. Their front cutouts still came from the
+     old concept sheet, so Shorty, Sarge, and Madame Fifi each
+     produced a cat in their arms for the front beat and then
+     spun it away again, Madame Fifi lost her pants to a pale
+     leotard with a tiny head, and Duke and Sarge showed the
+     blank faces their select cards had already retired. The
+     four fronts are repainted now — empty paws, the faces from
+     the new cards (Duke's sideways smirk, Sarge's approved
+     deadpan even mid-celebration, Madame Fifi haughty in her
+     pants, Shorty upright and delighted), and the shirts the
+     back and side paintings already wear, so nobody changes
+     clothes halfway around. frontAx is each dog's body center,
+     since a tail flung out one side shouldn't drag the dog off
+     the axis he's turning on.
+
+     All four views also share one height now. The back used to
+     draw at its sheet ratio while the side and front got 3-4%
+     on top of the pose, which meant Buster and Sarge grew
+     visibly as they turned and shrank again coming home. */
+  var frontAx={buster:0.50,pip:0.50,duke:0.40,shorty:0.52,sarge:0.57,fifi:0.57};
   var back=spriteImg(pose.dogId,'wag');
   var backMeta=SPRITE_META[pose.dogId].poses.wag;
+  var spinH=pose.h*0.99;
   var views=[
-    { img:back, flip:1, ax:backMeta.ax,
-      h:back?pose.h*back.height/SPRITE_META[pose.dogId].stanceH:pose.h },
+    { img:back, flip:1, ax:backMeta.ax, h:spinH },
     { img:spriteImg(pose.dogId,'side'), flip:1,
-      ax:sideAx[pose.dogId]||0.5, h:pose.h*1.03 },
-    { img:ART[pose.dogId+'Front'], flip:1, ax:0.5, h:pose.h*1.04 },
+      ax:sideAx[pose.dogId]||0.5, h:spinH },
+    { img:ART[pose.dogId+'Front'], flip:1,
+      ax:frontAx[pose.dogId]||0.5, h:spinH },
     { img:spriteImg(pose.dogId,'side'), flip:-1,
-      ax:sideAx[pose.dogId]||0.5, h:pose.h*1.03 }
+      ax:sideAx[pose.dogId]||0.5, h:spinH }
   ];
   /* nearest quarter turn; delta stays within 45 degrees */
   var q=turn*4, vi=Math.round(q)%4, delta=(q-Math.round(q))*Math.PI/2;
@@ -12096,9 +13766,11 @@ function returnToMenu(){
      no clock, no AI turn, no roll resolving behind the menu */
   S.phase='menu'; S.paused=false;
   S.halftime=null; S.reveal=null; S.pendingReveal=0;
+  S.powerDown=null; S.pendingPowerDown=null;
   S.pendingNext=null; S.mouse=null; S.aiTimer=0; S.bubble=null;
   exitPlayLayout();
   renderSetup(); renderProfile();
+  if(overlayEl.hidden) drawMenuTheme();   /* every arrival gets a different one */
   overlayEl.hidden=false;
   overlayEl.scrollTop=0;   /* menu at its top, Single Player / VS in view */
   scrollRowsToSelected(false);
@@ -12131,6 +13803,52 @@ document.querySelectorAll('[data-action]').forEach(function(btn){
 document.getElementById('clockToggleBtn').addEventListener('click',function(){
   audio(); setTimerStopped(!S.timerStopped);
 });
+/* The store isn't open (Kenneth, 2026-12-19), so a tap doesn't
+   open an empty screen or pretend there's a shop behind the
+   glass. The oversized sign swings on its string around the one
+   tiny nail, with the wooden rattle it already had, and now the
+   building answers for itself: a small dialogue box pops up
+   above the roof saying "come back later," three words on three
+   lines. The box dismisses itself after a moment, or on the
+   next tap anywhere at all — tapping the store again counts.
+   Nothing about the menu moves either way. When the real store
+   arrives, this listener is the door it opens. */
+var storeBtn=document.getElementById('storeBtn');
+var storeSpeech=document.getElementById('storeSpeech');
+var storeSpeechTimer=null;
+function hideStoreSpeech(){
+  if(storeSpeechTimer){ clearTimeout(storeSpeechTimer); storeSpeechTimer=null; }
+  if(storeSpeech) storeSpeech.classList.remove('show');
+}
+if(storeBtn){
+  storeBtn.addEventListener('click',function(){
+    var sign=document.getElementById('storeSign');
+    if(sign){
+      sign.classList.remove('rattling');
+      void sign.getBoundingClientRect();   /* a fresh tap earns a fresh swing */
+      sign.classList.add('rattling');
+    }
+    if(storeSpeech && storeSpeech.classList.contains('show')){
+      hideStoreSpeech();   /* asked twice, answered once */
+    }else if(storeSpeech){
+      storeSpeech.classList.add('show');
+      storeSpeechTimer=setTimeout(hideStoreSpeech,2800);
+    }
+    if(audio()){
+      tone(175,118,0.13,'triangle',0.05,0);
+      noiseBurst(0.05,3200,0.055,0);
+      noiseBurst(0.04,2600,0.042,0.08);
+      noiseBurst(0.035,3400,0.028,0.18);
+    }
+    setStatus("Come back later — the store isn't open yet.");
+  });
+  /* the next tap anywhere else puts the dialogue away, so it
+     never hangs around over a dog somebody's trying to pick */
+  document.addEventListener('pointerdown',function(e){
+    if(storeSpeech && storeSpeech.classList.contains('show')
+       && !storeBtn.contains(e.target)) hideStoreSpeech();
+  },true);
+}
 var soundBtn=document.getElementById('soundBtn');
 /* a speaker in the corner, like most games (Kenneth, 2026-12-19).
    It sits over the canvas but it isn't part of it: pointer events
@@ -12786,6 +14504,20 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
   }
   if(q.has('reveal')){ go(); startReveal(); S.reveal.t=t; }
   if(q.has('dog')){ S.dogId=q.get('dog'); S.shotDogId=q.get('dog'); }
+  if(q.has('powerdown')){
+    go(); freshRack(false);
+    var pdKind=q.get('powerdown');
+    if(POWER_DOWN_GRADES[pdKind]) setVenue(pdKind);
+    S.frame=clamp(parseInt(q.get('frame')||'4',10)-1,0,9);
+    if(q.has('vs')){
+      S.mode='versus'; S.opponent=opponentById(q.get('vs')||'pip');
+      S.turn='ai';
+    }
+    startPowerDown({ kind:pdKind==='catcher'?'catcher':'venue',
+                     source:'debug' });
+    S.powerDown.t=t;
+    if(t>=S.powerDown.times.fours+0.10) applyPowerDownRolls(S.powerDown);
+  }
   if(q.has('react')){
     go(); S.phase='sweeping'; S.sweepT=t; S.sweepDur=9;
     S.shot=shotFromAim(); S.shotCatId=S.catId; S.shotDogId=S.dogId;
@@ -12816,6 +14548,10 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
         '--over-strip-h',tb.offsetHeight+'px');
     });
   }
+  if(q.has('menutheme') && MENU_THEMES.indexOf(q.get('menutheme'))>=0)
+    document.documentElement.setAttribute('data-menu-theme',q.get('menutheme'));
+  if(q.has('storespeech')){ var sp=document.getElementById('storeSpeech');
+    if(sp) sp.classList.add('show'); }
   if(q.has('hold')) S.debugHold=true;
   renderScoreboard(); updateTimerUI();
   if(q.has('bare')){   /* canvas only, for screenshots */
@@ -12850,7 +14586,8 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              releaseFactor:releaseFactor, applyReleaseError:applyReleaseError,
              dragState:function(){ return drag?{ mode:drag.mode, zone:drag.zone }:null; },
              laneCueState:laneCueState, advanceLaneCue:advanceLaneCue, shotBlinkState:shotBlinkState, armShot:armShot,
-             setPaused:setPaused, returnToMenu:returnToMenu, startNewGame:startNewGame, setTimerStopped:setTimerStopped, openHelpModal:openHelpModal, closeHelpModal:closeHelpModal, pointerZone:pointerZone, showCoach:showCoach, hideCoach:hideCoach,
+             setPaused:setPaused, returnToMenu:returnToMenu, drawMenuTheme:drawMenuTheme,
+             menuTheme:function(){ return document.documentElement.getAttribute('data-menu-theme'); }, startNewGame:startNewGame, setTimerStopped:setTimerStopped, openHelpModal:openHelpModal, closeHelpModal:closeHelpModal, pointerZone:pointerZone, showCoach:showCoach, hideCoach:hideCoach,
              forceMouseChase:function(){ S.forceMouse=true; },
              forceStuckRat:function(){ S.forceStuck=true; },
              bottleDown:bottleDown, bottleDisplaced:bottleDisplaced,
@@ -12863,6 +14600,7 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              HALFTIME_SHOWS:HALFTIME_SHOWS, RAT_CREW:RAT_CREW,
              startReveal:startReveal, finishReveal:finishReveal,
              selectBall:selectBall, raccoonUnlocked:raccoonUnlocked,
+             unlockAudio:audio, soundBuffers:sndBufs, scrollRowsToSelected:scrollRowsToSelected,
              forceCameo:forceCameo, stepCameo:stepCameo, renderProfile:renderProfile, CAMEO_SPOTS:CAMEO_SPOTS,
              howlReady:function(){ return !!sndBufs.howl; },
              barkReady:function(){ return !!sndBufs.bark; },
@@ -12890,12 +14628,1115 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
                ratSqueaks:ratSqueakCount, ratVoicesLive:ratVoiceLive.length }; },
              HALF_VOCALS:HALF_VOCALS,
              HALFTIME_PAYOFF:HALFTIME_PAYOFF,
+             POWER_DOWN_GRADES:POWER_DOWN_GRADES, DOG_CATCHER:DOG_CATCHER,
+             startPowerDown:startPowerDown, stepPowerDown:stepPowerDown,
+             finishPowerDown:finishPowerDown, demoPowerDownDue:demoPowerDownDue,
+             powerDownPose:powerDownPose,
              teachingCurvePoints:teachingCurvePoints,
              stepHalftime:stepHalftime,
              rimshotState:function(){ return { last:lastRimshot,
                live:rimLive.length, ctxState:AC?AC.state:'none',
                ctxTime:AC?AC.currentTime:null }; } };
 })();
+</script>
+<script>
+(function(){
+"use strict";
+/* ============================================================
+   Bowling Alley Cats — the title opening, in the game
+   Kenneth's beats, in order, exactly as he approved them in the
+   preview space. The rats scamper in beside their star, the
+   finished title holds two seconds, then it fades into the real
+   menu underneath. There's no skip before the opening; a Skip
+   button appears only after someone taps to play. The preview's
+   Replay and Timings card were for judging it and stayed there.
+   ============================================================ */
+var done=false;
+var W = 720, H = 1280;
+var cv = document.getElementById('titleCanvas'), ctx = cv.getContext('2d');
+
+/* Kenneth's timing rule (2026-12-19): "Leave 1/4 of a second
+   between all sounds adjust animation accordingly." So these
+   beats are set by the audio, not the other way round. Each
+   sound — the lane, the bottles, Buster's ruff ruff, the crash,
+   each title word, the star, the stamp, the pitter-patter —
+   finishes at least a quarter second before the next one
+   starts, counting the full decay of every whoosh, thump, and
+   clink, plus the crash recording's whole 1.3 seconds. The
+   bottle clinks count as one sound, the ruff ruff counts as one,
+   and the rats' feet count as one, since that's what each of
+   them is. "Cats" lost its whoosh, because the meow is that
+   beat's sound and the two were stepping on each other.
+
+   The twang isn't silent any more. Kenneth asked for "a little
+   ruff ruff on title screen as he's twanging" (2026-12-19),
+   which replaces his earlier no-sound-effect call on that beat.
+   The cat's soft rolling rumble is what gave way: it ran right
+   through the twang, so keeping it would have meant stretching
+   the cat's roll by most of a second to hold the quarter-second
+   gaps. Buster's voice is worth more than a quiet whoosh, and
+   the brief hush between the second ruff and the crash makes
+   the strike land harder anyway. The whole opening is still
+   14.2 seconds, and no visual beat moved. */
+var T = {
+  laneIn:    [0.25, 1.15],  // sound 0.25–1.35
+  bottles:   [1.35, 2.20],  // clinks 1.63–2.30
+  busterIn:  [2.22, 2.90],  // silent
+  twang:     [3.40, 3.90],  // half a second after he's fully in; half a second long
+  ruffs:     [3.42, 3.68],  // ruff ruff, on the twang's first two swings; trimmed tails end 3.98
+  catRoll:   [3.40, 4.35],  // cat appears as the twang starts; no rumble now, the barks own this beat
+  strike:    4.35,          // crash 4.35–5.65, the recording's full length
+  bowling:   [5.92, 6.52],  // sound 5.92–6.50
+  alley:     [6.77, 7.27],  // sound 6.77–7.42
+  cats:      [7.70, 8.26],
+  meow:      7.78,          // meow 7.78–8.46, and nothing under it
+  starPop:   8.73,          // explosion and sparkle 8.73–9.23
+  featuring: [8.95, 9.39],  // silent letters
+  pinRats:   9.52,          // stamp 9.52–9.88
+  ratsIn:    [10.15, 11.35],// the whole crew, single file, Scruffy leading
+  hold:      [11.35, 13.35],// two seconds on the finished poster
+  fade:      [13.35, 14.20],// then into the menu
+  end:       14.20
+};
+
+function fit(){
+  if(done) return;
+  var s = Math.min(window.innerWidth/W, window.innerHeight/H);
+  var st = document.getElementById('titleStage');
+  st.style.width = (W*s)+'px'; st.style.height = (H*s)+'px';
+  var dpr = Math.min(window.devicePixelRatio||1, 2);
+  cv.width = Math.round(W*s*dpr); cv.height = Math.round(H*s*dpr);
+  ctx.setTransform(s*dpr,0,0,s*dpr,0,0);
+  draw(currentT);
+}
+window.addEventListener('resize', fit);
+
+var IMG = {}, loaded = 0;
+['buster','catball','bottle'].forEach(function(n){
+  var i = new Image();
+  i.onload = function(){ loaded++; draw(currentT); };
+  i.src = 'assets/title/'+n+'.webp'; IMG[n]=i;
+});
+/* the real crew, straight from the game: Scruffy Grey, Bronzo,
+   Patch, Tiny, and Inky in their off-duty show poses */
+['scruffy','bronzo','patch','tiny','inky'].forEach(function(n){
+  var i = new Image();
+  i.onload = function(){ draw(currentT); };
+  i.src = 'assets/sprites/rat-show-'+n+'.webp'; IMG['rat:'+n]=i;
+});
+
+function clamp(v,a,b){ return v<a?a:v>b?b:v; }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function seg(t,r){ return clamp((t-r[0])/(r[1]-r[0]),0,1); }
+function easeOut(t){ return 1-Math.pow(1-t,3); }
+function backOut(t,s){ s=s||1.70158; return 1+ (s+1)*Math.pow(t-1,3)+ s*Math.pow(t-1,2); }
+function bounceOut(t){
+  var n=7.5625,d=2.75;
+  if(t<1/d) return n*t*t;
+  if(t<2/d){ t-=1.5/d; return n*t*t+.75; }
+  if(t<2.5/d){ t-=2.25/d; return n*t*t+.9375; }
+  t-=2.625/d; return n*t*t+.984375;
+}
+function rng(seed){ var x=Math.sin(seed*127.1+311.7)*43758.5453; return x-Math.floor(x); }
+
+/* The lane. s runs 0 (approach) to 1 (pit), u runs -1..1 across.
+   One projection for boards, bottles, cat, and shadows. */
+var A = {x:86, y:1162}, B = {x:604, y:732};
+var PERP = {x:0.615, y:0.788};
+var FOUL = 0.13, DECK = 0.78;
+function persp(s){ return 1 - (1-s)/(1+0.85*s); }
+function halfW(s){ return lerp(206, 82, persp(s)); }
+function lanePt(s,u){
+  var p = persp(s);
+  var cx = lerp(A.x,B.x,p), cy = lerp(A.y,B.y,p);
+  var w = halfW(s)*u;
+  return { x: cx + PERP.x*w, y: cy + PERP.y*w };
+}
+function quad(p1,p2,p3,p4,fill){
+  ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y);
+  ctx.lineTo(p3.x,p3.y); ctx.lineTo(p4.x,p4.y); ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+}
+function laneBand(s0,s1,u0,u1,fill){
+  quad(lanePt(s0,u0), lanePt(s1,u0), lanePt(s1,u1), lanePt(s0,u1), fill);
+}
+
+var BOARDS = ['#e8bd82','#dfb173','#eec68e','#e2b478','#e9c084','#dbab6c','#eec68e','#e3b579','#e8bd82','#dcac6e','#eac287','#e0b071','#eec68e','#e4b67a','#e9c084','#ddae70','#e8bd82'];
+var GRAIN = [];
+for(var g=0; g<130; g++) GRAIN.push({ s:rng(g+1), u:rng(g+50)*2-1, l:0.03+rng(g+90)*0.10, a:0.05+rng(g+7)*0.10 });
+
+function drawLane(slideX){
+  ctx.save(); ctx.translate(slideX,0);
+
+  ctx.save();
+  ctx.translate(16, 34);
+  ctx.globalAlpha = 0.20;
+  laneBand(-0.02, 1.03, -1.24, 1.24, '#2a6b8c');
+  ctx.restore();
+
+  /* side thickness, so it reads as a built thing and not a decal */
+  var fL=lanePt(0,-1.2), fR=lanePt(0,1.2), bR=lanePt(1.02,1.2);
+  ctx.beginPath();
+  ctx.moveTo(fL.x,fL.y); ctx.lineTo(fR.x,fR.y); ctx.lineTo(bR.x,bR.y);
+  ctx.lineTo(bR.x,bR.y+12); ctx.lineTo(fR.x,fR.y+34); ctx.lineTo(fL.x,fL.y+34);
+  ctx.closePath();
+  var sg=ctx.createLinearGradient(0,720,0,1300);
+  sg.addColorStop(0,'#6d4525'); sg.addColorStop(1,'#4a2c15');
+  ctx.fillStyle=sg; ctx.fill();
+  ctx.strokeStyle='rgba(40,22,8,.55)'; ctx.lineWidth=3; ctx.stroke();
+  ctx.strokeStyle='rgba(30,16,5,.35)'; ctx.lineWidth=2.5;
+  for(var i=1;i<9;i++){
+    var p=lanePt(i/9*0.9, 1.2), d=lerp(34,13,persp(i/9*0.9));
+    ctx.beginPath(); ctx.moveTo(p.x,p.y+2); ctx.lineTo(p.x,p.y+d-2); ctx.stroke();
+  }
+
+  [-1,1].forEach(function(side){
+    laneBand(0.0,1.02, side*1.0, side*1.2, '#31424e');
+    laneBand(0.0,1.02, side*1.055, side*1.13, '#1d2a33');
+    laneBand(0.0,1.02, side*1.0, side*1.035, 'rgba(200,230,240,.5)');
+    laneBand(0.0,1.02, side*1.175, side*1.2, '#546b78');
+  });
+
+  var NB=BOARDS.length, SL=26;
+  for(var j=0;j<SL;j++){
+    var s0=j/SL*1.02, s1=(j+1)/SL*1.02+0.002;
+    for(var b=0;b<NB;b++){
+      var u0=-1+2*b/NB, u1=-1+2*(b+1)/NB;
+      laneBand(s0,s1,u0,u1,BOARDS[b]);
+    }
+  }
+  laneBand(0,FOUL,-1,1,'rgba(255,236,200,.38)');
+  laneBand(DECK,1.02,-1,1,'rgba(120,72,30,.30)');
+  ctx.strokeStyle='rgba(120,76,34,.34)'; ctx.lineWidth=1.6;
+  for(var b2=1;b2<NB;b2++){
+    var u=-1+2*b2/NB; ctx.beginPath();
+    for(var k=0;k<=20;k++){ var q=lanePt(k/20*1.02,u); k?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y); }
+    ctx.stroke();
+  }
+  GRAIN.forEach(function(gr){
+    var p1=lanePt(gr.s,gr.u), p2=lanePt(Math.min(1.02,gr.s+gr.l),gr.u);
+    ctx.strokeStyle='rgba(130,82,36,'+gr.a+')'; ctx.lineWidth=2.2;
+    ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
+  });
+  var sh0=lanePt(0.1,-0.55), sh1=lanePt(0.1,0.35);
+  var sheen=ctx.createLinearGradient(sh0.x,sh0.y,sh1.x,sh1.y);
+  sheen.addColorStop(0,'rgba(255,255,255,0)');
+  sheen.addColorStop(.5,'rgba(255,250,230,.34)');
+  sheen.addColorStop(1,'rgba(255,255,255,0)');
+  laneBand(0.05,1.0,-0.55,0.35,sheen);
+
+  laneBand(FOUL-0.006,FOUL+0.006,-1,1,'#27333c');
+  ctx.fillStyle='rgba(70,44,20,.75)';
+  [-0.62,-0.31,0,0.31,0.62].forEach(function(u){
+    var p=lanePt(0.055,u);
+    ctx.beginPath(); ctx.ellipse(p.x,p.y,7,4.4,0.9,0,7); ctx.fill();
+  });
+  [[-0.72,0.40],[-0.36,0.355],[0,0.335],[0.36,0.355],[0.72,0.40]].forEach(function(d){
+    var tip=lanePt(d[1]+0.075,d[0]), l=lanePt(d[1],d[0]-0.045), r=lanePt(d[1],d[0]+0.045), m=lanePt(d[1]+0.018,d[0]);
+    ctx.beginPath(); ctx.moveTo(tip.x,tip.y); ctx.lineTo(l.x,l.y); ctx.lineTo(m.x,m.y); ctx.lineTo(r.x,r.y);
+    ctx.closePath(); ctx.fillStyle='rgba(90,54,22,.8)'; ctx.fill();
+  });
+
+  var pL=lanePt(1.02,-1.2), pR=lanePt(1.02,1.2);
+  ctx.beginPath();
+  ctx.moveTo(pL.x,pL.y+6); ctx.lineTo(pR.x,pR.y+6);
+  ctx.lineTo(pR.x,pR.y-58); ctx.quadraticCurveTo((pL.x+pR.x)/2,(pL.y+pR.y)/2-82,pL.x,pL.y-58);
+  ctx.closePath();
+  var cg=ctx.createLinearGradient(pL.x,pL.y-80,pR.x,pR.y+10);
+  cg.addColorStop(0,'#1e7d84'); cg.addColorStop(.55,'#146069'); cg.addColorStop(1,'#0c454e');
+  ctx.fillStyle=cg; ctx.fill();
+  ctx.strokeStyle='rgba(10,40,48,.7)'; ctx.lineWidth=3; ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.20)'; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.moveTo(pL.x+8,pL.y-50);
+  ctx.quadraticCurveTo((pL.x+pR.x)/2,(pL.y+pR.y)/2-72,pR.x-8,pR.y-50); ctx.stroke();
+
+  ctx.restore();
+}
+
+/* the rack: ten bottles, correct positions */
+var PINS = [];
+(function(){
+  var n=0;
+  for(var r=0;r<4;r++) for(var i=0;i<=r;i++){
+    PINS.push({ n:n++, row:r, s:0.805 + r*0.056, u:(i - r/2) * 0.56,
+      h:lerp(148,124,r/3), vx:0, vy:0, spin:0, rest:0, floorDrop:0 });
+  }
+  PINS.forEach(function(p,i){
+    var away = p.u*2.2 + (rng(i+3)-0.35);
+    p.vx = 8 + away*104 + rng(i+11)*54;
+    p.vy = -(250 + rng(i+21)*240 + (3-p.row)*45);
+    p.spin = (away>=0?1:-1) * (5+rng(i+31)*7);
+    p.rest = (away>=0?1:-1) * (1.25+rng(i+41)*0.5);
+    p.floorDrop = 10 + rng(i+51)*64 + Math.abs(p.u)*30;
+    p.home = lanePt(p.s,p.u);
+  });
+})();
+
+function drawBottle(x,y,h,rot,squash){
+  var im=IMG.bottle; if(!im.width) return;
+  var w=h*im.width/im.height;
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot||0);
+  ctx.scale(1, squash||1);
+  ctx.drawImage(im,-w/2,-h,w,h);
+  ctx.restore();
+}
+function shadowEllipse(x,y,rx,a){
+  ctx.save(); ctx.globalAlpha=a; ctx.fillStyle='#1d4a63';
+  ctx.beginPath(); ctx.ellipse(x,y,rx,rx*0.30,0.35,0,7); ctx.fill(); ctx.restore();
+}
+
+function pinState(p,t){
+  var start = T.bottles[0] + (3-p.row)*0.10 + (p.u+0.75)*0.045;
+  var f = clamp((t-start)/0.52,0,1);
+  if(f<=0) return null;
+  if(t < T.strike){
+    var y = p.home.y - (1-bounceOut(f))*560;
+    var squash = 1;
+    if(f>0.55 && f<0.78) squash = 1 - Math.sin((f-0.55)/0.23*Math.PI)*0.10;
+    return { x:p.home.x, y:y, rot:(1-f)*(p.u*0.25), squash:squash,
+             shadowA:0.28*f, shadowR:lerp(8,26,f) };
+  }
+  var dt = Math.min(t-T.strike, 1.6), x=p.home.x, y=p.home.y, vx=p.vx, vy=p.vy;
+  var floor = p.home.y + p.floorDrop, step=1/240, rot=0, spin=p.spin;
+  for(var e=0;e<dt;e+=step){
+    vy += 1750*step; x += vx*step; y += vy*step; rot += spin*step;
+    if(y>floor && vy>0){
+      y=floor; vy*=-0.36; vx*=0.55; spin*=0.42;
+      if(Math.abs(vy)<130){ vy=0; vx*=0.8; }
+    }
+  }
+  var settle = clamp((dt-0.55)/0.5,0,1);
+  rot = lerp(rot, Math.round(rot/(Math.PI*2))*Math.PI*2 + p.rest, easeOut(settle)*0.85);
+  return { x:x, y:y, rot:rot, squash:1, shadowA:0.22, shadowR:24, floorY:floor };
+}
+
+var BUSTER = { x:214, feetY:1182, h:468 };  /* whole dog on stage, paw to shoe.
+   This sprite's torso is side-on, so his two arms leave the same
+   shoulder in opposite directions — bowling arm low to the right,
+   balance arm high to the left. The old one faced his chest at the
+   viewer and sprouted the bowling arm from the middle of it, with a
+   sleeve shape at each shoulder besides, which read as three arms
+   on a phone. Kenneth caught it twice (2026-12-19). */
+function twangAngle(t){
+  /* the spring doorstop: fast, damped, and never past 38 degrees */
+  var e = t - T.twang[0];
+  if(e<0 || e>0.62) return 0;
+  var a = -44 * Math.exp(-4.2*e) * Math.sin(2*Math.PI*3.6*e);
+  return clamp(a,-38,38) * Math.PI/180;
+}
+/* A small chest pulse on each ruff, peaking with the bark's own
+   peak about a tenth of a second in. The sprite's mouth doesn't
+   move, so this is what ties the sound to the dog instead of
+   leaving it floating over the lane. Two percent, no more — the
+   twang is already doing the comedy. */
+function ruffPulse(t){
+  var p=0;
+  T.ruffs.forEach(function(at){
+    var e=(t-at-0.03)/0.19;
+    if(e>0 && e<1) p=Math.max(p, Math.sin(e*Math.PI));
+  });
+  return p;
+}
+function drawBuster(t){
+  var f = seg(t,T.busterIn);
+  if(f<=0 || !IMG.buster.width) return;
+  var im=IMG.buster, h=BUSTER.h, w=h*im.width/im.height;
+  var rise = (1-easeOut(f))*26;
+  var hop=0, squash=1;
+  var he = t - T.strike - 0.06;
+  if(he>0 && he<0.62){
+    hop = -Math.sin(clamp(he/0.62,0,1)*Math.PI)*30;
+    squash = 1 + Math.sin(clamp(he/0.62,0,1)*Math.PI*2)*0.035;
+  }
+  var idle = t>T.strike+0.7 ? Math.sin((t-T.strike)*2.1)*3 : 0;
+
+  shadowEllipse(BUSTER.x+30, BUSTER.feetY+8, 150, 0.26*f);
+
+  /* One dog, always. The twang used to draw two faded motion
+     ghosts behind him, which put three copies of each arm on
+     screen mid-twang — the other half of Kenneth's three-armed
+     Buster. The wobble is fast enough to read without them. */
+  ctx.save();
+  ctx.globalAlpha = f;
+  ctx.translate(BUSTER.x+18, BUSTER.feetY);
+  ctx.rotate(twangAngle(t));
+  var pulse=ruffPulse(t);
+  ctx.scale(1+pulse*0.02, squash*(1-pulse*0.014));
+  ctx.translate(-18, hop+rise+idle);
+  ctx.drawImage(im, -w/2, -h, w, h);
+  ctx.restore();
+}
+
+function catPos(t){
+  var f = seg(t,T.catRoll);
+  var run = Math.pow(f,0.82);
+  var s = lerp(0.165, 0.855, run);
+  if(t>T.strike) s = 0.855 + (1-Math.exp(-(t-T.strike)*3.2))*0.115;
+  var u = -0.05 + Math.sin(clamp(f,0,1)*Math.PI*0.92)*0.34 - f*0.10;
+  if(t>T.strike) u = lerp(u, 0.06, clamp((t-T.strike)*3,0,1));
+  var p = lanePt(s,u);
+  return { x:p.x, y:p.y, r:lerp(84, 47, persp(s)), s:s, f:f };
+}
+function drawCat(t){
+  if(t<T.catRoll[0] || !IMG.catball.width) return;
+  var c = catPos(t), im=IMG.catball;
+  var appear = clamp((t-T.catRoll[0])/0.09,0,1);
+  var spin = (c.s-0.165)*1150/c.r;
+  if(t>T.strike) spin = lerp(spin, Math.round(spin/(Math.PI*2))*Math.PI*2 - 0.12,
+                             easeOut(clamp((t-T.strike-0.15)/0.7,0,1)));  // settles face-up, glaring */
+  var wobble = t>T.strike+0.35 ? Math.sin((t-T.strike)*7)*0.07*Math.exp(-(t-T.strike-0.35)*1.6) : 0;
+
+  var de = t-T.catRoll[0];
+  if(de<0.55){
+    for(var i=0;i<9;i++){
+      var a=2.6+rng(i+4)*1.6, d=de*(120+rng(i+9)*170);
+      ctx.save(); ctx.globalAlpha=(1-de/0.55)*0.5; ctx.fillStyle='#fff3da';
+      ctx.beginPath();
+      ctx.arc(268+Math.cos(a)*d, 1086+Math.sin(a)*d*0.55-de*30, 6+rng(i+2)*11+de*22, 0, 7);
+      ctx.fill(); ctx.restore();
+    }
+  }
+  shadowEllipse(c.x+6, c.y+6, c.r*0.92, 0.30*appear);
+  ctx.save();
+  ctx.translate(c.x, c.y-c.r*0.92);
+  ctx.rotate(spin+wobble);
+  ctx.scale(appear,appear);
+  var h=c.r*2, w=h*im.width/im.height;
+  ctx.drawImage(im,-w/2,-h/2,w,h);
+  ctx.restore();
+
+  var se=t-T.strike-0.30;
+  if(se>0 && se<2.6){
+    for(var k=0;k<3;k++){
+      var ang=se*4.2+k*2.1;
+      var sx=c.x+Math.cos(ang)*c.r*0.95, sy=c.y-c.r*2.0+Math.sin(ang)*12;
+      drawStarShape(sx,sy,11,ang,'#ffd23e','#173a4d',2.5, clamp(se*4,0,1)*clamp((2.6-se),0,1));
+    }
+  }
+}
+
+function fitFont(text, targetW, family){
+  ctx.font = '100px '+family;
+  var w = ctx.measureText(text).width || 1;
+  return 100*targetW/w;
+}
+/* one painted word: navy outline, gradient face, gloss, drop shadow */
+function drawWord(text, cx, cy, targetW, colors, rot, place){
+  var family='"Luckiest Guy","Title Fredoka",sans-serif';
+  var size=fitFont(text,targetW,family);
+  ctx.font=size+'px '+family;
+  ctx.textBaseline='middle'; ctx.textAlign='left';
+  var ws=text.split('').map(function(ch){ return ctx.measureText(ch).width; });
+  var total=ws.reduce(function(a,b){return a+b;},0);
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(rot||0);
+  var x=-total/2;
+  text.split('').forEach(function(ch,i){
+    var p = place ? place(i, text.length) : {x:0,y:0,s:1,a:1,r:0};
+    if(p.a<=0){ x+=ws[i]; return; }
+    ctx.save();
+    ctx.translate(x+ws[i]/2+(p.x||0), p.y||0);
+    ctx.rotate(p.r||0); ctx.scale(1, p.s==null?1:p.s);
+    ctx.globalAlpha=p.a;
+    ctx.textAlign='center'; ctx.lineJoin='round';
+    ctx.fillStyle='rgba(23,58,77,.92)';
+    ctx.fillText(ch, size*0.045, size*0.075);
+    ctx.strokeStyle='#173a4d'; ctx.lineWidth=size*0.17;
+    ctx.strokeText(ch,0,0);
+    var g=ctx.createLinearGradient(0,-size*0.52,0,size*0.48);
+    g.addColorStop(0,colors[0]); g.addColorStop(.52,colors[1]); g.addColorStop(1,colors[2]);
+    ctx.fillStyle=g; ctx.fillText(ch,0,0);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(-ws[i],-size*0.62,ws[i]*2,size*0.52); ctx.clip();
+    ctx.fillStyle='rgba(255,255,255,.42)'; ctx.fillText(ch,0,-size*0.012);
+    ctx.restore();
+    ctx.restore();
+    x+=ws[i];
+  });
+  ctx.restore();
+  return size;
+}
+
+function drawTitle(t){
+  if(t>T.bowling[0]){
+    drawWord('Bowling', 348, 132, 500, ['#fffaf0','#ffe9c4','#f2c98a'], -0.028, function(i){
+      var f=clamp((t-T.bowling[0]-i*0.028)/0.46,0,1);
+      var y=-(1-bounceOut(f))*430;
+      var s=1;
+      if(f>0.52&&f<0.8) s=1-Math.sin((f-0.52)/0.28*Math.PI)*0.13;
+      return { y:y + (s<1? (1-s)*40:0), s:s, a:clamp(f*6,0,1), r:(1-f)*(i%2?0.10:-0.10) };
+    });
+  }
+  if(t>T.alley[0]){
+    var f=seg(t,T.alley);
+    var x=(1-backOut(f,1.15))*760;
+    if(f<0.75){
+      ctx.save(); ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineCap='round';
+      for(var i=0;i<6;i++){
+        var y=224+i*17+rng(i)*7, len=60+rng(i+3)*110*(1-f);
+        ctx.lineWidth=4.5-rng(i+6)*2;
+        ctx.beginPath(); ctx.moveTo(348+x+210,y); ctx.lineTo(348+x+210+len,y); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    drawWord('Alley', 348+x, 268, 360, ['#5fe0d8','#17a8b4','#0c6f86'], 0.02, function(i){
+      return { y:Math.sin(clamp(f,0,1)*Math.PI)*(i-2)*3.5, a:1 };
+    });
+  }
+  if(t>T.cats[0]){
+    drawWord('Cats', 332, 432, 436, ['#ffd76e','#ffa02e','#ef6a1d'], -0.018, function(i){
+      var f=clamp((t-T.cats[0]-i*0.045)/0.50,0,1);
+      var y=(1-backOut(f,1.55))*880;
+      var s=f>=1?1:0.9+Math.sin(f*Math.PI)*0.14;
+      return { y:y, s:s, a:clamp(f*8,0,1), r:(1-f)*-0.14 };
+    });
+  }
+}
+
+var STAR={ x:580, y:500, r:98 };
+function drawStarShape(x,y,r,rot,fill,stroke,lw,alpha){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot||0);
+  ctx.globalAlpha=alpha==null?1:alpha;
+  ctx.beginPath();
+  for(var i=0;i<10;i++){
+    var rr=i%2? r*0.47 : r;
+    var a=-Math.PI/2 + i*Math.PI/5;
+    var px=Math.cos(a)*rr, py=Math.sin(a)*rr;
+    i?ctx.lineTo(px,py):ctx.moveTo(px,py);
+  }
+  ctx.closePath();
+  ctx.fillStyle=fill; ctx.fill();
+  if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw||3; ctx.lineJoin='round'; ctx.stroke(); }
+  ctx.restore();
+}
+function drawStarBeat(t){
+  if(t<T.starPop) return;
+  var e=t-T.starPop;
+
+  if(e<0.62){
+    var f=e/0.62;
+    ctx.save();
+    ctx.globalAlpha=(1-f)*0.9;
+    ctx.strokeStyle='#fff3c4'; ctx.lineWidth=7*(1-f)+2;
+    ctx.beginPath(); ctx.arc(STAR.x,STAR.y,18+f*150,0,7); ctx.stroke();
+    ctx.restore();
+    for(var i=0;i<26;i++){
+      var a=rng(i+80)*Math.PI*2, sp=140+rng(i+90)*330;
+      var d=sp*e*(1-e*0.7);
+      var px=STAR.x+Math.cos(a)*d, py=STAR.y+Math.sin(a)*d+e*e*220;
+      var cols=['#ffd23e','#ff9a2e','#fff3c4','#ef6a1d','#5fe0d8'];
+      ctx.save();
+      if(i%3===0) drawStarShape(px,py,9+rng(i)*8,a+e*9,cols[i%5],'#173a4d',2,1-f*f);
+      else { ctx.globalAlpha=1-f*f; ctx.fillStyle=cols[i%5]; ctx.beginPath(); ctx.arc(px,py,4+rng(i)*6,0,7); ctx.fill(); }
+      ctx.restore();
+    }
+    if(e<0.16){
+      var fg=ctx.createRadialGradient(STAR.x,STAR.y,0,STAR.x,STAR.y,150);
+      fg.addColorStop(0,'rgba(255,250,220,'+(0.95*(1-e/0.16))+')');
+      fg.addColorStop(1,'rgba(255,250,220,0)');
+      ctx.fillStyle=fg; ctx.fillRect(STAR.x-160,STAR.y-160,320,320);
+    }
+  }
+
+  var pf=clamp(e/0.42,0,1);
+  var scale=backOut(pf,2.2);
+  var wob=Math.sin(clamp(e,0,1.2)*9)*0.05*Math.exp(-e*3);
+  ctx.save();
+  ctx.translate(STAR.x,STAR.y); ctx.rotate(-0.10+wob); ctx.scale(scale,scale);
+  ctx.translate(6,10);
+  drawStarShape(0,0,STAR.r,0,'rgba(23,58,77,.35)',null,0,1);
+  ctx.translate(-6,-10);
+  var g=ctx.createLinearGradient(0,-STAR.r,0,STAR.r);
+  g.addColorStop(0,'#ffe98a'); g.addColorStop(.5,'#ffc92e'); g.addColorStop(1,'#f09a12');
+  drawStarShape(0,0,STAR.r,0,g,'#173a4d',7,1);
+  drawStarShape(0,2,STAR.r*0.80,0,'rgba(255,255,255,.16)','rgba(146,90,6,.45)',2.5,1);
+
+  if(t>T.pinRats){
+    var sf=clamp((t-T.pinRats)/0.30,0,1);
+    var ss=lerp(2.1,1,easeOut(sf));
+    ctx.save(); ctx.scale(ss,ss); ctx.globalAlpha=clamp(sf*3,0,1);
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
+    /* "The" was brown on gold and vanished at phone size (Kenneth,
+       2026-12-19). Same size, same place in the hierarchy — just
+       the poster's navy, which the gold can't swallow. The spaced
+       letters also put the T and the E outside the star's narrow
+       top point, so the word sits unspaced and a touch lower,
+       where there's actually gold behind all three letters. */
+    ctx.font='700 23px "Title Fredoka",sans-serif';
+    ctx.fillStyle='#173a4d'; ctx.fillText('THE',0,-40);
+    var family='"Luckiest Guy","Title Fredoka",sans-serif';
+    ctx.font=fitFont('Pin',66,family)+'px '+family;
+    ctx.strokeStyle='#173a4d'; ctx.lineWidth=8; ctx.strokeText('Pin',0,-4);
+    ctx.fillStyle='#fff7e0'; ctx.fillText('Pin',0,-4);
+    ctx.font=fitFont('Rats',88,family)+'px '+family;
+    ctx.strokeStyle='#173a4d'; ctx.lineWidth=8; ctx.strokeText('Rats',0,36);
+    ctx.fillStyle='#fff7e0'; ctx.fillText('Rats',0,36);
+    ctx.restore();
+  }
+  ctx.restore();
+
+  /* "featuring", curved from the star's left point up over the top to its right */
+  if(t>T.featuring[0]){
+    var word='featuring';
+    ctx.font='700 30px "Title Fredoka",sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
+    var R=STAR.r+22, span=1.62;
+    var n=word.length;
+    for(var i2=0;i2<n;i2++){
+      var lf=clamp((t-T.featuring[0]-i2*0.035)/0.26,0,1);
+      if(lf<=0) continue;
+      var a2=-Math.PI/2 + (i2/(n-1)-0.5)*span;
+      var rr=R + (1-backOut(lf,2))*46;
+      ctx.save();
+      ctx.translate(STAR.x+Math.cos(a2)*rr, STAR.y+Math.sin(a2)*rr);
+      ctx.rotate(a2+Math.PI/2);
+      ctx.scale(backOut(lf,1.8),backOut(lf,1.8));
+      ctx.globalAlpha=clamp(lf*4,0,1);
+      ctx.strokeStyle='#173a4d'; ctx.lineWidth=7; ctx.strokeText(word[i2],0,0);
+      ctx.fillStyle='#fff7e0'; ctx.fillText(word[i2],0,0);
+      ctx.restore();
+    }
+    [-1,1].forEach(function(side,k){
+      var lf=clamp((t-T.featuring[0]-k*0.30)/0.26,0,1);
+      if(lf<=0) return;
+      var a=-Math.PI/2 + side*(span/2+0.24);
+      drawStarShape(STAR.x+Math.cos(a)*R, STAR.y+Math.sin(a)*R,
+        14*backOut(lf,2), side*0.3, '#ffd23e', '#173a4d', 3, 1);
+    });
+  }
+
+  if(t>T.pinRats+0.3){
+    for(var s2=0;s2<5;s2++){
+      var ph=(t*0.9+s2*0.37)%1;
+      if(ph>0.45) continue;
+      var aa=rng(s2+140)*Math.PI*2, dd=STAR.r*(0.7+rng(s2+150)*0.6);
+      var sx=STAR.x+Math.cos(aa)*dd, sy=STAR.y+Math.sin(aa)*dd;
+      var r=Math.sin(ph/0.45*Math.PI)*13;
+      ctx.save(); ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=3.4; ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.moveTo(sx-r,sy); ctx.lineTo(sx+r,sy); ctx.moveTo(sx,sy-r); ctx.lineTo(sx,sy+r);
+      ctx.stroke(); ctx.restore();
+    }
+  }
+}
+
+/* ============================================================
+   All five Pin Rats scamper in beside their star (Kenneth,
+   2026-12-19). They come from the left in single file, Scruffy
+   leading because he's the foreman, each one running hard with
+   a fast bob and a forward lean, then skidding the last stretch
+   with dust at his feet and settling into the lineup. Inky runs
+   on all fours, like he always does. The pitter-patter below is
+   scheduled from these same positions, so a rat only makes
+   footfalls while he's actually moving.
+   ============================================================ */
+var RATS=[
+  /* id,       final x, feet y, height, start, dur,  bob Hz, phase */
+  { id:'scruffy', x:458, y:674, h:152, at:0.00, dur:0.92, hz:10.5, ph:0.0 },
+  { id:'bronzo',  x:372, y:680, h:148, at:0.15, dur:0.82, hz:9.5,  ph:1.7 },
+  { id:'patch',   x:288, y:674, h:148, at:0.30, dur:0.74, hz:10.0, ph:3.4 },
+  { id:'tiny',    x:212, y:680, h:128, at:0.45, dur:0.66, hz:12.0, ph:5.1 },
+  { id:'inky',    x:112, y:682, h:108, at:0.58, dur:0.60, hz:13.0, ph:2.6 }
+];
+function ratRun(f){
+  /* run most of the way at full tilt, then skid the last bit */
+  if(f<=0) return 0; if(f>=1) return 1;
+  if(f<0.72) return 0.80*Math.pow(f/0.72,1.12);
+  var u=(f-0.72)/0.28;
+  return 0.80+0.20*(1-Math.pow(1-u,3));
+}
+function ratPose(r,t){
+  var start=T.ratsIn[0]+r.at, f=clamp((t-start)/r.dur,0,1);
+  if(f<=0) return null;
+  var from=-95, x=lerp(from,r.x,ratRun(f));
+  var moving=f<1;
+  var skid=clamp((f-0.72)/0.28,0,1);
+  var bob=0, lean=0, squash=1;
+  if(moving){
+    var runAmp=1-skid*0.85;
+    var cyc=(t-start)*r.hz*Math.PI*2+r.ph;
+    bob=-Math.abs(Math.sin(cyc))*9*runAmp;
+    squash=1+Math.sin(cyc*2)*0.045*runAmp;
+    lean=lerp(0.13+Math.sin(cyc)*0.035, -0.09, skid);  /* into the run, then back on his heels */
+  } else {
+    var e=t-start-r.dur;
+    var settle=Math.sin(clamp(e/0.45,0,1)*Math.PI*2.2)*Math.exp(-e*5.5);
+    lean=0.07*settle;
+    squash=1-0.05*settle;
+    bob=e>0.45 ? Math.sin((t+r.ph)*2.4)*2.2 : -Math.abs(settle)*4;  /* then he just breathes */
+  }
+  return { x:x, y:r.y+bob, f:f, skid:skid, moving:moving, lean:lean,
+           squash:squash, start:start };
+}
+function drawRats(t){
+  if(t<T.ratsIn[0]) return;
+  /* dust kicked up behind little feet, spawned on a fixed clock
+     so it doesn't depend on the frame rate */
+  RATS.forEach(function(r,ri){
+    var start=T.ratsIn[0]+r.at;
+    for(var k=0;k<22;k++){
+      var born=start+k*0.055, age=t-born;
+      if(age<0||age>0.42||born>start+r.dur+0.04) continue;
+      var atBirth=ratPose(r,Math.min(born,start+r.dur));
+      if(!atBirth) continue;
+      var skidPuff=atBirth.skid>0.3;
+      var n=skidPuff?3:2;
+      for(var j=0;j<n;j++){
+        var seed=ri*100+k*7+j*31;
+        var px=atBirth.x-26-rng(seed)*26-age*(50+rng(seed+1)*70);
+        var py=r.y-3-rng(seed+2)*10-age*(14+rng(seed+3)*30);
+        ctx.save();
+        ctx.globalAlpha=(1-age/0.42)*(skidPuff?0.55:0.38);
+        ctx.fillStyle='#fff3da';
+        ctx.beginPath();
+        ctx.arc(px,py,4+rng(seed+4)*6+age*(skidPuff?42:26),0,7);
+        ctx.fill(); ctx.restore();
+      }
+    }
+  });
+  /* back of the line first, so Scruffy poses in front by the star */
+  RATS.slice().reverse().forEach(function(r){
+    var p=ratPose(r,t); if(!p) return;
+    var im=IMG['rat:'+r.id]; if(!im||!im.width) return;
+    var w=r.h*im.width/im.height;
+    shadowEllipse(p.x, r.y+7, w*0.42, 0.26);
+    if(p.moving && p.skid<0.6){
+      /* speed lines while he's at full tilt */
+      ctx.save(); ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineCap='round';
+      for(var i=0;i<3;i++){
+        var ly=r.y-r.h*(0.3+i*0.24), len=26+rng(i+r.ph)*30;
+        ctx.lineWidth=3.4-i*0.7;
+        ctx.beginPath(); ctx.moveTo(p.x-w*0.42-8,ly); ctx.lineTo(p.x-w*0.42-8-len,ly); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    ctx.rotate(p.lean);
+    ctx.scale(1,p.squash);
+    ctx.drawImage(im,-w/2,-r.h,w,r.h);
+    ctx.restore();
+  });
+}
+
+
+function drawBg(t){
+  var g=ctx.createRadialGradient(W/2,H*0.40,80,W/2,H*0.40,900);
+  g.addColorStop(0,'#cdeefa'); g.addColorStop(.55,'#a8dcf2'); g.addColorStop(1,'#7fc3e6');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.save(); ctx.translate(W/2,H*0.40); ctx.rotate(t*0.022);
+  ctx.fillStyle='rgba(255,255,255,.10)';
+  for(var i=0;i<12;i++){
+    ctx.rotate(Math.PI/6);
+    ctx.beginPath(); ctx.moveTo(0,0);
+    ctx.lineTo(950,-95); ctx.lineTo(950,95); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  var hg=ctx.createLinearGradient(0,H*0.68,0,H);
+  hg.addColorStop(0,'rgba(255,255,255,0)'); hg.addColorStop(1,'rgba(90,160,200,.35)');
+  ctx.fillStyle=hg; ctx.fillRect(0,H*0.68,W,H*0.32);
+}
+
+var currentT=0;
+function draw(t){
+  currentT=t;
+  ctx.clearRect(0,0,W,H);
+  drawBg(t);
+  var lf=seg(t,T.laneIn);
+  if(lf>0) drawLane((1-backOut(lf,0.85))*-860);
+  var order=PINS.slice().sort(function(a,b){ return b.row-a.row || a.u-b.u; });
+  order.forEach(function(p){
+    var st=pinState(p,t); if(!st) return;
+    shadowEllipse(st.x, st.floorY||p.home.y+4, st.shadowR, st.shadowA);
+    drawBottle(st.x, st.y, p.h, st.rot, st.squash);
+  });
+  drawCat(t);
+  drawBuster(t);
+  drawTitle(t);
+  drawStarBeat(t);
+  drawRats(t);
+}
+
+/* Sound. Buster gets his ruff ruff, the meow is the star, and
+   the rats bring their feet. */
+var AC=null, master=null, NB=null;
+/* One AudioContext for the whole game. The tap to play calls the
+   game's own unlock, which starts fetching and decoding the pin
+   crash, the barks, and the howl right there, so the opening plays
+   the real recordings and the first roll comes out of it with its
+   sounds already ready. The two recordings the title needs also
+   fetch at page load, before anyone taps, so the tap only has to
+   decode them if the game's loader hasn't landed yet — the barks
+   come three and a half seconds in, and fetching on the tap alone
+   would be cutting the first one close on a phone. */
+var soundBufs=(window.BAC && window.BAC.soundBuffers) || {};
+var soundBytes={};
+[['pin','assets/pin-crash.mp3'],['bark','assets/dog-bark.mp3']].forEach(function(pair){
+  soundBytes[pair[0]]=fetch(pair[1])
+    .then(function(r){ return r.ok ? r.arrayBuffer() : null; })
+    .catch(function(){ return null; });
+});
+function initAudio(){
+  if(AC){ if(AC.state==='suspended') AC.resume(); return; }
+  try{
+    AC=window.BAC ? window.BAC.unlockAudio()
+                  : new (window.AudioContext||window.webkitAudioContext)();
+  }catch(e){ AC=null; }
+  if(!AC) return;
+  ['pin','bark'].forEach(function(k){
+    soundBytes[k].then(function(b){
+      return (b && !soundBufs[k]) ? AC.decodeAudioData(b) : null;
+    }).then(function(buf){ if(buf && !soundBufs[k]) soundBufs[k]=buf; })
+      .catch(function(){});
+  });
+}
+function noiseBuf(){
+  var b=AC.createBuffer(1,AC.sampleRate*1.2,AC.sampleRate), d=b.getChannelData(0);
+  for(var i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  return b;
+}
+function whoosh(at,dur,f0,f1,vol){
+  if(!AC) return; NB=NB||noiseBuf();
+  var s=AC.createBufferSource(); s.buffer=NB;
+  var f=AC.createBiquadFilter(); f.type='bandpass'; f.Q.value=1.1;
+  f.frequency.setValueAtTime(f0,at); f.frequency.exponentialRampToValueAtTime(f1,at+dur);
+  var g=AC.createGain();
+  g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(vol,at+dur*0.35);
+  g.gain.exponentialRampToValueAtTime(0.001,at+dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(at); s.stop(at+dur+0.05);
+}
+function thump(at,freq,vol,dur){
+  if(!AC) return;
+  var o=AC.createOscillator(), g=AC.createGain();
+  o.type='sine';
+  o.frequency.setValueAtTime(freq,at);
+  o.frequency.exponentialRampToValueAtTime(Math.max(38,freq*0.45),at+(dur||0.22));
+  g.gain.setValueAtTime(vol,at); g.gain.exponentialRampToValueAtTime(0.001,at+(dur||0.22));
+  o.connect(g); g.connect(master); o.start(at); o.stop(at+(dur||0.22)+0.05);
+}
+function clink(at,pitch,vol){
+  if(!AC) return;
+  [1,2.76,5.4].forEach(function(m,i){
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.type='sine'; o.frequency.value=pitch*m;
+    g.gain.setValueAtTime(vol/(i+1.6),at);
+    g.gain.exponentialRampToValueAtTime(0.0008,at+0.34/(i+1));
+    o.connect(g); g.connect(master); o.start(at); o.stop(at+0.4);
+  });
+}
+function meow(at){
+  if(!AC) return;
+  var o=AC.createOscillator(); o.type='sawtooth';
+  o.frequency.setValueAtTime(470,at);
+  o.frequency.exponentialRampToValueAtTime(760,at+0.09);
+  o.frequency.exponentialRampToValueAtTime(860,at+0.20);
+  o.frequency.setValueAtTime(860,at+0.30);
+  o.frequency.exponentialRampToValueAtTime(420,at+0.62);
+  var vib=AC.createOscillator(), vg=AC.createGain();
+  vib.frequency.value=26; vg.gain.value=9; vib.connect(vg); vg.connect(o.frequency);
+  var g=AC.createGain();
+  g.gain.setValueAtTime(0,at);
+  g.gain.linearRampToValueAtTime(0.5,at+0.06);
+  g.gain.setValueAtTime(0.5,at+0.34);
+  g.gain.exponentialRampToValueAtTime(0.001,at+0.68);
+  [[720,1250,640,7,1],[1900,2600,1500,9,0.35]].forEach(function(fm){
+    var f=AC.createBiquadFilter(); f.type='bandpass'; f.Q.value=fm[3];
+    f.frequency.setValueAtTime(fm[0],at);
+    f.frequency.exponentialRampToValueAtTime(fm[1],at+0.18);
+    f.frequency.exponentialRampToValueAtTime(fm[2],at+0.62);
+    var fg=AC.createGain(); fg.gain.value=fm[4];
+    o.connect(f); f.connect(fg); fg.connect(g);
+  });
+  g.connect(master);
+  o.start(at); vib.start(at); o.stop(at+0.75); vib.stop(at+0.75);
+}
+function popExplosion(at){
+  if(!AC) return; NB=NB||noiseBuf();
+  var s=AC.createBufferSource(); s.buffer=NB;
+  var f=AC.createBiquadFilter(); f.type='lowpass';
+  f.frequency.setValueAtTime(5200,at); f.frequency.exponentialRampToValueAtTime(320,at+0.34);
+  var g=AC.createGain();
+  g.gain.setValueAtTime(0.55,at); g.gain.exponentialRampToValueAtTime(0.001,at+0.38);
+  s.connect(f); f.connect(g); g.connect(master); s.start(at); s.stop(at+0.42);
+  thump(at,150,0.6,0.30);
+  [1568,2093,2637].forEach(function(p,i){ clink(at+0.05+i*0.055,p,0.10); });
+}
+function stopSound(){
+  if(!AC||!master) return;
+  var m=master; master=null;
+  m.gain.cancelScheduledValues(AC.currentTime);
+  m.gain.setValueAtTime(m.gain.value,AC.currentTime);
+  m.gain.linearRampToValueAtTime(0,AC.currentTime+0.12);
+  setTimeout(function(){ try{ m.disconnect(); }catch(e){} },300);
+}
+/* Little feet on the boards, the same recipe the game uses for the
+   crew: a short filtered noise tick for claw on wood, a soft low
+   thock under it, pitched by the rat's size (Inky highest, Bronzo
+   lowest) and panned to wherever that rat actually is. */
+var RAT_FOOT_HZ={ inky:2150, tiny:1850, scruffy:1550, patch:1350, bronzo:1120 };
+function ratFootTap(at,id,x,vol){
+  if(!AC||!master) return;
+  var g=AC.createGain(); g.gain.value=vol;
+  var out=g;
+  if(AC.createStereoPanner){
+    var pan=AC.createStereoPanner();
+    pan.pan.value=clamp((x-W/2)/(W/2)*0.65,-0.7,0.7);
+    g.connect(pan); out=pan;
+  }
+  out.connect(master);
+  var dur=0.035+Math.random()*0.02, len=Math.max(1,AC.sampleRate*dur|0);
+  var buf=AC.createBuffer(1,len,AC.sampleRate), d=buf.getChannelData(0);
+  for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.4);
+  var src=AC.createBufferSource(); src.buffer=buf;
+  var f=AC.createBiquadFilter(); f.type='bandpass'; f.Q.value=1.15;
+  f.frequency.value=(RAT_FOOT_HZ[id]||1500)*(0.82+Math.random()*0.4);
+  src.connect(f); f.connect(g); src.start(at);
+  var o=AC.createOscillator(), og=AC.createGain();
+  o.type='sine';
+  o.frequency.setValueAtTime(210+Math.random()*90,at);
+  o.frequency.exponentialRampToValueAtTime(150,at+0.05);
+  og.gain.setValueAtTime(0.5,at);
+  og.gain.exponentialRampToValueAtTime(0.001,at+0.055);
+  o.connect(og); og.connect(g); o.start(at); o.stop(at+0.08);
+}
+function scheduleRats(t0){
+  /* every tap belongs to a rat who is genuinely moving at that
+     moment, and the taps thin out as he skids to a stop */
+  RATS.forEach(function(r){
+    var start=T.ratsIn[0]+r.at, tt=start+0.03;
+    while(tt<start+r.dur-0.05){
+      var pose=ratPose(r,tt);
+      if(pose && pose.x>-40){
+        var vol=0.20*(1-pose.skid*0.45)*(0.75+Math.random()*0.5);
+        ratFootTap(t0+tt,r.id,pose.x,vol);
+        if(Math.random()<0.45) ratFootTap(t0+tt+0.036+Math.random()*0.02,r.id,pose.x+14,vol*0.8);
+      }
+      var f=clamp((tt-start)/r.dur,0,1);
+      tt += (1/(r.hz*1.15))*(0.8+Math.random()*0.45)*(1+clamp((f-0.72)/0.28,0,1)*1.6);
+    }
+    /* the skid itself, then a soft landing thock as he plants */
+    whoosh(t0+start+r.dur*0.74,0.24,2600,900,0.045);
+    thump(t0+start+r.dur,190+Math.random()*60,0.10,0.10);
+  });
+}
+/* Buster's little ruff ruff (Kenneth, 2026-12-19). This is the
+   game's own bark, not a new voice for him: "Dog bark 2" by
+   Sadiquecat on Freesound, CC0, the real dog the game plays
+   twice on a strike. It keeps Buster's established 0.82 pitch,
+   so he sounds like himself and nobody else in the roster.
+
+   "Little" is doing real work here. The game's strike barks run
+   at 0.88 and 0.95 gain and play the recording out; these sit
+   well under that, start a touch into the recording so the
+   attack lands on the swing rather than after it, and fade by
+   0.30 seconds, which is past the bark's body and well into its
+   tail. The first ruff catches the initial snap back, near the
+   twang's biggest angle, and the second catches him snapping
+   back again a full wobble later. They're 0.26 seconds apart,
+   close to the 0.28
+   the game uses, and it leaves 0.37 seconds of air before the
+   crash. The bottle clinks are done at 2.30, so there's more
+   than a second in front of him. */
+function ruff(at,vol){
+  if(!AC||!master) return;
+  var g=AC.createGain();
+  g.gain.setValueAtTime(vol,at);
+  g.gain.setValueAtTime(vol,at+0.17);
+  g.gain.exponentialRampToValueAtTime(0.001,at+0.30);
+  g.connect(master);
+  if(soundBufs.bark){
+    var s=AC.createBufferSource(); s.buffer=soundBufs.bark;
+    s.playbackRate.value=0.82;   /* Buster's pitch in the game */
+    s.connect(g);
+    s.start(at,0.015,0.26);      /* 0.26s of buffer at 0.82 is 0.32s of clock, just past the fade */
+    return;
+  }
+  /* Only if the recording never arrived: a short low rasp, so the
+     beat isn't empty. Noise for the breath, a falling sawtooth
+     under it for the chest. */
+  NB=NB||noiseBuf();
+  var n=AC.createBufferSource(); n.buffer=NB;
+  var f=AC.createBiquadFilter(); f.type='bandpass'; f.Q.value=0.9;
+  f.frequency.setValueAtTime(620,at);
+  f.frequency.exponentialRampToValueAtTime(300,at+0.13);
+  var ng=AC.createGain();
+  ng.gain.setValueAtTime(0.9,at);
+  ng.gain.exponentialRampToValueAtTime(0.001,at+0.15);
+  n.connect(f); f.connect(ng); ng.connect(g);
+  n.start(at); n.stop(at+0.18);
+  var o=AC.createOscillator(); o.type='sawtooth';
+  o.frequency.setValueAtTime(168,at);
+  o.frequency.exponentialRampToValueAtTime(96,at+0.14);
+  var lf=AC.createBiquadFilter(); lf.type='lowpass'; lf.frequency.value=520;
+  var og=AC.createGain();
+  og.gain.setValueAtTime(0.55,at);
+  og.gain.exponentialRampToValueAtTime(0.001,at+0.17);
+  o.connect(lf); lf.connect(og); og.connect(g);
+  o.start(at); o.stop(at+0.20);
+}
+function scheduleSound(t0){
+  if(!AC) return;
+  stopSound();
+  master=AC.createGain(); master.gain.value=0.9; master.connect(AC.destination);
+  whoosh(t0+T.laneIn[0],0.85,240,900,0.20);
+  thump(t0+T.laneIn[1]-0.06,92,0.5,0.26);
+  PINS.forEach(function(p,i){
+    var start=T.bottles[0]+(3-p.row)*0.10+(p.u+0.75)*0.045;
+    clink(t0+start+0.28, 1150+rng(i+5)*700, 0.075);
+  });
+  /* The twang beat belongs to Buster now, and the cat rolls in
+     the hush after him. Decided just before the first ruff rather
+     than at schedule time, the same way the crash is, because the
+     recording may still be decoding on the very first tap. The
+     times themselves stay pinned to t0, so a late timer can't
+     drift the barks off the swings. */
+  var ruffToken=playToken;
+  setTimeout(function(){
+    if(!AC||!master||ruffToken!==playToken) return;
+    ruff(Math.max(AC.currentTime, t0+T.ruffs[0]), 0.50);
+    ruff(Math.max(AC.currentTime, t0+T.ruffs[1]), 0.56);
+  }, Math.max(0,(t0-AC.currentTime+T.ruffs[0]-0.15)*1000));
+  /* the recorded crash may still be decoding on the first tap, so
+     decide at strike time rather than at schedule time */
+  var token=playToken;
+  setTimeout(function(){
+    if(!AC||!master||token!==playToken) return;
+    var at=AC.currentTime;
+    if(soundBufs.pin){
+      var s=AC.createBufferSource(); s.buffer=soundBufs.pin;
+      var g=AC.createGain(); g.gain.value=0.95;
+      s.connect(g); g.connect(master); s.start(at);
+    } else {
+      for(var i=0;i<7;i++) clink(at+rng(i)*0.14, 900+rng(i+8)*1400, 0.16);
+      thump(at,80,0.7,0.35);
+    }
+  }, Math.max(0,(t0-AC.currentTime+T.strike)*1000));  /* t0 carries the 0.05s lead-in; without it the crash landed early and ate into its quarter second */
+  whoosh(t0+T.bowling[0],0.34,1400,300,0.13);
+  thump(t0+T.bowling[0]+0.26,76,0.75,0.32);
+  whoosh(t0+T.alley[0],0.44,500,1800,0.16);
+  thump(t0+T.alley[1]-0.05,110,0.4,0.20);
+  /* no whoosh under "Cats" — the meow is that beat */
+  meow(t0+T.meow);
+  popExplosion(t0+T.starPop);
+  clink(t0+T.pinRats+0.02,2093,0.12);
+  thump(t0+T.pinRats,180,0.35,0.18);
+  scheduleRats(t0);
+}
+
+
+var startAt=null, raf=null, playToken=0, fading=false, phase='tap';
+var opening=document.getElementById('titleOpening'),
+    tap=document.getElementById('titleTap'),
+    skip=document.getElementById('titleSkip');
+
+/* The hand-off. The real menu has been sitting underneath the whole
+   time — drawn before the page painted in one of its four
+   backgrounds, carousels already scrolled to what's selected — so
+   the fade doesn't build anything or draw a new theme. It just
+   uncovers the arrival that was already made, which is why the
+   rotation stays honest: this load keeps the background it drew,
+   and every later trip back to the menu draws a different one. */
+/* the game waits its turn: while the title is up, nothing behind
+   it takes taps, tabs, or a screen reader's attention */
+var behindTitle=[document.querySelector('.wrap'),document.getElementById('helpOverlay')];
+function setBehindInert(v){
+  behindTitle.forEach(function(el){ if(el) el.inert=!!v; });
+}
+function landOnMenu(){
+  setBehindInert(false);
+  if(window.BAC && window.BAC.scrollRowsToSelected) window.BAC.scrollRowsToSelected(false);
+}
+function removeTitle(){
+  if(done) return;
+  done=true; phase='done';
+  cancelAnimationFrame(raf);
+  stopSound();
+  document.body.classList.remove('title-up');
+  setBehindInert(false);
+  if(opening && opening.parentNode) opening.parentNode.removeChild(opening);
+}
+function leaveTitle(fast){
+  if(fading || done) return;
+  fading=true; phase='leaving';
+  skip.style.display='none'; tap.style.display='none';
+  landOnMenu();
+  document.body.classList.remove('title-up');
+  opening.classList.toggle('fast',!!fast);
+  opening.classList.add('leaving');
+  setTimeout(removeTitle, fast ? 400 : 900);
+}
+function skipToMenu(){
+  if(phase!=='playing') return;
+  playToken++;
+  stopSound();
+  cancelAnimationFrame(raf);
+  leaveTitle(true);
+}
+function play(withSound){
+  if(done || phase==='playing') return;
+  playToken++;
+  phase='playing';
+  if(withSound!==false) initAudio();
+  tap.style.display='none';
+  skip.style.display='block';   /* Skip appears now, and only now — after the tap to play */
+  cancelAnimationFrame(raf);
+  draw(0);
+  startAt=performance.now()/1000+0.05;
+  if(AC && withSound!==false) scheduleSound(AC.currentTime+0.05);
+  function frame(){
+    var t=performance.now()/1000-startAt;
+    draw(Math.max(0,Math.min(t,T.hold[1]+1)));
+    if(t>=T.fade[0] && !fading) leaveTitle(false);
+    if(t<T.fade[1]+0.15 && !done) raf=requestAnimationFrame(frame);
+  }
+  raf=requestAnimationFrame(frame);
+}
+tap.addEventListener('click',function(){ play(true); });
+skip.addEventListener('click',skipToMenu);
+document.addEventListener('keydown',function(e){
+  if((e.key==='Escape'||e.key===' ') && skip.style.display==='block'){ e.preventDefault(); skipToMenu(); }
+});
+
+var q=new URLSearchParams(location.search);
+document.body.classList.add('title-up');
+setBehindInert(true);
+fit();
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if(!done) draw(currentT); });
+/* The opening belongs to a fresh load, and only to a fresh load.
+   It lives in the markup once, the fade removes it, and nothing in
+   the game ever puts it back — New Game, the game-over collapse,
+   and the raccoon reveal all go straight to the menu. The debug
+   params keep working the way they always did, because a probe
+   screenshot of frame five shouldn't have to sit through the
+   title first: ?nostats alone skips it, and ?nostats&title=8.9
+   freezes the sequence at a beat for judging. Reduced motion goes
+   straight to the menu too, the way the preview did. */
+if(q.has('nostats') && q.has('title')){
+  var tv=q.get('title');
+  if(tv==='play'){ play(false); }
+  else{
+    var tt=parseFloat(tv)||0;
+    phase='playing';
+    tap.style.display='none';
+    skip.style.display='block';
+    draw(tt);
+    setInterval(function(){ if(!done) draw(tt); },400);
+  }
+} else if(q.has('nostats') || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  removeTitle();
+} else {
+  draw(0);
+}
+window.BACTitle={
+  timing:T,
+  state:function(){ return { phase:phase, done:done, t:currentT,
+    skipVisible:skip.style.display==='block',
+    inPage:!!document.getElementById('titleOpening') }; },
+  seek:function(t){ if(done) return; cancelAnimationFrame(raf);
+    phase='playing'; tap.style.display='none'; skip.style.display='block'; draw(t); },
+  play:play, skip:skipToMenu
+};
+})();
+
 </script>
 </body>
 </html>
