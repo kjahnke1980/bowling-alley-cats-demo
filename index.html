@@ -828,6 +828,32 @@
     .swipe-readout{ font-size:12.5px; }
   }
 
+  /* First-timer pulse on "How to bowl?" (Kenneth, 2026-12-19):
+     three cold players in a row skipped the button, so it now
+     breathes with a warm amber ring from the moment it appears
+     in game. Gentle, not a strobe — the text never disappears.
+     stopHelpBlink() retires it for the session the first time the
+     player taps the button or bowls a ball. */
+  .help-btn.help-blink{
+    animation:helpPulse 1.6s ease-in-out infinite;
+    transform-origin:right center;
+  }
+  @keyframes helpPulse{
+    0%,100%{
+      transform:scale(1); filter:brightness(1);
+      box-shadow:0 3px 8px rgba(0,0,0,.4), 0 0 0 0 rgba(240,184,74,0);
+    }
+    50%{
+      transform:scale(1.07); filter:brightness(1.5); border-color:#ffd98a;
+      box-shadow:0 3px 8px rgba(0,0,0,.4), 0 0 0 3.5px #f0b84a,
+        0 0 22px rgba(240,184,74,.9);
+    }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .help-btn.help-blink{ animation:none; filter:brightness(1.2);
+      box-shadow:0 3px 8px rgba(0,0,0,.4), 0 0 0 3px rgba(240,184,74,.95); }
+  }
+
   /* ================================================================
      Painted top strip, flashing clock box, game-over collapse
      (Kenneth, 2026-12-17 evening). Three linked fixes:
@@ -1167,7 +1193,7 @@
       <div class="banner" id="banner" aria-hidden="true"></div>
       <div class="paused-badge" id="pausedBadge" hidden>PAUSED<small>Tap Resume up top to keep bowling</small></div>
       <div class="over-hint" id="overHint" hidden>Tap anywhere for player select</div>
-      <button class="help-btn" id="helpBtn" type="button" aria-pressed="false" hidden>How to bowl?</button>
+      <button class="help-btn help-blink" id="helpBtn" type="button" aria-pressed="false" hidden>How to bowl?</button>
       <div class="coach" id="coach" hidden aria-live="polite">
         <div class="coach-step step3"><span class="num">3</span>
           <span>Swipe up to bowl
@@ -1192,7 +1218,7 @@
           </div>
           <p class="final-line" id="finalLine" role="status" hidden></p>
           <h1 class="sr-only">Bowling Alley Cats — player select</h1>
-          <p class="select-hint">Pick a bowler and a cat, then <b>New Game</b> up top.</p>
+          <p class="select-hint">Pick a bowler and a ball, then <b>New Game</b> up top.</p>
           <div class="select-sep sep-dogs"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.2"/><ellipse cx="4.6" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.6 10.5)"/><ellipse cx="8.6" cy="7.2" rx="2.2" ry="3" transform="rotate(-6 8.6 7.2)"/><ellipse cx="15.4" cy="7.2" rx="2.2" ry="3" transform="rotate(6 15.4 7.2)"/><ellipse cx="19.4" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.4 10.5)"/></svg></span><h2>Choose your <span>bowler</span></h2><span class="sep-note"><b>The dogs</b>they bowl</span></div>
           <div class="dog-select" role="group" aria-label="Dog bowler select">
         <button class="dog-card sel-card" type="button" data-dog="buster" aria-pressed="true" aria-label="Buster the Bulldog, power. Extra ball speed, a touch less finesse.">
@@ -1221,8 +1247,8 @@
           </div>
           <div class="unlock-bar"><div id="unlockFill" style="width:0%"></div></div>
           <div class="opp-grid" id="oppGrid" role="group" aria-label="Locked rival bowlers"></div>
-          <div class="select-sep sep-cats"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.4 8.6 6.2a8.6 8.6 0 0 1 6.8 0l3.4-2.8-.7 5.1a7.4 7.4 0 1 1-12.2 0z"/><circle cx="9" cy="13.4" r="1.15" fill="#0a4f4c"/><circle cx="15" cy="13.4" r="1.15" fill="#0a4f4c"/><path d="M11 16.6h2l-1 1.3z" fill="#0a4f4c"/></svg></span><h2>Choose your <span>cat</span></h2><span class="sep-note"><b>The cats</b>they are the balls</span></div>
-          <div class="cat-select" role="group" aria-label="Cat select" data-cat-grid>
+          <div class="select-sep sep-cats"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.4 8.6 6.2a8.6 8.6 0 0 1 6.8 0l3.4-2.8-.7 5.1a7.4 7.4 0 1 1-12.2 0z"/><circle cx="9" cy="13.4" r="1.15" fill="#0a4f4c"/><circle cx="15" cy="13.4" r="1.15" fill="#0a4f4c"/><path d="M11 16.6h2l-1 1.3z" fill="#0a4f4c"/></svg></span><h2>Select your <span>ball</span></h2><span class="sep-note"><b>The cats</b>they are the balls</span></div>
+          <div class="cat-select" role="group" aria-label="Ball select" data-cat-grid>
         <button class="cat-card sel-card" type="button" data-cat="cheddar" aria-pressed="false" aria-label="Cheddar, 16 pounds. Heavy spherical mass, plows through.">
           <span class="card-art"><img src="assets/select/cheddar.webp" alt="" draggable="false"></span>
           <span class="card-plate"><span class="cname">Cheddar</span><span class="cmeta">16 LB</span></span>
@@ -1270,8 +1296,8 @@
       <div class="unlock-bar"><div id="unlockFillPanel" style="width:0%"></div></div>
       <p class="unlock-next" id="unlockNextPanel"></p>
       <div class="opp-grid" id="oppGridPanel" role="group" aria-label="Versus opponents"></div>
-      <div class="select-sep sep-cats"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.4 8.6 6.2a8.6 8.6 0 0 1 6.8 0l3.4-2.8-.7 5.1a7.4 7.4 0 1 1-12.2 0z"/><circle cx="9" cy="13.4" r="1.15" fill="#0a4f4c"/><circle cx="15" cy="13.4" r="1.15" fill="#0a4f4c"/><path d="M11 16.6h2l-1 1.3z" fill="#0a4f4c"/></svg></span><h2>Choose your <span>cat</span></h2><span class="sep-note"><b>The cats</b></span></div>
-      <div class="cat-select" role="group" aria-label="Cat select" data-cat-grid>
+      <div class="select-sep sep-cats"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.4 8.6 6.2a8.6 8.6 0 0 1 6.8 0l3.4-2.8-.7 5.1a7.4 7.4 0 1 1-12.2 0z"/><circle cx="9" cy="13.4" r="1.15" fill="#0a4f4c"/><circle cx="15" cy="13.4" r="1.15" fill="#0a4f4c"/><path d="M11 16.6h2l-1 1.3z" fill="#0a4f4c"/></svg></span><h2>Select your <span>ball</span></h2><span class="sep-note"><b>The cats</b></span></div>
+      <div class="cat-select" role="group" aria-label="Ball select" data-cat-grid>
         <button class="cat-card sel-card" type="button" data-cat="cheddar" aria-pressed="false" aria-label="Cheddar, 16 pounds. Heavy spherical mass, plows through.">
           <span class="card-art"><img src="assets/select/cheddar.webp" alt="" draggable="false"></span>
           <span class="card-plate"><span class="cname">Cheddar</span><span class="cmeta">16 LB</span></span>
@@ -1333,7 +1359,7 @@
         <button id="soundBtn" type="button" aria-pressed="true">Sound on</button>
       </div>
 
-      <div class="status" id="status" role="status" aria-live="polite">Pick your bowler and cat, then hit New Game up top, Boss.</div>
+      <div class="status" id="status" role="status" aria-live="polite">Pick your bowler and ball, then hit New Game up top, Boss.</div>
 
       <details class="how">
         <summary>How to play</summary>
@@ -3064,6 +3090,7 @@ function launchCommon(shot,dogId,catId,status){
 }
 function launch(exec){
   if(S.phase!=='aim' || isAiTurn() || S.paused) return;
+  stopHelpBlink();   /* first ball bowled — the button stops nagging */
   /* every player delivery goes through the release: the swipe
      carries its own quality, Space is a plain house delivery,
      and the clock running out is a rushed one */
@@ -8728,8 +8755,16 @@ function hideCoach(){
   helpBtn.setAttribute('aria-pressed','false');
 }
 function hideReadout(){ readoutEl.hidden=true; }
+/* The pulse is a first-timer nudge only. Once the player taps
+   "How to bowl?" or bowls their first ball, the class comes off
+   and nothing puts it back — New Game included — so it never
+   nags again this session. The button itself keeps its corner
+   and its usual timing either way. */
+function stopHelpBlink(){
+  if(typeof helpBtn!=='undefined'&&helpBtn) helpBtn.classList.remove('help-blink');
+}
 helpBtn.addEventListener('click',function(){
-  audio();
+  audio(); stopHelpBlink();
   if(coachEl.hidden) showCoach(true); else hideCoach();
 });
 document.getElementById('coachClose').addEventListener('click',function(){
