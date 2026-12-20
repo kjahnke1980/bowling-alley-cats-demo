@@ -31,12 +31,13 @@
    thank-you around "Tap to play" never paints. */
 var DEMO_BUILD=true;
 if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
-/* The tutorial (Kenneth, 2026-12-19, into the real game
-   2026-12-20). This only says whether the tutorial counts as
-   done; loadProfile fills it in from the real save, where a
-   profile with points or finished games already counts. The
-   preview cleared its own save on load, and nothing like that
-   happens here. */
+/* The tutorial (Kenneth, 2026-12-19; corrected 2026-12-20).
+   This only says whether the tutorial counts as done;
+   loadProfile fills it in from the real save. Nobody counts as
+   done just for having played before — this build resets
+   everyone once, Kenneth included ("I don't care if there's a
+   reset on me I'm the maker"), so the only way past the gate is
+   bowling the two guided rolls in the Junkyard. */
 window.TUT={ done:false };
 </script>
 <style>
@@ -4623,7 +4624,7 @@ window.TUT={ done:false };
           <li><b>The clock.</b> Off in the Junkyard, where the tutorial lives. Everywhere else you've got 25 seconds to line up each frame, and the box gets angrier as they run down. Don't want it? Pause, then switch the frame clock off there.</li>
           <li><b>The dogs.</b> You don't pick your VS opponent; the game draws one at random from the dogs you've opened, never your own bowler, and introduces them at the start of the match. Shorty, Sarge, and Madame Fifi unlock at 1,500 / 3,000 / 4,500 profile points.</li>
           <li><b>The Pin Rats</b> set the rack from their manhole and put on a halftime show after frame five. Tap to skip the show.</li>
-          <li><b>Venues and the ladder.</b> The Junkyard plays from the start — the dogs' own place, and the one venue with nobody to chase them out of it. Downtown Dive unlocks at 100 profile points, Neighborhood Lanes at 200, Uptown Bowl at 500, City Club at 8,000, and Park Avenue Alley at 10,000 — and the points keep climbing past them. This is the demo, though — once the tutorial's done, tap any shaded dog or alley and it opens anyway, without touching your points. Until then every alley but the Junkyard stays locked, demo tap included.</li>
+          <li><b>Venues and the ladder.</b> The Junkyard plays from the start — the dogs' own place, and the one venue with nobody to chase them out of it. Until you finish the tutorial there, every other alley stays locked, demo tap included. Finishing it unlocks Downtown Dive, where the game offers the tutorial once more if you want it. Neighborhood Lanes unlocks at 200 profile points, Uptown Bowl at 500, City Club at 8,000, and Park Avenue Alley at 10,000 — and the points keep climbing past them. This is the demo, though — once the tutorial's done, tap any shaded dog or alley and it opens anyway, without touching your points.</li>
           <li>A mouse works too — tap or drag the dog, then flick up behind the foul line.</li>
         </ul>
       </details>
@@ -6023,7 +6024,16 @@ function venueById(id){
   return VENUES[0];
 }
 function curVenue(){ return venueById(S.venue); }
-function venueEarned(v){ return S.profile.total>=(v.unlock||0); }
+/* Level two comes off the points ladder (Kenneth, 2026-12-20:
+   "level 1 tutorial, level 2 option... Unlocks level 2").
+   Finishing the Junkyard tutorial is what earns Downtown Dive,
+   outright — not a demo shade, not 100 points — and Downtown is
+   where the game offers the tutorial again. Levels three and up
+   stay on the ladder exactly as they were. */
+function venueEarned(v){
+  if(v.num===2 && S.profile.tutorialDone) return true;
+  return S.profile.total>=(v.unlock||0);
+}
 function venueUnlocked(v){ return venueEarned(v) || !!DEMO.venues[v.id]; }
 function setVenue(id){
   var v=venueById(id);
@@ -6050,16 +6060,18 @@ function renderVenues(){
     if(!grid) return;
     var keepScroll=grid.scrollLeft;
     grid.innerHTML=VENUES.map(function(v){
-      /* The tutorial gate (Kenneth, 2026-12-19): every alley but
-         level one stays locked until the tutorial's done, and the
-         demo tap doesn't walk past the shading while the gate is
-         up. The tutorial is two guided rolls — both rolls of
-         frame one, or frame two's first roll too if frame one
-         opened with a strike — and once the second one's bowled
-         the gate lifts and the cards go back to behaving exactly
-         like the demo always has. A save with points or finished
-         games counts as done from the start (see loadProfile),
-         so nobody who already plays loses an alley. */
+      /* The tutorial gate (Kenneth, 2026-12-19; corrected
+         2026-12-20, "all levels locked until at least tutorial
+         finished"): every alley but level one stays locked until
+         the tutorial's done, and the demo tap doesn't walk past
+         the shading while the gate is up. The tutorial is two
+         guided rolls in the Junkyard — both rolls of frame one,
+         or frame two's first roll too if frame one opened with a
+         strike. Once the second one's bowled, Downtown Dive is
+         unlocked outright (see venueEarned) and levels three and
+         up go back to the ladder and the demo tap. Nobody's
+         grandfathered in: this build reset every save once, so
+         a returning tester meets the same gate a new one does. */
       var gated=v.num>1 && !(window.TUT && window.TUT.done);
       var sel=S.venue===v.id, locked=gated || !venueUnlocked(v);
       /* a locked alley keeps its name (Kenneth, 2026-12-19:
@@ -6149,7 +6161,35 @@ var PROFILE_KEY='bowling-alley-cats-profile-v1';
    and left only the blinking boards, and neither new build
    brought the teaching back. The animation itself was never
    broken. Bump it every build, no exceptions. */
-var CUE_BUILD_VERSION='2026-12-19-menu-voices-rescue';
+var CUE_BUILD_VERSION='2026-12-20-tutorial-gate';
+/* ================================================================
+   The one-time reset (Kenneth, 2026-12-20: "Everyone resets with
+   new build," then "I don't care if there's a reset on me I'm
+   the maker").
+
+   The first tutorial build let anyone with points or a finished
+   game skip the gate, which meant every existing tester — Debbie
+   and Kenneth included — never saw the tutorial at all. This
+   stamp fixes that the plain way: a save that doesn't carry it
+   gets replaced with a fresh one, points, games, unlocks, cues,
+   Bandit, and saved venue all gone, and the fresh save is stamped
+   and written back immediately. That's what makes it fire once
+   rather than on every reload, and it's why finishing the
+   tutorial can't be undone by a refresh.
+
+   This is NOT the cue version above and it doesn't ride along
+   with it. Cues reset every build because Kenneth asked for that;
+   a full wipe happens only when he orders one, so this string
+   changes only then. There's no owner exception and no special
+   URL — ?nostats still only quiets the playtest counters.
+   ================================================================ */
+var RESET_BUILD='2026-12-20-everyone-resets';
+function freshProfile(){
+  return { total:0, games:0, wins:0, venue:'junkyard', bandit:false,
+           ladder:'12000', cuesDone:false, cueStage:1,
+           cueBuild:CUE_BUILD_VERSION, tutorialDone:false,
+           resetBuild:RESET_BUILD };
+}
 /* The fade (Kenneth, 2026-12-19: "in your second game same as
    first but arrows and line retire after 2nd frame then your 3rd
    game retire after 1st frame then stay gone all replaced by
@@ -6182,7 +6222,17 @@ function loadProfile(){
                  venue:(['junkyard','downtown','neighborhood','uptown','city','park'].indexOf(p.venue)>=0?p.venue:'junkyard'),   /* no saved choice means home, the Junkyard; a saved earned choice still stands */
                  bandit:!!p.bandit, cuesDone:!!p.cuesDone,
                  cueStage:clamp(p.cueStage|0||1,1,4), cueBuild:p.cueBuild||'',
-                 tutorialDone:!!p.tutorialDone };
+                 tutorialDone:!!p.tutorialDone, resetBuild:p.resetBuild||'' };
+        /* everyone's one reset (see RESET_BUILD): a save from
+           before this build doesn't get read any further, and the
+           fresh one goes straight back to storage with its stamp,
+           so the next load is an ordinary load */
+        if(profile.resetBuild!==RESET_BUILD){
+          profile=freshProfile();
+          window.TUT.done=false;
+          try{ window.localStorage.setItem(PROFILE_KEY,JSON.stringify(profile)); }catch(e){}
+          return profile;
+        }
         /* Bandit went 6,500 to 10,000 to 12,000, and nobody who
            earned him loses him. A save from before this ladder
            carries no ladder stamp, so judge it by the rule it was
@@ -6207,12 +6257,12 @@ function loadProfile(){
           profile.cueBuild=CUE_BUILD_VERSION;
           profile.cueStage=1; profile.cuesDone=false;
         }
-        /* The tutorial flag only adds a field (Kenneth,
-           2026-12-20); it never resets a save. Points or a
-           finished game already mean the tutorial's done, so an
-           existing profile keeps every alley, cue, and saved
-           venue it walked in with. */
-        if(profile.total>0 || profile.games>0) profile.tutorialDone=true;
+        /* The tutorial flag means one thing only: the two guided
+           rolls got bowled. Points and finished games don't imply
+           it any more — that inference is exactly what Kenneth
+           corrected — and they can't happen without it anyway,
+           since the gate holds until the tutorial's done and the
+           tutorial finishes two rolls into the first game. */
         window.TUT.done=!!profile.tutorialDone;
         try{ window.localStorage.setItem(PROFILE_KEY,JSON.stringify(profile)); }catch(e){}
         return profile;
@@ -6220,8 +6270,9 @@ function loadProfile(){
     }
   }catch(e){}
   window.TUT.done=false;
-  return { total:0, games:0, wins:0, venue:'junkyard', bandit:false, ladder:'12000', cuesDone:false,
-           cueStage:1, cueBuild:CUE_BUILD_VERSION, tutorialDone:false };
+  var fresh=freshProfile();
+  try{ window.localStorage.setItem(PROFILE_KEY,JSON.stringify(fresh)); }catch(e){}
+  return fresh;
 }
 function saveProfile(){
   try{ window.localStorage.setItem(PROFILE_KEY,JSON.stringify(S.profile)); }
@@ -6256,7 +6307,9 @@ function profileAddScore(score,won){
   return OPPONENTS.filter(function(o){
       return before<o.unlock && S.profile.total>=o.unlock; })
     .concat(VENUES.filter(function(v){
-      return v.unlock && before<v.unlock && S.profile.total>=v.unlock; }))
+      /* Downtown isn't announced here: the tutorial unlocked it
+         long before the first hundred points landed */
+      return v.unlock && v.num!==2 && before<v.unlock && S.profile.total>=v.unlock; }))
     .concat(CAT_UNLOCKS.filter(function(c){
       return before<c.unlock && S.profile.total>=c.unlock;
     }).map(function(c){ return { id:c.id, unlock:c.unlock, cat:true,
@@ -6286,12 +6339,15 @@ function renderProfile(){
      carries eight of them without any clutter. Nothing here
      says raccoon, ball, or Bandit — he's the only secret in
      the game, which is what makes him worth one. */
-  /* a venue and a cat arrive together at 100 and at 200, so rungs
-     group by threshold and the line names both — "100 to Downtown
-     Dive + Pocket" — rather than letting whichever sorted first
-     swallow the other */
+  /* a venue and a cat arrive together at 200, so rungs group by
+     threshold and the line names both — "200 to Neighborhood
+     Lanes + Cheddar" — rather than letting whichever sorted first
+     swallow the other. Downtown Dive has no rung at all now: the
+     Junkyard tutorial unlocks it (Kenneth, 2026-12-20), so a
+     fresh player's line promises Pocket at 100 and doesn't sell
+     an alley two guided rolls already open. */
   var rungMap={};
-  VENUES.filter(function(v){ return v.unlock; })
+  VENUES.filter(function(v){ return v.unlock && v.num!==2; })
     .forEach(function(v){ (rungMap[v.unlock]=rungMap[v.unlock]||[]).push(v.name); });
   CAT_UNLOCKS.forEach(function(c){
     (rungMap[c.unlock]=rungMap[c.unlock]||[]).push(CATS[c.id].name); });
@@ -20031,15 +20087,31 @@ window.BACTitle={
         flick. A straight one counts.
 
    The mandatory tutorial is two guided rolls, not strictly
-   frame one (Kenneth, 2026-12-19). Normally that's both rolls
-   of frame one, and frame two begins by asking whether they
-   want another tutorial. A strike on frame one's first roll —
-   and only that — carries the missing guided roll over, since
-   a lucky straight flick strikes too and doesn't prove the
-   hook landed: frame two's first roll gets all three windows
-   as mandatory, its second roll stays free, and the offer
-   moves to frame three. Six OKs either way. The instruction
+   frame one (Kenneth, 2026-12-19), and it plays in the Junkyard
+   exactly the way it played in the tutorial preview he approved
+   — same windows, same timing, same real gameplay underneath,
+   set in the newer Junkyard with the flat gutters and the
+   NO CATS ALLOWED sign. Normally that's both rolls of frame
+   one. A strike on frame one's first roll — and only that —
+   carries the missing guided roll over, since a lucky straight
+   flick strikes too and doesn't prove the hook landed: frame
+   two's first roll gets all three windows as mandatory and its
+   second roll stays free. Six OKs either way. The instruction
    windows carry OK and nothing else — no skip, no escape hatch.
+
+   Where the levels sit (Kenneth, 2026-12-20: "level 1 tutorial,
+   level 2 option and all levels locked until at least tutorial
+   finished... Unlocks level 2 and Finish tutorial if needed,
+   option for tutorial for level 2"). Every level above the
+   Junkyard stays locked, demo tap included, until the two
+   guided rolls are bowled. Finishing them unlocks Downtown Dive
+   outright, and Downtown is where the optional repeat lives —
+   not frame two of the Junkyard game, which is where the first
+   build wrongly put it. A game there opens by offering the
+   tutorial once more; taking it guides that first frame the
+   same three windows at a time, and declining just bowls. The
+   clock still runs Downtown, because Kenneth kept it off at
+   level one only, but every window freezes it while it's up.
    ================================================================ */
 (function(){
 "use strict";
@@ -20295,18 +20367,19 @@ var STEPS={
       say:'<b>Bend the finish</b> before the red line and the cat hooks. Straight counts too.' }
 };
 var cur=null;          /* {key, stage, carry} for the roll being taught */
-var asked=false;       /* the offer's been made, in whichever frame it landed */
+var asked=false;       /* this Downtown game's offer has been made */
 var repeat=false;      /* the player took it */
-var repeatFrame=-1;    /* the frame they took it for — two normally, three after a carry */
+var repeatFrame=-1;    /* the frame they took it for — Downtown's first */
 var carry=false;       /* frame one opened with a strike, so the second guided
-                          roll lives in frame two and the offer waits for frame three */
-var offerDue=false;    /* the tutorial finished in THIS game, so its offer
-                          is still owed. The preview only ever ran one game;
-                          in the real one this is what stops the offer — and
-                          a taken repeat — from turning up again next game,
-                          and why a save that already counted as done is
-                          never asked at all. */
-function offerFrame(){ return carry?2:1; }
+                          roll lives in frame two */
+var gameFrames=null;   /* the frames array this state belongs to. newGame
+                          deals a fresh array every game, however the player
+                          got there — menu, game-over collapse, rematch — so
+                          a changed reference is exactly "a new game started."
+                          Guessing from an empty frame one wouldn't do: the
+                          Downtown offer lands on an empty frame one, and a
+                          decline would clear itself and ask again forever. */
+function venueNum(){ return (BAC.curVenue&&BAC.curVenue().num)||1; }
 function rollKey(){ return S.frame+':'+(S.frames[S.frame]?S.frames[S.frame].length:0); }
 function playerAim(){ return S.started && S.phase==='aim' && S.turn==='player'; }
 
@@ -20330,12 +20403,17 @@ function beginRoll(carried){
   cur={ key:rollKey(), stage:'win1', carry:!!carried };
   showStep(1);
 }
+/* Level two's option (Kenneth, 2026-12-20). Downtown Dive is
+   the first alley the tutorial unlocks and the first one with
+   the clock running, so it's the natural place to ask whether
+   the player wants the three windows once more before bowling
+   for real. It asks once at the start of a Downtown game and
+   nowhere else — the Junkyard teaches, Downtown offers, and
+   every level above just bowls. */
 function showAsk(){
   cur={ key:rollKey(), stage:'ask' };
-  showWin({ num:'', step:0, of:'Frame '+(S.frame+1), title:'Another tutorial?',
-    say:carry
-      ? 'That frame-one strike moved your second guided roll into frame two. <b>Every alley\'s open to you now</b> — want the tutorial once more this frame?'
-      : 'That\'s frame one done, and <b>every alley\'s open to you now</b>. Want the tutorial once more this frame?',
+  showWin({ num:'', step:0, of:'Level 2', title:'Another tutorial?',
+    say:'You finished the Junkyard tutorial, and that\'s what unlocked Downtown Dive. <b>The clock runs here.</b> Want the tutorial once more for this first frame?',
     ok:'Yes, show me again', alt:'No thanks',
     onOk:function(){ repeat=true; repeatFrame=S.frame; hideWin(); beginRoll(); },
     onAlt:function(){ repeat=false; repeatFrame=-1; cur=null; hideWin(); } });
@@ -20360,37 +20438,38 @@ document.addEventListener('keydown',function(e){
 },true);
 
 function tick(){
+  /* a new game, however it started, starts this layer clean too */
+  if(S.frames!==gameFrames){
+    gameFrames=S.frames;
+    asked=false; repeat=false; repeatFrame=-1; carry=false;
+    if(cur){ cur=null; if(winOpen) hideWin(); }
+  }
   if(!S.started||S.phase==='menu'){
     if(cur){ cur=null; if(winOpen) hideWin(); }
-    asked=false; repeat=false; repeatFrame=-1; carry=false; offerDue=false;
     return;
   }
-  /* A fresh game can start without a menu phase in between (the
-     game-over collapse), so an empty frame one clears last game's
-     offer and repeat too. The mandatory tutorial itself doesn't
-     mind: at an empty frame one none of these has anything in it. */
-  if(S.frame===0 && !(S.frames[0]||[]).length && !(cur&&cur.stage==='ask')){
-    if(repeat||offerDue||asked){ asked=false; repeat=false; repeatFrame=-1; offerDue=false; }
-    if(window.TUT.done) carry=false;
-  }
-  /* Two guided rolls bowled, and the alleys open. That's both
+  /* Two guided rolls bowled, and Downtown opens. That's both
      rolls of frame one normally. A strike on frame one's first
      roll doesn't finish anything by itself — it latches the
      carry, and the tutorial's done once frame two's first roll
      is bowled under guidance. The latch reads the game's own
-     score, so leaving for the menu and coming back to the same
-     game lands in the same place. */
-  if(!window.TUT.done){
+     score, and only the Junkyard can finish it, because the
+     gate means the Junkyard is the only alley an unfinished
+     player can be standing in. Nothing interrupts the game
+     here: the status line carries the news, the menu cards
+     update behind the scenes, and the player keeps bowling the
+     game they're in. */
+  if(!window.TUT.done && venueNum()===1){
     var f0=S.frames[0]||[], f1=S.frames[1]||[];
     if(f0[0]===10) carry=true;
     if(f0.length>=2||(carry&&f1.length>=1)){
-      window.TUT.done=true; offerDue=true;
-      /* one new field on the real save, and nothing else touched */
+      window.TUT.done=true;
       if(S.profile && !S.profile.tutorialDone){
         S.profile.tutorialDone=true;
         if(BAC.saveProfile) BAC.saveProfile();
       }
       if(BAC.renderVenues) BAC.renderVenues();
+      if(BAC.setStatus) BAC.setStatus('Tutorial done — Downtown Dive is unlocked, and it\'ll offer the tutorial once more if you want it. Finish this game whenever you like.');
     }
   }
   if(cur){
@@ -20409,18 +20488,20 @@ function tick(){
     return;
   }
   if(!playerAim()||S.paused||S.helpModal) return;
-  if(!window.TUT.done && S.frame===0) beginRoll();
+  /* level one teaches, mandatory, exactly as the preview did */
+  if(!window.TUT.done && venueNum()===1 && S.frame===0) beginRoll();
   /* the carried roll, and only that roll: frame two's first.
      Once it's bowled the tutorial's done, so this branch can't
      reach frame two's second roll, which stays completely free */
-  else if(!window.TUT.done && carry && S.frame===1 && (S.frames[1]||[]).length===0)
+  else if(!window.TUT.done && venueNum()===1 && carry && S.frame===1 && (S.frames[1]||[]).length===0)
     beginRoll(true);
-  /* the offer waits for the frame after the tutorial actually
-     ended — frame two normally, frame three after a carry, so
-     a frame-one strike never gets asked at frame two's start */
-  else if(offerDue && window.TUT.done && S.frame===offerFrame()
-      && (S.frames[S.frame]||[]).length===0 && !asked){
-    asked=true; offerDue=false; showAsk();
+  /* level two offers. The offer belongs to Downtown Dive as a
+     venue, so it lands at the start of a game there — never in
+     the Junkyard, never at the levels above, and only once per
+     game, whether the player takes it or waves it off */
+  else if(window.TUT.done && venueNum()===2 && S.frame===0
+      && (S.frames[0]||[]).length===0 && !asked){
+    asked=true; showAsk();
   }
   else if(repeat && S.frame===repeatFrame) beginRoll();
 }
@@ -20493,7 +20574,7 @@ setInterval(clockTick,60);
 /* a small handle so the tutorial can be driven and checked */
 window.Tutorial={
   state:function(){ return { done:window.TUT.done, asked:asked, repeat:repeat,
-    carry:carry, offerDue:offerDue, offerFrame:offerFrame()+1, repeatFrame:repeatFrame,
+    carry:carry, venue:venueNum(), repeatFrame:repeatFrame,
     cur:cur?{key:cur.key,stage:cur.stage,carry:!!cur.carry}:null, winOpen:winOpen,
     title:winOpen?$('tutTitle').textContent:null }; },
   /* jump the real clock to a mark, for judging the escalation
