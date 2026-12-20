@@ -2764,6 +2764,32 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
      to see what they're climbing toward. */
   .overlay .venue-card.locked img,
   .panel .venue-card.locked img{ filter:brightness(.60) saturate(.48) contrast(1.05); }
+  /* A locked cat takes the locked dogs' treatment exactly
+     (Kenneth, 2026-12-19: Pocket until Downtown Dive, Cheddar
+     until Neighborhood Lanes). The card stays visible and named
+     with its padlock, threshold, and DEMO tap, because only
+     Bandit is a secret. */
+  .overlay .cat-card.locked .card-art img,
+  body.over-collapsed .cat-card.locked .card-art img,
+  .panel .cat-card.locked .card-art img{
+    filter:brightness(.50) saturate(.42) contrast(1.06);
+  }
+  .overlay .cat-card.locked .card-art::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(90% 80% at 50% 42%, transparent 46%, rgba(8,5,2,.45) 100%);
+  }
+  .cat-card.locked{ cursor:pointer; }
+  .cat-card .pts-banner{ font-size:10px; letter-spacing:.02em; line-height:1.15; }
+  /* the level, small in the corner (Kenneth, 2026-12-19: Pocket
+     is "locked until level two," so the venues have to carry
+     their level somewhere a player can match it to) */
+  .venue-level{
+    position:absolute; left:6px; top:6px; z-index:2;
+    font-family:"Fredoka",sans-serif; font-weight:700; font-size:9.5px;
+    letter-spacing:.06em; text-transform:uppercase; color:#ffe3ae;
+    background:rgba(24,13,5,.82); border:1.5px solid rgba(240,184,74,.65);
+    border-radius:99px; padding:2px 7px 3px; pointer-events:none;
+  }
 
   /* Three at a time (Kenneth, 2026-12-19: "No, stay with us three
      at a time"). That overrules the one-big-dog-in-the-middle
@@ -3703,7 +3729,11 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
   }
   .overlay .menu-foot .final-line{ margin:0; }
   /* the mode banner: the same plank, a size down, with a die in
-     the medallion because VS rolls one */
+     the medallion because VS rolls one. The "VS draws a random
+     dog" note that rode the right end is gone (Kenneth,
+     2026-12-19: "select mode is stepping on it") — the banner's
+     own lettering crowded it, and the reveal card already
+     introduces whoever you drew when it matters. */
   .sep-mode{ --sep-accent:#f0b84a; }
   .sep-mode h2 span{ color:#f0b84a; }
   .overlay .sep-mode{ padding:1px 9px 1px 10px; }
@@ -3713,12 +3743,6 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     font-size:clamp(13px,3.8vw,18px);
   }
   .sep-mode .sep-icon .pip{ fill:#e0a53c; }
-  .mode-note{
-    margin-left:auto; flex:0 0 auto; white-space:nowrap;
-    font-size:9.5px; font-weight:900; letter-spacing:.06em;
-    text-transform:uppercase; color:#d8bfa0; line-height:1.2;
-    text-shadow:0 1.5px 0 rgba(20,10,3,.9);
-  }
   html[data-menu-theme="night"]{ --mt-mode:#ffd166; --mt-mode-icon:#e8a81c; --mt-mode-text:#33200a; }
   html[data-menu-theme="classic"]{ --mt-mode:#f6ecd4; --mt-mode-icon:#f6ecd4; --mt-mode-text:#0d4a46; }
   html[data-menu-theme="plum"]{ --mt-mode:#ffd166; --mt-mode-icon:#e8a81c; --mt-mode-text:#33200a; }
@@ -3730,7 +3754,6 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     background:radial-gradient(circle at 35% 30%,var(--mt-mode-icon),var(--mt-mode-icon) 72%);
   }
   html[data-menu-theme] .overlay .sep-mode .sep-icon .pip{ fill:var(--mt-mode-icon); }
-  html[data-menu-theme] .overlay .mode-note{ color:var(--mt-profile); text-shadow:var(--mt-sep-shadow); }
   /* mode over start on the left, the store in its usual corner */
   .overlay .menu-end{ display:flex; gap:6px; flex:0 0 auto; min-width:0; }
   .overlay .menu-end-main{
@@ -3777,7 +3800,6 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     .overlay .menu-end-main .mode-btn{ min-height:38px; }
     .overlay .menu-foot [data-action="start"],
     body.over-collapsed .overlay .menu-foot [data-action="start"]{ min-height:42px; }
-    .mode-note{ font-size:9px; }
   }
   /* under the pinned score strip the menu is a shorter screen,
      so it gets shorter floors instead of scrolling by default */
@@ -3795,6 +3817,111 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     .overlay .slide-dogs,body.over-collapsed .overlay .slide-dogs{ min-height:230px; }
     .overlay .slide-cats,body.over-collapsed .overlay .slide-cats{ min-height:150px; }
     .overlay .slide-venues,body.over-collapsed .overlay .slide-venues{ min-height:92px; }
+  }
+
+
+  /* ================================================================
+     Mode fits on its own banner, and Start takes the row it left
+     (Kenneth, 2026-12-19: "for select mode have the options on
+     that same line, there's enough space for the single and vs
+     box but rescale if necessary but put them on the line with
+     select mode and then have start button take up the old space
+     of single and vs"). He was right about the room. SELECT MODE
+     and its die only ever used the left third of that plank, so
+     Single and VS move up onto the line as a pair of equal boxes
+     filling the rest of it, and the row they used to own stops
+     existing. The side panel does the same thing, because the
+     two mode choices shouldn't disagree about their own shape.
+
+     The boxes rescale a little, the way he allowed for. On a
+     390px phone they're about 102x36 instead of 129x40, with the
+     lettering at the size it already was — the plank's width was
+     never the tight part, its height was. The tap target doesn't
+     shrink with the paint, though: each box quietly reaches 4px
+     above and below itself, so a thumb still gets a 44px target
+     on a 36px button. On a wide menu the pair stops growing at
+     340px and sits against the right end, because two 200px mode
+     boxes would shout louder than the dogs.
+
+     Where the freed height went, measured on that same phone.
+     The old mode row gave back 44px counting its gap. The banner
+     needs 15 of them to hold real buttons (29px to 44), START
+     BOWLING takes 24 (44px to 68, lettering up from 18 to about
+     21), and the last 5 go back into the flexible picture rows,
+     which is where they came from in the reorder. Start didn't
+     swallow the whole 44 on purpose: at 88px it would've been a
+     pink slab with one line of text floating in it, and the
+     commitment button should look like the biggest button on the
+     screen, not like a second venue card. Short phones split it
+     a little more in the pictures' favor, since they're the ones
+     whose rows sit on their floors — at 360x640 the banner takes
+     13, Start takes 20 (42 to 62), and the pictures get 9.
+
+     The store keeps its corner beside Start, and it's the one
+     thing here that got smaller, because a building that spans
+     one row can't be as tall as a building that spanned two.
+     Its width now follows Start's height through the drawing's
+     own proportions, so the roof line and the button line up
+     exactly and Start picks up the width the store gave back.
+     The speech bubble still leans up over the roof the way it
+     did; it just leans into the mode banner now instead of into
+     the venue row, and the store's stacking order already wins
+     that argument. The foot still sticks to the bottom, so on
+     the screens that scroll — landscape, a short phone under
+     the score strip — mode and Start are still never below the
+     fold, and that sticky foot is shorter than it was.
+     ================================================================ */
+  .overlay .sep-mode,body.over-collapsed .overlay .sep-mode{
+    padding:2px 4px 2px 10px; gap:6px;
+  }
+  .overlay .sep-mode .sep-icon{ width:25px; height:25px; }
+  .sep-mode h2{ flex:0 0 auto; }
+  .sep-mode .mode-row{
+    flex:1 1 auto; min-width:0; max-width:340px;
+    margin:0 0 0 auto; gap:5px;
+    grid-template-columns:1fr 1fr;   /* equal boxes, whatever the labels say */
+  }
+  .overlay .sep-mode .mode-btn,
+  body.over-collapsed .overlay .sep-mode .mode-btn{
+    position:relative; min-width:0; white-space:nowrap;
+    min-height:36px; padding:2px 3px; border-radius:8px;
+    font-size:clamp(12px,3.6vw,15px);
+  }
+  /* the thumb gets the plank's full height, not just the paint */
+  .sep-mode .mode-btn::after{
+    content:""; position:absolute; left:-2px; right:-2px; top:-6px; bottom:-6px;
+  }
+  .panel .sep-mode{ padding:2px 4px 2px 9px; gap:5px; }
+  .panel .sep-mode .sep-icon{ width:22px; height:22px; }
+  .panel .sep-mode .mode-btn{
+    position:relative; min-width:0; white-space:nowrap;
+    min-height:34px; padding:2px 2px; border-radius:8px; font-size:12.5px;
+  }
+
+  /* Start owns the row now, and the store is sized off it */
+  .overlay .menu-foot{ --start-h:68px; }
+  .overlay .menu-end{ min-height:var(--start-h); }
+  .overlay .menu-foot .top-controls{
+    flex:1 1 auto; min-height:0; grid-template-rows:1fr;
+  }
+  .overlay .menu-foot [data-action="start"],
+  body.over-collapsed .overlay .menu-foot [data-action="start"]{
+    min-height:var(--start-h); height:100%;
+    padding:4px 6px; border-radius:13px;
+    font-size:clamp(19px,5.4vw,23px); letter-spacing:.05em;
+  }
+  .overlay .store-btn{
+    flex:0 0 calc(var(--start-h) * 1.2083);   /* 116x96, the drawing's own shape */
+    height:var(--start-h); align-self:flex-end;
+  }
+  @media (max-height:680px){
+    .overlay .menu-foot{ --start-h:62px; }
+    .overlay .sep-mode .mode-btn,
+    body.over-collapsed .overlay .sep-mode .mode-btn{ min-height:34px; }
+  }
+  @media (max-height:560px){
+    /* landscape: the sticky foot covers as little alley as it can */
+    .overlay .menu-foot{ --start-h:58px; }
   }
 
   /* ================================================================
@@ -4001,13 +4128,14 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
           </div>
           <div class="menu-foot">
             <p class="final-line" id="finalLine" role="status" hidden></p>
-            <div class="select-sep sep-mode"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5" transform="rotate(-8 12 12)"/><g class="pip"><circle cx="8.2" cy="8.6" r="1.9"/><circle cx="15.8" cy="7.4" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="8.2" cy="16.6" r="1.9"/><circle cx="15.8" cy="15.4" r="1.9"/></g></svg></span><h2>Select <span>mode</span></h2><span class="mode-note">VS draws a random dog</span></div>
+            <div class="select-sep sep-mode"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5" transform="rotate(-8 12 12)"/><g class="pip"><circle cx="8.2" cy="8.6" r="1.9"/><circle cx="15.8" cy="7.4" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="8.2" cy="16.6" r="1.9"/><circle cx="15.8" cy="15.4" r="1.9"/></g></svg></span><h2>Select <span>mode</span></h2>
+              <div class="mode-row" role="group" aria-label="Game mode">
+                <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true" aria-label="Single Player">Single</button>
+                <button class="mode-btn mode-vs" type="button" data-mode="versus" aria-pressed="false" aria-label="VS Mode — your opponent is drawn at random when the match starts">VS</button>
+              </div>
+            </div>
             <div class="menu-end">
               <div class="menu-end-main">
-                <div class="mode-row" role="group" aria-label="Game mode">
-                  <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true" aria-label="Single Player">Single</button>
-                  <button class="mode-btn mode-vs" type="button" data-mode="versus" aria-pressed="false" aria-label="VS Mode — your opponent is drawn at random when the match starts">VS</button>
-                </div>
                 <div class="top-controls" role="group" aria-label="Game controls">
                   <button class="tc-btn tc-new" type="button" data-action="start">Start Bowling</button>
                 </div>
@@ -4159,18 +4287,19 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
       <div class="howbox">
         <h2>How to bowl</h2>
         <ol>
-          <li>Tap or drag the dog<small>A tap arms the shot. Drag to move the dog.</small></li>
-          <li>Flick up behind the foul line<small>Where the flick points is where the cat goes.</small></li>
+          <li>Tap or drag the dog<small>Tap arms shot, drag moves dog.</small></li>
+          <li>Flick up behind the foul line<small>Flick points, cat goes.</small></li>
         </ol>
         <p class="howbox-hook">Curve the end of the flick to hook the cat.</p>
       </div>
 
       <h2>Pick venue</h2>
       <div class="venue-grid" id="venueGridPanel" role="group" aria-label="Venue select"></div>
-      <div class="select-sep sep-mode"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5" transform="rotate(-8 12 12)"/><g class="pip"><circle cx="8.2" cy="8.6" r="1.9"/><circle cx="15.8" cy="7.4" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="8.2" cy="16.6" r="1.9"/><circle cx="15.8" cy="15.4" r="1.9"/></g></svg></span><h2>Select <span>mode</span></h2></div>
-      <div class="mode-row" role="group" aria-label="Game mode">
-        <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true" aria-label="Single Player">Single</button>
-        <button class="mode-btn mode-vs" type="button" data-mode="versus" aria-pressed="false" aria-label="VS Mode — your opponent is drawn at random when the match starts">VS</button>
+      <div class="select-sep sep-mode"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5" transform="rotate(-8 12 12)"/><g class="pip"><circle cx="8.2" cy="8.6" r="1.9"/><circle cx="15.8" cy="7.4" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="8.2" cy="16.6" r="1.9"/><circle cx="15.8" cy="15.4" r="1.9"/></g></svg></span><h2>Select <span>mode</span></h2>
+        <div class="mode-row" role="group" aria-label="Game mode">
+          <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true" aria-label="Single Player">Single</button>
+          <button class="mode-btn mode-vs" type="button" data-mode="versus" aria-pressed="false" aria-label="VS Mode — your opponent is drawn at random when the match starts">VS</button>
+        </div>
       </div>
       <p class="hint">Single Player is you against the lane. VS Mode draws your opponent at random from the dogs you've opened — never your own bowler — and introduces whoever showed up when the match starts, then you alternate frames on the same lane. Every final game score adds to your profile total and climbs the unlock ladder.</p>
 
@@ -4183,7 +4312,7 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
           <li><b>The clock.</b> 25 seconds to line up each frame. Don't want it? Pause, then switch the frame clock off there.</li>
           <li><b>The dogs.</b> You don't pick your VS opponent; the game draws one at random from the dogs you've opened, never your own bowler, and introduces them at the start of the match. Shorty, Sarge, and Madame Fifi unlock at 1,500 / 3,000 / 4,500 profile points.</li>
           <li><b>The Pin Rats</b> set the rack from their manhole and put on a halftime show after frame five. Tap to skip the show.</li>
-          <li><b>Venues and the ladder.</b> Downtown Dive and Neighborhood Lanes play from the start. Uptown Bowl unlocks at 500 profile points, City Club at 8,000, and Park Avenue Alley at 10,000 — and the points keep climbing past them. This is the demo, though — tap any shaded dog or alley and it opens anyway, without touching your points.</li>
+          <li><b>Venues and the ladder.</b> The Junkyard plays from the start — the dogs' own place, and the one venue with nobody to chase them out of it. Downtown Dive unlocks at 100 profile points, Neighborhood Lanes at 200, Uptown Bowl at 500, City Club at 8,000, and Park Avenue Alley at 10,000 — and the points keep climbing past them. This is the demo, though — tap any shaded dog or alley and it opens anyway, without touching your points.</li>
           <li>A mouse works too — tap or drag the dog, then flick up behind the foul line.</li>
         </ul>
       </details>
@@ -4200,7 +4329,7 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
           <li><b>Ball rolling:</b> a synthesized rumble generated in the browser — filtered noise, no recording, so it can never clack or chug like a train.</li>
           <li><b>Dog howl:</b> a real dog, not a synth — &ldquo;Dog single howl&rdquo; by <a href="https://freesound.org/people/Jace/sounds/155322/">Jace on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed to 1.7s and normalized for the game).</li>
           <li><b>Pin crash:</b> real bowling pins, not glass — &ldquo;Bowling Strike&rdquo; by <a href="https://freesound.org/people/SieuAmThanh/sounds/514385/">SieuAmThanh on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed and normalized for the game).</li>
-          <li><b>Strike barks:</b> a real dog, twice, quick — &ldquo;Dog bark 2&rdquo; by <a href="https://freesound.org/people/Sadiquecat/sounds/850823/">Sadiquecat on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; played twice per strike, pitched by bowler size).</li>
+          <li><b>Barks:</b> a real dog at the core of every one — &ldquo;Dog bark 2&rdquo; by <a href="https://freesound.org/people/Sadiquecat/sounds/850823/">Sadiquecat on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; twice per strike, pitched by bowler size). The runaway voices shape that recording differently for each dog — cadence, length, filtering, and a little synthesized chest, breath, or bay underneath — so you can tell who's bolting without looking.</li>
           <li><b>Physics:</b> <a href="https://github.com/pmndrs/cannon-es">cannon-es</a> v0.20.0, vendored into this page (no CDN). Game logic (10-frame scoring, swipe controls) is original code modeled on MIT-licensed bowling games.</li>
           <li><b>cannon-es license (MIT):</b> Copyright (c) 2015 cannon.js Authors. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</li>
         </ul>
@@ -4219,11 +4348,11 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
       <li><span class="num">1</span>
         <span class="help-pic" aria-hidden="true"><img class="pic-dog" src="assets/sprites/buster-stance.webp" alt=""><span class="pic-arrows">&larr;&rarr;</span></span>
         <span><b>Tap or drag the dog</b>
-        <small>A tap arms the shot. Drag to move the dog.</small></span></li>
+        <small>Tap arms shot, drag moves dog.</small></span></li>
       <li><span class="num">2</span>
         <span class="help-pic" aria-hidden="true"><svg viewBox="0 0 78 68"><path d="M46 64 C 58 50, 56 28, 36 12" fill="none" stroke="#ffd98a" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 11"/><polygon points="34,4 47,12 30,20" fill="#ffd98a"/><path d="M6 64 H72" stroke="#d93a3a" stroke-width="3" stroke-linecap="round"/></svg><img class="pic-cat" src="assets/pocket.png" alt=""></span>
         <span><b>Flick up behind the foul line</b>
-        <small>Where the flick points is where the cat goes.</small></span></li>
+        <small>Flick points, cat goes.</small></span></li>
     </ol>
     <p class="help-hook">Curve the end of the flick to hook the cat.</p>
     <button class="help-gotit" id="helpClose" type="button">Got it</button>
@@ -4327,7 +4456,7 @@ var MANHOLE = (function(){
   return { x:CX+half*1.755, y:y, rx:rx, ry:rx*0.40,
            pxM:half/0.5903 };   /* 0.5903 m = PHYS.LANE_HALF */
 })();
-var RAT_DOORS = { downtown:MANHOLE, neighborhood:MANHOLE, uptown:MANHOLE, city:MANHOLE, park:MANHOLE };
+var RAT_DOORS = { junkyard:MANHOLE, downtown:MANHOLE, neighborhood:MANHOLE, uptown:MANHOLE, city:MANHOLE, park:MANHOLE };
 function ratDoor(){ return MANHOLE; }
 function drawManhole(){
   var m=MANHOLE;
@@ -5165,7 +5294,8 @@ var S = {
      the demo only shows them off, so its triggers live here,
      separate from the character table below. */
   powerDown:null, pendingPowerDown:null,
-  demoVsPowerFrame:null, demoVsPowerDone:false
+  demoVsPowerFrame:null, demoVsPowerDone:false,
+  bowlerNudgeAt:-99, bowlerNudgesThisGame:0
 };
 var aim = { stance:0.16, angle:0, hook:0, power:0.82 };   /* angle/hook/power are the last flick's, set by the swipe itself */
 /* The untouched default is a friendly house ball, NOT a strike
@@ -5274,10 +5404,33 @@ function raccoonEarned(){
    renderProfile), and his cameos down on the lane stay the
    only hint anyone gets. He's earned at 12,000 or he isn't
    in the game. */
-var DEMO={ dogs:{}, venues:{} };
+var DEMO={ dogs:{}, venues:{}, cats:{} };
 function raccoonUnlocked(){
   return raccoonEarned();
 }
+/* The cats climb with the venues (Kenneth, 2026-12-19): "let's
+   lock the middle cat until downtown dive is unlocked," and
+   right after, "And the third cat until neighborhood lanes."
+   SELECT BALL runs lightest to heaviest, so a new player starts
+   in the Junkyard with Mochi only, Pocket arrives with Downtown
+   Dive at 100, and Cheddar arrives with Neighborhood Lanes at
+   200. Their cards stay visible and named with the same shading,
+   padlock, threshold, and DEMO tap the dogs and venues get,
+   because only Bandit is a secret, and a demo tap still never
+   writes a permanent unlock. The bench cats don't care: a locked
+   card isn't a cat leaving the alley, so all of them stay in the
+   scenery regardless. */
+var CAT_UNLOCKS=[{ id:'pocket', unlock:100, level:2 }, { id:'cheddar', unlock:200, level:3 }];
+function catLevel(id){
+  for(var i=0;i<CAT_UNLOCKS.length;i++) if(CAT_UNLOCKS[i].id===id) return CAT_UNLOCKS[i].level;
+  return 0;
+}
+function catUnlockAt(id){
+  for(var i=0;i<CAT_UNLOCKS.length;i++) if(CAT_UNLOCKS[i].id===id) return CAT_UNLOCKS[i].unlock;
+  return 0;
+}
+function catEarned(id){ return S.profile.total>=catUnlockAt(id); }
+function catUnlocked(id){ return catEarned(id) || !!DEMO.cats[id]; }
 /* Kenneth's bowlers: same physics, different hands on the cat */
 var DOGS = {
   buster:{ name:'Buster', breed:'Bulldog', trait:'Power',
@@ -5499,21 +5652,55 @@ function dogUnlocked(id){ return dogEarned(id) || !!DEMO.dogs[id]; }
    to see what they're climbing toward. setVenue refuses
    a venue the profile hasn't reached, which keeps the debug
    param honest too, and the boot falls back to Downtown Dive if
-   a save somehow names an alley it hasn't earned. */
+   a save somehow names an alley it hasn't earned.
+
+   The Junkyard became venue 1 on 2026-12-19 (Kenneth, by voice:
+   "I have an idea for a before downtown dive. A fucking
+   junkyard"). It is open from the start, and Kenneth set the
+   early ladder for the real version the same night: "for the
+   real version let's lock downtown dive at 200 and neighborhood
+   lane at 200," then, asked whether both at 200 was deliberate,
+   "No. Downtown about 100." So the climb runs Junkyard,
+   Downtown Dive 100, Neighborhood Lanes 200, Uptown Bowl 500,
+   Shorty 1,500, Sarge 3,000, Madame Fifi 4,500, City Club
+   8,000, Park Avenue 10,000, and Bandit at 12,000 as the unnamed
+   question marks. A first game scores 100 to 200, so a new
+   player earns their way out of the junkyard in a game or two,
+   which is the point. Anyone whose save already has the points
+   keeps everything they have earned, locked alleys keep their
+   shaded card, padlock, threshold, and DEMO tap, and a demo tap
+   still never writes a permanent unlock.
+   A brand-new profile starts there, because it is the roughest
+   floor in the game, while a save that already picked an alley
+   keeps it. Kenneth also settled that this is the dogs' own
+   territory ("the junkyard's kind of their area. Maybe not an
+   intrusion"), so it is the one venue with no venue character
+   at all; the dog catcher still gets in, and so does the mouse.
+
+   The same night he said City Club and Park Avenue looked too
+   much alike, and at thumbnail size he was right — both were
+   warm night alleys with an iron gate. They went opposite
+   directions: City Club is now a wet, sooty, after-midnight
+   brick alley with steam, a kitchen door spilling light, and
+   magenta neon around the far corner, while Park Avenue is
+   spotless pale limestone in bright morning daylight. */
 var VENUES=[
-  { id:'downtown', name:'Downtown Dive', num:1, art:'alley',
+  { id:'junkyard', name:'The Junkyard', num:1, art:'alley0',
+    thumb:'assets/junkyard.jpg', barrier:'\u2605 THE JUNKYARD \u2605',
+    sub:'their place', unlock:0 },
+  { id:'downtown', name:'Downtown Dive', num:2, art:'alley',
     thumb:'assets/downtown-dive.jpg', barrier:'\u2605 DOWNTOWN DIVE \u2605',
-    sub:'the alley', unlock:0 },
-  { id:'neighborhood', name:'Neighborhood Lanes', num:2, art:'alley2',
+    sub:'the alley', unlock:100 },
+  { id:'neighborhood', name:'Neighborhood Lanes', num:3, art:'alley2',
     thumb:'assets/neighborhood-lanes.jpg', barrier:'\u2605 NEIGHBORHOOD LANES \u2605',
-    sub:'the back alley', unlock:0 },
-  { id:'uptown', name:'Uptown Bowl', num:3, art:'alley3',
+    sub:'the back alley', unlock:200 },
+  { id:'uptown', name:'Uptown Bowl', num:4, art:'alley3',
     thumb:'assets/uptown-bowl.jpg', barrier:'\u2605 UPTOWN BOWL \u2605',
     sub:'the service alley', unlock:500 },
-  { id:'city', name:'City Club', num:4, art:'alley4',
+  { id:'city', name:'City Club', num:5, art:'alley4',
     thumb:'assets/city-club.jpg', barrier:'\u2605 CITY CLUB \u2605',
     sub:'the club alley', unlock:8000 },
-  { id:'park', name:'Park Avenue Alley', num:5, art:'alley5',
+  { id:'park', name:'Park Avenue Alley', num:6, art:'alley5',
     thumb:'assets/park-avenue.jpg', barrier:'\u2605 PARK AVENUE \u2605',
     sub:'the limestone alley', unlock:10000 }
 ];
@@ -5529,13 +5716,14 @@ function setVenue(id){
   if(!venueUnlocked(v)) return false;
   if(S.venue!==v.id) S.cameo=null;   /* a cameo spot belongs to its own venue */
   S.venue=v.id;
+  if(typeof nextCameoDelay==='function') S.cameoNext=nextCameoDelay();   /* this part of town's own raccoon odds */
   /* a demo alley isn't the saved choice: the session bowls
      there, the save keeps the last alley actually earned */
   if(venueEarned(v)){ S.profile.venue=v.id; saveProfile(); }
   var vn=document.getElementById('venueName');
   if(vn) vn.innerHTML=v.name+'<span class="vsub"> \u2014 '+v.sub+'</span>';
   var vnum=document.getElementById('venueNum');
-  if(vnum) vnum.textContent='Venue '+v.num;
+  if(vnum) vnum.textContent='Level '+v.num;
   canvas.setAttribute('aria-label',
     'Down-the-lane view at '+v.name+': a dog about to roll a curled-up cat toward ten glass milk bottles. Tap or drag the dog first, then flick up behind the foul line to bowl. The direction of the flick aims the shot, and curving the end of it hooks the cat.');
   renderVenues();
@@ -5558,16 +5746,17 @@ function renderVenues(){
       return '<button class="venue-card'+(locked?' locked':'')+(sel?' selected':'')
         +'" type="button" data-venue="'+v.id+'"'
         +' aria-pressed="'+sel+'" aria-label="'
-        +(locked?v.name+', venue '+v.num+', locked until '+v.unlock.toLocaleString()+' profile points. Demo: tap to play it anyway, without changing your points.'
-                :v.name+(sel?', venue '+v.num+', bowling here':', venue '+v.num)+(demo?', open for the demo':''))+'">'
+        +(locked?v.name+', level '+v.num+', locked until '+v.unlock.toLocaleString()+' profile points. Demo: tap to play it anyway, without changing your points.'
+                :v.name+(sel?', level '+v.num+', bowling here':', level '+v.num)+(demo?', open for the demo':''))+'">'
         +'<img src="'+v.thumb+'" alt="">'
+        +'<span class="venue-level" aria-hidden="true">Level '+v.num+'</span>'
         +(locked?'<span class="demo-shade" aria-hidden="true"><b>DEMO</b>tap to play anyway</span>':'')
         +(locked?'<span class="padlock venue-lock" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="#e8c37a" stroke-width="3"/><rect x="2.5" y="11" width="19" height="15" rx="3" fill="#c99a3f" stroke="#6e4d14" stroke-width="1.6"/><circle cx="12" cy="17.5" r="2.6" fill="#3a2a10"/><rect x="10.8" y="17.5" width="2.4" height="4.6" fill="#3a2a10"/></svg></span>':'')
         /* the chosen alley drops its name and keeps "Bowling here"
            (Kenneth, 2026-12-19); the empty slot stays so nothing
            resizes, and the aria-label still names the place */
         +'<div class="vname"'+(sel?' aria-hidden="true"':'')+'>'+(sel?'':v.name)+'</div>'
-        +'<div class="vmeta">'+(locked?v.unlock.toLocaleString()+' PTS':(sel?'Bowling here':'Venue '+v.num+(demo?' \u00b7 Demo':'')))+'</div>'
+        +'<div class="vmeta">'+(locked?v.unlock.toLocaleString()+' PTS':(sel?'Bowling here':'Level '+v.num+(demo?' \u00b7 Demo':'')))+'</div>'
         +'</button>';
     }).join('');
     grid.querySelectorAll('[data-venue]').forEach(function(btn){
@@ -5577,7 +5766,8 @@ function renderVenues(){
         if(demoOpened) DEMO.venues[v.id]=true;   /* session only; the save never hears about it */
         if(setVenue(v.id)){ scrollRowTo('venues','[data-venue="'+v.id+'"]',true); if(typeof setStatus==='function')
           setStatus(v.name+' \u2014 '+v.sub+'. Same lane, same Pin Rats, '
-            +({downtown:'and the road-work barricade for a backstop.',
+            +({junkyard:'and a crushed station wagon for a backstop. Nobody chases the dogs out of their own place.',
+               downtown:'and the road-work barricade for a backstop.',
                neighborhood:'and the old couch for a backstop.',
                uptown:'and the green dumpster rolled across the end of it.',
                city:'and the valet\'s key stand across the end of it.',
@@ -5613,7 +5803,14 @@ var PROFILE_KEY='bowling-alley-cats-profile-v1';
    are, because wiping those every build would make the unlocks
    untestable.
    ================================================================ */
-var CUE_BUILD_VERSION='2026-12-19-menu-sequence-random-vs';
+/* This stamp sat at the junkyard build through the two builds
+   after it, and that is exactly how Kenneth lost the swipe
+   motion on 2026-12-19: he had already bowled his teaching
+   frames under that stamp, so the fade had retired the word
+   and left only the blinking boards, and neither new build
+   brought the teaching back. The animation itself was never
+   broken. Bump it every build, no exceptions. */
+var CUE_BUILD_VERSION='2026-12-19-swipe-motion-tap-to-drag';
 /* The fade (Kenneth, 2026-12-19: "in your second game same as
    first but arrows and line retire after 2nd frame then your 3rd
    game retire after 1st frame then stay gone all replaced by
@@ -5643,7 +5840,7 @@ function loadProfile(){
       if(p && typeof p.total==='number'){
         var profile={ total:Math.max(0,Math.floor(p.total)),
                  games:p.games|0, wins:p.wins|0,
-                 venue:(['neighborhood','uptown','city','park'].indexOf(p.venue)>=0?p.venue:'downtown'),
+                 venue:(['junkyard','downtown','neighborhood','uptown','city','park'].indexOf(p.venue)>=0?p.venue:'downtown'),
                  bandit:!!p.bandit, cuesDone:!!p.cuesDone,
                  cueStage:clamp(p.cueStage|0||1,1,4), cueBuild:p.cueBuild||'' };
         /* Bandit went 6,500 to 10,000 to 12,000, and nobody who
@@ -5675,7 +5872,7 @@ function loadProfile(){
       }
     }
   }catch(e){}
-  return { total:0, games:0, wins:0, venue:'downtown', bandit:false, ladder:'12000', cuesDone:false,
+  return { total:0, games:0, wins:0, venue:'junkyard', bandit:false, ladder:'12000', cuesDone:false,
            cueStage:1, cueBuild:CUE_BUILD_VERSION };
 }
 function saveProfile(){
@@ -5711,7 +5908,11 @@ function profileAddScore(score,won){
   return OPPONENTS.filter(function(o){
       return before<o.unlock && S.profile.total>=o.unlock; })
     .concat(VENUES.filter(function(v){
-      return v.unlock && before<v.unlock && S.profile.total>=v.unlock; }));
+      return v.unlock && before<v.unlock && S.profile.total>=v.unlock; }))
+    .concat(CAT_UNLOCKS.filter(function(c){
+      return before<c.unlock && S.profile.total>=c.unlock;
+    }).map(function(c){ return { id:c.id, unlock:c.unlock, cat:true,
+                                 name:CATS[c.id].name }; }));
 }
 function renderProfile(){
   var total=S.profile.total;
@@ -5737,10 +5938,19 @@ function renderProfile(){
      carries eight of them without any clutter. Nothing here
      says raccoon, ball, or Bandit — he's the only secret in
      the game, which is what makes him worth one. */
-  var rungs=OPPONENTS.filter(function(o){ return o.unlock; })
-      .map(function(o){ return { at:o.unlock, name:o.name }; })
-    .concat(VENUES.filter(function(v){ return v.unlock; })
-      .map(function(v){ return { at:v.unlock, name:v.name }; }))
+  /* a venue and a cat arrive together at 100 and at 200, so rungs
+     group by threshold and the line names both — "100 to Downtown
+     Dive + Pocket" — rather than letting whichever sorted first
+     swallow the other */
+  var rungMap={};
+  VENUES.filter(function(v){ return v.unlock; })
+    .forEach(function(v){ (rungMap[v.unlock]=rungMap[v.unlock]||[]).push(v.name); });
+  CAT_UNLOCKS.forEach(function(c){
+    (rungMap[c.unlock]=rungMap[c.unlock]||[]).push(CATS[c.id].name); });
+  OPPONENTS.filter(function(o){ return o.unlock; })
+    .forEach(function(o){ (rungMap[o.unlock]=rungMap[o.unlock]||[]).push(o.name); });
+  var rungs=Object.keys(rungMap).map(function(at){
+      return { at:+at, name:rungMap[at].join(' + ') }; })
     .concat(raccoonEarned()?[]:[{ at:RACCOON_UNLOCK, mystery:true }])
     .sort(function(a,b){ return a.at-b.at; });
   var next=null, prev=0;
@@ -6070,6 +6280,7 @@ function loadArt(key,src){
   img.onload=function(){ ART[key]=img; drawThumbs(); };
   img.src=src;
 }
+loadArt('alley0','assets/junkyard.jpg');
 loadArt('alley','assets/downtown-dive.jpg');
 loadArt('alley2','assets/neighborhood-lanes.jpg');
 /* Uptown Bowl (venue 3, built 2026-12-18, integrated 2026-12-19): Kenneth's
@@ -6131,6 +6342,9 @@ loadArt('alley4','assets/city-club.jpg');
 loadArt('raccoonStand','assets/sprites/raccoon-stand.webp');
 loadArt('raccoonPeek','assets/sprites/raccoon-peek.webp');
 loadArt('raccoonSneak','assets/sprites/raccoon-sneak.webp');
+loadArt('raccoonClimbDown','assets/sprites/raccoon-climb-down.webp');
+loadArt('raccoonClimbUp','assets/sprites/raccoon-climb-up.webp');
+loadArt('raccoonWatch','assets/sprites/raccoon-watch.webp');
 /* painterly bowler pose sprites, painted in the approved frame's
    style (ink outlines, textured fur/shirt, warm alley light) */
 var POSE_NAMES=['stance','stanceR','push','stepA','stepB','backswing',
@@ -6209,9 +6423,21 @@ var DOG_CATCHER={ id:'catcher', venue:null, art:'pd-catcher', rolls:2,
   storeTier:3, who:'The dog catcher', short:'dog catcher', prop:'catch pole',
   burst:'The dog catcher. Catch pole out, loop open — and he means it.',
   h:522, voice:{ f:100, rasp:0.9, wet:0.1, pan:-0.2 } };
+/* The Junkyard has no grade, and that absence is the design
+   (Kenneth, 2026-12-19: "the junkyard's kind of their area.
+   Maybe not an intrusion," then, settling it, "there just won't
+   be one available for the first one"). Every other venue is
+   somewhere the dogs are trespassing; this one is theirs, so no
+   venue character exists here and the store item simply won't be
+   available for the first venue. The dog catcher still gets in
+   ("he gets into the junkyard too"), because he's the one who
+   comes anywhere, and the random mouse was never anybody's to
+   keep out. Returning null rather than falling back to the cook
+   matters: the old fallback would have sent a diner cook into a
+   scrapyard. */
 function powerDownGrade(){
   var g=POWER_DOWN_GRADES[S.venue];
-  return (g&&g.art)?g:POWER_DOWN_GRADES.downtown;
+  return (g&&g.art)?g:null;
 }
 /* Painterly chase frames, painted from Kenneth's concept sheet:
    two sprint frames per man and two true gallop frames per dog,
@@ -7057,6 +7283,7 @@ function newGame(mode,opponentId){
   S.pendingCoach=false;   /* no pop-up instructions (Kenneth, 2026-12-19) */
   S.laneCue='dog'; S.laneCueKey=''; S.laneCueSince=S.time;
   S.shotArmed=false; S.shotArmKey=''; S.shotArmSince=S.time;
+  S.bowlerNudgeAt=-99; S.bowlerNudgesThisGame=0;
   beginCueGame();   /* this game's place in the fade, fixed at the start */
   if(typeof hideCoach==='function') hideCoach();
   startRatSetup(isVersus()
@@ -7377,7 +7604,11 @@ function finishRoll(){
      exactly what it says: six in a row. A turkey that ends
      the game still gets its chase, after the sweep and before
      the final score. */
-  if(!isVersus() && streak>=3 && streak%3===0){
+  if(!isVersus() && streak>=3 && streak%3===0
+     && (streak>3 || powerDownGrade())){
+    /* three in a row at the Junkyard brings the celebration and
+       nothing else, since nobody chases the dogs out of their own
+       place; six still brings the catcher, who gets in anywhere */
     S.pendingPowerDown={ kind:streak===3?'venue':'catcher',
                          source:'solo-turkey',
                          after:next.type==='over'?'over':null };
@@ -7626,7 +7857,7 @@ function applyNext(){
    ================================================================ */
 function demoPowerDownDue(){
   if(S.pendingPowerDown && !isAiTurn()) return S.pendingPowerDown;
-  if(isVersus() && isAiTurn() && !S.demoVsPowerDone
+  if(isVersus() && isAiTurn() && !S.demoVsPowerDone && powerDownGrade()
      && S.frame===S.demoVsPowerFrame
      && S.aiFrames[S.frame].length===0)
     return { kind:'venue', source:'vs-demo' };
@@ -7636,6 +7867,7 @@ function startPowerDown(due){
   due=due||{ kind:'venue', source:'debug' };
   var catcher=due.kind==='catcher';
   var grade=catcher?DOG_CATCHER:powerDownGrade();
+  if(!grade) return null;   /* the Junkyard: no venue character to send */
   var dogId=isAiTurn()?S.opponent.dogId:S.dogId;
   var catId=isAiTurn()?S.opponent.catId:S.catId;
   S.pendingPowerDown=null;
@@ -7646,7 +7878,7 @@ function startPowerDown(due){
   S.powerDown={
     kind:due.kind, source:due.source, grade:grade, catcher:catcher,
     dogId:dogId, catId:catId, ai:isAiTurn(), t:0, applied:false,
-    after:due.after||null, cued:{}, yellNext:0.05, yipNext:1.62,
+    after:due.after||null, cued:{}, yellNext:0.05, yipNext:1.62, barkIndex:0,
     /* hear it, drop the cat, get down, wait on all fours, and
        only then does anyone burst in. There's no signClear
        anymore — the sign has no timing of its own, it just
@@ -7717,9 +7949,8 @@ function finishPowerDown(){
    the cafe owner brighter and clipped, and the catcher keeps
    barking orders nobody can quite make out.
 
-   The dogs answer with the real recorded bark, cut short and
-   pitched up into a yip. The catcher changes the read exactly
-   as directed: more barking, fuller barks, still scared. */
+   The dogs answer in their own voices now — see RUNAWAY_BARKS
+   below. The yelling itself didn't change at all. */
 var pdLive=[];
 function stopPowerDownSounds(){
   if(!AC){ pdLive=[]; return; }
@@ -7785,30 +8016,266 @@ function garbledYell(grade,pan,vol){
   src.connect(hp).connect(ng).connect(g); src.start(t); live.srcs.push(src);
   audioLog.push('garbled-yell:'+grade.id);
 }
-function frightenedYip(pd,pan){
+/* ---------- six runaway voices (Kenneth, 2026-12-19) ----------
+   "The dogs should have different sounding barks from each
+   other when running away." They all used to share one yip —
+   the recorded bark cut short and pitched up by dog size —
+   which meant a bulldog and a Standard Poodle were the same
+   animal at two speeds. Pitch alone was never going to fix
+   that, because six pitches of one sample still reads as one
+   dog sped up and slowed down. What actually tells dogs apart
+   with your eyes shut is the shape of the noise: how often
+   they bark, whether it comes in singles or pairs or triples,
+   how long each one lasts, whether the pitch sags or holds,
+   and how much chest and breath sits underneath. So each dog
+   gets a whole profile, not a pitch.
+
+   The recorded bark is still the core of every voice (a real
+   dog's attack is the part synthesis is worst at), but no two
+   dogs use the same slice of it the same way:
+
+   Buster (bulldog) — four labored singles in the whole chase,
+     low and chesty, with a growl rumbling under each one and
+     a wet pant after it. The pitch sags inside every bark and
+     each bark starts a little lower than the last, because
+     he's running out of dog. Slowest voice here by a mile.
+   Pip (terrier) — nine clipped yaps in three tight triples,
+     high, bright, and barely there before the next one lands.
+     Each triple climbs a step at a time. No chest at all;
+     there's nothing under a terrier.
+   Duke (hound) — he doesn't bark, he bays. Three long bawls
+     with a nasal, resonant tail that falls away under him,
+     the sound a hound makes when the whole county needs to
+     know. Longest voice here, and the sparsest after Fifi's.
+   Shorty (Dachshund) — the joke, and it's a true one: a
+     Dachshund's bark is much deeper than the dog looks. His
+     is the deepest in the alley, deeper than Buster's, but
+     short and punchy with a sharp edge on the attack, and it
+     comes in emphatic pairs. WOOF-WOOF. Pause. WOOF-WOOF.
+   Sarge (Shepherd) — five clean, dry barks spaced almost
+     exactly evenly, same volume, same length, no whine, no
+     panting, practically no random variation at all. He's
+     retreating in good order and the metronome is the tell.
+   Madame Fifi (Standard Poodle) — three barks in the whole
+     chase, unhurried, clear and bright without ever getting
+     yippy, each one dropping in pitch like a remark and
+     followed by a short huff through her nose. She isn't
+     panicked. She's offended.
+
+   The catcher keeps the same dog, because it's the same dog
+   running: the voice, the grouping, and the shape don't
+   change, the gaps just tighten by however much that
+   particular dog is willing to hurry. Buster squeezes out
+   one more pant, Pip finds another triple, and Fifi gives
+   the dog catcher exactly the three barks she gives everybody
+   else. Volumes came down per bark where the barks got more
+   frequent, so nobody stacks over the intruder or drowns the
+   yelling, and the chase timing and the garbled outrage are
+   untouched — first bark still lands just after the launch,
+   last one still has to start before the dog clears. */
+var RUNAWAY_BARKS={
+  buster:{
+    gaps:[0.44,0.38,0.50,0.42], jitter:0.055, catcherGap:0.86,
+    rate:0.78, glide:0.90, pitchJitter:0.018, fatigue:0.016,
+    offset:0.018, slice:0.19, attack:0.014, hold:0.62, vol:0.57,
+    hp:55, lp:1500, peakHz:240, peakGain:5,
+    steps:[1], accents:[1,0.96,1.02,0.93],
+    bodyHz:78, bodyVol:0.12, bodyDur:0.27, bodyLp:330, growlHz:23,
+    breath:{ at:0.17, dur:0.21, hz:560, q:0.7, vol:0.14 } },
+  pip:{
+    gaps:[0.11,0.105,0.34], jitter:0.016, catcherGap:0.88,
+    rate:1.58, glide:0.94, pitchJitter:0.025,
+    offset:0.062, slice:0.085, attack:0.003, hold:0.32, vol:0.47,
+    hp:380, lp:6800, peakHz:2400, peakGain:4,
+    steps:[1,1.055,1.11], accents:[0.94,1,1.06],
+    squeak:{ hz:1350, vol:0.038, dur:0.075 },
+    breath:{ at:0.055, dur:0.05, hz:2300, q:0.8, vol:0.028 } },
+  duke:{
+    gaps:[0.56,0.50,0.58], jitter:0.035, catcherGap:0.86,
+    rate:0.92, glide:0.86, pitchJitter:0.012,
+    offset:0.025, slice:0.20, attack:0.011, hold:0.55, vol:0.44,
+    hp:70, lp:2300, peakHz:620, peakGain:4,
+    steps:[1,0.98,1.02], accents:[1,0.95,1.03],
+    bay:{ hz:176, endHz:147, dur:0.40, vol:0.080 },
+    breath:{ at:0.36, dur:0.14, hz:900, q:0.7, vol:0.05 } },
+  shorty:{
+    gaps:[0.17,0.42,0.17,0.44], jitter:0.018, catcherGap:0.86,
+    rate:0.705, glide:0.96, pitchJitter:0.010,
+    offset:0.035, slice:0.13, attack:0.004, hold:0.45, vol:0.70,
+    hp:65, lp:3800, peakHz:1650, peakGain:3.5,
+    steps:[1,1.045], accents:[1,1.07],
+    bodyHz:86, bodyVol:0.085, bodyDur:0.16, bodyLp:380,
+    breath:{ at:0.13, dur:0.09, hz:800, q:0.8, vol:0.055, mod:2, only:1 } },
+  sarge:{
+    gaps:[0.38], jitter:0.004, catcherGap:0.84,
+    rate:0.86, glide:0.985, pitchJitter:0.003,
+    offset:0.028, slice:0.145, attack:0.005, hold:0.50, vol:0.76,
+    hp:75, lp:3000, peakHz:420, peakGain:3,
+    steps:[1], accents:[1],
+    bodyHz:98, bodyVol:0.055, bodyDur:0.16, bodyLp:420 },
+  fifi:{
+    gaps:[0.66,0.58,0.66], jitter:0.012, catcherGap:0.90,
+    rate:1.09, glide:0.93, pitchJitter:0.006,
+    offset:0.030, slice:0.16, attack:0.006, hold:0.58, vol:0.52,
+    hp:160, lp:5400, peakHz:1700, peakGain:4,
+    steps:[1,0.975,1.02], accents:[1,0.96,1.05],
+    breath:{ at:0.15, dur:0.11, hz:1500, q:0.9, vol:0.095 } }
+};
+function runawayBarkGap(pd,index){
+  var v=RUNAWAY_BARKS[pd.dogId]||RUNAWAY_BARKS.sarge;
+  var gap=v.gaps[index%v.gaps.length];
+  if(pd.catcher) gap*=v.catcherGap;
+  /* Sarge's jitter is four thousandths of a second on purpose:
+     the even spacing is how you know it's him */
+  return Math.max(0.07,gap+(Math.random()*2-1)*v.jitter);
+}
+/* the schedule with the randomness taken out, so a probe can
+   check who barks when without listening to anything */
+function runawayBarkPlan(dogId,catcher){
+  var v=RUNAWAY_BARKS[dogId]; if(!v) return [];
+  var times=[], t=1.62, i=0;
+  while(t<3.05+0.15 && i<40){
+    times.push(Math.round(t*1000)/1000);
+    t+=v.gaps[i%v.gaps.length]*(catcher?v.catcherGap:1); i++;
+  }
+  return times;
+}
+function runawayBark(pd,pan,delay,index){
   if(!S.sound) return;
   var ac=audio(); if(!ac||ac.state!=='running') return;
-  var base={ sarge:0.78, buster:0.82, duke:1.0, fifi:1.14,
-             pip:1.22, shorty:1.30 }[pd.dogId]||1;
-  var live=pdOutput(ac,pan,1), t=ac.currentTime;
+  var v=RUNAWAY_BARKS[pd.dogId]||RUNAWAY_BARKS.sarge;
+  var i=index||0;
+  var live=pdOutput(ac,pan,1), t=ac.currentTime+(delay||0);
+  var step=v.steps[i%v.steps.length];
+  var accent=v.accents[i%v.accents.length];
+  /* Buster is the only one who gets tired audibly */
+  var rate=v.rate*step*(1-(v.fatigue||0)*i)
+           *(1+(Math.random()*2-1)*v.pitchJitter);
+  var vol=v.vol*accent*(pd.catcher?1.05:1);
+  function env(g,at,peak,attack,holdAt,endAt){
+    g.gain.setValueAtTime(0,at);
+    g.gain.linearRampToValueAtTime(peak,at+attack);
+    g.gain.setValueAtTime(peak,at+Math.max(attack,holdAt));
+    g.gain.exponentialRampToValueAtTime(0.001,at+endAt);
+  }
+  function noise(at,dur,hz,q,peak,type){
+    var len=Math.max(1,ac.sampleRate*dur|0);
+    var buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
+    for(var n=0;n<len;n++){
+      var u=n/len;
+      d[n]=(Math.random()*2-1)*Math.sin(Math.PI*Math.min(1,u*1.08));
+    }
+    var src=ac.createBufferSource(); src.buffer=buf;
+    var f=ac.createBiquadFilter(); f.type=type||'bandpass';
+    f.frequency.value=hz; f.Q.value=q;
+    var g=ac.createGain(); g.gain.value=peak;
+    src.connect(f).connect(g).connect(live.gain);
+    src.start(at); live.srcs.push(src);
+  }
   if(sndBufs.bark){
     var src=ac.createBufferSource(); src.buffer=sndBufs.bark;
-    src.playbackRate.value=base*(pd.catcher?1.10:1.42)*(0.96+Math.random()*0.10);
-    var g=ac.createGain(); g.gain.value=pd.catcher?0.78:0.62;
-    src.connect(g).connect(live.gain);
-    src.start(t,0.015,pd.catcher?0.30:0.17);
+    var realDur=v.slice/(rate*(1+v.glide)/2);
+    src.playbackRate.setValueAtTime(rate,t);
+    /* the sag, or the lack of one: Buster and Duke fall a long
+       way inside the bark, Sarge barely moves */
+    src.playbackRate.exponentialRampToValueAtTime(
+      Math.max(0.2,rate*v.glide),t+realDur);
+    var hp=ac.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=v.hp;
+    var lp=ac.createBiquadFilter(); lp.type='lowpass';
+    lp.frequency.value=v.lp; lp.Q.value=0.5;
+    var peak=ac.createBiquadFilter(); peak.type='peaking';
+    peak.frequency.value=v.peakHz; peak.Q.value=0.9; peak.gain.value=v.peakGain;
+    var g=ac.createGain();
+    env(g,t,vol,v.attack,realDur*v.hold,realDur);
+    src.connect(hp).connect(lp).connect(peak).connect(g).connect(live.gain);
+    src.start(t,v.offset,v.slice+0.02);
     live.srcs.push(src);
   } else {
-    var o=ac.createOscillator(), og=ac.createGain();
-    o.type='triangle';
-    o.frequency.setValueAtTime(760*base,t);
-    o.frequency.exponentialRampToValueAtTime(420*base,t+0.13);
-    og.gain.setValueAtTime(0.16,t);
-    og.gain.exponentialRampToValueAtTime(0.001,t+0.15);
-    o.connect(og).connect(live.gain); o.start(t); o.stop(t+0.18);
-    live.srcs.push(o);
+    /* recording hasn't landed yet: a rough synth bark that
+       still keeps the dog's pitch, length, and grouping, so
+       an early chase doesn't hand everybody the same voice */
+    var dur=v.slice/rate, base=(v.bodyHz||150)*step;
+    [[1,'sawtooth',0.55],[2,'square',0.18]].forEach(function(h){
+      var o=ac.createOscillator(), og=ac.createGain();
+      var f=ac.createBiquadFilter(); f.type='bandpass';
+      f.frequency.value=v.peakHz; f.Q.value=0.8;
+      o.type=h[1];
+      o.frequency.setValueAtTime(base*h[0]*1.6,t);
+      o.frequency.exponentialRampToValueAtTime(base*h[0]*1.6*v.glide,t+dur);
+      env(og,t,vol*h[2],v.attack,dur*v.hold,dur);
+      o.connect(f).connect(og).connect(live.gain);
+      o.start(t); o.stop(t+dur+0.05); live.srcs.push(o);
+    });
+    noise(t,0.05,v.peakHz,0.7,vol*0.25);
   }
-  audioLog.push((pd.catcher?'scared-bark:':'yip:')+pd.dogId);
+  /* chest underneath, for the dogs who have one. Buster's is
+     amplitude-modulated at a growl's rate, so it rumbles
+     instead of humming; Shorty's and Sarge's just add weight. */
+  if(v.bodyHz){
+    var bo=ac.createOscillator(), bg=ac.createGain();
+    var bf=ac.createBiquadFilter(); bf.type='lowpass';
+    bf.frequency.value=v.bodyLp; bf.Q.value=0.6;
+    bo.type='sawtooth';
+    bo.frequency.setValueAtTime(v.bodyHz*step,t);
+    bo.frequency.exponentialRampToValueAtTime(
+      v.bodyHz*step*(v.growlHz?0.88:0.95),t+v.bodyDur);
+    env(bg,t,v.bodyVol*accent,0.012,v.bodyDur*0.45,v.bodyDur);
+    bo.connect(bf).connect(bg).connect(live.gain);
+    bo.start(t); bo.stop(t+v.bodyDur+0.05); live.srcs.push(bo);
+    if(v.growlHz){
+      var lfo=ac.createOscillator(), lg=ac.createGain();
+      lfo.type='sine'; lfo.frequency.value=v.growlHz;
+      lg.gain.value=v.bodyVol*0.42;
+      lfo.connect(lg); lg.connect(bg.gain);
+      lfo.start(t); lfo.stop(t+v.bodyDur+0.05); live.srcs.push(lfo);
+    }
+  }
+  /* Duke's bay: the bark is only the front of it, and this is
+     the long nasal tail falling away behind him */
+  if(v.bay){
+    var bt=t+0.05, bd=v.bay.dur*(pd.catcher?0.92:1);
+    var bgain=ac.createGain();
+    bgain.gain.setValueAtTime(0,bt);
+    bgain.gain.linearRampToValueAtTime(v.bay.vol*accent,bt+0.07);
+    bgain.gain.setValueAtTime(v.bay.vol*accent*0.9,bt+bd*0.45);
+    bgain.gain.exponentialRampToValueAtTime(0.001,bt+bd);
+    bgain.connect(live.gain);
+    var vib=ac.createOscillator(), vibG=ac.createGain();
+    vib.frequency.value=5.5; vibG.gain.value=16;
+    vib.connect(vibG); vib.start(bt); vib.stop(bt+bd+0.05);
+    live.srcs.push(vib);
+    [[520,1],[1080,0.5],[240,0.65]].forEach(function(fm){
+      var f=ac.createBiquadFilter(); f.type='bandpass';
+      f.frequency.setValueAtTime(fm[0],bt);
+      f.frequency.exponentialRampToValueAtTime(fm[0]*0.88,bt+bd);
+      f.Q.value=1.6;
+      var fg=ac.createGain(); fg.gain.value=fm[1];
+      f.connect(fg).connect(bgain);
+      var o=ac.createOscillator(); o.type='sawtooth';
+      o.frequency.setValueAtTime(v.bay.hz*step,bt);
+      o.frequency.exponentialRampToValueAtTime(v.bay.endHz*step,bt+bd);
+      vibG.connect(o.detune);
+      o.connect(f); o.start(bt); o.stop(bt+bd+0.05); live.srcs.push(o);
+    });
+  }
+  /* Pip's squeak edge, the part that makes a yap a yap */
+  if(v.squeak){
+    var so=ac.createOscillator(), sg=ac.createGain();
+    so.type='triangle';
+    so.frequency.setValueAtTime(v.squeak.hz*step,t);
+    so.frequency.exponentialRampToValueAtTime(v.squeak.hz*step*0.72,t+v.squeak.dur);
+    env(sg,t,v.squeak.vol,0.004,v.squeak.dur*0.3,v.squeak.dur);
+    so.connect(sg).connect(live.gain);
+    so.start(t); so.stop(t+v.squeak.dur+0.04); live.srcs.push(so);
+  }
+  /* breath, which is character as much as the bark is:
+     Buster pants harder the longer he runs, Shorty snorts
+     after each pair, Fifi huffs through her nose, Sarge
+     doesn't breathe audibly at all */
+  if(v.breath && (!v.breath.mod || i%v.breath.mod===v.breath.only))
+    noise(t+v.breath.at,v.breath.dur,v.breath.hz,v.breath.q,
+          v.breath.vol*(v.fatigue?1+0.16*i:1)*accent);
+  audioLog.push((pd.catcher?'scared-bark:':'yip:')+pd.dogId+'#'+i);
 }
 function stepPowerDown(dt){
   var pd=S.powerDown; if(!pd){ S.phase='aim'; return; }
@@ -7841,11 +8308,20 @@ function stepPowerDown(dt){
     }
     pd.yellNext+=0.12+Math.random()*0.15;
   }
+  /* the dog's own cadence decides when he barks next — triples,
+     pairs, a metronome, or three remarks and done. A frame
+     hitch can leave two barks due at once, and those keep the
+     spacing they were owed instead of landing as one chord. */
+  var barkDelay=null, barkPrev=0;
   while(pd.yipNext<=pd.t && pd.yipNext<T.chase+0.15){
-    if(pd.t-pd.yipNext<0.25)
-      frightenedYip(pd,clamp((pose.dogX-CX)/CX*0.75,-0.75,0.75));
-    pd.yipNext+=pd.catcher ? 0.15+Math.random()*0.10
-                           : 0.27+Math.random()*0.15;
+    if(pd.t-pd.yipNext<0.25){
+      barkDelay=(barkDelay===null)?0:barkDelay+(pd.yipNext-barkPrev);
+      barkPrev=pd.yipNext;
+      runawayBark(pd,clamp((pose.dogX-CX)/CX*0.75,-0.75,0.75),
+                  barkDelay,pd.barkIndex||0);
+    }
+    pd.yipNext+=runawayBarkGap(pd,pd.barkIndex||0);
+    pd.barkIndex=(pd.barkIndex||0)+1;
   }
   if(pd.t>=T.dur) finishPowerDown();
 }
@@ -7989,10 +8465,12 @@ function drawPowerDown(){
      the bowler whenever he's in the paw; dropped on the boards
      he stays behind the chase, so the runners still pass in
      front of him. */
-  var lineOff=(dog.lineOff!==undefined)?dog.lineOff:0.30;
-  var paw=pawOffset(pd.dogId,'stance',stanceH);
-  var catHeld={ x:stanceX+stanceH*lineOff,
-                y:paw?stanceY+paw.dy-58*0.52:stanceY-stanceH*0.68, r:58 };
+  /* and on the paw itself now, the same painted contact point
+     normal bowling uses (see HELD_CAT) — the aim line was close
+     to most paws and touching none of them */
+  var contact=stanceContact(pd.dogId,stanceH);
+  var catHeld={ x:contact?stanceX+contact.dx:stanceX+stanceH*0.30,
+                y:contact?stanceY+contact.dy-58*0.86:stanceY-stanceH*0.68, r:58 };
   /* he bounces clear to the left, out from under the dog who's
      about to take up the middle of the lane on all fours */
   var droppedX=245;
@@ -8298,7 +8776,8 @@ window.addEventListener('resize',function(){
 function unlockedText(unlockedNow){
   if(!unlockedNow.length) return '';
   var dogs=unlockedNow.filter(function(o){ return o.title; });
-  var alleys=unlockedNow.filter(function(o){ return !o.title; });
+  var cats=unlockedNow.filter(function(o){ return o.cat; });
+  var alleys=unlockedNow.filter(function(o){ return !o.title && !o.cat; });
   var out='';
   if(dogs.length) out+=' Unlocked: '+dogs.map(function(o){
       return o.name+' — '+o.title; }).join(', ')
@@ -8306,6 +8785,10 @@ function unlockedText(unlockedNow){
   if(alleys.length) out+=' Unlocked: '+alleys.map(function(v){
       return v.name; }).join(', ')
     +'! It\'s on the venue row at full color now, ready to bowl.';
+  if(cats.length) out+=' And '+cats.map(function(c){ return c.name; }).join(', ')
+    +' joins the ball rack at full color — '
+    +(cats.length>1?'they were':cats[0].name+' was')
+    +' on the bench the whole time, waiting.';
   return out;
 }
 function unlockedSuffix(unlockedNow){
@@ -8634,12 +9117,76 @@ function drawScene(){
   drawRats();
   drawManholeFront();
   drawDogBlinkHalo();
+  drawTeachingLine();  /* teaching frames only: an example curve, not a prediction.
+                          Behind the bowler, because the dots sit on the boards
+                          and the cat in his paw is nearer the camera than they
+                          are — painted over him, the line ran through his face
+                          and helped him read as part of the lane instead of a
+                          cat somebody was holding (Kenneth, 2026-12-19). */
   drawDog();
-  drawTeachingLine();  /* teaching frames only: an example curve, not a prediction */
-  drawLaneCueArrows();   /* tap&hold, then the flicking swipe, while the fade lasts */
+  drawLaneCueArrows();   /* tap to drag, then the flicking swipe, while the fade lasts */
   drawMouse();
   if(!ballDeep) drawCatBall();   /* cat opaque, on top of the dog */
   drawParticles();
+  drawBowlerNudge();
+}
+/* "Tap or move bowler first." (Kenneth, 2026-12-19, playing:
+   "If you try to swipe the bowl before you move the dog, maybe a
+   little thing that pops up that says move dog first" — then he
+   corrected his own wording twice, because touching the dog is
+   what arms the shot and moving is optional. His final words
+   stand exactly.) It appears only when somebody actually
+   attempts the flick while the shot is still disarmed, so it's a
+   correction at the moment of the mistake rather than more
+   furniture on the screen, and it takes a real upward flick to
+   earn it — a stray touch or a short wander doesn't count.
+   Every shot starts disarmed, second balls and tenth-frame bonus
+   rolls included, so the arming key already covers all of them.
+   A player with plenty of games behind them gets one reminder a
+   game and no nagging after that. */
+function maybeBowlerNudge(d){
+  if(!d || d.mode!=='blocked' || d.nudged) return;
+  var start=d.pts[0], p=d.pts[d.pts.length-1];
+  if(start.y-p.y<72) return;   /* a genuine flick, not a stray touch */
+  d.nudged=true;
+  var limit=(S.profile.games>=5)?1:6;
+  if(S.bowlerNudgesThisGame>=limit) return;
+  if(S.time-S.bowlerNudgeAt<1.6) return;
+  S.bowlerNudgesThisGame++;
+  S.bowlerNudgeAt=S.time;
+}
+function drawBowlerNudge(){
+  var t=S.time-(S.bowlerNudgeAt||-99);
+  if(t<0||t>1.35||S.phase!=='aim') return;
+  var pose=dogPose();
+  var vis=S.visibleX||[0,W];
+  var x=clamp(pose.x+40,vis[0]+196,vis[1]-196);
+  var y=Math.max(120,pose.baseY-pose.h-46);
+  var pop=t<0.16 ? (0.72+0.28*smooth(0,0.16,t)+Math.sin(smooth(0,0.16,t)*Math.PI)*0.10) : 1;
+  var alpha=1-smooth(1.02,1.35,t);
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  ctx.translate(x,y-(1-smooth(0,0.16,t))*10); ctx.scale(pop,pop); ctx.rotate(-0.015);
+  ctx.font='700 31px Fredoka, sans-serif'; ctx.textAlign='center';
+  var text='Tap to drag bowler first.';   /* Kenneth, 2026-12-19: not tap to move, tap to drag */
+  var w=ctx.measureText(text).width+44, h=56;
+  rr(-w/2,-h/2,w,h,16);
+  var g=ctx.createLinearGradient(0,-h/2,0,h/2);
+  g.addColorStop(0,'#fff3d6'); g.addColorStop(1,'#e8c37a');
+  ctx.fillStyle=g;
+  ctx.shadowColor='rgba(12,6,2,0.5)'; ctx.shadowBlur=16; ctx.shadowOffsetY=7;
+  ctx.fill();
+  ctx.shadowColor='rgba(0,0,0,0)'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+  ctx.strokeStyle='#7c2418'; ctx.lineWidth=4; ctx.stroke();
+  /* the little tail points down at the dog who needs the tap */
+  ctx.beginPath();
+  ctx.moveTo(-13,h/2-2); ctx.lineTo(2,h/2+17); ctx.lineTo(17,h/2-2);
+  ctx.closePath(); ctx.fillStyle='#e8c37a'; ctx.fill();
+  ctx.strokeStyle='#7c2418'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(-13,h/2-1); ctx.lineTo(2,h/2+17); ctx.lineTo(17,h/2-1); ctx.stroke();
+  ctx.fillStyle='#33200f';
+  ctx.fillText(text,0,11);
+  ctx.restore();
 }
 /* Translucent dog (Kenneth, 2026-12-16): ~40% opacity while
    aiming and whenever his body blocks the ball down the lane;
@@ -8771,6 +9318,7 @@ function drawBackdrop(){
     ctx.drawImage(art,0,0,W,H);
     if(S.venue!=='downtown') drawLaneOverlay();   /* every alley but the painted first one draws the live lane */
     drawGutters();
+    drawJunkyardHome();   /* their things, at the edges of their place */
     return;
   }
   var g=ctx.createLinearGradient(0,0,0,H);
@@ -8846,7 +9394,7 @@ function drawLaneOverlay(){
      under lantern light, not Neighborhood's daylight honey.
      Tint only — the geometry, arrows, and gutters don't move a
      pixel. */
-  if(S.venue==='uptown'||S.venue==='park'||S.venue==='city'){
+  if(S.venue==='uptown'||S.venue==='city'){
     var ng=ctx.createLinearGradient(0,topY,0,botY);
     ng.addColorStop(0,'rgba(38,26,66,0.34)');
     ng.addColorStop(0.45,'rgba(66,34,52,0.22)');
@@ -8974,25 +9522,9 @@ function drawCouch(){
   ctx.save();
   var bx=CX-116, bw=232, top=404, feet=476;
   ellipse(CX,feet,126,9,'rgba(30,24,10,0.40)');
-  /* the dark under the couch (Kenneth, 2026-12-17): The Pin Rats
-     run out from UNDER it, so the gap between the legs is a real
-     place — deep shadow, a lost sock, somebody's dust bunnies —
-     and the skirt sits high enough to watch them squeeze through */
-  ctx.save();
-  ctx.beginPath(); ctx.rect(CX-104,446,208,34); ctx.clip();
-  var ug=ctx.createLinearGradient(0,446,0,480);
-  ug.addColorStop(0,'#0d0b07'); ug.addColorStop(0.7,'#1a150d');
-  ug.addColorStop(1,'#33291a');
-  ctx.fillStyle=ug; ctx.fillRect(CX-104,446,208,34);
-  ellipse(CX,478,96,4,'rgba(90,76,52,0.35)');
-  /* a lost sock and a milk bottle on its side, deep in the dark */
-  ctx.fillStyle='rgba(190,180,160,0.55)';
-  ctx.beginPath(); ctx.ellipse(CX-72,472,11,3.6,0.2,0,6.283); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(CX-62,468,4,5,-0.4,0,6.283); ctx.fill();
-  ctx.fillStyle='rgba(150,170,175,0.5)';
-  ctx.beginPath(); ctx.ellipse(CX+70,473,13,3.4,0,0,6.283); ctx.fill();
-  ctx.fillRect(CX+80,471,8,3);
-  ctx.restore();
+  /* The dark crew door under the couch is gone too (Kenneth,
+     2026-12-19) — the rats use the manhole, so it's just a
+     couch on legs and a brick, grounded by its shadow. */
   /* dumped at a slight sag, right side settled lower */
   ctx.translate(CX,feet); ctx.rotate(0.011); ctx.translate(-CX,-feet);
   var ink='rgba(46,40,20,0.55)';
@@ -9422,12 +9954,288 @@ function drawValetStand(){
   ctx.quadraticCurveTo(CX,feet-31,CX+104,feet-63); ctx.stroke();
   ctx.restore();
 }
+/* The Junkyard's backstop: the rear of a crushed station wagon,
+   dragged across the end of the lane and left there, because this
+   is the one venue where nobody is pretending it's a bowling
+   alley. Same footprint and the same physics cushion as the
+   barricade and the couch, so a cat bounces off a wreck exactly
+   as hard as off luggage. The roof has met the magnet, one
+   taillight hangs by its wires, and somebody has spray-painted
+   the name across the tailgate. */
+function drawWreck(){
+  ctx.save();
+  /* stand the wagon up: at phone size the first pass read as a
+     squashed roof with the name hidden behind the bottles */
+  ctx.translate(0,478); ctx.scale(1,1.42); ctx.translate(0,-478);
+  var bx=CX-118, bw=236, top=398, feet=478;
+  var ink='rgba(18,12,8,0.88)';
+  ellipse(CX,feet+4,132,10,'rgba(14,10,6,0.55)');
+  /* oil stain the wagon has been making for years */
+  ellipse(CX-30,feet+6,86,7,'rgba(16,14,20,0.55)');
+  ellipse(CX+52,feet+9,52,5,'rgba(20,16,28,0.45)');
+  ellipse(CX-58,feet+5,30,2.6,'rgba(120,90,160,0.28)');
+  /* flat tires, splayed, one rim bare */
+  [[-96,1],[96,0]].forEach(function(c){
+    var lx=CX+c[0];
+    ellipse(lx,feet-6,20,13,'#17161a');
+    ellipse(lx,feet-8,17,10,'#232228');
+    ellipse(lx,feet-8,c[1]?8:10,c[1]?5:6,c[1]?'#6d6a63':'#3c3a38');
+    ellipse(lx,feet-8,3.4,2.4,'#8f8a80');
+    ctx.strokeStyle='rgba(0,0,0,0.7)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(lx,feet-6,20,13,0,0,6.283); ctx.stroke();
+  });
+  /* body: faded teal gone to rust at every edge, caved in the middle */
+  ctx.beginPath();
+  ctx.moveTo(bx+6,feet-14);
+  ctx.lineTo(bx+2,top+46);
+  ctx.quadraticCurveTo(bx+4,top+30,bx+22,top+27);
+  ctx.lineTo(bx+bw-24,top+31);
+  ctx.quadraticCurveTo(bx+bw-4,top+34,bx+bw-2,top+50);
+  ctx.lineTo(bx+bw-6,feet-14);
+  ctx.closePath();
+  var g=ctx.createLinearGradient(bx,0,bx+bw,0);
+  g.addColorStop(0,'#4d8a86'); g.addColorStop(0.30,'#336b6c');
+  g.addColorStop(0.72,'#285657'); g.addColorStop(1,'#1d4245');
+  ctx.fillStyle=g; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2.6; ctx.stroke();
+  ctx.save(); ctx.clip();
+  /* the magnet's dent, dead center */
+  ellipse(CX+8,top+52,74,26,'rgba(10,26,28,0.42)');
+  ellipse(CX-18,top+44,44,14,'rgba(190,230,220,0.16)');
+  /* rust weeping from seams and wheel arches, seeded still */
+  var seed=13579;
+  function rnd(){ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; }
+  for(var i=0;i<46;i++){
+    var rx=bx+8+rnd()*(bw-16), ry=top+30+rnd()*(feet-top-44);
+    var rr2=3+rnd()*13;
+    ellipse(rx,ry,rr2,rr2*0.55,'rgba('+(120+rnd()*50|0)+','+(58+rnd()*22|0)+',28,'+(0.35+rnd()*0.4)+')');
+  }
+  [[-96],[96],[-40],[58]].forEach(function(o){
+    var rg=ctx.createLinearGradient(0,top+40,0,feet-10);
+    rg.addColorStop(0,'rgba(140,72,32,0.65)'); rg.addColorStop(1,'rgba(140,72,32,0)');
+    ctx.fillStyle=rg; ctx.fillRect(CX+o[0]-5,top+40,10,feet-top-50);
+  });
+  /* floodlight sheen from the left */
+  var sh=ctx.createLinearGradient(bx,0,bx+120,0);
+  sh.addColorStop(0,'rgba(255,196,116,0.38)'); sh.addColorStop(1,'rgba(255,196,116,0)');
+  ctx.fillStyle=sh; ctx.fillRect(bx,top+24,120,feet-top);
+  ctx.restore();
+  /* crushed roof and the cracked rear window under it */
+  ctx.beginPath();
+  ctx.moveTo(bx+30,top+30);
+  ctx.quadraticCurveTo(CX-40,top+2,CX+6,top+12);
+  ctx.quadraticCurveTo(CX+52,top+4,bx+bw-32,top+34);
+  ctx.lineTo(bx+bw-44,top+40); ctx.lineTo(bx+42,top+36);
+  ctx.closePath();
+  var rg2=ctx.createLinearGradient(0,top,0,top+42);
+  rg2.addColorStop(0,'#5d9791'); rg2.addColorStop(1,'#2c5c5e');
+  ctx.fillStyle=rg2; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2.4; ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(bx+48,top+37);
+  ctx.quadraticCurveTo(CX,top+22,bx+bw-50,top+41);
+  ctx.lineTo(bx+bw-58,top+52); ctx.lineTo(bx+56,top+48);
+  ctx.closePath();
+  var wg=ctx.createLinearGradient(0,top+20,0,top+54);
+  wg.addColorStop(0,'#31454e'); wg.addColorStop(1,'#141e24');
+  ctx.fillStyle=wg; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2; ctx.stroke();
+  /* cracks radiating from where a bottle already landed once */
+  ctx.strokeStyle='rgba(210,230,235,0.75)'; ctx.lineWidth=1.3; ctx.lineCap='round';
+  var cxx=CX+34, cyy=top+40;
+  [[-44,-6],[-20,8],[6,-12],[30,4],[48,-2],[12,10],[-34,10]].forEach(function(d){
+    ctx.beginPath(); ctx.moveTo(cxx,cyy);
+    ctx.lineTo(cxx+d[0]*0.55,cyy+d[1]*0.6+2); ctx.lineTo(cxx+d[0],cyy+d[1]); ctx.stroke();
+  });
+  ellipse(cxx,cyy,3.4,2.6,'rgba(230,245,248,0.9)');
+  /* woodgrain side trim, because of course it's that wagon */
+  ctx.fillStyle='rgba(122,82,46,0.85)';
+  ctx.fillRect(bx+4,top+58,26,26); ctx.fillRect(bx+bw-30,top+60,26,26);
+  ctx.strokeStyle='rgba(70,44,20,0.8)'; ctx.lineWidth=1.4;
+  for(var k=0;k<4;k++){
+    ctx.beginPath(); ctx.moveTo(bx+4,top+64+k*6); ctx.lineTo(bx+30,top+62+k*6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx+bw-30,top+66+k*6); ctx.lineTo(bx+bw-4,top+64+k*6); ctx.stroke();
+  }
+  /* taillights: the left one intact, the right one hanging by wires */
+  rr(bx+8,top+52,17,30,4);
+  var tg=ctx.createLinearGradient(0,top+52,0,top+82);
+  tg.addColorStop(0,'#e0483a'); tg.addColorStop(0.6,'#a8231c'); tg.addColorStop(1,'#f0a03c');
+  ctx.fillStyle=tg; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle='rgba(255,220,190,0.55)'; ctx.fillRect(bx+11,top+55,4,24);
+  rr(bx+bw-25,top+54,17,30,4); ctx.fillStyle='#221a16'; ctx.fill();
+  ctx.strokeStyle=ink; ctx.stroke();
+  ctx.strokeStyle='#2c2c30'; ctx.lineWidth=1.8;
+  ctx.beginPath(); ctx.moveTo(bx+bw-17,top+58);
+  ctx.quadraticCurveTo(bx+bw-10,top+76,bx+bw-20,top+88); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx+bw-13,top+58);
+  ctx.quadraticCurveTo(bx+bw-6,top+72,bx+bw-14,top+88); ctx.stroke();
+  ctx.save(); ctx.translate(bx+bw-17,top+96); ctx.rotate(0.22);
+  rr(-8,-9,16,19,4); ctx.fillStyle='#b02820'; ctx.fill();
+  ctx.strokeStyle=ink; ctx.lineWidth=1.8; ctx.stroke();
+  ctx.fillStyle='rgba(255,220,190,0.4)'; ctx.fillRect(-5,-6,3.4,13);
+  ctx.restore();
+  /* bent chrome bumper, one end dropped */
+  ctx.save(); ctx.translate(CX,feet-18); ctx.rotate(0.018);
+  rr(-122,-8,244,15,7);
+  var cg=ctx.createLinearGradient(0,-8,0,7);
+  cg.addColorStop(0,'#d8dde0'); cg.addColorStop(0.45,'#8b9298');
+  cg.addColorStop(0.72,'#c3c9cc'); cg.addColorStop(1,'#5d646a');
+  ctx.fillStyle=cg; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2.2; ctx.stroke();
+  ellipse(-46,0,20,5,'rgba(40,44,48,0.45)');
+  ellipse(70,2,14,4,'rgba(140,72,32,0.55)');
+  /* the plate nobody ever took off */
+  rr(-24,-6,48,13,2); ctx.fillStyle='#e6e2d4'; ctx.fill();
+  ctx.strokeStyle=ink; ctx.lineWidth=1.4; ctx.stroke();
+  ctx.fillStyle='#31456e'; ctx.font='800 9px Fredoka, sans-serif'; ctx.textAlign='center';
+  ctx.fillText('CAT-300',0,4);
+  ctx.restore();
+  /* exhaust pipe and a milk crate somebody left on the roof */
+  ctx.strokeStyle='#4a423c'; ctx.lineWidth=5; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(CX+78,feet-10); ctx.lineTo(CX+96,feet-4); ctx.stroke();
+  ellipse(CX+98,feet-4,4.4,3.2,'#17130f');
+  /* the name, spray-painted across the tailgate by a dog with
+     help — drips and all, because Park Avenue this is not */
+  var text=curVenue().barrier, bfs=17;
+  ctx.textAlign='center';
+  do{ ctx.font='800 '+bfs+'px Fredoka, sans-serif'; bfs-=0.5; }
+  while(ctx.measureText(text).width>bw-62 && bfs>9);
+  ctx.save(); ctx.translate(CX,top+72); ctx.rotate(-0.012);
+  ctx.shadowColor='rgba(248,239,219,0.55)'; ctx.shadowBlur=5;
+  ctx.fillStyle='rgba(248,239,219,0.94)'; ctx.fillText(text,0,0);
+  ctx.shadowBlur=0;
+  var tw=ctx.measureText(text).width;
+  ctx.strokeStyle='rgba(248,239,219,0.8)'; ctx.lineWidth=2; ctx.lineCap='round';
+  [[-0.38,10],[-0.12,15],[0.08,8],[0.30,13],[0.44,7]].forEach(function(d){
+    ctx.beginPath(); ctx.moveTo(tw*d[0],3); ctx.lineTo(tw*d[0],3+d[1]); ctx.stroke();
+    ellipse(tw*d[0],4+d[1],1.8,2.3,'rgba(248,239,219,0.85)');
+  });
+  ctx.restore();
+  ctx.restore();
+}
+/* Their place (Kenneth, 2026-12-19). The painting gives the
+   Junkyard its car stacks and its magnet, but a player should
+   feel whose territory this is before anybody says so, so the
+   dogs' own things live at the edges of the lane: a doghouse
+   built out of a car hood and crate boards with a crooked sign,
+   a rug and a water bowl by the car seat, tennis balls, and a
+   chew bone. Edges only — the lane itself stays clean and plays
+   exactly like every other venue, because this is scenery and
+   mood, not obstacles. */
+function drawJunkyardHome(){
+  if(S.venue!=='junkyard') return;
+  ctx.save();
+  var ink='rgba(20,13,7,0.88)';
+  /* the doghouse, left strip: crate boards, a car hood for a roof */
+  var hx=196, hy=618;   /* center, ground line */
+  ellipse(hx,hy+6,72,9,'rgba(14,10,6,0.5)');
+  ctx.beginPath();
+  ctx.moveTo(hx-56,hy); ctx.lineTo(hx-52,hy-64);
+  ctx.lineTo(hx+50,hy-70); ctx.lineTo(hx+56,hy);
+  ctx.closePath();
+  var wg=ctx.createLinearGradient(hx-56,0,hx+56,0);
+  wg.addColorStop(0,'#8a6538'); wg.addColorStop(0.55,'#6e4f2a'); wg.addColorStop(1,'#523a1e');
+  ctx.fillStyle=wg; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2.4; ctx.stroke();
+  ctx.save(); ctx.clip();
+  ctx.strokeStyle='rgba(44,29,13,0.75)'; ctx.lineWidth=2;
+  for(var i=1;i<5;i++){
+    ctx.beginPath(); ctx.moveTo(hx-56,hy-i*14); ctx.lineTo(hx+56,hy-i*14-4); ctx.stroke();
+  }
+  [-34,6,38].forEach(function(o){
+    ctx.beginPath(); ctx.moveTo(hx+o,hy); ctx.lineTo(hx+o+3,hy-70); ctx.stroke();
+  });
+  ctx.fillStyle='rgba(255,198,120,0.22)'; ctx.fillRect(hx-56,hy-72,42,76);
+  ctx.restore();
+  /* the doorway, dark inside with a blanket spilling out */
+  ctx.beginPath();
+  ctx.moveTo(hx-26,hy); ctx.lineTo(hx-26,hy-38);
+  ctx.quadraticCurveTo(hx-26,hy-56,hx-2,hy-57);
+  ctx.quadraticCurveTo(hx+22,hy-56,hx+22,hy-38);
+  ctx.lineTo(hx+22,hy); ctx.closePath();
+  ctx.fillStyle='#140e08'; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2.4; ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(hx-24,hy+2); ctx.quadraticCurveTo(hx-6,hy-10,hx+10,hy-4);
+  ctx.quadraticCurveTo(hx+30,hy+2,hx+38,hy+7);
+  ctx.quadraticCurveTo(hx+6,hy+13,hx-24,hy+2); ctx.closePath();
+  ctx.fillStyle='#93303f'; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=1.6; ctx.stroke();
+  ctx.strokeStyle='rgba(240,200,160,0.5)'; ctx.lineWidth=1.6;
+  ctx.beginPath(); ctx.moveTo(hx-16,hy+3); ctx.quadraticCurveTo(hx+4,hy-2,hx+26,hy+6); ctx.stroke();
+  /* the hood roof, rust red, overhanging the way a hood would */
+  ctx.beginPath();
+  ctx.moveTo(hx-68,hy-60);
+  ctx.quadraticCurveTo(hx-30,hy-96,hx+16,hy-94);
+  ctx.quadraticCurveTo(hx+58,hy-92,hx+68,hy-66);
+  ctx.lineTo(hx+56,hy-58);
+  ctx.quadraticCurveTo(hx,hy-72,hx-56,hy-52);
+  ctx.closePath();
+  var hg=ctx.createLinearGradient(0,hy-96,0,hy-52);
+  hg.addColorStop(0,'#b04a34'); hg.addColorStop(0.6,'#8a3626'); hg.addColorStop(1,'#65261a');
+  ctx.fillStyle=hg; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2.6; ctx.stroke();
+  ctx.strokeStyle='rgba(255,205,160,0.5)'; ctx.lineWidth=2.4; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(hx-58,hy-66);
+  ctx.quadraticCurveTo(hx-24,hy-92,hx+14,hy-90); ctx.stroke();
+  ellipse(hx+30,hy-78,16,6,'rgba(90,44,22,0.6)');
+  ellipse(hx-38,hy-70,10,4,'rgba(90,44,22,0.5)');
+  /* the crooked sign, paw print and all */
+  ctx.save(); ctx.translate(hx+2,hy-104); ctx.rotate(-0.07);
+  ctx.fillStyle='#4a3519'; ctx.fillRect(-3,4,6,16);
+  rr(-52,-16,104,26,4);
+  var sg=ctx.createLinearGradient(0,-16,0,10);
+  sg.addColorStop(0,'#a87c4a'); sg.addColorStop(1,'#7c5a30');
+  ctx.fillStyle=sg; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2.2; ctx.stroke();
+  ctx.strokeStyle='rgba(70,47,20,0.7)'; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.moveTo(-52,-3); ctx.lineTo(52,-5); ctx.stroke();
+  ctx.fillStyle='#2e1e0e'; ctx.font='800 15px Fredoka, sans-serif'; ctx.textAlign='center';
+  ctx.fillText('DOGS ONLY',10,3);
+  ctx.fillStyle='rgba(46,30,14,0.9)';
+  ellipse(-40,1,5.4,4.4,'rgba(46,30,14,0.9)');
+  [[-47,-6],[-41,-9],[-34,-8]].forEach(function(p){ ellipse(p[0],p[1],2.4,3,'rgba(46,30,14,0.9)'); });
+  ctx.restore();
+  /* the rug by the car seat, faded and loved flat */
+  ctx.save(); ctx.translate(712,760); ctx.rotate(0.06); ctx.scale(1,0.30);
+  rr(-72,-46,144,92,10); ctx.fillStyle='#6e2a30'; ctx.fill();
+  ctx.strokeStyle=ink; ctx.lineWidth=3; ctx.stroke();
+  rr(-60,-36,120,72,8); ctx.strokeStyle='rgba(232,195,122,0.75)'; ctx.lineWidth=4; ctx.stroke();
+  rr(-44,-24,88,48,6); ctx.fillStyle='#7e363c'; ctx.fill();
+  ctx.strokeStyle='rgba(46,30,20,0.6)'; ctx.lineWidth=3; ctx.stroke();
+  ellipse(0,0,26,15,'rgba(232,195,122,0.35)');
+  ctx.restore();
+  /* water bowl, tennis balls, and the good bone */
+  ellipse(664,742,24,8,'rgba(14,10,6,0.45)');
+  ctx.beginPath();
+  ctx.moveTo(640,730); ctx.lineTo(688,730);
+  ctx.quadraticCurveTo(684,748,664,749);
+  ctx.quadraticCurveTo(644,748,640,730); ctx.closePath();
+  var bg2=ctx.createLinearGradient(640,0,688,0);
+  bg2.addColorStop(0,'#a8b2b8'); bg2.addColorStop(0.5,'#6d767d'); bg2.addColorStop(1,'#4a5157');
+  ctx.fillStyle=bg2; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2; ctx.stroke();
+  ellipse(664,730,24,6.4,'#2e4a56');
+  ellipse(656,729,13,3.4,'rgba(170,215,230,0.75)');
+  [[706,752,10],[736,738,8],[252,646,8]].forEach(function(b){
+    ellipse(b[0],b[1]+b[2]*0.7,b[2]*0.95,b[2]*0.32,'rgba(14,10,6,0.4)');
+    ellipse(b[0],b[1],b[2],b[2],'#b8cc4a');
+    ctx.strokeStyle=ink; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.arc(b[0],b[1],b[2],0,6.283); ctx.stroke();
+    ctx.strokeStyle='rgba(248,246,230,0.9)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(b[0]-b[2]*1.15,b[1],b[2]*0.95,-0.9,0.9); ctx.stroke();
+    ctx.beginPath(); ctx.arc(b[0]+b[2]*1.15,b[1],b[2]*0.95,2.24,4.04); ctx.stroke();
+  });
+  ctx.save(); ctx.translate(272,634); ctx.rotate(-0.35);
+  ctx.fillStyle='#e4d6ba'; ctx.strokeStyle=ink; ctx.lineWidth=1.8;
+  rr(-20,-5,40,10,5); ctx.fill(); ctx.stroke();
+  [[-20,-7],[-20,7],[20,-7],[20,7]].forEach(function(p){
+    ellipse(p[0],p[1],8,7,'#e4d6ba');
+    ctx.beginPath(); ctx.arc(p[0],p[1],7.4,0,6.283); ctx.stroke();
+  });
+  ctx.restore();
+  ctx.restore();
+}
 function drawPit(){
+  if(S.venue==='junkyard'){ drawWreck(); return; }
   if(S.venue==='neighborhood'){ drawCouch(); return; }
   if(S.venue==='uptown'){ drawDumpster(); return; }
   if(S.venue==='park'){ drawLuggageCart(); return; }
   if(S.venue==='city'){ drawValetStand(); return; }
-  drawStormDrain();
+  /* No gutter channel under the barricade anymore (Kenneth,
+     2026-12-19): The Pin Rats use the manhole again, so the
+     storm drain wasn't earning its place. The barricade stands
+     on its own legs and ground shadow. */
   ctx.save();
   var bx=CX-114, bw=228, by=418, bh=36;
   /* ground shadow + legs/feet first, board over their tops */
@@ -9527,24 +10335,57 @@ function drawFoulLine(){
    painting, because that's the screen Kenneth plays on. Every
    cat fits whole at every venue; the stretching cat's head and
    dangling paw reach a little over the gutter cap, which is
-   exactly what a cat on a bench beside a gutter would do. */
+   exactly what a cat on a bench beside a gutter would do.
+
+   Kenneth asked whether Pocket floated on the sidelines too
+   (2026-12-19), and checking all five venues turned up worse
+   than floating. The crop fix earlier that day moved the cats
+   inward until they fit whole, and inward meant off the
+   furniture: at Uptown and Park Avenue both cats hung in the air
+   left of a couch that mostly lives outside the phone crop, at
+   Downtown and Neighborhood the stretching cat was half off the
+   bench front with her shadow painted over the gutter, and only
+   City Club was close. The spots below are read off each
+   backdrop instead. Where the furniture reaches into the crop,
+   the cats are on it — the Downtown bench top, Neighborhood's
+   two cushions, City Club's green seat — with the stretching
+   cat's body supported and only her head and paw over the edge.
+   Uptown's teal couch and Park Avenue's burgundy one don't reach
+   in far enough to hold a whole cat, so those two settle on the
+   cobblestones beside the couch, which is honestly where a cat
+   would pick anyway. The contact shadow sits tight under the
+   body that touches, never out over air or gutter, because a
+   shadow floating beside the furniture was half of what sold
+   the hovering. */
 function drawSleepingCats(){
   var ball=displayCatId();
   var sleepers=['cheddar','pocket','mochi'].filter(function(id){ return id!==ball; });
-  var spots=S.venue==='neighborhood'
-    ? [{x:688,y:606,w:92,pose:'Loaf'},{x:690,y:676,w:140,pose:'Stretch'},{x:642,y:566,w:70,pose:'Loaf'}]
+  /* Kenneth, playing Neighborhood Lanes on his phone on
+     2026-12-19: "there are no cats on the bench." The cats were
+     in the code, and that is exactly what the previous check had
+     confirmed — sensible coordinates on the full painting. In a
+     rendered phone frame they were shoved into the last pixels
+     of the crop, the stretching cat clipped in half by the right
+     edge and small enough for the dog's stance to erase both of
+     them. A cat you have to hunt for is a missing cat.
+     So every spot below was placed in rendered phone frames, not
+     on paper: both cats sit whole inside the tightest crop
+     (x135-765) with margin to spare, they are bigger, and they
+     drape over the inner edge of the furniture the way cats
+     actually take a seat, body supported and head and paw over
+     the side. The Junkyard cats get the red vinyl car seat on
+     cinder blocks. */
+  var spots=S.venue==='junkyard'
+    ? [{x:692,y:650,w:92,pose:'Loaf'},{x:688,y:716,w:130,pose:'Stretch'},{x:652,y:614,w:62,pose:'Loaf'}]
+    : S.venue==='neighborhood'
+    ? [{x:692,y:628,w:94,pose:'Loaf'},{x:688,y:698,w:132,pose:'Stretch'},{x:652,y:598,w:62,pose:'Loaf'}]
     : S.venue==='uptown'
-    ? [{x:700,y:600,w:90,pose:'Loaf'},{x:694,y:672,w:136,pose:'Stretch'},{x:650,y:562,w:68,pose:'Loaf'}]
+    ? [{x:696,y:612,w:88,pose:'Loaf'},{x:690,y:672,w:128,pose:'Stretch'},{x:656,y:582,w:60,pose:'Loaf'}]
     : S.venue==='park'
-    /* the doorman's burgundy bench: seat runs from about y=615 at
-       its far arm to y=720 near the camera, so the loaf sits far
-       and small and the stretch takes the near end */
-    ? [{x:732,y:632,w:88,pose:'Loaf'},{x:722,y:700,w:134,pose:'Stretch'},{x:692,y:594,w:66,pose:'Loaf'}]
+    ? [{x:694,y:616,w:88,pose:'Loaf'},{x:688,y:676,w:128,pose:'Stretch'},{x:654,y:586,w:60,pose:'Loaf'}]
     : S.venue==='city'
-    /* the green leather club bench, seat running y=620 far to
-       y=720 near */
-    ? [{x:728,y:636,w:88,pose:'Loaf'},{x:718,y:702,w:134,pose:'Stretch'},{x:690,y:598,w:66,pose:'Loaf'}]
-    : [{x:692,y:618,w:94,pose:'Loaf'},{x:688,y:690,w:142,pose:'Stretch'},{x:644,y:576,w:72,pose:'Loaf'}];
+    ? [{x:696,y:666,w:94,pose:'Loaf'},{x:690,y:728,w:132,pose:'Stretch'},{x:658,y:632,w:62,pose:'Loaf'}]
+    : [{x:700,y:636,w:96,pose:'Loaf'},{x:692,y:706,w:134,pose:'Stretch'},{x:660,y:604,w:64,pose:'Loaf'}];
   /* far cats first, so the near stretch overlaps them naturally */
   var order=sleepers.map(function(id,i){ return {id:id,sp:spots[i]}; })
     .sort(function(a,b){ return a.sp.y-b.sp.y; });
@@ -9563,7 +10404,12 @@ function drawSleepingCats(){
       var pu=clamp((S.powerDown.t-0.38)/0.85,0,1);
       breathe-=Math.sin(pu*Math.PI)*(18+sp.w*0.08);
     }
-    ellipse(sp.x,sp.y+4,w*0.44,Math.max(4,w*0.07),'rgba(40,24,8,0.35)');
+    /* contact, not a hover disc: tight under the resting body,
+       shifted toward the supported half of a draped stretch */
+    var shX=sp.x+(sp.pose==='Stretch'?w*0.10:0);
+    var shW=w*(sp.pose==='Stretch'?0.34:0.42);
+    ellipse(shX,sp.y+3,shW,Math.max(3,w*0.055),'rgba(30,18,6,0.42)');
+    ellipse(shX,sp.y+2,shW*0.72,Math.max(2,w*0.038),'rgba(20,12,4,0.35)');
     ctx.drawImage(img,sp.x-w/2,top+breathe,w,h);
     var bob=Math.sin(S.time*1.4+sp.x*0.03)*3;
     ctx.fillStyle='rgba(255,246,220,0.92)';
@@ -9646,21 +10492,37 @@ function drawSleepingCats(){
    ================================================================ */
 /* The timing splits reading from moving, because asking a
    player to do both at once is how the stack went wrong. Five
-   letters land one every 60 ms, s first, and the arrow finishes
-   the cue at 300 ms; the spelled word then sits still long
-   enough to actually read. Only after that does it move, and
-   the move keeps a real flick's pace — a normal approach flick
-   crosses the boards behind the foul line in roughly 240 ms, so
-   the word covers its travel in 300 ms, accelerating the way a
-   thumb does and easing just enough at the end that it doesn't
-   slam to a stop. It holds behind the line a beat, fades as one
-   piece, and rests before it spells itself out again. */
-var SWIPE_CUE_STEP=0.060;      /* one letter, then the next */
-var SWIPE_CUE_FLICK=0.68;      /* word read; now it travels */
-var SWIPE_CUE_TRAVEL=0.30;     /* low in the approach to the line */
-var SWIPE_CUE_FADE=1.24;       /* held at the top, now let go */
-var SWIPE_CUE_CYCLE=1.62;
-var SWIPE_CUE_WORD='swipe', DOG_CUE_WORD='tap&hold';
+   letters land one every 55 ms, s first, and the arrow finishes
+   the cue; the spelled word then sits still long enough to
+   actually read. Only after that does it move.
+
+   The move used to keep a real flick's pace, 300 ms of travel
+   inside a 1.62-second cycle, and Kenneth playing it on
+   2026-12-19 said the swipe instruction wasn't doing the
+   motion anymore. The retired cue stamp above is why he lost
+   it outright, but a fifth of the cycle was too easy to miss
+   even when it was there — look up at the rack for half a
+   second and all you ever catch is a word sitting still. A
+   teaching flick doesn't have to be as fast as a thumb; it
+   has to be caught. Travel is 620 ms now, a third of the
+   cycle, accelerating the way a thumb does and easing just
+   enough at the end that it doesn't slam to a stop, with two
+   faint ghosts trailing it so even a glance mid-flight shows
+   which way it's going. It holds behind the line a beat, fades
+   as one piece, and rests before it spells itself out again.
+
+   The dog's words changed the same evening (Kenneth: "not tap
+   to move on dog tap to drag"). "tap&hold" named a press; the
+   gesture that positions the dog is a drag, and a survey
+   player had just named "trying to move the player Side to
+   side" as the confusing part, so the cue now says the thing
+   the thumb actually does. */
+var SWIPE_CUE_STEP=0.055;      /* one letter, then the next */
+var SWIPE_CUE_FLICK=0.56;      /* word read; now it travels */
+var SWIPE_CUE_TRAVEL=0.62;     /* low in the approach to the line, slow enough to catch */
+var SWIPE_CUE_FADE=1.48;       /* held at the top, now let go */
+var SWIPE_CUE_CYCLE=1.92;
+var SWIPE_CUE_WORD='swipe', DOG_CUE_WORD='tap to drag';
 /* Every shot starts disarmed, and touching the dog is what arms
    it (Kenneth, 2026-12-19: "can't swipe to bowl until after at
    least tapping dog like after arrows disappear dog will blink
@@ -9884,18 +10746,38 @@ function laneCueGeometry(){
   var swipeEnd={ x:endX, y:endY, scale:swipeEndScale };
   var arrow={ x:endX+dir*12*swipeEndScale, y:endY-arrowOffY*swipeEndScale,
               len:arrowLen*swipeEndScale, angle:-Math.PI/2+dir*swipeTilt };
-  /* "tap&hold" rides the dog's lower back, between the side
+  /* "tap to drag" rides the dog's lower back, between the side
      arrows: above the shirt hem on every dog, clear of the
      shirt lettering, and clamped inside the phone crop so a
      dog standing hard against a gutter doesn't carry the word
-     off screen with him. It sizes off the dog, like the
-     arrows do, with a floor that keeps Shorty's readable. */
+     off screen with him. It sizes off the dog, like the arrows
+     do, then it's measured in the real font and eased down if
+     it wouldn't fit the gap between the arrows' inner edges —
+     three words run wider than "tap&hold" did, and Duke and
+     Sarge carry the biggest lettering into the tightest gap.
+     The floor keeps it readable even when a dog hard against
+     a gutter has his arrows clamped in close. */
+  var dogLeftX=clamp(pose.x-pose.h*0.285,lo,hi);
+  var dogRightX=clamp(pose.x+pose.h*0.305,lo,hi);
   var wordSize=clamp(pose.h*0.082,34,46);
-  var wordHalf=wordSize*2.35;
+  ctx.save();
+  ctx.font='700 '+wordSize+'px Fredoka, "Title Fredoka", sans-serif';
+  var dogWordWidth=ctx.measureText(DOG_CUE_WORD).width+wordSize*0.24;
+  ctx.restore();
+  var arrowGap=dogRightX-dogLeftX-len-4;
+  if(dogWordWidth>arrowGap && arrowGap>0){
+    wordSize=Math.max(30,wordSize*arrowGap/dogWordWidth);
+    ctx.save();
+    ctx.font='700 '+wordSize+'px Fredoka, "Title Fredoka", sans-serif';
+    dogWordWidth=ctx.measureText(DOG_CUE_WORD).width+wordSize*0.24;
+    ctx.restore();
+  }
+  var wordHalf=dogWordWidth/2;
   return { len:len, width:len*0.62, visibleX:vis.slice(),
            dogY:pose.baseY-pose.h*0.25,
-           leftX:clamp(pose.x-pose.h*0.285,lo,hi),
-           rightX:clamp(pose.x+pose.h*0.305,lo,hi),
+           leftX:dogLeftX,
+           rightX:dogRightX,
+           dogWordWidth:dogWordWidth,
            dogWord:DOG_CUE_WORD,
            dogWordX:clamp(pose.x,vis[0]+wordHalf+6,vis[1]-wordHalf-6),
            dogWordY:pose.baseY-pose.h*0.365, dogWordSize:wordSize,
@@ -10079,6 +10961,28 @@ function drawLaneCueArrows(){
     :t<SWIPE_CUE_FADE+0.22?1-(t-SWIPE_CUE_FADE)/0.22:0;
   if(lineAlpha<=0.01) return;
   var pose=swipeCuePose(geo,t);
+  /* Two faint ghosts trail the word while it travels, sampled
+     from where the cue itself was a moment ago, so the trail
+     bends exactly where the flick bends. They exist for the
+     glance that lands mid-flight: a word caught halfway up the
+     approach with its own path still showing behind it reads as
+     motion even in a single look, which a word alone doesn't.
+     They're gone by the time the cue settles behind the line,
+     so the hold stays clean. */
+  if(t>SWIPE_CUE_FLICK && t<SWIPE_CUE_FLICK+SWIPE_CUE_TRAVEL+0.22){
+    [[0.20,0.10],[0.11,0.20]].forEach(function(g){
+      var gt=t-g[0];
+      if(gt<=SWIPE_CUE_FLICK+0.02) return;
+      var gp=swipeCuePose(geo,gt);
+      if(Math.abs(gp.y-pose.y)<7) return;
+      drawCueArrow(gp.arrow.x,gp.arrow.y,gp.arrow.len,gp.arrow.angle,
+                   g[1]*lineAlpha);
+      drawCueLetters(gp.letters.map(function(q){
+        return { ch:q.ch, x:q.x, y:q.y, size:q.size,
+                 alpha:g[1]*lineAlpha, scale:gp.scale };
+      }));
+    });
+  }
   /* the arrow first, so the word's outline wins the little gap
      between them. It arrives traveling up into its place over
      the spelled word, then rides the flick with it, leaning
@@ -13594,9 +14498,25 @@ function drawShowSwim(t,show){
    pattern to learn. Most games he never shows at all; once in
    a while randomness puts two sightings close together, and
    that is the point. Unlock, weight, and hook untouched.
+
+   The odds follow the part of town now (Kenneth, 2026-12-19:
+   Bandit's cameos lessen as the venues go up, because of where
+   they are). He's a raccoon, so the Junkyard is his natural home
+   and he shows up most there, plenty downtown, less in the
+   neighborhood and uptown, rare at City Club, and rarest at Park
+   Avenue — rare, not never, since a raccoon on Park Avenue is
+   funnier for being unlikely. Kenneth has complained before
+   that cameos pop up too often, so the old 180-second mean stays
+   anchored to the middle venues rather than turning the
+   Junkyard into a Bandit showcase. The draw is still memoryless;
+   only its mean changes with the neighborhood. He stays the
+   12,000 secret with no card and no hint.
    ================================================================ */
+var CAMEO_MEAN={ junkyard:100, downtown:140, neighborhood:180,
+                 uptown:230, city:380, park:600 };
 function nextCameoDelay(){
-  return -Math.log(1-Math.random())*180;
+  var mean=(typeof CAMEO_MEAN!=='undefined'&&CAMEO_MEAN[(typeof S!=='undefined'&&S.venue)||'junkyard'])||180;
+  return -Math.log(1-Math.random())*mean;
 }
 /* One raccoon, one real size (Kenneth, 2026-12-18: "Bandit the
    size is way off... too small, especially compared to his size
@@ -13610,15 +14530,25 @@ function nextCameoDelay(){
    pet store window as he is at the crates. The reveal uses the
    same standing height at stage scale; in game he curls to
    regulation ball diameter like the cats. */
-var BANDIT_M={ stand:0.62, peek:0.40, sneak:0.34 };
+var BANDIT_M={ stand:0.62, peek:0.40, sneak:0.34, climb:0.54, watch:0.44 };
 var CAMEO_SPOTS={
+  junkyard:[
+    { id:'tires',  kind:'peek',x:222, lip:612, pxM:250, w:3 },
+    { id:'barrels',kind:'peek',x:262, lip:548, pxM:205, w:3 },
+    { id:'seat',   kind:'peek',x:742, lip:606, pxM:270, w:2 },
+    { id:'wreck',  kind:'peek',x:624, lip:500, pxM:190, w:2 },
+    { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
+    /* down the stack of crushed cars to the doghouse roof */
+    { id:'climb',  kind:'climb',x:190, perch:536, hide:566, pxM:252, w:3 }
+  ],
   downtown:[
     { id:'trash',  kind:'peek', x:182, lip:474, pxM:205, w:3 },
     { id:'crates', kind:'peek', x:66,  lip:596, pxM:225, w:3 },
     { id:'petstore',kind:'peek',x:518, lip:408, pxM:130, w:2 },
     { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
     { id:'alley',  kind:'sneak',x0:288,x1:92, y:632, pxM:235, w:2,
-      hide:[[150,468,248,652],[238,492,306,624],[14,636,152,772]] }
+      hide:[[150,468,248,652],[238,492,306,624],[14,636,152,772]] },
+    { id:'climb',  kind:'climb',x:184, perch:392, hide:492, pxM:246, w:3 },
   ],
   neighborhood:[
     { id:'bins',   kind:'peek', x:812, lip:520, pxM:165, w:3 },
@@ -13627,7 +14557,8 @@ var CAMEO_SPOTS={
     { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
     { id:'garage', kind:'sneak',x0:222,x1:356, y:578, pxM:190, w:2,
       hide:[[182,448,258,578],[330,448,580,545]] },
-    { id:'bluebin',kind:'peek', x:228, lip:452, pxM:150, w:2 }
+    { id:'bluebin',kind:'peek', x:228, lip:452, pxM:150, w:2 },
+    { id:'climb',  kind:'climb',x:218, perch:366, hide:512, pxM:238, w:3 },
   ],
   uptown:[
     /* re-derived from the perspective-matched backdrop
@@ -13636,7 +14567,8 @@ var CAMEO_SPOTS={
     { id:'trash',  kind:'peek', x:125, lip:520, pxM:262, w:3 },
     { id:'bench',  kind:'peek', x:852, lip:598, pxM:288, w:2 },
     { id:'planter',kind:'peek', x:630, lip:480, pxM:196, w:2 },
-    { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true }
+    { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
+    { id:'climb',  kind:'climb',x:212, perch:384, hide:492, pxM:242, w:3 },
   ],
   city:[
     /* lips read off the painted props: the key stand and crates
@@ -13645,7 +14577,8 @@ var CAMEO_SPOTS={
     { id:'hedge',  kind:'peek',x:218, lip:530, pxM:240, w:3 },
     { id:'bench',  kind:'peek',x:852, lip:616, pxM:288, w:2 },
     { id:'planter',kind:'peek',x:622, lip:500, pxM:196, w:2 },
-    { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true }
+    { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
+    { id:'climb',  kind:'climb',x:206, perch:372, hide:516, pxM:244, w:3 },
   ],
   park:[
     /* lips read off the painted props: polished service bins,
@@ -13655,13 +14588,142 @@ var CAMEO_SPOTS={
     { id:'crates', kind:'peek',x:208, lip:502, pxM:235, w:3 },
     { id:'bench',  kind:'peek',x:852, lip:612, pxM:288, w:2 },
     { id:'planter',kind:'peek',x:618, lip:492, pxM:196, w:2 },
-    { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true }
+    { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
+    { id:'climb',  kind:'climb',x:220, perch:376, hide:512, pxM:242, w:3 },
   ]
 };
-function forceCameo(id){
+/* ---- the climbing cameo (Kenneth, 2026-12-19) ----
+   "I love his cameos where he pops up at, but maybe when there's
+   a building like real like that takes up the whole side, he can
+   come climbing down that or something." Then, a beat later: "Or
+   running up it." And then the part that makes it a cameo rather
+   than a crossing: "have him pause for a minute and watch a
+   roll. Not a whole frame, maybe a roll."
+
+   So this is a variant in the rotation, not a replacement, and
+   it runs both ways. Coming down, Bandit picks his way down the
+   car stack, the fire escape, or the drainpipe, settles on a
+   perch, watches one roll go down the lane with his head
+   following the cat, then carries on behind the props. Going
+   up, something spooks him and he bolts — fast and a little
+   graceless, paws flailing, a slip partway — before he stops to
+   watch the same way and finishes the climb out of frame.
+
+   One roll, not a frame. If the roll he arrived for is already
+   going, that is the one he watches; if no roll comes within
+   twelve seconds he loses interest and moves on, because a
+   raccoon frozen on a wall while somebody lines up a shot
+   forever would stop being a joke. The route never crosses the
+   lane or the rack, and his size still comes from BANDIT_M times
+   the spot's depth scale. */
+function makeCameo(spot,dir){
+  if(spot.kind!=='climb')
+    return { spot:spot, t:0, dur:3.0+Math.random()*0.8 };
+  return { spot:spot, t:0, dur:999, dir:dir||(Math.random()<0.5?'down':'up'),
+           leg:'approach', legT:0, waitT:0, sawRoll:false, rollDoneAt:null };
+}
+function climbLegDur(c,leg){
+  if(c.dir==='down') return leg==='approach'?2.6:2.0;
+  return leg==='approach'?1.05:1.15;   /* the bolt is fast; that's the joke */
+}
+function stepClimbCameo(c,dt){
+  c.t+=dt; c.legT+=dt;
+  if(c.leg==='approach'){
+    if(c.legT>=climbLegDur(c,'approach')){
+      c.leg='watch'; c.legT=0; c.waitT=0;
+      c.sawRoll=(S.phase==='rolling'||S.phase==='approach');
+      c.rollDoneAt=null;
+    }
+    return true;
+  }
+  if(c.leg==='watch'){
+    var rolling=(S.phase==='rolling'||S.phase==='approach');
+    if(rolling) c.sawRoll=true;
+    if(c.sawRoll && !rolling && c.rollDoneAt===null) c.rollDoneAt=c.legT;
+    if(!c.sawRoll) c.waitT+=dt;
+    /* one roll watched, plus a beat to take it in — or twelve
+       seconds of nobody bowling, and he's done waiting */
+    if((c.rollDoneAt!==null && c.legT-c.rollDoneAt>0.85) || c.waitT>12){
+      c.leg='leave'; c.legT=0;
+    }
+    return true;
+  }
+  return c.legT<climbLegDur(c,'leave');
+}
+function drawClimbCameo(c){
+  var s=c.spot;
+  var perch=s.perch, hide=s.hide, top=-70;
+  var y, img, h, rot=0, xOff=0, clipBelow=null;
+  function stepped(u){   /* picking his way: move, check, move */
+    return clamp(u+Math.sin(u*Math.PI*5)*0.028*(1-u),0,1);
+  }
+  if(c.leg==='watch'){
+    img=ART.raccoonWatch; if(!img) return;
+    h=BANDIT_M.watch*s.pxM;
+    /* settled in, breathing, and his head follows the cat while
+       a roll is actually going down — the whole sprite leans a
+       few degrees with the ball's depth, which reads as tracking
+       without painting a neck he doesn't have */
+    var lean=0;
+    if((S.phase==='rolling'||S.phase==='approach') && S.sim && S.sim.ball){
+      var bp=lanePoint(S.sim.ball.position.x,S.sim.ball.position.z);
+      lean=clamp((bp.y-640)/640,-0.5,0.5)*0.16;
+      xOff=clamp((bp.x-CX)/CX,-1,1)*7;
+    } else lean=Math.sin(c.legT*0.9)*0.03;
+    rot=(s.flip?-1:1)*lean;
+    y=perch+Math.sin(c.legT*1.6)*1.4;
+    ctx.save();
+    ellipse(s.x+xOff,perch+4,h*0.30,5,'rgba(20,14,8,0.38)');
+    ctx.translate(s.x+xOff,y);
+    ctx.scale(s.flip?-1:1,1);
+    ctx.rotate(rot*(s.flip?-1:1));
+    var w0=img.width*h/img.height;
+    ctx.drawImage(img,-w0/2,-h,w0,h);
+    ctx.restore();
+    return;
+  }
+  var u=clamp(c.legT/climbLegDur(c,c.leg),0,1);
+  var from, to;
+  if(c.dir==='down'){
+    img=ART.raccoonClimbDown;
+    if(c.leg==='approach'){ from=top; to=perch-h0()/2; u=stepped(smooth(0,1,u)); }
+    else { from=perch-h0()/2; to=hide+40; u=stepped(u); clipBelow=hide; }
+  } else {
+    img=ART.raccoonClimbUp;
+    if(c.leg==='approach'){
+      from=hide+40; to=perch-h0()/2; clipBelow=hide+170;
+      /* graceless: a lunge, a slip back down a little, then the
+         rest of the way at speed, wobbling the whole time */
+      u=u<0.55 ? (u/0.55)*0.68
+        : u<0.70 ? 0.68-((u-0.55)/0.15)*0.10
+        : 0.58+((u-0.70)/0.30)*0.42;
+      rot=Math.sin(c.legT*26)*0.10; xOff=Math.sin(c.legT*19)*7;
+    } else {
+      from=perch-h0()/2; to=top;
+      u=u*u*(3-2*u); rot=Math.sin(c.legT*22)*0.07; xOff=Math.sin(c.legT*17)*5;
+    }
+  }
+  function h0(){ return BANDIT_M.climb*s.pxM; }
+  if(!img) return;
+  h=h0();
+  y=lerp(from,to,u);
+  var w=img.width*h/img.height;
+  ctx.save();
+  if(clipBelow!==null){
+    /* honest exits: he goes behind the props, he doesn't fade */
+    ctx.beginPath(); ctx.rect(0,0,W,clipBelow); ctx.clip();
+  }
+  ctx.translate(s.x+xOff,y);
+  ctx.scale(s.flip?-1:1,1);
+  ctx.rotate(rot+(c.dir==='down'?Math.sin(c.legT*7)*0.035:0));
+  ctx.drawImage(img,-w/2,-h/2,w,h);
+  ctx.restore();
+}
+function forceCameo(id,dir){
   var spots=CAMEO_SPOTS[S.venue]||CAMEO_SPOTS.downtown, spot=spots[0];
   spots.forEach(function(s){ if(s.id===id) spot=s; });
-  S.cameo={ spot:spot, t:0, dur:3.4 };
+  S.cameo=makeCameo(spot,dir);
+  if(spot.kind!=='climb') S.cameo.dur=3.4;
   S.cameoLast=spot.id;
   return spot.id;
 }
@@ -13669,6 +14731,10 @@ function stepCameo(dt){
   if(S.debugHold||!S.started) return;
   if(S.phase==='halftime'||S.phase==='reveal'){ S.cameo=null; return; }
   if(S.cameo){
+    if(S.cameo.spot.kind==='climb'){
+      if(!stepClimbCameo(S.cameo,dt)) S.cameo=null;
+      return;
+    }
     S.cameo.t+=dt;
     if(S.cameo.t>=S.cameo.dur) S.cameo=null;
     return;
@@ -13688,12 +14754,13 @@ function stepCameo(dt){
   var total=0; spots.forEach(function(s){ total+=s.w; });
   var r=Math.random()*total, spot=spots[0];
   for(var i=0;i<spots.length;i++){ r-=spots[i].w; if(r<=0){ spot=spots[i]; break; } }
-  S.cameo={ spot:spot, t:0, dur:3.0+Math.random()*0.8 };
+  S.cameo=makeCameo(spot);
   S.cameoLast=spot.id;
 }
 function drawCameo(){
   var c=S.cameo; if(!c) return;
   var s=c.spot, t=c.t;
+  if(s.kind==='climb'){ drawClimbCameo(c); return; }
   if(s.kind==='sneak'){
     var img=ART.raccoonSneak; if(!img) return;
     /* sneak, freeze and stare at you, then keep sneaking */
@@ -14136,6 +15203,45 @@ var SPRITE_META={
 var APPROACH_SEGMENTS=[[0,'stance'],[0.10,'push'],[0.26,'stepA'],
   [0.44,'stepB'],[0.60,'backswing'],[0.80,'stepB'],[0.92,'slide']];
 function spriteImg(dogId,name){ return ART['sprite:'+dogId+':'+name]; }
+/* Where the cat actually rests at stance, read off each painted
+   stance sprite (Kenneth, 2026-12-19, with a screenshot of Pip
+   hard left: "Look at that cat just hanging there like it's not
+   effected by gravity"). He was right, and three things stacked
+   up to do it. The cat's center was pinned to the aim line
+   rather than to the dog's paw, which put him up to 36 canvas
+   pixels clear of the painted paw depending on the dog; he was
+   drawn with the paw buried inside his lower half, so the opaque
+   cat swallowed the one thing holding him up; and the aiming
+   dog runs at 40% opacity, so what little forearm survived
+   vanished against the light boards. Sarge was worst, because
+   his paw anchor sat well above his painted paw to begin with.
+
+   contact is the top of the painted paw — Madame Fifi's is her
+   forearm, since she cradles rather than lifts — and the cat
+   now sits ON it, bottom just overlapping, wherever the dog
+   stands. arm is the paw and forearm as a slice of the same
+   sprite; drawDog repaints that slice solid over the cat's
+   bottom edge, so the grip stays visible while the rest of the
+   dog stays see-through for aiming. That isn't a cheat on the
+   translucency Kenneth asked for — the dog still doesn't block
+   the lane, the arm just keeps existing. */
+var HELD_CAT={
+  buster:{ contact:[0.91,0.25], arm:[0.83,0.23,1.00,0.53] },
+  pip:   { contact:[0.90,0.26], arm:[0.85,0.25,1.00,0.48] },
+  duke:  { contact:[0.89,0.24], arm:[0.80,0.20,1.00,0.45] },
+  shorty:{ contact:[0.92,0.31], arm:[0.82,0.29,1.00,0.47] },
+  sarge: { contact:[0.09,0.31], arm:[0.00,0.29,0.15,0.47] },
+  fifi:  { contact:[0.86,0.39], arm:[0.615,0.34,1.00,0.47] }
+};
+function stanceContact(dogId,h){
+  var held=HELD_CAT[dogId], img=spriteImg(dogId,'stance');
+  if(!held||!img||!SPRITE_META[dogId]) return null;
+  var meta=SPRITE_META[dogId].poses.stance;
+  var dispH=h*img.height/SPRITE_META[dogId].stanceH;
+  var dispW=img.width*dispH/img.height;
+  return { dx:(held.contact[0]-meta.ax)*dispW,
+           dy:-(1-held.contact[1])*dispH };
+}
 function pawOffset(dogId,name,h){
   if(!SPRITE_META[dogId]) return null;   /* no sprites for this bowler */
   var meta=SPRITE_META[dogId].poses[name], img=spriteImg(dogId,name);
@@ -14287,10 +15393,18 @@ function drawDog(){
           h*0.035+3,'rgba(0,0,0,0.30)');
   ctx.drawImage(img,pose.x-meta.ax*dispW,pose.baseY-pose.hop-dispH,dispW,dispH);
   ctx.restore();
-  /* cat in the paw, face showing, regulation size against the dog.
-     At stance the cat center sits exactly on the stance/aim line
-     (the dotted guide passes through the cat); through the walk-up
-     it swings with the paw and returns to the line at release. */
+  /* Cat in the paw, face showing, regulation size against the
+     dog. At stance he rests on the painted paw itself, at every
+     stance from gutter to gutter, because the contact point
+     rides with the dog's own x — there's no fixed spot left for
+     him to hang in. The sight line still starts from the stance,
+     which is where the shot actually releases from; it just
+     doesn't get to drag the cat off the paw to prove it, and it
+     draws behind the dog now, since the cat is nearer the camera
+     than the boards the dots are painted on. Through the walk-up
+     the cat leaves the resting spot for the swing and returns to
+     the release line at the slide, so the physics handoff hasn't
+     moved a pixel. */
   if(pose.cat && sp.paw){
     /* Regulation size, from the lane and not from the dog
        (Kenneth, 2026-12-19, on Shorty: "the cat that he's holding
@@ -14305,14 +15419,35 @@ function drawDog(){
        small dog holding a full-size cat is funnier anyway. */
     var r=heldCatR(pose);
     var pawCx=pose.x+sp.paw.dx-r*0.38;
-    var align=1;
+    var swingX=pawCx, rest=1;
     if(S.phase==='approach'){
       var u=clamp(S.approachT/RELEASE_T,0,1);
-      align=Math.pow(Math.abs(2*u-1),2);
+      swingX=lerp(pawCx,pose.stanceX,smooth(0.78,1,u));
+      rest=1-smooth(0,0.14,u);
     }
-    var catCx=lerp(pawCx,pose.stanceX,align);
-    drawCatSprite(catCx,
-                  pose.baseY-pose.hop+sp.paw.dy-r*0.52,r,pose.cat.rot);
+    var contact=stanceContact(pose.dogId,pose.h);
+    var catCx=swingX, catCy=pose.baseY-pose.hop+sp.paw.dy-r*0.52;
+    if(contact&&rest>0){
+      catCx=lerp(catCx,pose.x+contact.dx,rest);
+      catCy=lerp(catCy,pose.baseY-pose.hop+contact.dy-r*0.86,rest);
+    }
+    drawCatSprite(catCx,catCy,r,pose.cat.rot);
+    /* the paw and forearm back at full strength over the cat's
+       bottom edge, stance sprites only — during the swing the
+       moving arm carries him plainly enough, and a solid slice
+       of a pose he's already left would just lag behind him */
+    var held=HELD_CAT[pose.dogId];
+    if(held&&(sp.name==='stance'||sp.name==='stanceR')){
+      var a=held.arm;
+      ctx.save(); ctx.globalAlpha=1;
+      ctx.drawImage(img,
+        a[0]*img.width,a[1]*img.height,
+        (a[2]-a[0])*img.width,(a[3]-a[1])*img.height,
+        pose.x-meta.ax*dispW+a[0]*dispW,
+        pose.baseY-pose.hop-dispH+a[1]*dispH,
+        (a[2]-a[0])*dispW,(a[3]-a[1])*dispH);
+      ctx.restore();
+    }
   }
   if(S.bubble && S.bubbleT>0 && S.bubble.who==='dog'){
     var headX=pose.x;
@@ -15299,6 +16434,7 @@ function updateDragGesture(){
     else if(drag.mode==='idle' && segDy>64 && segDy>=Math.abs(segDx)*0.55)
       beginSwipe(drag,true);
   }
+  maybeBowlerNudge(drag);
   /* behind the foul line, the line itself is the release */
   if(releaseSwipeAtFoulLine(drag)){ drag=null; return; }
   if(drag.mode==='move'){
@@ -15433,7 +16569,7 @@ document.addEventListener('click',function(e){
    exists — present only when raccoonUnlocked(), never before. */
 function selectBall(id,quiet){
   if(id==='raccoon' && !raccoonUnlocked()) return;
-  if(!CATS[id]) return;
+  if(!CATS[id] || !catUnlocked(id)) return;
   S.catId=id;
   document.querySelectorAll('.cat-card').forEach(function(b2){
     b2.setAttribute('aria-pressed',String(b2.getAttribute('data-cat')===id));
@@ -15444,7 +16580,8 @@ function selectBall(id,quiet){
   setStatus(cat.raccoon
     ? 'Bandit it is — 15 lb of raccoon, and the wildest hook in the alley. Go easy on the swipe curve.'
     : cat.name+' it is — '+cat.massLb+' lb of tucked cat. '+
-      (S.phase==='aim'?'Line it up, Boss.':'In the paws next roll.'));
+      (S.phase==='aim'?'Line it up, Boss.':'In the paws next roll.')
+      +(!catEarned(id)?' Open for the demo — your points didn\'t move, and the shading comes back next visit.':''));
   tone(660,990,0.14,'triangle',0.10);
 }
 function renderBallCards(){
@@ -15464,6 +16601,46 @@ function renderBallCards(){
      only hint anyone gets. When the points do land, his real
      card simply appears after Cheddar and the row slides a
      little farther. */
+  /* Pocket and Cheddar wear their locks here. If the selected
+     cat is one the profile hasn't earned and no demo tap opened
+     it this session, selection falls back to Mochi, who is
+     always in the paws. */
+  if(!catUnlocked(S.catId) && S.catId!=='raccoon') S.catId='mochi';
+  var CAT_LABEL={ mochi:'Mochi, 12 pounds. Soft fluffy roll, deflects most.',
+    pocket:'Pocket, 14 pounds. Sleek tuxedo, strongest clean hook.',
+    cheddar:'Cheddar, 16 pounds. Heavy spherical mass, plows through.' };
+  document.querySelectorAll('.cat-card[data-cat]').forEach(function(card){
+    var id=card.getAttribute('data-cat');
+    if(!CAT_LABEL[id]) return;
+    var at=catUnlockAt(id), locked=!!at && !catUnlocked(id);
+    var demo=!!at && catUnlocked(id) && !catEarned(id);
+    card.classList.toggle('locked',locked);
+    card.setAttribute('aria-pressed',String(!locked && S.catId===id));
+    card.setAttribute('aria-label',locked
+      ? CATS[id].name+', '+CATS[id].massLb+' pounds. Unlocks at level '
+        +(['','one','two','three'][catLevel(id)]||catLevel(id))+'. Demo: tap to bowl '
+        +CATS[id].name+' anyway, without changing your points.'
+      : CAT_LABEL[id]+(demo?' Open for the demo.':''));
+    var art=card.querySelector('.card-art');
+    if(!art) return;
+    art.querySelectorAll('.pts-banner,.demo-shade,.padlock').forEach(function(n){ n.remove(); });
+    if(locked || demo){
+      var banner=document.createElement('span');
+      banner.className='pts-banner';
+      banner.textContent='Unlocks at level '+(['','one','two','three'][catLevel(id)]||catLevel(id))+(demo?' \u00b7 DEMO':'');   /* no number on the cats (Kenneth): the points unlock underneath, the card speaks in levels */
+      art.appendChild(banner);
+    }
+    if(locked){
+      var shade=document.createElement('span');
+      shade.className='demo-shade'; shade.setAttribute('aria-hidden','true');
+      shade.innerHTML='<b>DEMO</b>tap to play anyway';
+      art.appendChild(shade);
+      var lock=document.createElement('span');
+      lock.className='padlock'; lock.setAttribute('aria-hidden','true');
+      lock.innerHTML='<svg viewBox="0 0 24 28"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="#e8c37a" stroke-width="3"/><rect x="2.5" y="11" width="19" height="15" rx="3" fill="#c99a3f" stroke="#6e4d14" stroke-width="1.6"/><circle cx="12" cy="17.5" r="2.6" fill="#3a2a10"/><rect x="10.8" y="17.5" width="2.4" height="4.6" fill="#3a2a10"/></svg>';
+      art.appendChild(lock);
+    }
+  });
   document.querySelectorAll('[data-cat-grid]').forEach(function(grid){
     var old=grid.querySelector('[data-cat="raccoon"]');
     if(old) old.remove();
@@ -15485,7 +16662,12 @@ document.addEventListener('click',function(e){
   var btn=e.target.closest?e.target.closest('.cat-card'):null;
   if(!btn||!CATS[btn.getAttribute('data-cat')]) return;
   audio();
-  selectBall(btn.getAttribute('data-cat'));
+  var cid=btn.getAttribute('data-cat');
+  if(!catUnlocked(cid)){
+    DEMO.cats[cid]=true;   /* session only; the save never hears about it */
+    renderBallCards();
+  }
+  selectBall(cid);
 });
 
 /* ---------- boot ---------- */
@@ -15494,7 +16676,7 @@ S.profile=loadProfile();
 freshRack(false);
 drawThumbs();
 syncAimState(); renderScoreboard(); updateTimerUI(); renderProfile(); syncControlButtons();
-if(!setVenue(S.profile.venue||'downtown')) setVenue('downtown');   /* a save can't name an alley it hasn't earned */
+if(!setVenue(S.profile.venue||'junkyard')) setVenue('junkyard');   /* a save can't name an alley it hasn't earned */
 requestAnimationFrame(function(){ scrollRowsToSelected(false); });
 
 /* ---------- debug URL params, ?nostats only ----------
@@ -15520,7 +16702,7 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
     if(typeof hideCoach==='function') hideCoach();
     S.coachDone=true;
   }
-  if(q.has('ball')){ go(); selectBall(q.get('ball'),true); S.phase='aim'; freshRack(false); }
+  if(q.has('ball')){ go(); DEMO.cats[q.get('ball')]=true; selectBall(q.get('ball'),true); S.phase='aim'; freshRack(false); }
   if(q.has('roll')){
     go(); S.shot=shotFromAim(); S.shotCatId=S.catId; S.shotDogId=S.dogId;
     S.phase='rolling'; S.dogMood='watch'; S.catRot=2.2;
@@ -15549,6 +16731,7 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
   }
   if(q.has('reveal')){ go(); startReveal(); S.reveal.t=t; }
   if(q.has('dog')){ S.dogId=q.get('dog'); S.shotDogId=q.get('dog'); }
+  if(q.has('stance')) aim.stance=clamp(parseFloat(q.get('stance'))||0,-0.7,0.7);
   if(q.has('powerdown')){
     go(); freshRack(false);
     var pdKind=q.get('powerdown');
@@ -15646,7 +16829,7 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              startReveal:startReveal, finishReveal:finishReveal,
              selectBall:selectBall, raccoonUnlocked:raccoonUnlocked,
              unlockAudio:audio, soundBuffers:sndBufs, scrollRowsToSelected:scrollRowsToSelected,
-             forceCameo:forceCameo, stepCameo:stepCameo, renderProfile:renderProfile, CAMEO_SPOTS:CAMEO_SPOTS,
+             forceCameo:forceCameo, stepCameo:stepCameo, CAMEO_MEAN:CAMEO_MEAN, catUnlocked:catUnlocked, powerDownGrade:powerDownGrade, maybeBowlerNudge:maybeBowlerNudge, renderProfile:renderProfile, CAMEO_SPOTS:CAMEO_SPOTS,
              howlReady:function(){ return !!sndBufs.howl; },
              barkReady:function(){ return !!sndBufs.bark; },
              sndBarks:sndBarks,
@@ -15676,7 +16859,7 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              POWER_DOWN_GRADES:POWER_DOWN_GRADES, DOG_CATCHER:DOG_CATCHER,
              startPowerDown:startPowerDown, stepPowerDown:stepPowerDown,
              finishPowerDown:finishPowerDown, demoPowerDownDue:demoPowerDownDue,
-             powerDownPose:powerDownPose,
+             powerDownPose:powerDownPose, RUNAWAY_BARKS:RUNAWAY_BARKS, runawayBarkPlan:runawayBarkPlan, runawayBark:runawayBark,
              teachingCurvePoints:teachingCurvePoints,
              stepHalftime:stepHalftime,
              rimshotState:function(){ return { last:lastRimshot,
