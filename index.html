@@ -5810,7 +5810,7 @@ var PROFILE_KEY='bowling-alley-cats-profile-v1';
    and left only the blinking boards, and neither new build
    brought the teaching back. The animation itself was never
    broken. Bump it every build, no exceptions. */
-var CUE_BUILD_VERSION='2026-12-19-swipe-motion-tap-to-drag';
+var CUE_BUILD_VERSION='2026-12-19-foul-line-pin-rats-plane';
 /* The fade (Kenneth, 2026-12-19: "in your second game same as
    first but arrows and line retire after 2nd frame then your 3rd
    game retire after 1st frame then stay gone all replaced by
@@ -9098,10 +9098,15 @@ function drawScene(){
   if(S.phase==='reveal'){ drawReveal(); drawParticles(); return; }
   drawBackdrop();
   drawSwipeAreaBlink();   /* boards behind the line only, after the arrows retire */
+  /* paint on the boards, so it goes down before anybody who
+     stands on them — cameo, bench cats, bottles, rats, and the
+     bowler all cover it. A chase runs its own dogs in its own
+     places, so that phase doesn't borrow the stance dog's
+     silhouette to cut a gap nobody is standing in. */
+  drawFoulLine(S.phase!=='powerdown');
   drawPit();
   drawManhole();    /* the crew's door, right of the lane at the end */
   drawCameo();      /* somebody small, watching from the edges */
-  drawFoulLine();
   drawSleepingCats();
   if(S.phase==='powerdown'){
     drawBottles(); drawManholeFront(); drawPowerDown(); drawParticles();
@@ -9232,8 +9237,30 @@ function laneRatioPt(ratio,y){
   return [CX+ratio*halfAtY(Math.min(y,FOUL_Y))*
              (y>FOUL_Y?(1+(y-FOUL_Y)/327*0.30):1), y];
 }
+/* The lane edge you can actually SEE (Kenneth, 2026-12-19: the
+   foul line ran "over the edges to the gutter"). He was right,
+   and the reason is worth writing down, because the numbers look
+   innocent. The boards and gutters draw as one straight
+   trapezoid from the deck to below the camera, the way a painted
+   lane in perspective should, while HALF_FOUL comes from the
+   physics projection, whose slope changes at the foul line when
+   the approach starts widening toward you. Those two edges agree
+   at the deck and at the bottom of the screen and disagree by
+   about 55 canvas pixels a side exactly where the foul line
+   sits, so a line cut to the physics width lay across both
+   gutter channels. Anything painted ON the boards has to be cut
+   to this edge instead — the foul line and the swipe-area blink
+   both read it now, and the gutters take their top and bottom
+   from the same two constants so the three can't drift apart
+   again. Physics, projection, and scoring are untouched. */
+var LANE_EDGE_TOP_Y=450, LANE_EDGE_BOT_Y=H+6;
+function drawnLaneHalfAtY(y){
+  var top=laneRatioPt(1,LANE_EDGE_TOP_Y)[0]-CX;
+  var bot=laneRatioPt(1,LANE_EDGE_BOT_Y)[0]-CX;
+  return lerp(top,bot,(y-LANE_EDGE_TOP_Y)/(LANE_EDGE_BOT_Y-LANE_EDGE_TOP_Y));
+}
 function drawGutters(){
-  var topY=450, botY=H+6;
+  var topY=LANE_EDGE_TOP_Y, botY=LANE_EDGE_BOT_Y;
   /* [inner ratio, outer ratio, colour] across one channel,
      lane edge (1.00) to the outside of the cap (1.50) */
   var bands=[
@@ -10312,14 +10339,89 @@ function drawPit(){
   ctx.restore();
 }
 
-function drawFoulLine(){
-  ctx.fillStyle='#f6ecd4'; ctx.fillRect(CX-HALF_FOUL,FOUL_Y-4,HALF_FOUL*2,9);
-  ctx.fillStyle='#d93a3a'; ctx.fillRect(CX-HALF_FOUL,FOUL_Y-2,HALF_FOUL*2,5);
-  ctx.fillStyle='rgba(255,246,220,0.95)';
-  ctx.font='700 12px Fredoka, sans-serif'; ctx.textAlign='left';
-  ctx.shadowColor='rgba(0,0,0,0.55)'; ctx.shadowBlur=3;
-  ctx.fillText('FOUL LINE',CX+HALF_FOUL+52,FOUL_Y+26);
-  ctx.shadowBlur=0;
+/* The foul line (Kenneth, 2026-12-19: it "cuts thru the Player
+   and over the edges to the gutter"). Two separate bugs, and
+   only one of them was draw order's cousin.
+
+   The player first. The line already painted before the dog, so
+   moving it earlier would have changed nothing he could see:
+   the aiming dog runs at 40% opacity on purpose, and a cream
+   and red stripe that bright reads straight through him as a
+   cut across his shirt rather than as boards behind him. The
+   line now paints onto its own little strip and the dog's real
+   sprite silhouette punches the hole he is standing in, pose by
+   pose, so it stops at his outline and picks up again on the
+   other side. A rectangle would have been easier and wrong —
+   the line still shows through the gap between his legs and
+   under his swinging arm, because those gaps are really there.
+   The boards themselves keep showing through the see-through
+   dog exactly as they did, since seeing the lane while you aim
+   is the whole point of him being see-through.
+
+   The edges second: see drawnLaneHalfAtY for why the physics
+   width put the ends in the gutters. The stripe follows the
+   boards' own slant, so its ends lean with the lane instead of
+   ending square, and it stops a couple of pixels inside the lit
+   edge. The label came in with it. It used to sit out past the
+   gutter on whatever the venue had there — a bench downtown,
+   dirt in the junkyard — and now it's lettered on the approach
+   boards under the line's right end, where a real alley would
+   have painted it. */
+var foulStrip=null;
+function drawFoulLine(occludeDog){
+  var y0=FOUL_Y-12, stripH=54;
+  if(!foulStrip){
+    foulStrip=document.createElement('canvas');
+    foulStrip.width=W; foulStrip.height=stripH;
+  }
+  var g=foulStrip.getContext('2d');
+  g.setTransform(1,0,0,1,0,0);
+  g.globalCompositeOperation='source-over';
+  g.clearRect(0,0,W,stripH);
+  g.save(); g.translate(0,-y0);
+  function band(top,bot,inset,fill){
+    var th=drawnLaneHalfAtY(top)-inset, bh=drawnLaneHalfAtY(bot)-inset;
+    g.beginPath();
+    g.moveTo(CX-th,top); g.lineTo(CX+th,top);
+    g.lineTo(CX+bh,bot); g.lineTo(CX-bh,bot);
+    g.closePath(); g.fillStyle=fill; g.fill();
+  }
+  band(FOUL_Y-4,FOUL_Y+5,2.5,'#f6ecd4');
+  band(FOUL_Y-2,FOUL_Y+3,2.5,'#d93a3a');
+  /* lettered on the approach, right end, inside the boards */
+  g.font='700 13px Fredoka, sans-serif'; g.textAlign='right';
+  g.lineJoin='round'; g.lineWidth=3.5;
+  g.strokeStyle='rgba(246,236,212,0.92)';
+  var labelX=CX+drawnLaneHalfAtY(FOUL_Y+18)-9;
+  g.strokeText('FOUL LINE',labelX,FOUL_Y+27);
+  g.fillStyle='#7e1a1a';
+  g.fillText('FOUL LINE',labelX,FOUL_Y+27);
+  if(occludeDog){
+    var pose=dogPose(), d=dogSpriteDraw(pose);
+    g.globalCompositeOperation='destination-out';
+    if(d && d.y<y0+stripH && d.y+d.dispH>y0){
+      /* only the slice of him that crosses the stripe, in three
+         passes, so the sprite's soft painted edge doesn't leave
+         a red fringe along his outline and a phone isn't scaling
+         a whole dog three times a frame for nine pixels of paint */
+      var top=Math.max(d.y,y0), bot=Math.min(d.y+d.dispH,y0+stripH);
+      var sy=(top-d.y)/d.dispH*d.img.height;
+      var sh=(bot-top)/d.dispH*d.img.height;
+      for(var i=0;i<3;i++)
+        g.drawImage(d.img,0,sy,d.img.width,sh,d.x,top,d.dispW,bot-top);
+    } else if(pose.baseY-pose.hop>y0 && pose.baseY-pose.hop-pose.h<y0+stripH){
+      /* the vector rig, while sprites are still loading: his body
+         is solid enough that a plain silhouette beats a stripe
+         across his shirt for the second it can be seen */
+      g.beginPath();
+      g.ellipse(pose.x,pose.baseY-pose.hop-pose.h*0.46,
+                pose.h*0.31,pose.h*0.48,0,0,6.283);
+      g.fill();
+    }
+    g.globalCompositeOperation='source-over';
+  }
+  g.restore();
+  ctx.drawImage(foulStrip,0,y0);
 }
 /* The cats not bowling, relaxing at the side — full cats in
    different positions, never balls (Kenneth, 2026-12-19: "can
@@ -10627,8 +10729,12 @@ function drawSwipeAreaBlink(){
   var pulse=shotBlinkPulse();
   if(pulse<0.02) return;
   var topY=FOUL_Y, botY=H+4;
-  var pts=[laneRatioPt(-1,botY),laneRatioPt(1,botY),
-           laneRatioPt(1,topY),laneRatioPt(-1,topY)];
+  /* cut to the boards you can see, for the same reason the foul
+     line is: the physics width at the foul line is wider than
+     the painted lane there, and the glow used to spill into both
+     gutters right where it met the line */
+  function bp(side,y,inset){ return [CX+side*(drawnLaneHalfAtY(y)-(inset||2)),y]; }
+  var pts=[bp(-1,botY),bp(1,botY),bp(1,topY),bp(-1,topY)];
   ctx.save();
   ctx.beginPath();
   pts.forEach(function(q,i){ i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]); });
@@ -10640,8 +10746,8 @@ function drawSwipeAreaBlink(){
   ctx.fillStyle=g; ctx.fill();
   ctx.lineCap='round';
   ctx.shadowColor='rgba(240,184,74,0.85)'; ctx.shadowBlur=11*pulse;
-  [-0.995,0.995].forEach(function(r){
-    var a=laneRatioPt(r,botY), b=laneRatioPt(r,topY);
+  [-1,1].forEach(function(side){
+    var a=bp(side,botY,6), b=bp(side,topY,6);
     ctx.strokeStyle='rgba(255,222,150,'+(0.25+0.65*pulse).toFixed(3)+')';
     ctx.lineWidth=6;
     ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
@@ -11800,9 +11906,9 @@ var RAT_LANE_K=0.88;   /* show-rat height vs the old stage scale */
 function drawLaneStage(show,o){
   o=o||{};
   drawBackdrop();
+  drawFoulLine(false);   /* no bowler on the lane for a show, so no gap to cut */
   drawPit();
   drawManhole();
-  drawFoulLine();
   drawSleepingCats();
   var dark=o.dark===undefined?0.14:o.dark;
   if(dark>0){
@@ -12650,6 +12756,20 @@ function stepHalftime(dt){
     cue('splat',HALFTIME_PAYOFF.tshirt.hit,function(){ noiseBurst(0.35,900,0.16); });
   }
   if(h.show.id==='chute'){
+    /* the little plane putters over before anybody drops: short
+       sawtooth chugs leaning in and then away, pitch sagging as
+       it passes, quiet enough to sit under the backing rather
+       than replace it. Booked whole at the top of the show
+       because it starts with the show — there's no later moment
+       for a lagging phone to miss. */
+    cue('plane',0.02,function(){
+      for(var k=0;k<30;k++){
+        var u=k/29, vol=0.012+0.050*Math.sin(Math.PI*Math.min(1,u*1.12));
+        var f=lerp(84,66,smooth(0.35,0.75,u))+(k%2?3:-2);
+        tone(f,f*0.82,0.075,'sawtooth',vol,k*0.062);
+        if(k%2===0) noiseBurst(0.045,420,vol*0.7,k*0.062);
+      }
+    });
     cue('faceplant',HALFTIME_PAYOFF.chute.hit,function(){
       noiseBurst(0.34,520,0.22); tone(92,48,0.28,'sine',0.18); S.shake=6;
     });
@@ -12733,28 +12853,253 @@ function lineSpots(){
 }
 
 /* ---- Kenneth's three new variants (2026-12-18) ---- */
+/* ---- the Pin Rats' plane (Kenneth, 2026-12-19: "when the rats
+   land with parachutes well I guess we need to a little, scaled,
+   plane to fly across the sky first") ----
+   The gag was missing its setup: five rats materialized under
+   canopies and nobody ever said where from. Now their own
+   little prop plane putters across first, belly hatch open, and
+   drops them one at a time in the order it passes over their
+   marks. It's a rat-sized plane on purpose — about a fifth of
+   the canvas across, smaller than Scruffy's canopy by the time
+   he lands — because a properly scaled airliner would loom over
+   the alley and steal a joke that belongs to the rats.
+
+   Where it flies took looking at all six venues in rendered
+   frames. Every alley's real sky is a narrow gap between the
+   buildings, and the hanging halftime sign covers nearly all of
+   that gap on a phone, so a distant plane in the honest sky
+   would be invisible exactly where Kenneth plays. Instead it
+   makes a low pass over the far end of the lane, just under the
+   sign and in front of the distant buildings. City Club and
+   Park Avenue are tight, but a plane this small between the
+   camera and their facades reads as flying down the alley
+   rather than through a wall, and it never crosses the sign.
+
+   Nothing about the show got longer. The plane uses the opening
+   the rats weren't using — their old descent started up at the
+   lane's vanishing point, where they had no size at all for the
+   first second and a half — and each rat's fall from the hatch
+   joins his original descent at the moment that descent becomes
+   visible. Landings, Bronzo's fold and faceplant on the rim
+   shot, the bow, the confetti, and the walk home through the
+   manhole are the numbers they always were. */
+function chutePlanePos(t){
+  return { x:28+462*t,
+           y:206-22*Math.sin(Math.PI*clamp(t/1.85,0,1))+Math.sin(t*11)*2.5 };
+}
+function drawChutePlane(t){
+  if(t>2.05) return;
+  var p=chutePlanePos(t);
+  if(p.x-110>W) return;
+  /* exhaust puffs, left behind along the path it actually flew */
+  ctx.save();
+  for(var k=1;k<=7;k++){
+    var pt=t-k*0.11; if(pt<0) continue;
+    var q=chutePlanePos(pt), age=k*0.11;
+    ctx.globalAlpha=0.17*(1-k/8);
+    ellipse(q.x-72,q.y+13+age*20+Math.sin(k*2.7)*4,5+age*22,3.5+age*12,'#e8e2d4');
+    ellipse(q.x-64,q.y+9+age*16+Math.cos(k*3.1)*3,3.5+age*14,2.5+age*8,'#f7f2e4');
+  }
+  ctx.restore();
+  ctx.save();
+  ctx.translate(p.x,p.y);
+  /* it noses up a little climbing in, levels off, and dips as it
+     leaves; the wobble is a small engine doing its best */
+  ctx.rotate(lerp(-0.045,0.05,clamp(t/1.85,0,1))+Math.sin(t*11)*0.008);
+  var ink='rgba(38,24,14,0.92)';
+  function shape(fill,lw){
+    ctx.fillStyle=fill; ctx.fill();
+    ctx.strokeStyle=ink; ctx.lineWidth=lw||2.4; ctx.lineJoin='round'; ctx.stroke();
+  }
+  /* far wing and far stabilizer, darker, behind everything */
+  ctx.beginPath();
+  ctx.moveTo(6,-13); ctx.lineTo(-34,-40); ctx.lineTo(-12,-44); ctx.lineTo(30,-17);
+  ctx.closePath(); shape('#a83a2e',2);
+  ctx.beginPath();
+  ctx.moveTo(-76,-6); ctx.lineTo(-98,-20); ctx.lineTo(-88,-23); ctx.lineTo(-66,-10);
+  ctx.closePath(); shape('#a83a2e',2);
+  /* tail fin, red, with the crew's cream star */
+  ctx.beginPath();
+  ctx.moveTo(-84,2); ctx.quadraticCurveTo(-92,-34,-80,-46);
+  ctx.quadraticCurveTo(-66,-50,-60,-42);
+  ctx.quadraticCurveTo(-52,-22,-46,-6);
+  ctx.closePath();
+  var fg=ctx.createLinearGradient(0,-50,0,4);
+  fg.addColorStop(0,'#e0523d'); fg.addColorStop(1,'#a83a2e');
+  shape(fg);
+  ctx.save(); ctx.translate(-70,-30); ctx.fillStyle='#fff3d6';
+  ctx.beginPath();
+  for(var i=0;i<10;i++){
+    var a=-Math.PI/2+i*Math.PI/5, r=i%2?4.2:9.5;
+    if(i) ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+    else ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);
+  }
+  ctx.closePath(); ctx.fill(); ctx.restore();
+  /* fuselage: cream, round, and not especially aerodynamic */
+  ctx.beginPath();
+  ctx.moveTo(-88,-2);
+  ctx.quadraticCurveTo(-90,-13,-74,-16);
+  ctx.quadraticCurveTo(-30,-23,18,-21);
+  ctx.quadraticCurveTo(66,-20,82,-9);
+  ctx.quadraticCurveTo(92,-2,88,6);
+  ctx.quadraticCurveTo(78,18,38,21);
+  ctx.quadraticCurveTo(-24,24,-62,14);
+  ctx.quadraticCurveTo(-84,8,-88,-2);
+  ctx.closePath();
+  var bg=ctx.createLinearGradient(0,-24,0,24);
+  bg.addColorStop(0,'#fff6df'); bg.addColorStop(0.45,'#f0dcb4');
+  bg.addColorStop(0.78,'#d9bd8e'); bg.addColorStop(1,'#b99a6c');
+  shape(bg,2.8);
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(-88,-2);
+  ctx.quadraticCurveTo(-90,-13,-74,-16);
+  ctx.quadraticCurveTo(-30,-23,18,-21);
+  ctx.quadraticCurveTo(66,-20,82,-9);
+  ctx.quadraticCurveTo(92,-2,88,6);
+  ctx.quadraticCurveTo(78,18,38,21);
+  ctx.quadraticCurveTo(-24,24,-62,14);
+  ctx.quadraticCurveTo(-84,8,-88,-2);
+  ctx.closePath(); ctx.clip();
+  /* red cheatline and engine cowling */
+  ctx.fillStyle='#c73e2c'; ctx.fillRect(-92,4,150,7);
+  ctx.fillStyle='rgba(255,246,223,0.75)'; ctx.fillRect(-92,2.4,150,2);
+  var cg=ctx.createLinearGradient(58,0,94,0);
+  cg.addColorStop(0,'#d94a34'); cg.addColorStop(1,'#93301c');
+  ctx.fillStyle=cg; ctx.fillRect(62,-24,34,50);
+  ctx.fillStyle='rgba(255,214,170,0.55)'; ctx.fillRect(62,-24,4,50);
+  /* panel seams and a little honest grime under the exhaust */
+  ctx.strokeStyle='rgba(120,92,58,0.55)'; ctx.lineWidth=1.4;
+  [-58,-34,34,58].forEach(function(x){
+    ctx.beginPath(); ctx.moveTo(x,-22); ctx.quadraticCurveTo(x+4,0,x,23); ctx.stroke();
+  });
+  ctx.fillStyle='rgba(70,54,38,0.28)';
+  ctx.beginPath(); ctx.ellipse(48,17,20,4.5,-0.06,0,6.283); ctx.fill();
+  ctx.restore();
+  /* cockpit glass, then the portholes the crew was looking out of */
+  ctx.beginPath();
+  ctx.moveTo(38,-19); ctx.quadraticCurveTo(58,-19,64,-12);
+  ctx.quadraticCurveTo(66,-6,60,-4); ctx.lineTo(40,-4);
+  ctx.quadraticCurveTo(35,-12,38,-19);
+  ctx.closePath();
+  var wg=ctx.createLinearGradient(34,-20,66,0);
+  wg.addColorStop(0,'#7ec8d8'); wg.addColorStop(0.4,'#2c5468'); wg.addColorStop(1,'#162c3a');
+  shape(wg,2);
+  ctx.strokeStyle='rgba(220,246,250,0.8)'; ctx.lineWidth=2.4; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(43,-16); ctx.lineTo(52,-7); ctx.stroke();
+  ctx.strokeStyle=ink; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(52,-19); ctx.lineTo(52,-4); ctx.stroke();
+  [-46,-24,-2,18].forEach(function(x){
+    ctx.beginPath(); ctx.arc(x,-8,6.4,0,6.283);
+    shape('#22485c',2);
+    ellipse(x-2,-10.5,2.2,2.8,'rgba(200,238,246,0.85)');
+  });
+  ctx.font='700 10.5px Fredoka, sans-serif'; ctx.textAlign='center';
+  ctx.fillStyle='#a83a2e';
+  ctx.fillText('P I N   R A T S',-36,1.5);
+  /* near wing, over the fuselage, red tip and a blinking light */
+  ctx.beginPath();
+  ctx.moveTo(22,8); ctx.lineTo(-6,52); ctx.lineTo(-30,52);
+  ctx.quadraticCurveTo(-36,50,-32,43); ctx.lineTo(-6,6);
+  ctx.closePath();
+  var ng=ctx.createLinearGradient(0,4,0,54);
+  ng.addColorStop(0,'#f7e8c8'); ng.addColorStop(1,'#c8a878');
+  shape(ng,2.6);
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(22,8); ctx.lineTo(-6,52); ctx.lineTo(-30,52);
+  ctx.quadraticCurveTo(-36,50,-32,43); ctx.lineTo(-6,6);
+  ctx.closePath(); ctx.clip();
+  ctx.fillStyle='#c73e2c'; ctx.fillRect(-40,40,80,16);
+  ctx.strokeStyle='rgba(120,92,58,0.6)'; ctx.lineWidth=1.4;
+  [0.3,0.55,0.8].forEach(function(u){
+    ctx.beginPath();
+    ctx.moveTo(lerp(-6,22,u),7); ctx.lineTo(lerp(-30,-6,u),52); ctx.stroke();
+  });
+  ctx.restore();
+  if(Math.sin(t*9)>0.25){
+    var lg=ctx.createRadialGradient(-18,50,1,-18,50,13);
+    lg.addColorStop(0,'rgba(255,90,70,0.95)'); lg.addColorStop(1,'rgba(255,90,70,0)');
+    ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(-18,50,13,0,6.283); ctx.fill();
+  }
+  ellipse(-18,50,3.4,3.4,'#ff5a46');
+  /* near stabilizer */
+  ctx.beginPath();
+  ctx.moveTo(-64,4); ctx.lineTo(-84,22); ctx.lineTo(-96,20); ctx.lineTo(-82,0);
+  ctx.closePath(); shape('#e8d2a8',2);
+  /* the belly hatch the crew drops from: open while anybody is
+     still aboard, swung shut once Bronzo has gone */
+  var hatch=1-smooth(1.30,1.52,t);
+  if(hatch>0.02){
+    ctx.save(); ctx.translate(-30,20);
+    ctx.fillStyle='#241610';
+    ctx.beginPath(); ctx.ellipse(12,0,15,4.2,0,0,6.283); ctx.fill();
+    ctx.rotate(0.95*hatch);
+    ctx.beginPath();
+    ctx.moveTo(0,0); ctx.lineTo(27,2); ctx.lineTo(25,7); ctx.lineTo(1,5);
+    ctx.closePath(); shape('#b99a6c',2);
+    ctx.restore();
+  }
+  /* fixed gear, because of course it has fixed gear */
+  ctx.strokeStyle='#4a3826'; ctx.lineWidth=3.4; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(34,19); ctx.lineTo(42,38); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(50,17); ctx.lineTo(42,38); ctx.stroke();
+  ctx.beginPath(); ctx.arc(43,42,9.5,0,6.283); shape('#2c2622',2.2);
+  ctx.beginPath(); ctx.arc(43,42,4.2,0,6.283); shape('#c9a45c',1.6);
+  ctx.beginPath(); ctx.moveTo(-76,10); ctx.lineTo(-80,20); ctx.stroke();
+  ctx.beginPath(); ctx.arc(-81,23,5,0,6.283); shape('#2c2622',1.8);
+  /* propeller: a blur disc with two blades ghosting through it,
+     and the spinner on the nose */
+  ctx.save(); ctx.translate(91,0);
+  ctx.globalAlpha=0.20;
+  ctx.beginPath(); ctx.ellipse(0,0,5.5,40,0,0,6.283);
+  ctx.fillStyle='#3a2c20'; ctx.fill();
+  ctx.globalAlpha=0.55; ctx.strokeStyle='rgba(58,44,32,0.8)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.ellipse(0,0,5.5,40,0,0,6.283); ctx.stroke();
+  ctx.globalAlpha=1;
+  [0,Math.PI/2].forEach(function(off,k){
+    var a=t*38+off, sy=Math.cos(a)*38;
+    ctx.save(); ctx.globalAlpha=k?0.28:0.5;
+    ctx.strokeStyle='#4a3420'; ctx.lineWidth=5; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(0,-sy); ctx.lineTo(0,sy); ctx.stroke();
+    ctx.restore();
+  });
+  ctx.beginPath();
+  ctx.moveTo(-4,-7); ctx.quadraticCurveTo(10,-4,12,0);
+  ctx.quadraticCurveTo(10,4,-4,7); ctx.closePath();
+  shape('#c9a45c',2);
+  ctx.restore();
+  ctx.restore();
+}
 function drawShowChute(t,show){
   drawLaneStage(show,{ dark:0.10, titleColor:'#8fe3d8' });
   spotlight(140,CX,820,240,0.30); spotlight(760,CX,820,240,0.30);
   /* the one honest exception to manhole-only entrances: dropping
      in under little parachutes is the whole joke. They still
-     leave through the manhole like everybody else. */
-  var marks=[ {id:'scruffy',x:laneX(-0.60,838),y:838,c:'#d93a3a'},
-              {id:'bronzo',x:laneX(0.60,838),y:838,c:'#2a5c8c'},
-              {id:'patch',x:laneX(-0.30,724),y:724,c:'#f5b53f'},
-              {id:'tiny',x:laneX(0.30,724),y:724,c:'#0f7a72'},
-              {id:'inky',x:CX,y:628,c:'#ff6b9d'} ];
-  marks.forEach(function(m,i){
-    var drop=smooth(0.35+i*0.22,3.55+i*0.22,t);
+     leave through the manhole like everybody else. rel is when
+     the plane's hatch passes over his side of the lane; join is
+     where his fall hands over to the descent this show always
+     had, so the landings never moved. */
+  var marks=[ {id:'scruffy',x:laneX(-0.60,838),y:838,c:'#d93a3a',rel:0.38,join:2.10},
+              {id:'bronzo',x:laneX(0.60,838),y:838,c:'#2a5c8c',rel:1.22,join:2.65},
+              {id:'patch',x:laneX(-0.30,724),y:724,c:'#f5b53f',rel:0.62,join:2.65},
+              {id:'tiny',x:laneX(0.30,724),y:724,c:'#0f7a72',rel:1.04,join:2.75},
+              {id:'inky',x:CX,y:628,c:'#ff6b9d',rel:0.84,join:3.00} ];
+  /* one rat's original descent, as a pure function of the show
+     clock, so the fall from the hatch can aim at the exact spot
+     and size it's joining instead of a copy of them */
+  function descent(m,i,tt){
+    var drop=smooth(0.35+i*0.22,3.55+i*0.22,tt);
     var landY=m.y, startY=150+i*26;
     var cy=lerp(startY,landY,drop*drop*(3-2*drop));
-    var sway=Math.sin(t*1.9+i*1.7)*26*(1-drop*0.75);
+    var sway=Math.sin(tt*1.9+i*1.7)*26*(1-drop*0.75);
     var cx=m.x+sway+lerp((i-2)*70,0,drop);
     var h=crewRat(m.id).h*RAT_LANE_K*laneScaleAtY(Math.min(cy,900))*
           (0.55+0.45*drop);
-    var landed=smooth(3.55+i*0.22,3.95+i*0.22,t);
-    var bow=smooth(4.6,5.1,t)*(1-smooth(5.45,5.8,t));
-    var rot=Math.sin(t*1.9+i*1.7)*0.10*(1-landed)+bow*0.30;
+    var landed=smooth(3.55+i*0.22,3.95+i*0.22,tt);
+    var bow=smooth(4.6,5.1,tt)*(1-smooth(5.45,5.8,tt));
+    var rot=Math.sin(tt*1.9+i*1.7)*0.10*(1-landed)+bow*0.30;
     var squash=1-bow*0.10, lift=landed>0&&landed<1?Math.sin(landed*Math.PI)*7:0;
     /* Bronzo packed his own chute, and the rim shot knows it.
        His canopy folds at the payoff table's fold time, the
@@ -12764,12 +13109,12 @@ function drawShowChute(t,show){
        an opinion, then pushes himself up in time to bow. */
     if(m.id==='bronzo'){
       var pay=HALFTIME_PAYOFF.chute;
-      if(t<pay.fold){
-        drop=smooth(0.57,pay.fold,t)*0.66;
-        cy=lerp(startY,566,smooth(0.57,pay.fold,t));
-        landed=0; rot=Math.sin(t*1.9+i*1.7)*0.10;
-      } else if(t<pay.hit){
-        var fu=clamp((t-pay.fold)/(pay.hit-pay.fold),0,1);
+      if(tt<pay.fold){
+        drop=smooth(0.57,pay.fold,tt)*0.66;
+        cy=lerp(startY,566,smooth(0.57,pay.fold,tt));
+        landed=0; rot=Math.sin(tt*1.9+i*1.7)*0.10;
+      } else if(tt<pay.hit){
+        var fu=clamp((tt-pay.fold)/(pay.hit-pay.fold),0,1);
         drop=lerp(0.66,1,fu);
         cy=lerp(566,landY,fu*fu);
         cx=lerp(cx,m.x,fu);
@@ -12777,20 +13122,52 @@ function drawShowChute(t,show){
         rot=-1.38*fu*fu; squash=1+fu*0.08; lift=0;
       } else {
         drop=1; cy=landY; cx=m.x; landed=1; lift=0;
-        var rec=smooth(pay.hit+0.50,4.72,t);
-        var settle=Math.exp(-(t-pay.hit)*5)*Math.sin((t-pay.hit)*18)*0.05;
+        var rec=smooth(pay.hit+0.50,4.72,tt);
+        var settle=Math.exp(-(tt-pay.hit)*5)*Math.sin((tt-pay.hit)*18)*0.05;
         rot=-1.38*(1-rec)+settle*(1-rec)+bow*0.30*rec;
         squash=lerp(0.88,1-bow*0.10,rec);
       }
       h=crewRat(m.id).h*RAT_LANE_K*laneScaleAtY(Math.min(cy,900))*
         (0.55+0.45*drop);
     }
+    return { cx:cx, cy:cy, h:h, drop:drop, landed:landed,
+             rot:rot, squash:squash, lift:lift };
+  }
+  drawChutePlane(t);
+  marks.forEach(function(m,i){
+    if(t<m.rel) return;   /* still aboard; nobody drops before the plane does it */
+    var st=descent(m,i,t), open=1;
+    if(t<m.join){
+      /* out of the hatch: a short tumble, the canopy snaps open,
+         and then he swings down and toward the camera, growing
+         the whole way, until the original descent takes him */
+      var u=clamp((t-m.rel)/(m.join-m.rel),0,1);
+      var j=descent(m,i,m.join), pp=chutePlanePos(m.rel);
+      var rx=pp.x-18, ry=pp.y+34;
+      var fall=0.15*smooth(0,0.15,u)+0.85*Math.pow(u,1.6);
+      open=smooth(0.06,0.20,u);
+      st.cy=lerp(ry,j.cy,fall);
+      st.cx=lerp(rx,j.cx,smooth(0,1,u))
+            +46*(1-Math.exp(-(t-m.rel)*3))*(1-u)   /* the plane's momentum */
+            +Math.sin(t*2.6+i*1.9)*13*open*(1-u*0.5);
+      st.h=lerp(m.id==='inky'?21:31,j.h,Math.pow(u,1.25));
+      st.rot=(1-open)*Math.sin((t-m.rel)*13+i)*0.7
+             +Math.sin(t*2.6+i*1.9)*0.13*open;
+      st.landed=0; st.lift=0; st.squash=1;
+    }
+    var cx=st.cx, cy=st.cy, h=st.h, landed=st.landed;
+    if(h<=2) return;
     showRat(m.id,cx,cy,h,{
-      rot:rot, squash:squash, lift:lift,
+      rot:st.rot, squash:st.squash, lift:st.lift,
+      /* no shadow blob under a rat who is still in the air; it
+         arrives with him as he gets down to the boards */
+      shadow:clamp((cy-430)/360,0,1),
       back:function(hh){
-        /* canopy + lines, collapsing once his feet touch */
-        var cw=hh*1.55*(1-landed*0.72), ch=hh*0.52*(1-landed*0.55);
-        var topY=-hh*1.72+landed*hh*0.85;
+        /* canopy + lines, snapping open out of the hatch and
+           collapsing once his feet touch */
+        var cw=hh*1.55*(1-landed*0.72)*(0.12+0.88*open),
+            ch=hh*0.52*(1-landed*0.55)*(0.35+0.65*open);
+        var topY=lerp(-hh*1.08,-hh*1.72+landed*hh*0.85,open);
         ctx.save();
         ctx.strokeStyle='rgba(246,236,212,0.85)'; ctx.lineWidth=2.2;
         [-0.92,-0.45,0,0.45,0.92].forEach(function(u){
@@ -15374,24 +15751,35 @@ function drawTurkeySpin(pose){
   if(S.bubble && S.bubbleT>0 && S.bubble.who==='dog')
     drawBubble(cx,baseY-pose.h*1.04-10,S.bubble.text,false);
 }
+/* Where this pose's sprite actually lands on the canvas. The
+   dog and the hole he punches in the foul line read the same
+   answer, because a second copy of this arithmetic is exactly
+   how the line would start missing him by a few pixels. */
+function dogSpriteDraw(pose){
+  var sp=currentSpritePose(pose);
+  var img=spriteImg(pose.dogId,sp.name);
+  if(!img) return null;
+  var meta=SPRITE_META[pose.dogId].poses[sp.name];
+  var dispH=pose.h*img.height/SPRITE_META[pose.dogId].stanceH;
+  var dispW=img.width*dispH/img.height;
+  return { sp:sp, img:img, meta:meta, dispH:dispH, dispW:dispW,
+           x:pose.x-meta.ax*dispW, y:pose.baseY-pose.hop-dispH };
+}
 function drawDog(){
   var pose=dogPose();
   if(S.dogMood==='turkey' && S.phase!=='aim' && S.phase!=='setup' && S.phase!=='menu'){
     drawTurkeySpin(pose); return;
   }
-  var sp=currentSpritePose(pose);
-  var img=spriteImg(pose.dogId,sp.name);
-  if(!img){ drawDogRig(); return; }   /* vector rig until sprites load */
-  var meta=SPRITE_META[pose.dogId].poses[sp.name];
-  var h=pose.h;
-  var dispH=h*img.height/SPRITE_META[pose.dogId].stanceH;
-  var dispW=img.width*dispH/img.height;
+  var drawn=dogSpriteDraw(pose);
+  if(!drawn){ drawDogRig(); return; }   /* vector rig until sprites load */
+  var sp=drawn.sp, img=drawn.img, meta=drawn.meta;
+  var h=pose.h, dispH=drawn.dispH, dispW=drawn.dispW;
   var fallDir=pose.x<CX?1:-1;
   var shW=dispW*0.36*(1-clamp(pose.hop/160,0,0.4));
   ctx.save(); ctx.globalAlpha=S.dogAlpha;
   ellipse(pose.x,pose.baseY+6,shW,
           h*0.035+3,'rgba(0,0,0,0.30)');
-  ctx.drawImage(img,pose.x-meta.ax*dispW,pose.baseY-pose.hop-dispH,dispW,dispH);
+  ctx.drawImage(img,drawn.x,drawn.y,dispW,dispH);
   ctx.restore();
   /* Cat in the paw, face showing, regulation size against the
      dog. At stance he rests on the painted paw itself, at every
