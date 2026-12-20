@@ -6,6 +6,8 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>Bowling Alley Cats</title>
+<link rel="preload" href="assets/title/caveat700.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/title/luckiest.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -3678,7 +3680,41 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
   /* the stage is the sizing reference for the thank-you: its width
      is the phone on a phone, but only a portrait slice of a desktop
      window, so viewport units would oversize the note there */
-  #titleStage{ position:relative; flex:none; container-type:inline-size; }
+  /* The first paint has to be the finished paint (Kenneth,
+     2026-12-19: right before the thank-you screen there's "one
+     with same wiring and everything just formatted more
+     differently"). There was only ever one gate — his phone was
+     catching it before the page finished dressing it, because
+     the stage had no size until fit() ran at the end of a very
+     large file, the sunburst lived only in canvas drawing, and
+     Caveat and Luckiest Guy arrived with swap. A cold load
+     painted the words oversized on flat blue, and a first-time
+     tester opening the demo cold is exactly who'd see that.
+     So the stage carries its shape and its sky in CSS now: the
+     same 720x1280 fit fit() computes, the same radial blue,
+     the same twelve rays at the canvas's own angle, and the
+     same haze at the bottom, all underneath the canvas where
+     drawBg paints over them identically once the script runs.
+     The rays here don't rotate, which nobody can catch — the
+     canvas starts at this same angle and takes over before a
+     degree would show. The note itself waits for its two fonts
+     in the head script below, with a short timeout so a slow
+     font can never lock anybody out. */
+  #titleStage{
+    position:relative; flex:none; container-type:inline-size;
+    width:min(100vw,56.25vh); height:min(100vh,177.78vw);
+    width:min(100vw,56.25dvh); height:min(100dvh,177.78vw);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0) 68%, rgba(90,160,200,.35) 100%),
+      repeating-conic-gradient(from -5.7deg at 50% 40%,
+        rgba(255,255,255,.10) 0deg 11.4deg, rgba(255,255,255,0) 11.4deg 30deg),
+      radial-gradient(circle at 50% 40%, #cdeefa 0%, #a8dcf2 55%, #7fc3e6 100%);
+  }
+  /* only the words wait; the paw and the tap target are live
+     from the first frame, so nobody taps a screen that isn't
+     listening yet */
+  html.title-wait #titleTap .demo-thanks,
+  html.title-wait #titleTap .big{ visibility:hidden; }
   #titleCanvas{ display:block; width:100%; height:100%; }
   #titleTap{
     position:absolute; inset:0; border:0; cursor:pointer; background:transparent;
@@ -4097,6 +4133,27 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     .vs-reveal.show{ transform:translate(-50%,0); }
   }
 </style>
+<script>
+/* Hold the thank-you's words until Caveat and Luckiest Guy are
+   actually in, so they never paint in a fallback face at the
+   wrong size. Both files are preloaded up top and self-hosted,
+   so this normally resolves in a blink; the 600ms ceiling is
+   for the bad-connection case, where showing the note in a
+   fallback beats holding a tester at a blank sunburst. */
+(function(){
+  var root=document.documentElement;
+  root.classList.add('title-wait');
+  var done=false;
+  function reveal(){ if(done) return; done=true; root.classList.remove('title-wait'); }
+  setTimeout(reveal,600);
+  if(document.fonts && document.fonts.load){
+    Promise.all([
+      document.fonts.load('700 30px "Caveat"'),
+      document.fonts.load('30px "Luckiest Guy"')
+    ]).then(reveal,reveal);
+  } else reveal();
+})();
+</script>
 </head>
 <body>
 <div id="titleOpening">
@@ -6417,11 +6474,14 @@ loadArt('alley4','assets/city-club.jpg');
 });
 /* Bench cats are full cats (Kenneth: "only ball when they're in
    their hands"). Each cat has a loaf and a full stretch with a
-   paw hanging off the bench, collars on, so the two cats not
+   paw hanging off the bench, and a tight curled-up donut for
+   the spots too narrow to stretch out in, collars on, so the
+   two cats not
    bowling never share a pose and never read as spare balls. */
 ['cheddar','pocket','mochi'].forEach(function(id){
   loadArt(id+'Loaf','assets/sprites/'+id+'-loaf.png');
   loadArt(id+'Stretch','assets/sprites/'+id+'-stretch.png');
+  loadArt(id+'Curl','assets/sprites/'+id+'-curl.png');
 });
 /* The Pin Rats off duty (halftime show poses, no bottles in
    their paws) and the raccoon's standing / peeking / sneaking
@@ -7184,6 +7244,7 @@ function pinCrashTopple(){
 function sndHowl(){
   if(S.howled) return;
   S.howled=true;
+  S.howlAt=S.time;   /* the mocking rats time their giggle off this (see startRatMock) */
   audioLog.push('howl');
   if(!S.sound) return;
   var ac=audio();
@@ -7353,6 +7414,7 @@ function newGame(mode,opponentId){
   S.particles=[]; S.confetti=[]; S.dogMood='stance'; S.bubble=null;
   S.approachT=0; S.followT=0; S.reactT=0; S.howlViaFollow=false;
   S.pendingNext=null; S.mouse=null; S.forceMouse=false;
+  S.ratMock=null; S.rackStillFresh=false;
   S.halftime=null; S.halftimeDone=false; S.afterHalftime=null;
   S.reveal=null; S.pendingReveal=0;
   S.cameo=null; S.cameoNext=nextCameoDelay();
@@ -7704,7 +7766,21 @@ function finishRoll(){
                          after:next.type==='over'?'over':null };
   }
   S.pendingNext=next; S.phase='sweeping'; S.sweepT=0;
-  startRatSweep(next);
+  /* Ten still standing (Kenneth, 2026-12-19: "Anytime you leave
+     10 pins standing, Rats run out, halfway stop and run back
+     while giggling at you"). The locked verdict decides, same
+     as the score: a full rack before the roll and the same ten
+     upright after it, however the cat managed that — gutter,
+     whiff, or a nudge that didn't drop anything. Second balls
+     count exactly the same, and when the frame ends on it the
+     crew enjoys it a little longer, because two tries is
+     funnier than one. */
+  var tenStanding=(S.pinsBefore===10 && verdict.standingIds.length===10);
+  startRatSweep(next, tenStanding
+    ? { mock:true, big:next.type!=='keep',
+        clean:standingBottles(S.sim).every(function(b){
+          return !bottleDisplaced(b); }) }
+    : null);
   /* the spin finishes before setup starts; the frame clock only
      runs while aiming, so it stays paused through the turkey */
   if(isTurkey) S.sweepDur=Math.max(S.sweepDur,TURKEY_DUR+0.25);
@@ -7713,12 +7789,15 @@ function finishRoll(){
   var who=isAiTurn()?S.opponent.name:'You';
   if(next.type==='keep')
     setStatus(knocked+' down, '+left+' standing. '
+      +(tenStanding?'The Pin Rats ran out, found nothing to do, and ran back giggling. ':'')
       +(isAiTurn()?who+' lines up the spare…'
                   :'Tap or drag the dog, then flick at the spare from behind the foul line.'));
   else if(next.type==='reset')
     setStatus('Fresh rack coming up — the Pin Rats are on it. Bonus roll for '+who.toLowerCase()+' next.');
   else if(next.type==='frame')
-    setStatus('Frame '+(S.frame+1)+' in the books for '+who.toLowerCase()+'. Rats clear the deck'
+    setStatus('Frame '+(S.frame+1)+' in the books for '+who.toLowerCase()+'. '
+      +(tenStanding?'The Pin Rats ran out, found all ten still standing, and ran back giggling'
+                   :'Rats clear the deck')
       +(isVersus()?(isAiTurn()?'. Your turn next.':'. '+S.opponent.name+' bowls next.')
                   :', then set the next rack.'));
   else if(next.type==='over' && isVersus() && S.turn==='player')
@@ -7736,8 +7815,9 @@ function finishRoll(){
    animation; they just stay put. When the frame ends (or a
    tenth-frame fresh rack is due) the crew collects every bottle
    through the door, then startRatSetup brings the fresh rack
-   up. If nothing needs touching — a gutter ball, say — no rats
-   come out at all and the sweep is just a beat. Pure theater:
+   up. Leaving all ten standing used to mean no rats at all;
+   since 2026-12-19 it means the opposite (see startRatMock).
+   Pure theater:
    rats never touch the physics (applyNext/resetRack do the same
    selection), and the frame clock only runs while aiming, so
    the sweep and the setup never eat the player's time. */
@@ -7745,7 +7825,114 @@ function finishRoll(){
    between first and second roll) — same paths, scamper faster.
    Frame setup keeps its pace. */
 var RAT_SWEEP_RATE=1.3;
-function startRatSweep(next){
+/* ================================================================
+   Nothing to collect (Kenneth, 2026-12-19: "Anytime you leave
+   10 pins standing, Rats run out, halfway stop and run back
+   while giggling at you")
+
+   The crew starts a job that doesn't exist. They climb out of
+   the manhole the way they always do, scamper for the rack
+   with their feet pattering, and skid to a stop halfway there
+   when it sinks in that all ten bottles are still standing
+   exactly where they left them. The stop gets a real beat —
+   feet silent, a look at the rack, a look at the bowler, one
+   small question mark over Scruffy — because that beat is the
+   joke. Then Inky cracks first, the rest go down with him,
+   and they run back to the hole giggling, bouncing the whole
+   way, with one last squeak from underground.
+
+   The gutter howl keeps its space. Kenneth approved that howl
+   exactly as it is, so nothing here touches it: when the cat
+   went in late and the recording is still playing, the crew
+   simply stares a little longer, and the first giggle lands
+   just after the howl finishes instead of stacking on top of
+   it. A dog howling at the sky in the foreground while five
+   rats lose it behind the rack is the whole picture anyway.
+
+   The giggling is the crew's own squeaky register, the same
+   voices that sing at halftime — Bronzo low, Inky highest —
+   just in short falling squeaks instead of held notes. Notes
+   step off the sweep clock the way the halftime singing steps
+   off the show clock, so a phone that drops frames can't drift
+   the sound away from the rats. The frame clock only ever runs
+   while aiming, so nobody loses seconds for being mocked, and
+   the whole thing is over in about two seconds: a player bad
+   enough to earn it twice is already having a long evening. */
+var RAT_MOCK_T={ climb:0.24, stop:0.62, giggle:1.00,
+                 back:1.30, hole:1.72, end:1.94 };
+function startRatMock(next,opt){
+  /* if the howl is still going, the stare stretches to cover
+     it; the first giggle waits for the dog to finish */
+  var howlLeft=(S.sound && S.howled && S.howlAt!==undefined)
+    ? (S.howlAt+1.7)-S.time : 0;
+  var look=clamp(howlLeft-(RAT_MOCK_T.giggle-0.02),0,0.70);
+  var hold=opt.big?0.22:0;   /* two tries earns a longer laugh */
+  /* halfway between the manhole and the head bottle, fanned
+     into two loose rows so all five faces read at deck depth.
+     Inky's fastest, so he gets furthest and stops first;
+     Bronzo brings up the rear and tries not to laugh. */
+  var crew=[
+    { design:'inky',    delay:0.00, off:[-42, 11], midi:89, step:0.105, vol:0.072 },
+    { design:'tiny',    delay:0.05, off:[-18,-11], midi:85, step:0.115, vol:0.076 },
+    { design:'scruffy', delay:0.09, off:[  2, 16], midi:80, step:0.125, vol:0.082 },
+    { design:'patch',   delay:0.13, off:[ 24,-10], midi:82, step:0.120, vol:0.078 },
+    { design:'bronzo',  delay:0.17, off:[ 47, 10], midi:74, step:0.150, vol:0.085 }
+  ];
+  S.rats=crew.map(function(c,i){
+    return { id:101+i, kind:'mock', dead:false, respot:false,
+      design:c.design, delay:c.delay, holeOff:(i-2)*5,
+      off:c.off, look:look, hold:hold,
+      endT:RAT_MOCK_T.end+look+hold };
+  });
+  S.sweepDur=Math.max.apply(null,S.rats.map(function(j){
+    return j.delay+j.endT; }))+0.05;
+  /* the giggle, written out note by note. A hair of random
+     transpose and jitter per performance, so earning it twice
+     in one game doesn't play the identical recording. */
+  var transpose=Math.round(Math.random()*2)-1;
+  var notes=[];
+  crew.forEach(function(c,i){
+    var t=c.delay+RAT_MOCK_T.giggle+look+(c.design==='bronzo'?0.13:0);
+    var done=c.delay+RAT_MOCK_T.hole+look+hold-0.05;
+    var shape=[0,3,1,4,2,5,2,4,1,3,0,2];
+    for(var n=0;t<done;n++){
+      notes.push({ t:t, dur:0.085, midi:c.midi+transpose+shape[n%shape.length],
+        voice:c.design, pan:0.04+i*0.07, vol:c.vol,
+        scoop:3.2, drop:4.5, vibDepth:50 });
+      t+=c.step*(0.88+Math.random()*0.3);
+    }
+  });
+  /* one last squeak from down the hole, quieter, like the
+     shaft is doing the muffling */
+  notes.push({ t:S.sweepDur-0.10, dur:0.10, midi:86+transpose,
+    voice:'inky', pan:0.30, vol:0.040, scoop:3, drop:5, vibDepth:46 });
+  notes.sort(function(a,b){ return a.t-b.t; });
+  S.ratMock={ big:!!opt.big, look:look, hold:hold,
+              notes:notes, noteIdx:0, logged:false };
+  /* a frame that ends on an untouched rack doesn't need the
+     crew to set it again — that's the punchline, and it also
+     keeps the gag from stretching the game. The next setup
+     keeps the same ten bottles and just takes its board beat
+     (see startRatSetup). A bottle nudged off its spot still
+     gets the full fresh rack, since the next bowler is owed
+     a fair one. */
+  S.rackStillFresh=(next.type==='frame' && !!opt.clean);
+  audioLog.push('rat-mock'+(opt.big?':big':'')+':look'+look.toFixed(2));
+}
+function stepRatGiggle(){
+  var m=S.ratMock;
+  if(!m || S.phase!=='sweeping') return;
+  while(m.noteIdx<m.notes.length && m.notes[m.noteIdx].t<=S.sweepT){
+    var n=m.notes[m.noteIdx++];
+    if(!m.logged){ m.logged=true; audioLog.push('rat-giggle'); }
+    /* notes already well past (a debug jump) are skipped
+       rather than blasted out together, same as halftime */
+    if(S.sweepT-n.t<0.30) ratSqueak(n.midi,n.dur,n);
+  }
+}
+function startRatSweep(next,opt){
+  S.ratMock=null;
+  if(opt && opt.mock){ startRatMock(next,opt); return; }
   var collectAll=(next.type!=='keep');
   var deadDesigns=['bronzo','patch','scruffy','inky'];
   var spotDesigns=['tiny','scruffy','inky'];
@@ -7799,16 +7986,27 @@ function startRatSweep(next){
 function startRatSetup(afterStatus,duringStatus){
   freshRack(false);
   S.phase='setup'; S.setupT=0; S.afterSetupStatus=afterStatus||null;
-  var designs=['patch','bronzo','scruffy','tiny','inky'];
-  var spots=pinSpotsM().slice().sort(function(a,b){ return b.z-a.z; });
-  S.rats=spots.map(function(spot,i){
-    return { id:spot.id, kind:'setup', dead:false, respot:false,
-      design:designs[i%designs.length],
-      fromX:spot.x, fromZ:spot.z, spotX:spot.x, spotZ:spot.z,
-      holeOff:((i%5)-2)*5, endT:1.52, delay:i*0.055 };
-  });
-  S.setupDur=Math.max.apply(null,
-    S.rats.map(function(j){ return j.delay+j.endT; }))+0.04;
+  S.ratMock=null;
+  if(S.rackStillFresh){
+    /* the last bowler left all ten standing untouched and the
+       crew already ran back giggling, so there's no rack to
+       set — the same ten bottles stay right where they are.
+       The setup still takes a short beat, because the board
+       pops up in it and the next bowler deserves a breath. */
+    S.rackStillFresh=false;
+    S.rats=[]; S.setupDur=0.80;
+  } else {
+    var designs=['patch','bronzo','scruffy','tiny','inky'];
+    var spots=pinSpotsM().slice().sort(function(a,b){ return b.z-a.z; });
+    S.rats=spots.map(function(spot,i){
+      return { id:spot.id, kind:'setup', dead:false, respot:false,
+        design:designs[i%designs.length],
+        fromX:spot.x, fromZ:spot.z, spotX:spot.x, spotZ:spot.z,
+        holeOff:((i%5)-2)*5, endT:1.52, delay:i*0.055 };
+    });
+    S.setupDur=Math.max.apply(null,
+      S.rats.map(function(j){ return j.delay+j.endT; }))+0.04;
+  }
   S.dogMood='stance'; S.approachT=0; S.followT=0; S.reactT=0;
   S.howlViaFollow=false;
   setStatus(duringStatus||'Pin Rats setting up the rack…');
@@ -9073,6 +9271,7 @@ function stepPhysics(dt){
   if(S.catGone) S.catGoneT+=dt;
   if(S.phase==='sweeping'){
     S.sweepT+=dt;
+    stepRatGiggle();   /* ten standing: the giggle rides the sweep clock */
     if(S.sweepT>(S.sweepDur||1.85)) applyNext();   /* rat crew, clock holds (aim only) */
   }
   if(S.phase==='setup'){
@@ -10552,32 +10751,49 @@ function drawFoulLine(occludeDog){
 function drawSleepingCats(){
   var ball=displayCatId();
   var sleepers=['cheddar','pocket','mochi'].filter(function(id){ return id!==ball; });
-  /* Kenneth, playing Neighborhood Lanes on his phone on
-     2026-12-19: "there are no cats on the bench." The cats were
-     in the code, and that is exactly what the previous check had
-     confirmed — sensible coordinates on the full painting. In a
-     rendered phone frame they were shoved into the last pixels
-     of the crop, the stretching cat clipped in half by the right
-     edge and small enough for the dog's stance to erase both of
-     them. A cat you have to hunt for is a missing cat.
-     So every spot below was placed in rendered phone frames, not
-     on paper: both cats sit whole inside the tightest crop
-     (x135-765) with margin to spare, they are bigger, and they
-     drape over the inner edge of the furniture the way cats
-     actually take a seat, body supported and head and paw over
-     the side. The Junkyard cats get the red vinyl car seat on
-     cinder blocks. */
+  /* Kenneth again on 2026-12-19, and he was right again: "cat
+     still is hanging off bench." The previous pass made both
+     cats big and whole inside the phone crop, and a stretched
+     cat that big simply doesn't fit the furniture the crop
+     actually shows. In rendered phone frames of all six venues
+     her head and chest were out over the gutter with only her
+     hindquarters touching anything, and at Uptown, Park
+     Avenue, and the Junkyard she bridged the gutter rail
+     beside a couch or car seat that mostly lives outside the
+     crop. The loaf downtown was half behind the bench's far
+     end, too.
+     The honest fix wasn't another nudge, because the side
+     strip narrows toward the camera as the lane widens: the
+     room a cat needs is up the lane, not down it. So the cats
+     moved farther up, where the strip and the furniture in it
+     are widest, and the pose now fits the spot. Downtown's
+     bench is deep enough at its far half for the real drape —
+     body flat on the planks, head and one paw over the front
+     face — and the Junkyard rug takes a full stretch beside
+     the bowl, with the other cat loafing on the tire stack,
+     which is exactly where that cat would be. Neighborhood's
+     second cat curls up on the bench corner in front of the
+     orange cushion and City Club's curls on the green seat,
+     because a donut fits a cushion a stretched cat never
+     will. Uptown and Park Avenue don't show enough couch to
+     hold anybody, so both cats settle on the pavement beside
+     it, loafing and curled, with the gutter rail in front of
+     them instead of under them. A third cat, when Bandit is
+     the ball, loafs small on the pavement behind the other
+     two. Every spot was checked in rendered phone frames at
+     the tightest crop (x135-765), looking at where each body
+     actually meets the surface under it. */
   var spots=S.venue==='junkyard'
-    ? [{x:692,y:650,w:92,pose:'Loaf'},{x:688,y:716,w:130,pose:'Stretch'},{x:652,y:614,w:62,pose:'Loaf'}]
+    ? [{x:678,y:560,w:82,pose:'Loaf'},{x:708,y:770,w:116,pose:'Stretch'},{x:668,y:664,w:66,pose:'Loaf'}]
     : S.venue==='neighborhood'
-    ? [{x:692,y:628,w:94,pose:'Loaf'},{x:688,y:698,w:132,pose:'Stretch'},{x:652,y:598,w:62,pose:'Loaf'}]
+    ? [{x:702,y:634,w:86,pose:'Loaf'},{x:720,y:686,w:94,pose:'Curl'},{x:650,y:600,w:64,pose:'Loaf'}]
     : S.venue==='uptown'
-    ? [{x:696,y:612,w:88,pose:'Loaf'},{x:690,y:672,w:128,pose:'Stretch'},{x:656,y:582,w:60,pose:'Loaf'}]
+    ? [{x:702,y:608,w:82,pose:'Loaf'},{x:720,y:676,w:94,pose:'Curl'},{x:656,y:574,w:62,pose:'Loaf'}]
     : S.venue==='park'
-    ? [{x:694,y:616,w:88,pose:'Loaf'},{x:688,y:676,w:128,pose:'Stretch'},{x:654,y:586,w:60,pose:'Loaf'}]
+    ? [{x:700,y:612,w:82,pose:'Loaf'},{x:720,y:678,w:94,pose:'Curl'},{x:656,y:580,w:62,pose:'Loaf'}]
     : S.venue==='city'
-    ? [{x:696,y:666,w:94,pose:'Loaf'},{x:690,y:728,w:132,pose:'Stretch'},{x:658,y:632,w:62,pose:'Loaf'}]
-    : [{x:700,y:636,w:96,pose:'Loaf'},{x:692,y:706,w:134,pose:'Stretch'},{x:660,y:604,w:64,pose:'Loaf'}];
+    ? [{x:716,y:672,w:86,pose:'Loaf'},{x:722,y:710,w:92,pose:'Curl'},{x:660,y:634,w:64,pose:'Loaf'}]
+    : [{x:706,y:640,w:86,pose:'Loaf'},{x:706,y:694,w:112,pose:'Stretch'},{x:652,y:602,w:66,pose:'Loaf'}];
   /* far cats first, so the near stretch overlaps them naturally */
   var order=sleepers.map(function(id,i){ return {id:id,sp:spots[i]}; })
     .sort(function(a,b){ return a.sp.y-b.sp.y; });
@@ -10587,7 +10803,7 @@ function drawSleepingCats(){
     var w=sp.w, h=w*img.height/img.width;
     /* the body rests on sp.y; a dangling paw hangs below it, so
        the stretch sprite anchors a little above its bottom */
-    var anchor=(sp.pose==='Stretch')?0.86:1.0;
+    var anchor=(sp.pose==='Stretch')?0.86:(sp.pose==='Curl')?0.985:1.0;
     var top=sp.y-h*anchor;
     /* breathing: a slow, tiny rise, offset per cat */
     var breathe=Math.sin(S.time*1.1+sp.x*0.05)*1.2;
@@ -11403,7 +11619,73 @@ function doorPoint(job){
 function mixPoint(a,b,u){
   return { x:lerp(a.x,b.x,u), y:lerp(a.y,b.y,u), pxM:lerp(a.pxM,b.pxM,u) };
 }
+/* The mocking run, in real seconds rather than sweep time:
+   the stop is a comedy beat, and comedy beats don't get sped
+   up 1.3x along with the housekeeping. Out of the hole, a
+   scamper that ends in a skid halfway to the rack, a still
+   look at the ten bottles and then at the bowler, and the
+   giggle takes over the body — bouncing in place first, then
+   bouncing all the way home. `moving` stays honest, so the
+   pitter-patter stops dead with the crew and the silence
+   before the first squeak costs nothing to arrange. */
+function ratMockPose(job){
+  var tt=S.sweepT-job.delay;
+  if(tt<0||tt>job.endT+0.02) return null;
+  var T=RAT_MOCK_T, L=job.look||0, G=job.hold||0;
+  var giggleT=T.giggle+L+(job.design==='bronzo'?0.13:0);
+  var backT=T.back+L+G, holeT=T.hole+L+G;
+  var hole=doorPoint(job);
+  var head=ratLanePoint(0,PHYS.HEAD_Z);
+  var mid=mixPoint({ x:MANHOLE.x, y:MANHOLE.y+2, pxM:MANHOLE.pxM },head,0.60);
+  var stop={ x:mid.x+job.off[0], y:mid.y+job.off[1],
+             pxM:halfAtY(clamp(mid.y+job.off[1],DECK_Y,FOUL_Y))/PHYS.LANE_HALF };
+  var skidTo={ x:stop.x-5, y:stop.y, pxM:stop.pxM };   /* he slides a hair past his spot */
+  var ratH=0.75*PHYS.PIN_H*stop.pxM*(RAT_SCALE[job.design]||1);
+  var pos, moving=true, sink=0, walk=null, rot=0, hop=0, squash=1;
+  var dist=Math.hypot(stop.x-hole.x,(stop.y-hole.y)*2.2)+60;
+  if(tt<T.climb){                       /* climb out, same as any job */
+    pos=hole; moving=false; sink=1-smooth(0,T.climb,tt);
+  } else if(tt<T.stop){                 /* scamper for a rack that needs nothing */
+    var u=smooth(T.climb,T.stop,tt);
+    pos=mixPoint(hole,skidTo,u);
+    walk=tripWalk(u,dist,-1,job.id*1.7);
+    /* leaning into the run, then the skid throws him back */
+    rot=lerp(-0.11,0.15,smooth(T.stop-0.09,T.stop,tt));
+  } else if(tt<backT){                  /* stopped. Ten bottles. All standing. */
+    pos=mixPoint(skidTo,stop,smooth(T.stop,T.stop+0.20,tt));
+    moving=false;
+    /* skid settles into a lean toward the rack, then he turns
+       his attention to the bowler just before it gets him */
+    rot=lerp(0.15,-0.08,smooth(T.stop+0.06,T.stop+0.24,tt));
+    rot=lerp(rot,0.02,smooth(giggleT-0.16,giggleT-0.03,tt));
+    hop=Math.sin(smooth(giggleT-0.16,giggleT,tt)*Math.PI)*ratH*0.05;
+  } else if(tt<holeT){                  /* home again, still going */
+    var u2=smooth(backT,holeT,tt);
+    pos=mixPoint(stop,hole,u2);
+    walk=tripWalk(u2,dist,1,job.id*1.7+2.4);
+    rot=0.08;
+  } else {                              /* down the hole */
+    pos=hole; moving=false; sink=smooth(holeT,job.endT,tt);
+  }
+  if(tt>=giggleT && tt<holeT){
+    /* the laugh runs the body: quick little hops with a shake
+       in the shoulders, each rat on his own phase so the crew
+       doesn't bounce in unison like a chorus line */
+    var g=clamp((tt-giggleT)/0.09,0,1);
+    var ph=(tt-giggleT)*17+job.id*1.7;
+    hop+=Math.abs(Math.sin(ph))*ratH*(tt<backT?0.13:0.10)*g;
+    rot+=Math.sin(ph*1.0)*0.085*g;
+    squash=1-0.05*Math.abs(Math.cos(ph))*g;
+  }
+  pos.t=tt; pos.moving=moving; pos.sink=sink; pos.face=tt<backT?-1:1;
+  pos.bottle=null; pos.walk=walk; pos.rot=rot; pos.hop=hop;
+  pos.squash=squash; pos.stopPt=stop;
+  pos.skid=(tt>=T.stop-0.07 && tt<T.stop+0.32)
+    ? (tt-(T.stop-0.07))/0.39 : -1;
+  return pos;
+}
 function ratJobPose(job){
+  if(job.kind==='mock') return ratMockPose(job);
   var t=(S.phase==='setup'?(S.setupT-job.delay)
                            :(S.sweepT-job.delay)*RAT_SWEEP_RATE);
   if(t<0||t>job.endT+0.02) return null;
@@ -11538,6 +11820,30 @@ function drawRats(){
               'rgba(40,24,8,'+(0.35*(1-pose.sink))+')');
     ctx.save();
     applyManholeClimb(pose,ratH);
+    if(job.kind==='mock'){
+      /* dust off the skid, kicked up behind his feet on the
+         side he came from */
+      if(pose.skid>=0){
+        for(var dk=0;dk<3;dk++){
+          var du=pose.skid;
+          ctx.save();
+          ctx.globalAlpha=0.42*(1-du);
+          ellipse(pose.stopPt.x+6+dk*9+du*14,pose.stopPt.y-2-dk*3-du*6,
+                  4+dk*2+du*9,2.5+dk+du*4,'#f3e2c2');
+          ctx.restore();
+        }
+      }
+      /* the bottle-free crew, grins and all, on the walking rig
+         the halftime shows use — empty paws are the whole joke,
+         and the work sprites have bottles painted into three
+         of them. A hair over pinsetter size so five faces read
+         on a phone at deck depth. */
+      showRat(job.design,pose.x,pose.y,ratH*1.10,
+        { noExit:true, noSink:true, noShadow:true, walk:pose.walk,
+          rot:pose.rot, lift:pose.hop, squash:pose.squash });
+      ctx.restore();
+      return;
+    }
     /* stuck rat: wedged headfirst in the bottle neck, legs
        kicking, bottle wobbling, while a helper tugs him out */
     if(job.stuck && pose.t>=0.68 && pose.t<1.95){
@@ -11595,6 +11901,67 @@ function drawRats(){
       }
     }
   });
+  if(S.ratMock && S.phase==='sweeping') drawRatMockBubble(jobs);
+}
+/* The one piece of lettering the gag gets. At deck depth the
+   crew is small on a phone, so the stare gets a question mark
+   over Scruffy and the laugh gets a bubble that follows them
+   home — the same white bubble the dog and cat talk in, just
+   bigger, because five rats are sharing it. No heckle line:
+   Kenneth asked for giggling, and a laugh the player has to
+   read a sentence to get isn't one. */
+function drawRatMockBubble(jobs){
+  var m=S.ratMock, t=S.sweepT;
+  var poses=jobs.filter(function(r){ return r.job.kind==='mock'; });
+  if(!poses.length) return;
+  var giggleAt=RAT_MOCK_T.giggle+m.look;
+  if(t>=0.74 && t<giggleAt){
+    var sc=poses.filter(function(r){ return r.job.design==='scruffy'; })[0];
+    if(!sc) return;
+    var pop=smooth(0.74,0.86,t);
+    var h=0.75*PHYS.PIN_H*sc.pose.pxM*1.10;
+    ctx.save();
+    ctx.globalAlpha=pop;
+    ctx.translate(sc.pose.x,sc.pose.y-h-14-(1-pop)*8);
+    ctx.scale(0.6+0.4*pop,0.6+0.4*pop);
+    ctx.rotate(Math.sin(S.time*3.2)*0.07);
+    ctx.font='700 34px Fredoka, sans-serif'; ctx.textAlign='center';
+    ctx.lineWidth=6; ctx.strokeStyle='rgba(20,10,3,0.9)';
+    ctx.strokeText('?',0,0);
+    ctx.fillStyle='#ffd34d'; ctx.fillText('?',0,0);
+    ctx.restore();
+    return;
+  }
+  if(t<giggleAt) return;
+  var cx=0, top=1e9;
+  poses.forEach(function(r){
+    cx+=r.pose.x;
+    top=Math.min(top,r.pose.y-0.75*PHYS.PIN_H*r.pose.pxM*1.15);
+  });
+  cx/=poses.length;
+  var text=m.big?'HEE HEE HEE HEE!':'Hee hee hee!';
+  var pop2=smooth(giggleAt,giggleAt+0.14,t);
+  var alpha=pop2*(1-smooth(S.sweepDur-0.30,S.sweepDur-0.06,t));
+  if(alpha<=0) return;
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  ctx.font='700 '+(m.big?23:25)+'px Fredoka, sans-serif';
+  var w=ctx.measureText(text).width+36, bh=44;
+  var bx=clamp(cx-w/2,10,W-w-10), by=top-bh-20;
+  ctx.translate(bx+w/2,by+bh/2);
+  ctx.rotate(Math.sin(S.time*16)*0.028);   /* the bubble shakes with them */
+  var sc2=0.7+0.3*pop2+Math.sin(pop2*Math.PI)*0.08;
+  ctx.scale(sc2,sc2);
+  ctx.translate(-(bx+w/2),-(by+bh/2));
+  ctx.shadowColor='rgba(12,6,2,0.45)'; ctx.shadowBlur=12; ctx.shadowOffsetY=5;
+  rr(bx,by,w,bh,15); ctx.fillStyle='#ffffff'; ctx.fill();
+  ctx.shadowColor='rgba(0,0,0,0)'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+  ctx.strokeStyle='rgba(23,50,59,0.35)'; ctx.lineWidth=2; ctx.stroke();
+  var tx=clamp(cx,bx+22,bx+w-22);
+  poly([[tx-9,by+bh-2],[tx+11,by+bh-2],[tx+2,by+bh+15]],'#ffffff');
+  ctx.fillStyle='#17323b'; ctx.textAlign='center';
+  ctx.fillText(text,bx+w/2,by+bh/2+8);
+  ctx.restore();
 }
 
 /* the chase mouse: small, grey, no clothes — not a Pin Rat */
@@ -17194,6 +17561,15 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
     if(q.get('rats')==='sweep'){
       freshRack(false); S.phase='sweeping';
       startRatSweep({type:'frame'}); S.sweepT=t;
+    } else if(q.get('rats')==='mock' || q.get('rats')==='mockbig'){
+      /* ten standing: the full rack, the dog mid-howl behind
+         the foul line, and the crew wherever t puts them */
+      freshRack(false); S.phase='sweeping';
+      S.dogMood='howl'; S.reactT=1.2; S.dogAlpha=1; S.howled=false;
+      S.shot=shotFromAim(); S.shotCatId=S.catId; S.shotDogId=S.dogId;
+      startRatSweep(q.get('rats')==='mockbig'?{type:'frame'}:{type:'keep'},
+        { mock:true, big:q.get('rats')==='mockbig', clean:true });
+      S.sweepT=t;
     } else { startRatSetup(null,null); S.setupT=t; }
   }
   if(q.has('halftime')){
@@ -17300,6 +17676,7 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              bottleIsDown:bottleIsDown, lockRollVerdict:lockRollVerdict,
              standingBottles:standingBottles, stepPhysics:stepPhysics,
              startRatSweep:startRatSweep, startRatSetup:startRatSetup,
+             startRatMock:startRatMock, ratMockPose:ratMockPose, RAT_MOCK_T:RAT_MOCK_T,
              finishRatSetup:finishRatSetup, ratDoors:RAT_DOORS, ratJobPose:ratJobPose,
              startHalftime:startHalftime, finishHalftime:finishHalftime, applyNext:applyNext, profileAddScore:profileAddScore,
              strikeStreak:strikeStreak, TURKEY_DUR:TURKEY_DUR, drawManhole:drawManhole, MANHOLE:MANHOLE,
