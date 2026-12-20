@@ -3573,6 +3573,137 @@ window.TUT={ done:false };
   html[data-menu-theme] .overlay .store-speech [stroke="#f3e2ba"]{ stroke:var(--mt-bubble2); }
 
 
+
+  /* ================================================================
+     The weight goes over the cat's head, and the asset comes back
+     (Kenneth, 2026-12-20: "Move cats weight up above their head
+     and still inside window and put their asset back under their
+     name. Add all"). The painting itself moves down to make the
+     room — dropping a pill onto the art as it was would have sat
+     it straight on Cheddar's ears, since his ears are two percent
+     from the top of his painting. So each painting shifts down by
+     exactly what that cat's ears need — Cheddar travels farthest,
+     Mochi and Pocket barely move, because their painters left them
+     headroom — and the weight hangs over the head as a little
+     engraved tag, inside the window, ears clear underneath it. A locked
+     or demo-opened cat reserves the unlock banner's height on top
+     of that, which is the same courtesy the locked dogs already
+     get, and the card still speaks in levels with no point number
+     anywhere. Under the name, the asset is back: what that ball
+     is actually good at, in the plate, two lines reserved so all
+     four plates land at the same height. Bandit carries both, so
+     he isn't the odd one out once he's earned. */
+  .cat-card{ --cat-banner:0px; }
+  .cat-card.has-banner{ --cat-banner:30px; }
+  .cat-card .card-art{
+    background:linear-gradient(180deg,#33200f,#1d1108 34%,#170d05);
+  }
+  .cat-card .card-art img{
+    top:calc(var(--cat-banner) + var(--cat-shift,0px));
+    height:calc(100% - var(--cat-banner) - var(--cat-shift,0px));
+  }
+  /* measured off the paintings: Mochi's ears sit 18% down hers,
+     Pocket's 15%, Cheddar's 2%, and Bandit's about 4% */
+  .cat-card[data-cat="mochi"]{ --cat-shift:5px; }
+  .cat-card[data-cat="pocket"]{ --cat-shift:8px; }
+  .cat-card[data-cat="cheddar"]{ --cat-shift:25px; }
+  .cat-card[data-cat="raccoon"]{ --cat-shift:16px; }
+  /* a bannered cat also paints a little smaller, so the whole cat
+     fits between the weight tag and the DEMO pill instead of
+     sliding his face down behind it */
+  .overlay .cat-card.has-banner .card-art img{
+    height:calc(100% - var(--cat-banner) - var(--cat-shift,0px) - 48px);
+  }
+  .panel .cat-card.has-banner .card-art img{
+    height:calc(100% - var(--cat-banner) - var(--cat-shift,0px) - 10px);
+  }
+  .cat-card .cat-weight{
+    position:absolute; z-index:3; left:50%;
+    top:calc(var(--cat-banner) + 3.5px); transform:translateX(-50%);
+    display:block; white-space:nowrap; pointer-events:none;
+    font-family:"Fredoka",sans-serif; font-weight:700;
+    font-size:11.5px; line-height:1.15; letter-spacing:.07em;
+    color:#f0c26a; padding:1.5px 10px 2.5px; border-radius:99px;
+    background:linear-gradient(180deg, rgba(58,38,18,.95), rgba(34,20,9,.98));
+    border:1.5px solid rgba(240,184,74,.72);
+    box-shadow:inset 0 1px 0 rgba(255,220,170,.28), 0 2px 5px rgba(0,0,0,.5);
+    text-shadow:0 1px 0 rgba(20,10,3,.95);
+  }
+  /* the banner keeps a fixed height, because the painting's start
+     line is arithmetic now and can't chase a wrap */
+  .cat-card .pts-banner{
+    height:30px; display:flex; align-items:center; justify-content:center;
+    padding:2px 5px; font-size:9.5px; line-height:1.12;
+  }
+  .overlay .cat-card .card-plate{
+    display:block; padding:3px 4px 4px;
+  }
+  .cat-card.sel-card .cdesc, .overlay .cat-card.sel-card .cdesc{
+    display:flex; align-items:center; justify-content:center;
+    min-height:21px; margin-top:1px; padding:0 1px;
+    font-size:9px; font-weight:800; line-height:1.16;
+    letter-spacing:.01em; color:#e8bd7c; text-align:center;
+  }
+  /* the DEMO pill and the padlock follow the cat down the window,
+     and neither one lands on a face or on the name plate */
+  .overlay .cat-card .demo-shade{
+    top:auto; bottom:51px; font-size:8.5px; padding:3px 7px 4px;
+  }
+  .overlay .cat-card .demo-shade b{ font-size:11px; }
+  .overlay .cat-card .padlock{ bottom:53px; right:4px; width:16px; }
+  .panel .cat-card.has-banner{ --cat-banner:28px; }
+  .panel .cat-card .pts-banner{ height:28px; font-size:8.5px; }
+  .panel .cat-card .cat-weight{ font-size:8.5px; letter-spacing:.04em; padding:1px 6px 2px; top:calc(var(--cat-banner) + 3px); }
+  .panel .cat-card .card-plate{ display:block; }
+  .panel .cat-card .cdesc{
+    display:flex; min-height:19px; margin-top:0; padding:0 1px;
+    font-size:8.5px; line-height:1.14; color:#e8bd7c;
+  }
+  .panel .cat-card .demo-shade{ top:66%; }
+  html[data-menu-theme] .overlay .cat-card .card-art{
+    background:linear-gradient(180deg,var(--mt-frame1),var(--mt-frame2) 38%);
+  }
+  html[data-menu-theme] .overlay .cat-card .cat-weight{
+    color:var(--mt-meta); text-shadow:none;
+    background:linear-gradient(180deg,var(--mt-plate1),var(--mt-plate2));
+    border-color:var(--mt-plate-line);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 2px 5px rgba(0,0,0,.32);
+  }
+  html[data-menu-theme] .overlay .cat-card .cdesc{ color:var(--mt-meta); }
+  html[data-menu-theme] .overlay .cat-card.locked .cdesc{
+    color:var(--mt-locked-text); opacity:.9;
+  }
+  @media (max-height:700px){
+    .cat-card.has-banner{ --cat-banner:27px; }
+    .cat-card .pts-banner{ height:27px; font-size:9px; }
+    .cat-card .cat-weight{ font-size:10.5px; }
+    .cat-card.sel-card .cdesc, .overlay .cat-card.sel-card .cdesc{ min-height:19px; font-size:8.5px; }
+    .overlay .cat-card .padlock{ bottom:50px; }
+    /* a short phone has no room for the whole DEMO sign between
+       the weight tag and the plate, so the sign keeps its big
+       word and gives the small one back — the card's label still
+       says a tap plays the cat anyway */
+    .overlay .cat-card .demo-shade{
+      left:auto; right:4px; bottom:47px; transform:rotate(-3deg);
+      font-size:0; padding:3px 9px 4px;
+    }
+    .overlay .cat-card .padlock{ left:4px; right:auto; bottom:47px; }
+    .overlay .cat-card .demo-shade b{ font-size:10.5px; }
+    /* and the painting stops shrinking for the sign, because at
+       this height the arithmetic would leave Cheddar six pixels
+       tall. His ears tuck a little closer to the tag instead. */
+    .cat-card.has-banner{ --cat-banner:24px; }
+    .cat-card .pts-banner{ height:24px; font-size:8.5px; }
+    .cat-card[data-cat="cheddar"]{ --cat-shift:15px; }
+    .cat-card[data-cat="pocket"]{ --cat-shift:5px; }
+    .cat-card[data-cat="mochi"]{ --cat-shift:3px; }
+    .overlay .cat-card.has-banner .card-art img{
+      height:calc(100% - var(--cat-banner) - var(--cat-shift,0px));
+    }
+    .overlay .cat-card .demo-shade{ bottom:43px; }
+    .overlay .cat-card .padlock{ bottom:43px; }
+  }
+
   /* ================================================================
      The title opening, home at last (Kenneth, 2026-12-19). This is
      the sequence he approved in its own preview space, carried over
@@ -4415,19 +4546,16 @@ window.TUT={ done:false };
              is simply three cats, with no window hinting at a fourth
              ball (Kenneth, 2026-12-19). -->
         <button class="cat-card sel-card" type="button" data-cat="mochi" aria-pressed="false" aria-label="Mochi, 12 pounds. Soft fluffy roll, deflects most.">
-          <span class="card-art"><img src="assets/select/mochi.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Mochi</span><span class="cmeta">12 LB</span></span>
-          <span class="cdesc">Soft fluffy roll, deflects most</span>
+          <span class="card-art"><img src="assets/select/mochi.webp" alt="" draggable="false"><span class="cat-weight">12 LB</span></span>
+          <span class="card-plate"><span class="cname">Mochi</span><span class="cdesc">Soft, fluffy roll</span></span>
         </button>
         <button class="cat-card sel-card" type="button" data-cat="pocket" aria-pressed="true" aria-label="Pocket, 14 pounds. Sleek tuxedo, strongest clean hook.">
-          <span class="card-art"><img src="assets/select/pocket.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Pocket</span><span class="cmeta">14 LB</span></span>
-          <span class="cdesc">Sleek tuxedo, strongest clean hook</span>
+          <span class="card-art"><img src="assets/select/pocket.webp" alt="" draggable="false"><span class="cat-weight">14 LB</span></span>
+          <span class="card-plate"><span class="cname">Pocket</span><span class="cdesc">Strongest clean hook</span></span>
         </button>
         <button class="cat-card sel-card" type="button" data-cat="cheddar" aria-pressed="false" aria-label="Cheddar, 16 pounds. Heavy spherical mass, plows through.">
-          <span class="card-art"><img src="assets/select/cheddar.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Cheddar</span><span class="cmeta">16 LB</span></span>
-          <span class="cdesc">Heavy spherical mass, plows through</span>
+          <span class="card-art"><img src="assets/select/cheddar.webp" alt="" draggable="false"><span class="cat-weight">16 LB</span></span>
+          <span class="card-plate"><span class="cname">Cheddar</span><span class="cdesc">Plows through the rack</span></span>
         </button>
       </div>
             <button class="slide-arrow next" type="button" aria-label="More cats, slide forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5 16 12l-7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -4578,19 +4706,16 @@ window.TUT={ done:false };
       <div class="select-sep sep-cats"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.4 8.6 6.2a8.6 8.6 0 0 1 6.8 0l3.4-2.8-.7 5.1a7.4 7.4 0 1 1-12.2 0z"/><circle cx="9" cy="13.4" r="1.15" fill="#0a4f4c"/><circle cx="15" cy="13.4" r="1.15" fill="#0a4f4c"/><path d="M11 16.6h2l-1 1.3z" fill="#0a4f4c"/></svg></span><h2>Select <span>ball</span></h2></div>
       <div class="cat-select" role="group" aria-label="Ball select" data-cat-grid>
         <button class="cat-card sel-card" type="button" data-cat="mochi" aria-pressed="false" aria-label="Mochi, 12 pounds. Soft fluffy roll, deflects most.">
-          <span class="card-art"><img src="assets/select/mochi.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Mochi</span><span class="cmeta">12 LB</span></span>
-          <span class="cdesc">Soft fluffy roll, deflects most</span>
+          <span class="card-art"><img src="assets/select/mochi.webp" alt="" draggable="false"><span class="cat-weight">12 LB</span></span>
+          <span class="card-plate"><span class="cname">Mochi</span><span class="cdesc">Soft, fluffy roll</span></span>
         </button>
         <button class="cat-card sel-card" type="button" data-cat="pocket" aria-pressed="true" aria-label="Pocket, 14 pounds. Sleek tuxedo, strongest clean hook.">
-          <span class="card-art"><img src="assets/select/pocket.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Pocket</span><span class="cmeta">14 LB</span></span>
-          <span class="cdesc">Sleek tuxedo, strongest clean hook</span>
+          <span class="card-art"><img src="assets/select/pocket.webp" alt="" draggable="false"><span class="cat-weight">14 LB</span></span>
+          <span class="card-plate"><span class="cname">Pocket</span><span class="cdesc">Strongest clean hook</span></span>
         </button>
         <button class="cat-card sel-card" type="button" data-cat="cheddar" aria-pressed="false" aria-label="Cheddar, 16 pounds. Heavy spherical mass, plows through.">
-          <span class="card-art"><img src="assets/select/cheddar.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Cheddar</span><span class="cmeta">16 LB</span></span>
-          <span class="cdesc">Heavy spherical mass, plows through</span>
+          <span class="card-art"><img src="assets/select/cheddar.webp" alt="" draggable="false"><span class="cat-weight">16 LB</span></span>
+          <span class="card-plate"><span class="cname">Cheddar</span><span class="cdesc">Plows through the rack</span></span>
         </button>
       </div>
       </aside>
@@ -4642,6 +4767,7 @@ window.TUT={ done:false };
           <li><b>Dog howl:</b> a real dog, not a synth — &ldquo;Dog single howl&rdquo; by <a href="https://freesound.org/people/Jace/sounds/155322/">Jace on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed to 1.7s and normalized for the game).</li>
           <li><b>Pin crash:</b> real bowling pins, not glass — &ldquo;Bowling Strike&rdquo; by <a href="https://freesound.org/people/SieuAmThanh/sounds/514385/">SieuAmThanh on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed and normalized for the game).</li>
           <li><b>Barks:</b> a real dog at the core of every one — &ldquo;Dog bark 2&rdquo; by <a href="https://freesound.org/people/Sadiquecat/sounds/850823/">Sadiquecat on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; twice per strike, pitched by bowler size). The runaway voices shape that recording differently for each dog — cadence, length, filtering, and a little synthesized chest, breath, or bay underneath — so you can tell who's bolting without looking.</li>
+          <li><b>The menu cast:</b> real animals, every one of them, all <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> recordings from Freesound, trimmed and leveled for the cards. Buster is Otto in JoMungus's <a href="https://freesound.org/people/JoMungus/sounds/719810/">&ldquo;Large dog barking&rdquo;</a>; Pip is Jofae's <a href="https://freesound.org/people/Jofae/sounds/361544/">&ldquo;Small Dog Barking&rdquo;</a>; Duke is a Treeing Walker Coonhound in hawkradio's <a href="https://freesound.org/people/hawkradio/sounds/750459/">&ldquo;Dog Bark&rdquo;</a>; Shorty is Sheyvan's <a href="https://freesound.org/people/Sheyvan/sounds/522921/">&ldquo;Large Dog Barking,&rdquo;</a> pitched down, because a Dachshund's bark really is much deeper than the dog looks; Sarge is Leo in kennydoug's <a href="https://freesound.org/people/kennydoug/sounds/485991/">&ldquo;DOG - Leo barking close&rdquo;</a>; and Madame Fifi is fabiopx's <a href="https://freesound.org/people/fabiopx/sounds/170015/">&ldquo;one bark of a poodle dog,&rdquo;</a> which is all she was ever going to give you. Mochi is the small kitten in nathan-osman's <a href="https://freesound.org/people/nathan-osman/sounds/686775/">&ldquo;meow-1&rdquo;</a>; Pocket is Pearl in Sadiquecat's <a href="https://freesound.org/people/Sadiquecat/sounds/759416/">&ldquo;Cat - Pearl - Meow for pets 2&rdquo;</a>; Cheddar is Countrygirls13's <a href="https://freesound.org/people/Countrygirls13/sounds/763906/">&ldquo;Cat_Meow,&rdquo;</a> eased down a little and left long; and Bandit is a real raccoon geckering under an apartment building in h_sylvan's <a href="https://freesound.org/people/h_sylvan/sounds/637445/">&ldquo;racoon gecker.&rdquo;</a></li>
           <li><b>Physics:</b> <a href="https://github.com/pmndrs/cannon-es">cannon-es</a> v0.20.0, vendored into this page (no CDN). Game logic (10-frame scoring, swipe controls) is original code modeled on MIT-licensed bowling games.</li>
           <li><b>cannon-es license (MIT):</b> Copyright (c) 2015 cannon.js Authors. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</li>
         </ul>
@@ -7251,7 +7377,14 @@ var audioLog=[];
 var SND_FILES={ pin:'assets/pin-crash.mp3', howl:'assets/dog-howl.mp3',
                 bark:'assets/dog-bark.mp3',
                 greatChoice:'assets/great-choice.mp3',
-                letsBowl:'assets/lets-bowl.mp3' };   /* roll is synthesized, see above */
+                letsBowl:'assets/lets-bowl.mp3',
+                /* the menu cast, real animals (2026-12-20, see sndMenuAnimal) */
+                menuBuster:'assets/menu-buster.mp3', menuPip:'assets/menu-pip.mp3',
+                menuDuke:'assets/menu-duke.mp3', menuShorty:'assets/menu-shorty.mp3',
+                menuSarge:'assets/menu-sarge.mp3', menuFifi:'assets/menu-fifi.mp3',
+                menuMochi:'assets/menu-mochi.mp3', menuPocket:'assets/menu-pocket.mp3',
+                menuCheddar:'assets/menu-cheddar.mp3',
+                menuBandit:'assets/menu-bandit.mp3' };   /* roll is synthesized, see above */
 var sndBufs={}, sndLoading={}, sndEls={};
 Object.keys(SND_FILES).forEach(function(k){
   try{ sndEls[k]=new Audio(SND_FILES[k]); sndEls[k].preload='auto'; }catch(e){}
@@ -7646,17 +7779,22 @@ function sndBarks(){
    hitting start you'll hear let's bowl!"
 
    The card says "Select your ball" and keeps saying it — the
-   sound does the noticing work instead. A dog answers in his own
-   runaway voice (RUNAWAY_BARKS, same profiles as the chases, so
-   the dog you picked is the dog you later hear bolting), in the
-   grouping that names him: Pip's triple, Shorty's emphatic pair,
+   sound does the noticing work instead. The first version
+   answered with the chase machinery and the title meow's
+   recipe, and Kenneth's ears killed it on 2026-12-20: "Bro IDK
+   what sounds those cats and dogs in the menu but that's not a
+   bark or meow." He was right, and it wasn't a volume problem.
+   The chase barks are 55-260 ms slices of one recording with
+   the attack trimmed off, the decay faded out, and sawtooth
+   chest, squeak, or bay layers on top — fine as texture under
+   a chase, unrecognizable standing alone in a quiet menu. The
+   cats were pure oscillators. So the menu cast is recorded
+   animals now, one real animal per card, in the grouping that
+   names each of them: Pip's triple, Shorty's emphatic pair,
    Duke's one long bay, Sarge's two even barks, one labored
-   Buster, one offended Fifi. Each cat meows at his own weight —
-   Mochi soft and high, Pocket sleek and quick, Cheddar low and
-   slow — using the title meow's recipe (closed "m," formants
-   climbing into the vowel, chest underneath, pitch falling as
-   he closes it). Bandit doesn't meow, because he isn't a cat;
-   he chitters. The two spoken lines are the first actual voice
+   Buster, one offended Fifi, the cats by weight, and Bandit
+   chittering, because he isn't a cat. sndMenuAnimal below
+   carries the casting. The two spoken lines are the first actual voice
    in the game (the strike phrases are banners, never spoken),
    one excitable sportscaster, recorded as small mp3s beside
    the bark. (Kenneth heard a warm announcer first, asked
@@ -7704,76 +7842,105 @@ function sndPadlock(){
   noiseBurst(0.04,2600,0.07,0.07);
   tone(1568,1480,0.14,'sine',0.06,0.07);
 }
-var MENU_BARK_PATTERN={ buster:[0], pip:[0,0.115,0.225], duke:[0],
-                        shorty:[0,0.19], sarge:[0,0.38], fifi:[0] };
+/* ---------- the menu cast is real animals (Kenneth, 2026-12-20) ----------
+   Ten small clips in assets/, every one a CC0 field recording
+   trimmed, leveled, and — only where the joke needs it — eased
+   in pitch. Nothing here is synthesized, and no two cards share
+   an animal, because six pitches of one sample is exactly what
+   didn't work. The full credits live in Credits & licenses.
+
+   Buster  — Otto, a deep large dog who was barking at a lawn
+             mower in January. One woof, eased down 5%.
+   Pip     — three different yaps from the same small dog,
+             tightened into the triple he always had. Brightest
+             voice in the row by a mile.
+   Duke    — a Treeing Walker Coonhound's opening bawl, with the
+             resonant tail left on it. The longest sound here,
+             because a bay isn't a bark.
+   Shorty  — two barks from one large dog, dropped 20%. No CC0
+             dachshund bark exists, so the true joke gets made
+             honestly instead: his measured pitch is the lowest
+             in the alley, well under Buster's.
+   Sarge   — Leo, a shepherd mix, and his own even pair. The
+             spacing is Leo's; nobody quantized him.
+   Fifi    — "one bark of a poodle dog," per the recordist. One.
+             She isn't going to repeat herself.
+   Mochi   — a small kitten on a Zoom H4n, lightest and highest.
+   Pocket  — Pearl, a middle-aged cat meowing for pets, right in
+             the middle where Pocket sits.
+   Cheddar — a slow, low swell of a meow, eased down 7% and left
+             long, so he's the heaviest and the laziest.
+   Bandit  — an actual raccoon geckering under an apartment
+             building, two bursts, brightened a little because
+             the floor was in the way. Geckering is the trilling
+             chitter raccoons really make.
+
+   Clips were leveled by their active loudness rather than their
+   peaks, so they sit together and under the strike barks, and
+   the longest of them doesn't reach a second. One animal talks
+   at a time: a new tap fades whatever was speaking out in 30 ms
+   and cancels anything still waiting behind a padlock rattle,
+   so tapping down a carousel sounds like a row of animals
+   answering in turn instead of a pile-up. */
+var MENU_ANIMALS={ buster:'menuBuster', pip:'menuPip', duke:'menuDuke',
+                   shorty:'menuShorty', sarge:'menuSarge', fifi:'menuFifi',
+                   mochi:'menuMochi', pocket:'menuPocket',
+                   cheddar:'menuCheddar', raccoon:'menuBandit' };
+var menuAnimalSrc=null, menuAnimalGain=null, menuAnimalEl=null, menuAnimalTimer=null;
+function stopMenuAnimal(){
+  if(menuAnimalTimer){ clearTimeout(menuAnimalTimer); menuAnimalTimer=null; }
+  if(menuAnimalSrc){
+    var src=menuAnimalSrc, g=menuAnimalGain;
+    menuAnimalSrc=null; menuAnimalGain=null;
+    try{
+      var t=AC?AC.currentTime:0;
+      if(g&&AC){
+        g.gain.cancelScheduledValues(t);
+        g.gain.setValueAtTime(Math.max(0.0001,g.gain.value),t);
+        g.gain.exponentialRampToValueAtTime(0.0001,t+0.03);
+      }
+      src.stop(t+0.05);   /* also kills a clip still waiting out its delay */
+    }catch(e){ try{src.stop();}catch(e2){} }
+  }
+  if(menuAnimalEl){
+    try{ menuAnimalEl.pause(); menuAnimalEl.currentTime=0; }catch(e){}
+    menuAnimalEl=null;
+  }
+}
+function sndMenuAnimal(id,delay){
+  var key=MENU_ANIMALS[id];
+  if(!key||!S.sound) return;
+  var ac=audio();
+  stopMenuAnimal();
+  if(ac&&sndBufs[key]){
+    var src=ac.createBufferSource(); src.buffer=sndBufs[key];
+    var g=ac.createGain(); g.gain.value=1;
+    src.connect(g).connect(ac.destination);
+    src.start(ac.currentTime+(delay||0));
+    menuAnimalSrc=src; menuAnimalGain=g;
+    src.onended=function(){ if(menuAnimalSrc===src){ menuAnimalSrc=null; menuAnimalGain=null; } };
+  } else if(sndEls[key]){
+    /* the buffer hasn't landed yet — the same clip through a
+       plain element, with the same hand-off rule */
+    menuAnimalTimer=setTimeout(function(){
+      menuAnimalTimer=null;
+      if(!S.sound) return;
+      try{
+        var el=sndEls[key];
+        el.pause(); el.currentTime=0; el.volume=1;
+        menuAnimalEl=el;
+        var pr=el.play(); if(pr&&pr.catch) pr.catch(function(){});
+      }catch(e){}
+    },(delay||0)*1000);
+  }
+}
 function sndMenuBark(dogId,delay){
   audioLog.push('menu-bark:'+dogId);
-  if(!S.sound||!audio()) return;
-  (MENU_BARK_PATTERN[dogId]||[0]).forEach(function(at,i){
-    runawayBark({dogId:dogId,catcher:false},0,(delay||0)+at,i);
-  });
+  sndMenuAnimal(dogId,delay);
 }
-var MENU_MEOWS={
-  mochi:  { f:[640,860,920,760,600], dur:0.62, vol:1.15, body:950,  vib:26 },
-  pocket: { f:[560,760,830,680,520], dur:0.50, vol:1.35, body:850,  vib:22 },
-  cheddar:{ f:[400,540,590,480,370], dur:0.78, vol:1.60, body:700,  vib:17 }
-};
 function sndMenuMeow(catId,delay){
   audioLog.push('menu-meow:'+catId);
-  if(!S.sound) return;
-  var ac=audio(); if(!ac) return;
-  var at=ac.currentTime+(delay||0);
-  if(catId==='raccoon'){
-    /* Bandit chitters — five quick chirps falling away, no meow in him */
-    for(var i=0;i<5;i++){
-      var ct=at+i*0.075, co=ac.createOscillator(), cg=ac.createGain();
-      var cf=ac.createBiquadFilter(); cf.type='bandpass'; cf.Q.value=3.5;
-      cf.frequency.value=2100-i*140;
-      co.type='sawtooth';
-      co.frequency.setValueAtTime(1150-i*70,ct);
-      co.frequency.exponentialRampToValueAtTime(760-i*50,ct+0.06);
-      cg.gain.setValueAtTime(0,ct);
-      cg.gain.linearRampToValueAtTime(0.55,ct+0.012);
-      cg.gain.exponentialRampToValueAtTime(0.001,ct+0.065);
-      co.connect(cf).connect(cg).connect(ac.destination);
-      co.start(ct); co.stop(ct+0.09);
-    }
-    return;
-  }
-  var m=MENU_MEOWS[catId]||MENU_MEOWS.mochi, dur=m.dur, until=at+dur;
-  var o=ac.createOscillator(); o.type='sawtooth';
-  o.frequency.setValueAtTime(m.f[0],at);
-  o.frequency.exponentialRampToValueAtTime(m.f[1],at+dur*0.20);
-  o.frequency.exponentialRampToValueAtTime(m.f[2],at+dur*0.38);
-  o.frequency.exponentialRampToValueAtTime(m.f[3],at+dur*0.72);
-  o.frequency.exponentialRampToValueAtTime(m.f[4],until);
-  var vib=ac.createOscillator(), vg=ac.createGain();
-  vib.frequency.value=m.vib;
-  vg.gain.setValueAtTime(0,at);
-  vg.gain.linearRampToValueAtTime(7,at+dur*0.35);
-  vg.gain.linearRampToValueAtTime(3,until);
-  vib.connect(vg); vg.connect(o.frequency);
-  var g=ac.createGain();
-  g.gain.setValueAtTime(0,at);
-  g.gain.linearRampToValueAtTime(m.vol*0.23,at+0.05);       /* the closed "m" */
-  g.gain.linearRampToValueAtTime(m.vol,at+dur*0.28);        /* mouth open */
-  g.gain.setValueAtTime(m.vol*0.92,at+dur*0.52);
-  g.gain.linearRampToValueAtTime(m.vol*0.52,at+dur*0.84);
-  g.gain.linearRampToValueAtTime(0,until);
-  var k=m.f[2]/765;
-  [[650,1150,620,6,1],[1700,2500,1450,8,0.32]].forEach(function(fm){
-    var f=ac.createBiquadFilter(); f.type='bandpass'; f.Q.value=fm[3];
-    f.frequency.setValueAtTime(fm[0]*k,at);
-    f.frequency.exponentialRampToValueAtTime(fm[1]*k,at+dur*0.38);
-    f.frequency.exponentialRampToValueAtTime(fm[2]*k,until);
-    var fg=ac.createGain(); fg.gain.value=fm[4];
-    o.connect(f); f.connect(fg); fg.connect(g);
-  });
-  var body=ac.createBiquadFilter(); body.type='lowpass'; body.frequency.value=m.body;
-  var bg=ac.createGain(); bg.gain.value=0.20;
-  o.connect(body); body.connect(bg); bg.connect(g);
-  g.connect(ac.destination);
-  o.start(at); vib.start(at); o.stop(until+0.02); vib.stop(until+0.02);
+  sndMenuAnimal(catId,delay);
 }
 function sndThud(volScale){ var v=volScale||1;
   tone(120,55,0.18,'sine',0.28*v); noiseBurst(0.12,300,0.16*v); }
@@ -7866,6 +8033,7 @@ function stopAllSounds(){
   stopHalftimeRimshots();
   stopPowerDownSounds();
   if(menuVoiceSrc){ try{menuVoiceSrc.stop();}catch(e){} menuVoiceSrc=null; }
+  stopMenuAnimal();
   ['pin','howl','bark','greatChoice','letsBowl'].forEach(function(k){
     if(sndEls[k]){ try{sndEls[k].pause();}catch(e){} }
   });
@@ -14087,8 +14255,13 @@ var HALFTIME_SHOWS=[
    captions:[[0.6,2.0,'Scruffy Grey called this rehearsal. Nobody came.'],
              [2.6,4.0,'Bronzo has been practicing that kick since Tuesday.'],
              [4.7,6.0,'Inky, on top, as always.']] },
+ /* Kenneth titled this one himself, 2026-12-20: "The laser over
+    the gutters halftime show should read a mostly legal light
+    show." The joke was already hiding in the subtitle, worded
+    backwards; his wording takes the sign, and the lasers move
+    down to the small line. */
  { id:'laser', weight:10, dur:5.8, tempo:0.375,
-   title:'LASERS OVER THE GUTTER', sub:'a light show, mostly legal',
+   title:'A MOSTLY LEGAL LIGHT SHOW', sub:'lasers over the gutter',
    captions:[[0.6,2.0,'Tiny wired the lasers. Tiny is very proud.'],
              [2.6,4.2,'Inky, breakdancing. He learned it from a dryer.'],
              [4.8,5.8,'Patch can see through the sunglasses. Probably.']] },
@@ -19251,6 +19424,7 @@ function renderBallCards(){
     var at=catUnlockAt(id), locked=!!at && !catUnlocked(id);
     var demo=!!at && catUnlocked(id) && !catEarned(id);
     card.classList.toggle('locked',locked);
+    card.classList.toggle('has-banner',locked||demo);
     card.setAttribute('aria-pressed',String(!locked && S.catId===id));
     card.setAttribute('aria-label',locked
       ? CATS[id].name+', '+CATS[id].massLb+' pounds. Unlocks at level '
@@ -19286,9 +19460,9 @@ function renderBallCards(){
       card.setAttribute('data-cat','raccoon');
       card.setAttribute('aria-pressed',String(S.catId==='raccoon'));
       card.setAttribute('aria-label','Bandit the raccoon, bonus ball, 15 pounds, wild hook');
-      card.innerHTML='<span class="card-art raccoon-art"><img src="assets/sprites/raccoon-stand.webp" alt="" draggable="false"></span>'
-        +'<span class="card-plate"><span class="cname">Bandit</span><span class="cmeta">15 LB</span></span>'
-        +'<span class="cdesc">Heavy, and the wildest hook in the alley</span>';
+      card.innerHTML='<span class="card-art raccoon-art"><img src="assets/sprites/raccoon-stand.webp" alt="" draggable="false"><span class="cat-weight">15 LB</span></span>'
+        +'<span class="card-plate"><span class="cname">Bandit</span>'
+        +'<span class="cdesc">Wildest hook in the alley</span></span>';
       grid.appendChild(card);
     }
   });
