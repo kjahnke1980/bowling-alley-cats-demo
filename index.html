@@ -10966,8 +10966,11 @@ function drawJunkyardHome(){
   ellipse(10,30,4.2,3.4,'rgba(36,22,6,0.8)');
   [[4,24],[10,22],[16,24]].forEach(function(p){ ellipse(p[0],p[1],1.8,2.3,'rgba(36,22,6,0.8)'); });
   ctx.restore();
-  /* the rug by the car seat, faded and loved flat */
-  ctx.save(); ctx.translate(712,760); ctx.rotate(0.06); ctx.scale(1,0.30);
+  /* the rug by the car seat, faded and loved flat — down the
+     lane now with its bowl (Kenneth, 2026-12-20), because at
+     y=760 the ground strip is 26 pixels wide and the rug,
+     the bowl, and the cat on it were all in the gutter */
+  ctx.save(); ctx.translate(714,642); ctx.rotate(0.06); ctx.scale(0.80,0.27);
   rr(-72,-46,144,92,10); ctx.fillStyle='#6e2a30'; ctx.fill();
   ctx.strokeStyle=ink; ctx.lineWidth=3; ctx.stroke();
   rr(-60,-36,120,72,8); ctx.strokeStyle='rgba(232,195,122,0.75)'; ctx.lineWidth=4; ctx.stroke();
@@ -10976,17 +10979,17 @@ function drawJunkyardHome(){
   ellipse(0,0,26,15,'rgba(232,195,122,0.35)');
   ctx.restore();
   /* water bowl, tennis balls, and the good bone */
-  ellipse(664,742,24,8,'rgba(14,10,6,0.45)');
+  ellipse(684,626,18,6,'rgba(14,10,6,0.45)');
   ctx.beginPath();
-  ctx.moveTo(640,730); ctx.lineTo(688,730);
-  ctx.quadraticCurveTo(684,748,664,749);
-  ctx.quadraticCurveTo(644,748,640,730); ctx.closePath();
-  var bg2=ctx.createLinearGradient(640,0,688,0);
+  ctx.moveTo(666,617); ctx.lineTo(702,617);
+  ctx.quadraticCurveTo(699,631,684,632);
+  ctx.quadraticCurveTo(669,631,666,617); ctx.closePath();
+  var bg2=ctx.createLinearGradient(674,0,710,0);
   bg2.addColorStop(0,'#a8b2b8'); bg2.addColorStop(0.5,'#6d767d'); bg2.addColorStop(1,'#4a5157');
   ctx.fillStyle=bg2; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2; ctx.stroke();
-  ellipse(664,730,24,6.4,'#2e4a56');
-  ellipse(656,729,13,3.4,'rgba(170,215,230,0.75)');
-  [[706,752,10],[736,738,8],[252,646,8]].forEach(function(b){
+  ellipse(684,617,18,5,'#2e4a56');
+  ellipse(678,616,10,2.8,'rgba(170,215,230,0.75)');
+  [[758,652,8],[770,638,6],[252,646,8]].forEach(function(b){
     ellipse(b[0],b[1]+b[2]*0.7,b[2]*0.95,b[2]*0.32,'rgba(14,10,6,0.4)');
     ellipse(b[0],b[1],b[2],b[2],'#b8cc4a');
     ctx.strokeStyle=ink; ctx.lineWidth=1.6;
@@ -11211,7 +11214,189 @@ function drawFoulLine(occludeDog){
    body that touches, never out over air or gutter, because a
    shadow floating beside the furniture was half of what sold
    the hovering. */
+/* The bench, down the lane at last (Kenneth, 2026-12-20: "Get
+   all the cats out of gutters. Move bench down lane so cats
+   will be able to sit on it like before"). He was right on both
+   counts, and the arithmetic is the whole story. The gutter
+   rework gave the channel nearly its whole footprint, out to
+   1.68 lane half-widths, so the ground strip between the cap
+   and the edge of the phone crop shrinks from about 170 canvas
+   pixels at y=540 to 26 at y=760. The old cat spots lived at
+   y=600-770 against furniture the backdrops painted near the
+   camera, which meant heads and chests were in the channel in
+   every venue — Downtown's stretch bridged it, City Club's
+   curl sat in it, and the Junkyard rug was half in it with the
+   water bowl.
+
+   So the bench is drawn here now, in the strip where the
+   perspective actually leaves room for it, and every number
+   comes off the lane rather than off a painting. Its front
+   edge runs parallel to the gutter cap and clear of it the
+   whole way, its back edge takes the wall side, and the cats
+   sit on the seat at the depth scale of the spot they're in —
+   full cats, collars and all, whole inside the tightest phone
+   crop, with nothing over the channel but air. Each venue
+   keeps its own furniture: Downtown's plank bench (the drape
+   still fits, paw over the front face), Neighborhood's green
+   slats, Uptown's teal and brass, City Club's green leather,
+   Park Avenue's burgundy. The Junkyard doesn't get a bench at
+   all, because it already has the tire stack, the car seat,
+   and the rug — the rug just moved down the lane with its bowl
+   so the stretch on it is on the rug, not in the gutter. */
+function catBenchPt(t){
+  return { y:530+155*t, fx:622+76*t, bx:690+84*t };
+}
+function drawCatBench(){
+  if(S.venue==='junkyard') return;
+  var styles={
+    downtown:{ seat:'#a4743f', light:'#c99a5e', dark:'#6e4a22', back:'#8f6234',
+               leg:'#3a332c', cushion:false },
+    neighborhood:{ seat:'#2f6f5e', light:'#47917c', dark:'#1d4a3e', back:'#276354',
+               leg:'#26302c', cushion:false },
+    uptown:{ seat:'#1f5f63', light:'#35858a', dark:'#123c40', back:'#1a5257',
+               leg:'#8a6a2f', cushion:false },
+    city:{ seat:'#24543c', light:'#386f50', dark:'#14301f', back:'#1d4632',
+               leg:'#8a6a2f', cushion:true },
+    park:{ seat:'#6e2434', light:'#93404f', dark:'#45141f', back:'#5f1e2d',
+               leg:'#9a7a34', cushion:true }
+  };
+  var st=styles[S.venue]||styles.downtown;
+  var ink='rgba(24,15,7,0.88)';
+  var A=catBenchPt(0), B=catBenchPt(1);
+  ctx.save();
+  ctx.lineJoin='round'; ctx.lineCap='round';
+  /* contact shadow on the ground, thrown toward the lane a
+     little the way the wall light throws it — it stops short
+     of the gutter cap, because even the bench's shadow doesn't
+     get to be in the channel */
+  poly([[A.fx-6,A.y+40],[A.bx+6,A.y+34],[B.bx+8,B.y+50],[B.fx-4,B.y+58]],
+       'rgba(18,11,5,0.34)');
+  /* backrest: posts at both ends, then slats or a leather panel
+     following the back edge's own perspective */
+  function backPt(t,up){ var p=catBenchPt(t);
+    return [p.bx, p.y-up*(52+26*t)]; }
+  [0.02,0.5,0.98].forEach(function(t){
+    var p=catBenchPt(t), w=5+3*t;
+    ctx.strokeStyle=st.leg; ctx.lineWidth=w;
+    ctx.beginPath(); ctx.moveTo(p.bx,p.y+4);
+    var q=backPt(t,1.06); ctx.lineTo(q[0],q[1]); ctx.stroke();
+    ctx.strokeStyle=ink; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.moveTo(p.bx-w/2,p.y+4); ctx.lineTo(q[0]-w/2,q[1]); ctx.stroke();
+  });
+  if(st.cushion){
+    var p0=backPt(0.01,1.02), p1=backPt(0.99,1.02),
+        p2=backPt(0.99,0.10), p3=backPt(0.01,0.10);
+    var bg=ctx.createLinearGradient(0,p0[1],0,p2[1]);
+    bg.addColorStop(0,st.light); bg.addColorStop(0.35,st.back); bg.addColorStop(1,st.dark);
+    poly([p0,p1,p2,p3],bg);
+    ctx.strokeStyle=ink; ctx.lineWidth=2.2;
+    ctx.beginPath(); ctx.moveTo(p0[0],p0[1]); ctx.lineTo(p1[0],p1[1]);
+    ctx.lineTo(p2[0],p2[1]); ctx.lineTo(p3[0],p3[1]); ctx.closePath(); ctx.stroke();
+    /* piping and tuft buttons, smaller with the depth */
+    ctx.strokeStyle='rgba(255,225,180,0.4)'; ctx.lineWidth=1.6;
+    var q0=backPt(0.03,0.94), q1=backPt(0.97,0.94);
+    ctx.beginPath(); ctx.moveTo(q0[0],q0[1]); ctx.lineTo(q1[0],q1[1]); ctx.stroke();
+    [0.18,0.38,0.58,0.78].forEach(function(t){
+      var c=backPt(t,0.56), r=2+2*t;
+      ellipse(c[0],c[1],r,r*0.8,'rgba(15,8,4,0.55)');
+      ellipse(c[0]-r*0.3,c[1]-r*0.3,r*0.4,r*0.3,'rgba(255,230,190,0.5)');
+    });
+  } else {
+    [[0.72,1.02],[0.36,0.62],[0.06,0.26]].forEach(function(band,i){
+      var p0=backPt(0.005,band[1]), p1=backPt(0.995,band[1]),
+          p2=backPt(0.995,band[0]), p3=backPt(0.005,band[0]);
+      var bg=ctx.createLinearGradient(0,p0[1],0,p2[1]);
+      bg.addColorStop(0,st.light); bg.addColorStop(0.4,st.back); bg.addColorStop(1,st.dark);
+      poly([p0,p1,p2,p3],bg);
+      ctx.strokeStyle=ink; ctx.lineWidth=1.8;
+      ctx.beginPath(); ctx.moveTo(p0[0],p0[1]); ctx.lineTo(p1[0],p1[1]);
+      ctx.lineTo(p2[0],p2[1]); ctx.lineTo(p3[0],p3[1]); ctx.closePath(); ctx.stroke();
+    });
+  }
+  /* legs first, so the apron stands over their tops */
+  [[0.06,'fx'],[0.94,'fx'],[0.94,'bx']].forEach(function(L){
+    var p=catBenchPt(L[0]), x=L[1]==='fx'?p.fx+5:p.bx-6;
+    var top=p.y+8+6*L[0], bot=p.y+38+18*L[0], w=6+4*L[0];
+    ctx.fillStyle=st.leg;
+    ctx.beginPath();
+    ctx.moveTo(x-w/2,top); ctx.lineTo(x+w/2,top);
+    ctx.lineTo(x+w/2-1,bot); ctx.lineTo(x-w/2+1,bot); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle=ink; ctx.lineWidth=1.5; ctx.stroke();
+    ellipse(x,bot+2,w*0.9,2.6,'rgba(15,9,4,0.45)');
+  });
+  /* the seat top: slats running the bench's length, or one
+     leather cushion with its piping — either way the light
+     falls across it from the lane side */
+  var sg=ctx.createLinearGradient(A.fx,A.y,B.bx,B.y);
+  sg.addColorStop(0,st.light); sg.addColorStop(0.45,st.seat); sg.addColorStop(1,st.dark);
+  poly([[A.fx,A.y],[A.bx,A.y],[B.bx,B.y],[B.fx,B.y]],sg);
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(A.fx,A.y); ctx.lineTo(A.bx,A.y); ctx.lineTo(B.bx,B.y); ctx.lineTo(B.fx,B.y);
+  ctx.closePath(); ctx.clip();
+  if(st.cushion){
+    [0.25,0.5,0.75].forEach(function(t){
+      var p=catBenchPt(t);
+      ctx.strokeStyle='rgba(15,8,4,0.4)'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(p.fx,p.y); ctx.lineTo(p.bx,p.y); ctx.stroke();
+      var c=[(p.fx+p.bx)/2,p.y], r=2+2*t;
+      ellipse(c[0],c[1],r,r*0.6,'rgba(15,8,4,0.5)');
+    });
+    ctx.strokeStyle='rgba(255,225,180,0.35)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(A.fx+4,A.y+2); ctx.lineTo(B.fx+5,B.y-2); ctx.stroke();
+  } else {
+    [0.24,0.48,0.72].forEach(function(u){
+      ctx.strokeStyle='rgba(30,18,7,0.65)'; ctx.lineWidth=2.2;
+      ctx.beginPath();
+      ctx.moveTo(A.fx+(A.bx-A.fx)*u,A.y);
+      ctx.lineTo(B.fx+(B.bx-B.fx)*u,B.y); ctx.stroke();
+      ctx.strokeStyle='rgba(255,228,185,0.30)'; ctx.lineWidth=1.4;
+      ctx.beginPath();
+      ctx.moveTo(A.fx+(A.bx-A.fx)*u+3,A.y);
+      ctx.lineTo(B.fx+(B.bx-B.fx)*u+4,B.y); ctx.stroke();
+    });
+    /* plank ends and a little grain, seeded still */
+    var rnd=seeded(1357);
+    ctx.lineCap='round';
+    for(var i=0;i<26;i++){
+      var t=rnd(), u=0.06+rnd()*0.88, p=catBenchPt(t), q=catBenchPt(Math.min(1,t+0.07));
+      ctx.strokeStyle=rnd()>0.5?'rgba(40,24,9,0.28)':'rgba(255,230,190,0.16)';
+      ctx.lineWidth=1+rnd()*1.4;
+      ctx.beginPath();
+      ctx.moveTo(p.fx+(p.bx-p.fx)*u,p.y);
+      ctx.lineTo(q.fx+(q.bx-q.fx)*u,q.y); ctx.stroke();
+    }
+    [0.34,0.68].forEach(function(t){
+      var p=catBenchPt(t);
+      ctx.strokeStyle='rgba(30,18,7,0.5)'; ctx.lineWidth=1.8;
+      ctx.beginPath(); ctx.moveTo(p.fx,p.y); ctx.lineTo(p.bx,p.y); ctx.stroke();
+    });
+  }
+  /* the backrest's shadow across the back of the seat */
+  var sh=ctx.createLinearGradient(A.bx,0,A.fx,0);
+  sh.addColorStop(0,'rgba(15,9,4,0.38)'); sh.addColorStop(0.45,'rgba(15,9,4,0)');
+  ctx.fillStyle=sh; ctx.fillRect(A.fx-10,A.y-6,(B.bx-A.fx)+30,(B.y-A.y)+16);
+  ctx.restore();
+  /* front face and the near end, inked where the light turns */
+  var fh0=11, fh1=17;
+  var fg=ctx.createLinearGradient(0,A.y,0,B.y+fh1);
+  fg.addColorStop(0,st.dark); fg.addColorStop(1,'rgba(20,12,6,0.92)');
+  poly([[A.fx,A.y],[B.fx,B.y],[B.fx,B.y+fh1],[A.fx,A.y+fh0]],fg);
+  poly([[B.fx,B.y],[B.bx,B.y],[B.bx,B.y+fh1-4],[B.fx,B.y+fh1]],st.dark);
+  poly([[A.fx,A.y],[A.bx,A.y],[A.bx,A.y+fh0-3],[A.fx,A.y+fh0]],st.dark);
+  ctx.strokeStyle=ink; ctx.lineWidth=2.4;
+  ctx.beginPath();
+  ctx.moveTo(A.fx,A.y); ctx.lineTo(A.bx,A.y); ctx.lineTo(B.bx,B.y);
+  ctx.lineTo(B.fx,B.y); ctx.closePath(); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(A.fx,A.y+fh0); ctx.lineTo(B.fx,B.y+fh1); ctx.lineTo(B.bx,B.y+fh1-4);
+  ctx.stroke();
+  ctx.strokeStyle='rgba(255,232,195,0.55)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(A.fx+2,A.y+1); ctx.lineTo(B.fx+2,B.y+1); ctx.stroke();
+  ctx.restore();
+}
 function drawSleepingCats(){
+  drawCatBench();
   var ball=displayCatId();
   var sleepers=['cheddar','pocket','mochi'].filter(function(id){ return id!==ball; });
   /* Kenneth again on 2026-12-19, and he was right again: "cat
@@ -11246,17 +11431,37 @@ function drawSleepingCats(){
      two. Every spot was checked in rendered phone frames at
      the tightest crop (x135-765), looking at where each body
      actually meets the surface under it. */
+  /* Spots come off the bench's own depth now (2026-12-20),
+     not off hand-tuned screen numbers: each cat sits at a
+     fraction of the bench's length, centered on the seat at
+     that depth and sized by it, so the far cat is smaller
+     because she's farther away and nobody can drift into the
+     channel again without the bench itself moving. The near
+     cat drapes where the venue has planks for it and curls
+     where it has leather; a third cat, when Bandit is the
+     ball, takes the middle cushion instead of the pavement.
+     The Junkyard keeps its own furniture — loaf on the tire
+     stack, stretch on the rug that moved down the lane, and
+     the third cat on the car seat. */
+  function benchSpot(t,w,pose,off){
+    var p=catBenchPt(t);
+    return { x:(p.fx+p.bx)/2+(off||0), y:p.y+2, w:w, pose:pose };
+  }
+  var nearPose=(S.venue==='downtown'||S.venue==='neighborhood')?'Stretch':'Curl';
+  /* a stretched cat is long, so she takes a spot farther down
+     the bench where her whole length fits between the gutter
+     cap and the crop; a curled cat fits the near cushion */
+  var nearSpot=nearPose==='Stretch' ? benchSpot(0.60,108,'Stretch',4)
+                                    : benchSpot(0.81,92,'Curl',2);
+  var nearSpot3=nearPose==='Stretch' ? benchSpot(0.68,102,'Stretch',4)
+                                     : benchSpot(0.84,90,'Curl',0);
   var spots=S.venue==='junkyard'
-    ? [{x:678,y:560,w:82,pose:'Loaf'},{x:708,y:770,w:116,pose:'Stretch'},{x:668,y:664,w:66,pose:'Loaf'}]
-    : S.venue==='neighborhood'
-    ? [{x:702,y:634,w:86,pose:'Loaf'},{x:720,y:686,w:94,pose:'Curl'},{x:650,y:600,w:64,pose:'Loaf'}]
-    : S.venue==='uptown'
-    ? [{x:702,y:608,w:82,pose:'Loaf'},{x:720,y:676,w:94,pose:'Curl'},{x:656,y:574,w:62,pose:'Loaf'}]
-    : S.venue==='park'
-    ? [{x:700,y:612,w:82,pose:'Loaf'},{x:720,y:678,w:94,pose:'Curl'},{x:656,y:580,w:62,pose:'Loaf'}]
-    : S.venue==='city'
-    ? [{x:716,y:672,w:86,pose:'Loaf'},{x:722,y:710,w:92,pose:'Curl'},{x:660,y:634,w:64,pose:'Loaf'}]
-    : [{x:706,y:640,w:86,pose:'Loaf'},{x:706,y:694,w:112,pose:'Stretch'},{x:652,y:602,w:66,pose:'Loaf'}];
+    ? (sleepers.length>2
+      ? [{x:682,y:562,w:78,pose:'Loaf'},{x:740,y:562,w:52,pose:'Curl'},{x:714,y:638,w:100,pose:'Stretch'}]
+      : [{x:682,y:562,w:78,pose:'Loaf'},{x:714,y:638,w:100,pose:'Stretch'}])
+    : (sleepers.length>2
+      ? [benchSpot(0.07,78,'Loaf',-4),benchSpot(0.46,82,'Curl',2),nearSpot3]
+      : [benchSpot(0.15,86,'Loaf',-4),nearSpot]);
   /* far cats first, so the near stretch overlaps them naturally */
   var order=sleepers.map(function(id,i){ return {id:id,sp:spots[i]}; })
     .sort(function(a,b){ return a.sp.y-b.sp.y; });
@@ -15983,7 +16188,81 @@ function nextCameoDelay(){
    pet store window as he is at the crates. The reveal uses the
    same standing height at stage scale; in game he curls to
    regulation ball diameter like the cats. */
-var BANDIT_M={ stand:0.62, peek:0.40, sneak:0.34, climb:0.54, watch:0.44 };
+var BANDIT_M={ stand:0.62, peek:0.27, sneak:0.34, climb:0.54, watch:0.44 };
+/* Bandit lives in the scene now (Kenneth, 2026-12-20: "Bandit
+   needs better emulation into background"). His sprites were
+   painted in one warm daylight and drawn raw everywhere, so at
+   City Club he was a bright grey sticker on a dark wall, with
+   a hard cut-out edge, no shadow under him, and — the worst of
+   it — a peek scaled as 40 cm of raccoon when the sprite is
+   only a head and two paws, which made the head alone bigger
+   than the trash can he was hiding in.
+
+   Three fixes, all in the drawing. Each venue lends him its
+   own light: brightness and saturation pulled to the place,
+   then its ambient colour laid over his fur, cached per venue
+   and sprite so a phone isn't doing this every frame. The edge
+   feathers by a couple of pixels, which is all it takes to
+   lose the sticker outline at cameo size. And he casts a
+   shadow wherever he actually is — a contact shadow on the
+   lip he's peeking over or the ground he's sneaking across,
+   and his own silhouette thrown on the wall behind him while
+   he climbs and while he sits watching a roll. The peek is
+   27 cm now, a head and paws, so he's the same animal in the
+   trash as he is on the drainpipe. How often he shows up
+   didn't change at all; cameos still lessen as the venues go
+   up, because that was settled. */
+var BANDIT_LIGHT={
+  junkyard:{ b:0.90, s:0.86, c:0.96, tint:'rgba(122,82,40,0.14)' },
+  downtown:{ b:0.94, s:0.90, c:0.97, tint:'rgba(110,74,44,0.10)' },
+  neighborhood:{ b:0.98, s:0.92, c:0.98, tint:'rgba(90,100,80,0.07)' },
+  uptown:{ b:0.74, s:0.78, c:0.95, tint:'rgba(52,44,96,0.24)' },
+  city:{ b:0.70, s:0.76, c:0.95, tint:'rgba(46,36,84,0.26)' },
+  park:{ b:0.97, s:0.88, c:0.97, tint:'rgba(150,140,110,0.10)' }
+};
+var banditCache={};
+function banditImg(img,key){
+  if(!img) return img;
+  var ck=S.venue+':'+key;
+  if(banditCache[ck]) return banditCache[ck];
+  var L=BANDIT_LIGHT[S.venue]||BANDIT_LIGHT.downtown;
+  var c=document.createElement('canvas');
+  c.width=img.width; c.height=img.height;
+  var g=c.getContext('2d');
+  try{ g.filter='brightness('+L.b+') saturate('+L.s+') contrast('+L.c+')'; }catch(e){}
+  g.drawImage(img,0,0);
+  try{ g.filter='none'; }catch(e){}
+  g.globalCompositeOperation='source-atop';
+  g.fillStyle=L.tint; g.fillRect(0,0,c.width,c.height);
+  /* feather the cut-out edge against his own blurred silhouette */
+  g.globalCompositeOperation='destination-in';
+  try{ g.filter='blur(2px)'; }catch(e){}
+  g.drawImage(img,0,0);
+  try{ g.filter='none'; }catch(e){}
+  g.globalCompositeOperation='source-over';
+  banditCache[ck]=c;
+  return c;
+}
+function banditShadow(img,key){
+  if(!img) return img;
+  var ck='shadow:'+key;
+  if(banditCache[ck]) return banditCache[ck];
+  var c=document.createElement('canvas');
+  c.width=img.width; c.height=img.height;
+  var g=c.getContext('2d');
+  try{ g.filter='blur(4px)'; }catch(e){}
+  g.drawImage(img,0,0);
+  try{ g.filter='none'; }catch(e){}
+  g.globalCompositeOperation='source-in';
+  g.fillStyle='rgba(12,8,6,0.52)'; g.fillRect(0,0,c.width,c.height);
+  banditCache[ck]=c;
+  return c;
+}
+function banditContact(x,y,w){
+  ellipse(x,y,w,Math.max(3,w*0.16),'rgba(16,10,5,0.30)');
+  ellipse(x,y,w*0.72,Math.max(2,w*0.11),'rgba(12,7,3,0.34)');
+}
+
 var CAMEO_SPOTS={
   junkyard:[
     { id:'tires',  kind:'peek',x:222, lip:612, pxM:250, w:3 },
@@ -16018,7 +16297,7 @@ var CAMEO_SPOTS={
        (2026-12-18): every lip sits on the prop that moved */
     { id:'dumpster',kind:'peek',x:255, lip:438, pxM:182, w:3 },
     { id:'trash',  kind:'peek', x:125, lip:520, pxM:262, w:3 },
-    { id:'bench',  kind:'peek', x:852, lip:598, pxM:288, w:2 },
+    { id:'bench',  kind:'peek', x:636, lip:534, pxM:185, w:2 },
     { id:'planter',kind:'peek', x:630, lip:480, pxM:196, w:2 },
     { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
     { id:'climb',  kind:'climb',x:212, perch:384, hide:492, pxM:242, w:3 },
@@ -16028,7 +16307,7 @@ var CAMEO_SPOTS={
        by the club door, a boxwood planter, the green bench */
     { id:'crates', kind:'peek',x:282, lip:470, pxM:190, w:3 },
     { id:'hedge',  kind:'peek',x:218, lip:530, pxM:240, w:3 },
-    { id:'bench',  kind:'peek',x:852, lip:616, pxM:288, w:2 },
+    { id:'bench',  kind:'peek',x:636, lip:534, pxM:185, w:2 },
     { id:'planter',kind:'peek',x:622, lip:500, pxM:196, w:2 },
     { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
     { id:'climb',  kind:'climb',x:206, perch:372, hide:516, pxM:244, w:3 },
@@ -16039,7 +16318,7 @@ var CAMEO_SPOTS={
        planter, and the doorman's bench */
     { id:'bins',   kind:'peek',x:288, lip:448, pxM:180, w:3 },
     { id:'crates', kind:'peek',x:208, lip:502, pxM:235, w:3 },
-    { id:'bench',  kind:'peek',x:852, lip:612, pxM:288, w:2 },
+    { id:'bench',  kind:'peek',x:636, lip:534, pxM:185, w:2 },
     { id:'planter',kind:'peek',x:618, lip:492, pxM:196, w:2 },
     { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
     { id:'climb',  kind:'climb',x:220, perch:376, hide:512, pxM:242, w:3 },
@@ -16126,12 +16405,13 @@ function drawClimbCameo(c){
     rot=(s.flip?-1:1)*lean;
     y=perch+Math.sin(c.legT*1.6)*1.4;
     ctx.save();
-    ellipse(s.x+xOff,perch+4,h*0.30,5,'rgba(20,14,8,0.38)');
+    banditContact(s.x+xOff,perch+5,h*0.30);
     ctx.translate(s.x+xOff,y);
     ctx.scale(s.flip?-1:1,1);
     ctx.rotate(rot*(s.flip?-1:1));
     var w0=img.width*h/img.height;
-    ctx.drawImage(img,-w0/2,-h,w0,h);
+    ctx.drawImage(banditShadow(img,'watch'),-w0/2+7,-h+5,w0,h);
+    ctx.drawImage(banditImg(img,'watch'),-w0/2,-h,w0,h);
     ctx.restore();
     return;
   }
@@ -16169,7 +16449,9 @@ function drawClimbCameo(c){
   ctx.translate(s.x+xOff,y);
   ctx.scale(s.flip?-1:1,1);
   ctx.rotate(rot+(c.dir==='down'?Math.sin(c.legT*7)*0.035:0));
-  ctx.drawImage(img,-w/2,-h/2,w,h);
+  var climbKey=c.dir==='down'?'climbDown':'climbUp';
+  ctx.drawImage(banditShadow(img,climbKey),-w/2+8,-h/2+6,w,h);
+  ctx.drawImage(banditImg(img,climbKey),-w/2,-h/2,w,h);
   ctx.restore();
 }
 function forceCameo(id,dir){
@@ -16234,11 +16516,11 @@ function drawCameo(){
       s.hide.forEach(function(r){ ctx.rect(r[0],r[1],r[2]-r[0],r[3]-r[1]); });
       ctx.clip('evenodd');
     }
-    ellipse(x,s.y+4,w*0.4,6,'rgba(30,20,10,0.35)');
+    banditContact(x,s.y+4,w*0.40);
     ctx.translate(x,s.y-bob);
     ctx.scale(s.x1<s.x0?-1:1,1);
     ctx.rotate(moving?Math.sin(t*16)*0.03:0);
-    ctx.drawImage(img,-w/2,-h,w,h);
+    ctx.drawImage(banditImg(img,'sneak'),-w/2,-h,w,h);
     ctx.restore();
     return;
   }
@@ -16251,13 +16533,19 @@ function drawCameo(){
   if(rise<=0.01) return;
   var h2=BANDIT_M.peek*s.pxM, w2=img2.width*h2/img2.height;
   var look=Math.sin(t*1.7)*7*up;
+  /* his paws land on the lip, so the shadow does too — drawn
+     before the clip, and it grows as he rises into it */
+  ctx.save();
+  ctx.globalAlpha=clamp(rise*1.4,0,1);
+  banditContact(s.x+look,s.lip+7,w2*0.38);
+  ctx.restore();
   ctx.save();
   ctx.beginPath();
   ctx.rect(0,s.clipTop||0,W,s.lip+5-(s.clipTop||0));
   ctx.clip();
   ctx.translate(s.x+look,s.lip+5+(1-rise)*h2*0.96);
   ctx.rotate(Math.sin(t*1.7+1.2)*0.05*up);
-  ctx.drawImage(img2,-w2/2,-h2,w2,h2);
+  ctx.drawImage(banditImg(img2,'peek'),-w2/2,-h2,w2,h2);
   ctx.restore();
 }
 /* ---- the reveal: 12,000 points, and he steps out ---- */
@@ -16625,7 +16913,24 @@ var SPRITE_META={
      waist/hips/legs/shoes, original tail repaired out of the
      hip/leg it crossed, mirrored tail swung to the other side.
      Verified by pixel diff: 0-3 painted pixels differ above the
-     hem in stance/wag; waist silhouette runs identical. */
+     hem in stance/wag; waist silhouette runs identical.
+     Sarge's right-swing frames were rebuilt again on 2026-12-20
+     (Kenneth, playing: his tail "looks like dick when swinging
+     to right after strike celebration" — the exact problem the
+     back view was designed to avoid). He was right: the old
+     wagR hung the tail down between his legs with the tip
+     curling at groin height, and jumpR kept a thin tan spike of
+     the original tail beside a shortened one. Both frames now
+     carry his own bushy left-swing tail mirrored whole, attached
+     high at the rump and swung out to the side with the tip up,
+     the hip it used to cover repaired from his other side; his
+     wagR canvas grew to the right to hold it, which is why that
+     one ax differs. Checking the other five celebrations found
+     the same class of bug in Duke (two tails in jumpR, a floating
+     paw fragment in wagR), Pip (two tails in jumpR, rebuilt from
+     the jump), and Buster (a thigh spike in jumpR). Shorty and
+     Madame Fifi were clean and weren't touched. No pants were
+     added to anybody. */
   shorty:{ stanceH:600, poses:{
     stance:{ax:0.46,paw:[0.93,0.30]}, stanceR:{ax:0.46,paw:[0.93,0.30]},
     push:{ax:0.44,paw:[0.94,0.46]}, stepA:{ax:0.47,paw:[0.90,0.45]},
@@ -16638,7 +16943,7 @@ var SPRITE_META={
     push:{ax:0.55,paw:[0.05,0.48]}, stepA:{ax:0.52,paw:[0.10,0.44]},
     stepB:{ax:0.52,paw:[0.09,0.44]}, backswing:{ax:0.55,paw:[0.06,0.08]},
     slide:{ax:0.55,paw:[0.04,0.66]}, follow:{ax:0.48},
-    wag:{ax:0.52}, wagR:{ax:0.52}, jump:{ax:0.50}, jumpR:{ax:0.50},
+    wag:{ax:0.52}, wagR:{ax:0.4248}, jump:{ax:0.50}, jumpR:{ax:0.50},
     howl:{ax:0.50}, howlMid:{ax:0.50} } },
   /* Madame Fifi, cut from her painterly sheet: stance cradles the
      cat, walk glides (stepB mirrors below the hip), release pose
