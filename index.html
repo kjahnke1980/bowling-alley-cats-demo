@@ -42,6 +42,20 @@ window.TUT={ done:false };
 </script>
 <style>
   * { box-sizing: border-box; }
+  /* No blue tap flash anywhere (Kenneth, 2026-12-20: "idk and IDC
+     why tapping the screen will cause to flash blue real quick.
+     Make that stop"). It was the browser's own tap highlight,
+     rgba(51,181,229,.4), sitting on the canvas, the body, and
+     every button — only the store and the title had ever opted
+     out. The whole game opts out now, selection included, since
+     a long press picking text blue is the same flash wearing a
+     different hat. The game's own feedback didn't go anywhere:
+     buttons still press in, the focus ring still shows for a
+     keyboard, and the cues on the lane still blink. */
+  *{ -webkit-tap-highlight-color:transparent; }
+  body{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  input,textarea{ -webkit-user-select:text; user-select:text; }
+  button:focus:not(:focus-visible),canvas:focus:not(:focus-visible){ outline:none; }
   :root{
     --bg:#f0e3c8; --panel:#fffaf0; --ink:#33241a; --muted:#7a6552; --line:#dcc7a4;
     --teal:#0f6f6a; --teal-dark:#0a4f4c; --red:#d93a3a; --red-dark:#b32727;
@@ -4935,6 +4949,7 @@ function drawManhole(){
   [-0.72,-0.36,0,0.36,0.72].forEach(function(u){
     ellipse(m.x+u*m.rx,m.y+Math.sqrt(Math.max(0,1-u*u))*m.ry*0.82,2.6,1.8,'#22262c');
   });
+  ctx.restore();   /* this restore was missing for a long time, and it was the blue strip — see the main loop */
 }
 /* front lip of the rim, drawn over feet/tails so a rat climbing
    in or out is truly inside the hole, not on top of the painting */
@@ -11666,6 +11681,18 @@ function drawCatBench(){
    rats draw over the bench anyway, and by the time they're
    working the deck the cats are just glaring at them, which is
    honestly the best part. */
+/* The loaf paintings were the wrong side of the zzz (Kenneth,
+   2026-12-20: "Ooh look at Pocket's eyes open but above
+   'zzzz'"). The timing was innocent — the settle already held
+   the letters back until each cat was really down — but
+   Pocket's loaf had green eyes wide open and Cheddar's was
+   glaring under his, while Mochi and every curl and stretch
+   slept properly. Both loafs have closed eyes painted in now,
+   fur cloned from their own foreheads with the lid seam over
+   it, and the letters also leave the moment the startled pose
+   opens the eyes and stay gone while a chase has the bench in
+   the air. Eyes and letters can't disagree in any frame,
+   because there's no awake painting left for a z to sit over. */
 var CAT_STARTLE={
   pocket: { delay:0.02, hop:20, back:11, w:104, stare:1.34, grudge:2.38, fur:[44,47,56] },
   mochi:  { delay:0.09, hop:13, back:7,  w:90,  stare:1.18, grudge:2.08, fur:[232,211,174] },
@@ -11729,6 +11756,7 @@ function drawBenchCat(o){
     if(S.phase==='powerdown'&&S.powerDown){
       var pu=clamp((S.powerDown.t-0.38)/0.85,0,1);
       breathe-=Math.sin(pu*Math.PI)*(18+sp.w*0.08);
+      zAlpha*=1-Math.sin(pu*Math.PI);   /* airborne cats aren't sleeping, whatever their eyes say */
     }
     layers.push({ kind:'sleep', sy:1, lift:-breathe, dx:0, rot:0, alpha:1 });
   } else if(u<0.07){
@@ -11738,9 +11766,10 @@ function drawBenchCat(o){
     zLift=16*smooth(0,0.18,u); zRot=-0.6*u*3; zAlpha=0.92*(1-smooth(0.03,0.07,u)*0.4);
   } else if(u<cfg.stare){
     var st=startledT(u); st.kind='startled'; st.alpha=1; layers.push(st);
-    if(u<0.34){ zLift=16+12*smooth(0.07,0.34,u); zRot=-0.5;
-                zAlpha=0.6*(1-smooth(0.07,0.34,u)); }
-    else zAlpha=0;
+    /* the letters leave with the closed eyes. A fading z drifting
+       off an awake, staring cat was cute in theory and wrong on
+       the phone — eyes and letters agree in every frame now */
+    zAlpha=0;
     if(u<0.62) furT=u-0.07;
   } else if(u<cfg.grudge){
     /* the arch collapses: a short crossfade while she sinks, so
@@ -17417,17 +17446,31 @@ var SPRITE_META={
      back view was designed to avoid). He was right: the old
      wagR hung the tail down between his legs with the tip
      curling at groin height, and jumpR kept a thin tan spike of
-     the original tail beside a shortened one. Both frames now
-     carry his own bushy left-swing tail mirrored whole, attached
-     high at the rump and swung out to the side with the tip up,
-     the hip it used to cover repaired from his other side; his
-     wagR canvas grew to the right to hold it, which is why that
-     one ax differs. Checking the other five celebrations found
+     the original tail beside a shortened one. That pass mirrored
+     the tail out to his right, high at the rump with the tip up,
+     and Kenneth playing it the same day still saw it whip around
+     to the front in motion: "Sarges wagging tail is still
+     whipping around to front. Have go to the left." So the right
+     swing doesn't exist anymore. Both second frames are his own
+     left tail swung down on the same side — the wag goes high
+     left to low left, the jump the same — built on a body with
+     both hips repaired and the tail pasted behind him, so it
+     comes out from behind his hip and never crosses his body,
+     let alone reaches the front. There's no right-side painting
+     left to flip to, which is the only version of this fix that
+     can't regress. His stance already wagged left only, the
+     turkey spin's front view carries the tail out to his side,
+     and the howl hangs it behind his legs. No pants were added
+     to anybody; Sarge wears what Sarge wears.
+     Checking the other five celebrations found
      the same class of bug in Duke (two tails in jumpR, a floating
      paw fragment in wagR), Pip (two tails in jumpR, rebuilt from
      the jump), and Buster (a thigh spike in jumpR). Shorty and
-     Madame Fifi were clean and weren't touched. No pants were
-     added to anybody. */
+     Madame Fifi were clean and weren't touched. The 2026-12-20
+     left-only pass swept all five again at the hips: every tail
+     attaches high at the rump and swings out to a side in back
+     view, Fifi's pom-pom included, and none of them hangs
+     between the legs. */
   shorty:{ stanceH:600, poses:{
     stance:{ax:0.46,paw:[0.93,0.30]}, stanceR:{ax:0.46,paw:[0.93,0.30]},
     push:{ax:0.44,paw:[0.94,0.46]}, stepA:{ax:0.47,paw:[0.90,0.45]},
@@ -17440,7 +17483,7 @@ var SPRITE_META={
     push:{ax:0.55,paw:[0.05,0.48]}, stepA:{ax:0.52,paw:[0.10,0.44]},
     stepB:{ax:0.52,paw:[0.09,0.44]}, backswing:{ax:0.55,paw:[0.06,0.08]},
     slide:{ax:0.55,paw:[0.04,0.66]}, follow:{ax:0.48},
-    wag:{ax:0.52}, wagR:{ax:0.4248}, jump:{ax:0.50}, jumpR:{ax:0.50},
+    wag:{ax:0.52}, wagR:{ax:0.52}, jump:{ax:0.50}, jumpR:{ax:0.50},
     howl:{ax:0.50}, howlMid:{ax:0.50} } },
   /* Madame Fifi, cut from her painterly sheet: stance cradles the
      cat, walk glides (stepB mirrors below the hip), release pose
@@ -17475,11 +17518,11 @@ function spriteImg(dogId,name){ return ART['sprite:'+dogId+':'+name]; }
    forearm, since she cradles rather than lifts — and the cat
    now sits ON it, bottom just overlapping, wherever the dog
    stands. arm is the paw and forearm as a slice of the same
-   sprite; drawDog repaints that slice solid over the cat's
-   bottom edge, so the grip stays visible while the rest of the
-   dog stays see-through for aiming. That isn't a cheat on the
-   translucency Kenneth asked for — the dog still doesn't block
-   the lane, the arm just keeps existing. */
+   sprite; drawDog repaints that slice over the cat's bottom
+   edge at the dog's own alpha (Kenneth, 2026-12-20 — solid, it
+   read as somebody else's arm pasted onto a see-through dog),
+   so the grip stays visible and the dog still doesn't block
+   the lane. */
 var HELD_CAT={
   buster:{ contact:[0.91,0.25], arm:[0.83,0.23,1.00,0.53] },
   pip:   { contact:[0.90,0.26], arm:[0.85,0.25,1.00,0.48] },
@@ -17739,14 +17782,27 @@ function drawDog(){
     }
     drawCatSprite(catCx,catCy,r,pose.cat.rot,null,
       { side:pose.dogId==='sarge'?-1:1, held:1 });
-    /* the paw and forearm back at full strength over the cat's
-       bottom edge, stance sprites only — during the swing the
-       moving arm carries him plainly enough, and a solid slice
-       of a pose he's already left would just lag behind him */
+    /* The paw and forearm back over the cat's bottom edge, stance
+       sprites only — during the swing the moving arm carries him
+       plainly enough, and a slice of a pose he's already left
+       would just lag behind him. It used to come back at full
+       strength, and Kenneth caught what that looked like on
+       2026-12-20: "Buster's right arm isn't faded like rest of
+       him." A solid arm on a see-through dog reads as pasted on.
+       The slice rides the dog's own alpha now, and it's clipped
+       to the cat, because the arm outside the cat is already on
+       the canvas at that alpha and painting it twice would make
+       it half again as solid as the shoulder it hangs from.
+       Inside the cat the grip still shows — the dark brace and
+       the paw's outline carry it — it just belongs to the same
+       faded dog. All six bowlers share this slice, so all six
+       had the seam and all six lose it here. The cat stays
+       solid, because the cat is the thing the player needs. */
     var held=HELD_CAT[pose.dogId];
     if(held&&(sp.name==='stance'||sp.name==='stanceR')){
       var a=held.arm;
-      ctx.save(); ctx.globalAlpha=1;
+      ctx.save(); ctx.globalAlpha=S.dogAlpha;
+      ctx.beginPath(); ctx.arc(catCx,catCy,r*1.07,0,6.283); ctx.clip();
       ctx.drawImage(img,
         a[0]*img.width,a[1]*img.height,
         (a[2]-a[0])*img.width,(a[3]-a[1])*img.height,
@@ -17889,6 +17945,10 @@ function drawDogRig(){
 
   /* tail through the shirt slit, wagging clear of the body */
   var wagA=Math.sin(S.time*pose.wagSpeed)*pose.wagAmp*0.55;
+  /* Sarge wags left only, even in the loading rig — the painted
+     frames lost their right swing on 2026-12-20 and the fallback
+     shouldn't keep one */
+  if(pose.dogId==='sarge') wagA=-(0.18+0.82*Math.abs(wagA));
   ctx.fillStyle=st.yoke||'#f3e6cf';
   ctx.beginPath();
   ctx.moveTo(-h*0.035,hemY+h*0.004); ctx.lineTo(h*0.035,hemY+h*0.004);
@@ -17995,6 +18055,7 @@ function drawDogRig(){
   if(pose.cat){
     drawCatSprite(pose.cat.x,pose.cat.y,pose.cat.r,pose.cat.rot,null,
       { side:pose.dogId==='sarge'?-1:1, held:1 });
+    ctx.globalAlpha=S.dogAlpha;   /* the paw fades with the dog, same as the painted slice */
     ellipse(pose.cat.x+pose.cat.r*0.52,pose.cat.y+pose.cat.r*0.78,
             pose.cat.r*0.30,pose.cat.r*0.24,st.fur);
     ctx.strokeStyle='rgba(58,36,20,0.65)'; ctx.lineWidth=Math.max(1.3,h*0.005);
@@ -18153,6 +18214,26 @@ var CB_TAIL=[[0.55,0.40],[1.12,0.59],[1.68,0.55],[2.00,0.25],[2.04,-0.14],
    the tip instead of tapering away. The rings do the rest —
    they're the most recognizable thing about him, and at the rack
    they'll read before his mask does. */
+/* Mochi's own curve (Kenneth, 2026-12-20: "mochi's tail is too
+   long and looks like a rat tail"). He was right, and the length
+   was only half of it — she was wearing Pocket's sleek tuxedo
+   curve in dark brown, thin and smooth with a hard outline, so
+   at phone size it read as a cord curling up off a fluffy pale
+   cat. Hers runs about a quarter shorter than the other cats'
+   now, scaled around its base the way Pocket's trim was, so the
+   S keeps its proportions and the float, lag, and fling Kenneth
+   approved this morning don't change their timing at all. The
+   plume itself lives in her animal config and the tail painter:
+   thicker, bulging through the middle the way a long-haired
+   tail does, a soft translucent edge instead of a hard ink
+   line, and real fur strokes standing off both sides. Pocket
+   keeps the approved demo numbers exactly, and Cheddar and
+   Bandit weren't touched — Cheddar's stripes and cream tip
+   already break the cord read, and Bandit's is short, thick,
+   and ringed. Mochi was the one with nothing to break it. */
+var CB_TAIL_MOCHI=[[0.55,0.40],[0.98,0.54],[1.41,0.51],[1.65,0.29],
+                   [1.68,-0.01],[1.48,-0.26],[1.30,-0.48],[1.36,-0.72],
+                   [1.57,-0.88]];
 var CB_TAIL_RACCOON=[[0.52,0.38],[1.02,0.56],[1.42,0.50],[1.66,0.20],
                      [1.65,-0.16],[1.42,-0.46],[1.18,-0.68],[1.22,-0.94],
                      [1.47,-1.08]];
@@ -18167,13 +18248,15 @@ var CB_ANIMALS={
      it's doing real work here: she's pale, her ball painting had
      to be strengthened once already because she read as a blank
      ball at phone size, and a dark tail plus the dark mask and
-     ears put contrast on three sides of her. A little bushier
-     than Pocket's, because she's long-haired. */
-  mochi:{ headW:1.46, headY:-0.48, curve:CB_TAIL, w0:0.33, w1:0.17,
-    outline:'rgba(30,18,10,0.95)', fur:'#4a2f20',
-    hi:[['#6b4630',0.58,-0.055],['#936c4e',0.24,-0.10]],
-    tick:'rgba(28,16,8,0.55)',
-    tip:{ from:0.86, fur:'#33200f', hi:'#5a3b26' } },
+     ears put contrast on three sides of her. It's a proper
+     plume now rather than a little bushier — see CB_TAIL_MOCHI,
+     because a little bushier still read as a rat. */
+  mochi:{ headW:1.46, headY:-0.48, curve:CB_TAIL_MOCHI, w0:0.40, w1:0.23,
+    fluff:0.58, soft:'rgba(72,48,32,0.26)', soft2:'rgba(80,56,40,0.13)',
+    outline:'rgba(32,20,12,0.90)', fur:'#46301e',
+    hi:[['rgba(116,84,60,0.50)',0.54,-0.06],['rgba(148,116,88,0.38)',0.24,-0.11]],
+    tick:'rgba(58,40,26,0.85)', tickHi:'rgba(92,68,48,0.80)',
+    tip:{ from:0.88, fur:'#3d2817', hi:'#6b4a30' } },
   /* Cheddar keeps his stripes on the tail and the cream tip his
      bench paintings have; the highlights go translucent so the
      bands still show through them */
@@ -18240,7 +18323,14 @@ function cbDrawTail(g,cfg,r,m){
     }
   }
   pts.push(raw[raw.length-1]);
-  function thickAt(u){ return r*lerp(cfg.w0,cfg.w1,u); }
+  function thickAt(u){
+    var t=r*lerp(cfg.w0,cfg.w1,u);
+    /* a plume isn't a tapered tube: it's slimmest where it leaves
+       the body, fullest through the middle, and still has fur at
+       the tip instead of coming to a point */
+    if(cfg.fluff) t*=1+cfg.fluff*Math.pow(Math.sin(Math.PI*clamp(u,0,1)),1.15)*(1-u*0.22);
+    return t;
+  }
   function ringed(u){
     if(!cfg.rings) return false;
     for(var i=0;i<cfg.rings.at.length;i++)
@@ -18266,20 +18356,71 @@ function cbDrawTail(g,cfg,r,m){
      markings the animal actually has, then a lighter top edge.
      Thickness has a floor in screen pixels so the tail is still
      a tail at the rack. */
-  tube(pts,1.34,0,function(){ return cfg.outline; });
+  /* the soft edge first, for the one animal who has one: two
+     translucent passes wider than the tail itself, so the
+     silhouette dissolves into fur instead of ending at ink */
+  if(cfg.fluff){
+    tube(pts,1.42,0,function(){ return cfg.soft2; });
+    tube(pts,1.24,0,function(){ return cfg.soft; });
+    /* clumps of fur along both edges, seeded still, so the
+       silhouette is scalloped instead of a smooth tube */
+    for(var cj=1;cj<pts.length-1;cj+=2){
+      var cu=pts[cj][2];
+      var cdx=pts[cj+1][0]-pts[cj-1][0], cdy=pts[cj+1][1]-pts[cj-1][1];
+      var cdl=Math.hypot(cdx,cdy)||1; cdx/=cdl; cdy/=cdl;
+      var chalf=thickAt(cu)*0.5;
+      for(var cs=-1;cs<=1;cs+=2){
+        var ch=Math.sin(cj*53.1+cs*7.7)*43758.5, cr=ch-Math.floor(ch);
+        g.fillStyle=cfg.fur;
+        g.beginPath();
+        g.arc(pts[cj][0]*r-cdy*cs*chalf*0.82, pts[cj][1]*r+cdx*cs*chalf*0.82,
+              chalf*(0.42+cr*0.30),0,6.283);
+        g.fill();
+      }
+    }
+  }
+  tube(pts,cfg.fluff?1.13:1.34,0,function(){ return cfg.outline; });
   tube(pts,1.00,0,function(u){
     return ringed(u)?cfg.rings.color:cfg.fur; });
   cfg.hi.forEach(function(h){
     tube(pts,h[1],h[2],function(){ return h[0]; }); });
   /* fur ticks along the top edge, cheap and they keep it from
-     reading as a rope */
-  g.strokeStyle=cfg.tick; g.lineWidth=Math.max(m.floor*0.4,r*0.035);
-  for(var j=4;j<pts.length;j+=5){
-    var uu=pts[j][2], len=r*(0.16-0.06*uu);
-    g.beginPath();
-    g.moveTo(pts[j][0]*r,pts[j][1]*r-r*0.10);
-    g.lineTo(pts[j][0]*r+len*0.5*m.side,pts[j][1]*r-r*0.10-len);
-    g.stroke();
+     reading as a rope. A plume gets the real treatment: strokes
+     standing off both sides along the curve's own normal, longer
+     where the tail is fullest, dark and pale mixed, seeded by
+     index so they don't shimmer between frames. That's most of
+     what separates fur from a cord at phone size. */
+  if(cfg.fluff){
+    /* hair lying along the tail, swept toward the tip the way fur
+       actually lies — strokes standing straight out read as a
+       caterpillar, which is worse than the rat we started with */
+    g.lineCap='round';
+    for(var j=2;j<pts.length-2;j+=2){
+      var uu=pts[j][2];
+      var dx=pts[j+1][0]-pts[j-1][0], dy=pts[j+1][1]-pts[j-1][1];
+      var dl=Math.hypot(dx,dy)||1; dx/=dl; dy/=dl;
+      var half=thickAt(uu)*0.5;
+      for(var sd=-1;sd<=1;sd+=2){
+        var hsh=Math.sin(j*37.7+sd*11.3)*43758.5, rr=hsh-Math.floor(hsh);
+        var len=r*(0.16+0.14*Math.sin(Math.PI*clamp(uu,0,1)))*(0.7+rr*0.6);
+        var bx=pts[j][0]*r-dy*sd*half*0.78, by=pts[j][1]*r+dx*sd*half*0.78;
+        g.strokeStyle=(j+((sd+1)/2))%3===0?cfg.tickHi:cfg.tick;
+        g.lineWidth=Math.max(m.floor*0.5,r*0.046);
+        g.beginPath(); g.moveTo(bx,by);
+        g.quadraticCurveTo(bx+dx*len*0.55-dy*sd*len*0.30, by+dy*len*0.55+dx*sd*len*0.30,
+                           bx+dx*len-dy*sd*len*0.34, by+dy*len+dx*sd*len*0.34);
+        g.stroke();
+      }
+    }
+  } else {
+    g.strokeStyle=cfg.tick; g.lineWidth=Math.max(m.floor*0.4,r*0.035);
+    for(var j2=4;j2<pts.length;j2+=5){
+      var uu2=pts[j2][2], len2=r*(0.16-0.06*uu2);
+      g.beginPath();
+      g.moveTo(pts[j2][0]*r,pts[j2][1]*r-r*0.10);
+      g.lineTo(pts[j2][0]*r+len2*0.5*m.side,pts[j2][1]*r-r*0.10-len2);
+      g.stroke();
+    }
   }
   /* the tip, last stretch only, outlined so a white or cream one
      survives the pale boards. Bandit doesn't get one — his last
@@ -18543,6 +18684,23 @@ function loop(ts){
   stepTimer(dt);
   /* the how-to button lives in the top row now, so the halftime
      marquee and the raccoon reveal never have to dodge it */
+  /* The thin strip of old background (Kenneth, 2026-12-20, with
+     a screenshot of Neighborhood's sky sitting over Uptown
+     Bowl). He described it exactly right: the old background
+     was still there. drawManhole saved the canvas state every
+     frame and never restored it, so this loop's restore popped
+     the manhole's save instead of its own — which meant a
+     screen shake never actually ended. Every strike nudged the
+     whole scene a few random pixels and the nudge stayed, the
+     offsets piling up over a session, and since the canvas was
+     never cleared the uncovered edge kept whatever venue had
+     been there before. The manhole restores itself now, and the
+     loop also starts every frame from a known transform on a
+     cleared canvas, so no future leak can move the alley or
+     leave a previous one showing at the edges. */
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.globalAlpha=1;
+  ctx.fillStyle='#1c1208'; ctx.fillRect(0,0,W,H);
   ctx.save();
   if(S.shake>0.2) ctx.translate((Math.random()-0.5)*S.shake,(Math.random()-0.5)*S.shake*0.7);
   drawScene();
