@@ -2478,7 +2478,7 @@ window.TUT={ done:false };
   }
   .help-pic img{ position:absolute; pointer-events:none; }
   .help-pic .pic-dog{ height:66px; left:50%; bottom:-4px; transform:translateX(-50%); }
-  .help-pic .pic-cat{ width:38px; left:7px; bottom:4px; }
+  .help-pic .pic-cat{ width:54px; left:1px; bottom:2px; }  /* wider now: ears up, tail out */
   .help-pic .pic-arrows{
     position:absolute; left:50%; bottom:2px; transform:translateX(-50%);
     font-family:"Fredoka",sans-serif; font-weight:700; font-size:19px; line-height:1;
@@ -4288,7 +4288,7 @@ window.TUT={ done:false };
      showed a curved path. Step two draws the straight roll now,
      step three draws the bend, and the bend finishes before the
      red line, because that's the only part the game reads. */
-  .help-pic .pic-cat-hook{ width:23px; right:3px; top:0; left:auto; bottom:auto; }
+  .help-pic .pic-cat-hook{ width:34px; right:1px; top:1px; left:auto; bottom:auto; }
   .howbox-pic{
     float:right; width:58px; height:48px; margin:1px 0 2px 8px; position:relative;
     overflow:hidden; border-radius:8px; border:1.5px solid rgba(110,77,20,.55);
@@ -4601,7 +4601,7 @@ window.TUT={ done:false };
         <ol>
           <li>Tap or drag the dog<small>Tap arms shot, drag moves dog.</small></li>
           <li>Flick up behind the foul line<small>Flick points, cat goes.</small></li>
-          <li class="hook-step"><span class="howbox-pic" aria-hidden="true"><svg viewBox="0 0 78 68"><path d="M6 15 H72" stroke="#d93a3a" stroke-width="3.5" stroke-linecap="round"/><path d="M54 65 L54 42 C 54 28, 44 20, 30 17" fill="none" stroke="#3d9790" stroke-width="9" stroke-linecap="round" opacity=".55"/><path d="M54 65 L54 42 C 54 28, 44 20, 30 17" fill="none" stroke="#8fe6d8" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="0.1 8.5"/><polygon points="22,15 33,12 32,24" fill="#8fe6d8"/></svg></span>Curve the end of the flick<small>Bend the finish before the red line to hook the cat. Straight counts too.</small></li>
+          <li class="hook-step"><span class="howbox-pic" aria-hidden="true"><svg viewBox="0 0 78 68"><path d="M6 15 H72" stroke="#d93a3a" stroke-width="3.5" stroke-linecap="round"/><path d="M54 65 L54 42 C 54 28, 44 20, 30 17" fill="none" stroke="#3d9790" stroke-width="9" stroke-linecap="round" opacity=".55"/><path d="M54 65 L54 42 C 54 28, 44 20, 30 17" fill="none" stroke="#8fe6d8" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="0.1 8.5"/><polygon points="22,15 33,12 32,24" fill="#8fe6d8"/></svg></span>Curve it. Rip it.<small>Bend the finish before the red line and the cat hooks. Long, fast flick, cat flies. Straight counts too.</small></li>
         </ol>
       </div>
 
@@ -4636,7 +4636,7 @@ window.TUT={ done:false };
       <details class="how">
         <summary>Credits &amp; licenses</summary>
         <ul>
-          <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Duke, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet, and painterly chase sprites for the power-down grades, the dog catcher, and every bowler down on all fours, painted from his power-down concept sheet.</li>
+          <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Duke, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet, with their purple-and-gold dance squad uniforms painted onto those same poses, and painterly chase sprites for the power-down grades, the dog catcher, and every bowler down on all fours, painted from his power-down concept sheet.</li>
           <li><b>The Pin Rats:</b> their pitter-patter feet while they're getting pins, and their singing — the barbershop quartet, the punk band, and Patch's stadium number — are synthesized in the browser, note by note, one voice per rat, and so are the drum rolls and rim shots under seven of the shows. No rats were recorded.</li>
           <li><b>Ball rolling:</b> a synthesized rumble generated in the browser — filtered noise, no recording, so it can never clack or chug like a train.</li>
           <li><b>Dog howl:</b> a real dog, not a synth — &ldquo;Dog single howl&rdquo; by <a href="https://freesound.org/people/Jace/sounds/155322/">Jace on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed to 1.7s and normalized for the game).</li>
@@ -4662,13 +4662,13 @@ window.TUT={ done:false };
         <span><b>Tap or drag the dog</b>
         <small>Tap arms shot, drag moves dog.</small></span></li>
       <li><span class="num">2</span>
-        <span class="help-pic" aria-hidden="true"><svg viewBox="0 0 78 68"><path d="M6 15 H72" stroke="#d93a3a" stroke-width="3.5" stroke-linecap="round"/><path d="M58 65 L58 21" fill="none" stroke="#ffd98a" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="0.1 8.5"/><polygon points="58,14 49,27 67,27" fill="#ffd98a"/></svg><img class="pic-cat" src="assets/pocket.png" alt=""></span>
+        <span class="help-pic" aria-hidden="true"><svg viewBox="0 0 78 68"><path d="M6 15 H72" stroke="#d93a3a" stroke-width="3.5" stroke-linecap="round"/><path d="M58 65 L58 21" fill="none" stroke="#ffd98a" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="0.1 8.5"/><polygon points="58,14 49,27 67,27" fill="#ffd98a"/></svg><img class="pic-cat" src="assets/pocket-ball.webp" alt=""></span>
         <span><b>Flick up behind the foul line</b>
         <small>Flick points, cat goes.</small></span></li>
       <li><span class="num">3</span>
-        <span class="help-pic" aria-hidden="true"><svg viewBox="0 0 78 68"><path d="M6 15 H72" stroke="#d93a3a" stroke-width="3.5" stroke-linecap="round"/><path d="M54 65 L54 42 C 54 28, 44 20, 30 17" fill="none" stroke="#3d9790" stroke-width="9" stroke-linecap="round" opacity=".55"/><path d="M54 65 L54 42 C 54 28, 44 20, 30 17" fill="none" stroke="#8fe6d8" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="0.1 8.5"/><polygon points="22,15 33,12 32,24" fill="#8fe6d8"/></svg><img class="pic-cat-hook" src="assets/pocket.png" alt=""></span>
-        <span><b>Curve the end of the flick</b>
-        <small>Bend the finish before the red line and the cat hooks. Straight counts too.</small></span></li>
+        <span class="help-pic" aria-hidden="true"><svg viewBox="0 0 78 68"><path d="M6 15 H72" stroke="#d93a3a" stroke-width="3.5" stroke-linecap="round"/><path d="M54 65 L54 42 C 54 28, 44 20, 30 17" fill="none" stroke="#3d9790" stroke-width="9" stroke-linecap="round" opacity=".55"/><path d="M54 65 L54 42 C 54 28, 44 20, 30 17" fill="none" stroke="#8fe6d8" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="0.1 8.5"/><polygon points="22,15 33,12 32,24" fill="#8fe6d8"/></svg><img class="pic-cat-hook" src="assets/pocket-ball.webp" alt=""></span>
+        <span><b>Curve it. Rip it.</b>
+        <small>Bend the finish before the red line and the cat hooks. Long, fast flick, cat flies. Straight counts too.</small></span></li>
     </ol>
     <button class="help-gotit" id="helpClose" type="button">Got it</button>
   </div>
@@ -5244,7 +5244,12 @@ function launchShot(sim,shot){
      on almost any pocket-ish entry, straight included; at this
      speed a no-angle hit deflects and leaves the corner, while
      a hooked entry at 4-5 degrees still drives through 1-3-5-9.
-     The slower roll also lets the skid-hook-roll shape read. */
+     The slower roll also lets the skid-hook-roll shape read.
+     This mapping is deliberately not where the 2026-12-20 power
+     widening happened: a committed flick still releases what it
+     released, and only a thumb that genuinely rips it gets up
+     near 19, where the release spread and a line that hooks
+     later are waiting for him. See readSwipe. */
   var mph=9.8+shot.power*7.6;
   var speed=mph*0.44704;
   var ang=shot.angleDeg*Math.PI/180;
@@ -5610,7 +5615,8 @@ var S = {
      separate from the character table below. */
   powerDown:null, pendingPowerDown:null,
   demoVsPowerFrame:null, demoVsPowerDone:false,
-  bowlerNudgeAt:-99, bowlerNudgesThisGame:0
+  bowlerNudgeAt:-99, bowlerNudgesThisGame:0,
+  catStartleAt:-99, catStartleDone:false   /* the strike startle, once a roll (see maybeStartleBenchCats) */
 };
 var aim = { stance:0.16, angle:0, hook:0, power:0.82 };   /* angle/hook/power are the last flick's, set by the swipe itself */
 /* The untouched default is a friendly house ball, NOT a strike
@@ -5782,7 +5788,10 @@ function shotFromAim(override,dogId,catId,stanceOverride){
   return { stanceM:stance*PHYS.LANE_HALF,
            angleDeg:a.angle*4.5*dog.angleMul,
            hook:clamp(a.hook*cat.hookMul*dog.hookMul,-1.25,1.25),
-           power:clamp(a.power+dog.powerAdd,0.40,1.0),
+           /* the ceiling sits above the fastest ripped Buster
+              flick (1.24+0.06), so it never flattens the dogs
+              into each other at the top the way 1.0 used to */
+           power:clamp(a.power+dog.powerAdd,0.40,1.32),
            ballMass:cat.massKg, ballRG:cat.rg };
 }
 /* ---------- the release (Kenneth, 2026-12-17) ----------
@@ -5818,9 +5827,33 @@ function releaseFactor(exec){
      the line. Ripping it, jabbing at it, or wandering on the way
      up all spread the release further. A clean flick is as
      repeatable as the old full-length swipe ever was, and it
-     doesn't ask the thumb to cover the lane to prove it. */
-  if(p>0.88) f+=(p-0.88)*7;          /* ripping it costs accuracy */
-  if(p<0.60) f+=(0.60-p)*2;          /* tentative isn't repeatable either */
+     doesn't ask the thumb to cover the lane to prove it.
+
+     The power terms moved with the widened read on 2026-12-20,
+     and they had to: the old slope was tuned against a scale
+     where a rip only read 0.95, so leaving it alone would have
+     charged a ripped flick two and a half times the spread for
+     the same thumb. The charge follows the effort now rather
+     than the reading. A brisk flick costs almost nothing, a
+     hard one costs something you can see, a full rip costs a
+     little more than a full rip used to, and the fastest flick
+     the read can see is the least repeatable thing a player can
+     do on purpose. That slope came out of the physics probe, not
+     taste: gentler, and ripping a straight ball at the pocket
+     carried the corner often enough to beat a hooked entry,
+     which is exactly the game Kenneth doesn't want. Here a
+     ripped straight ball strikes about as often as a normal one
+     and the hooked pocket still wins, while the spread stays
+     small enough that a hard flick is a choice rather than a
+     lottery ticket. Power buys pin action and pays in repeat
+     accuracy, which is the trade a real lane offers. The
+     tentative end eased the same way, since gentle reads lower
+     than it used to and a soft shot shouldn't get punished
+     twice for one decision. Wobble and big curves didn't change
+     at all — a hard flick that wanders still spreads for both
+     reasons, and that's the thumb's own doing. */
+  if(p>0.90) f+=(p-0.90)*2.9;        /* ripping it costs accuracy */
+  if(p<0.56) f+=(0.56-p)*1.8;        /* tentative isn't repeatable either */
   if(exec.dy!==undefined){
     if(exec.dy<155) f+=(155-exec.dy)/155*0.70;  /* a jab, not a delivery */
     else if(exec.dy>=215) f-=0.12;              /* a full approach flick */
@@ -5842,7 +5875,7 @@ function applyReleaseError(shot,exec){
             hook:clamp(shot.hook+gauss()*0.026*fs,-1.25,1.25),
             power:shot.power, ballMass:shot.ballMass, ballRG:shot.ballRG };
   out.power=clamp(shot.power+gauss()*0.030*fs
-                  -((exec&&exec.kind==='clock')?0.08:0),0.40,1.0);
+                  -((exec&&exec.kind==='clock')?0.08:0),0.40,1.32);
   out.releaseF=f;
   return out;
 }
@@ -6049,7 +6082,7 @@ function setVenue(id){
   var vnum=document.getElementById('venueNum');
   if(vnum) vnum.textContent='Level '+v.num;
   canvas.setAttribute('aria-label',
-    'Down-the-lane view at '+v.name+': a dog about to roll a curled-up cat toward ten glass milk bottles. Tap or drag the dog first, then flick up behind the foul line to bowl. The direction of the flick aims the shot, and curving the end of it hooks the cat.');
+    'Down-the-lane view at '+v.name+': a dog about to roll a curled-up cat toward ten glass milk bottles. Tap or drag the dog first, then flick up behind the foul line to bowl. The direction of the flick aims the shot, curving the end of it hooks the cat, and a long, fast flick throws it harder.');
   renderVenues();
   if(typeof updateTimerUI==='function' && document.getElementById('tval')) updateTimerUI();
   return true;
@@ -6161,7 +6194,7 @@ var PROFILE_KEY='bowling-alley-cats-profile-v1';
    and left only the blinking boards, and neither new build
    brought the teaching back. The animation itself was never
    broken. Bump it every build, no exceptions. */
-var CUE_BUILD_VERSION='2026-12-20-tutorial-gate';
+var CUE_BUILD_VERSION='2026-12-20-ears-and-tail';
 /* ================================================================
    The one-time reset (Kenneth, 2026-12-20: "Everyone resets with
    new build," then "I don't care if there's a reset on me I'm
@@ -6728,6 +6761,12 @@ loadArt('alley4','assets/city-club.jpg');
 });
 ['cheddar','pocket','mochi','raccoon'].forEach(function(id){
   loadArt(id,'assets/'+id+'.png');
+  /* the ears-and-tail ball: a head that stays up, a curled body
+     that rolls, and a held body with the arms crossed. The tail
+     itself is simulated — see the cat ball block by drawCatSprite */
+  loadArt(id+'Head','assets/'+id+'-head.webp');
+  loadArt(id+'Body','assets/'+id+'-body.webp');
+  loadArt(id+'Held','assets/'+id+'-held.webp');
 });
 /* Bench cats are full cats (Kenneth: "only ball when they're in
    their hands"). Each cat has a loaf and a full stretch with a
@@ -6739,12 +6778,25 @@ loadArt('alley4','assets/city-club.jpg');
   loadArt(id+'Loaf','assets/sprites/'+id+'-loaf.png');
   loadArt(id+'Stretch','assets/sprites/'+id+'-stretch.png');
   loadArt(id+'Curl','assets/sprites/'+id+'-curl.png');
+  /* and what a strike does to them (Kenneth, 2026-12-20): each
+     cat painted jolted awake in her own way, plus the annoyed
+     half-mast glare she settles through on the way back down */
+  loadArt(id+'Startled','assets/sprites/'+id+'-startled.png');
+  loadArt(id+'Annoyed','assets/sprites/'+id+'-annoyed.png');
 });
 /* The Pin Rats off duty (halftime show poses, no bottles in
    their paws) and the raccoon's standing / peeking / sneaking
    sprites, painted in the same ink-and-warm-light style */
 ['scruffy','bronzo','patch','tiny','inky'].forEach(function(id){
   loadArt('ratShow:'+id,'assets/sprites/rat-show-'+id+'.webp');
+  /* and the dance squad's own kit (Kenneth, 2026-12-20:
+     "cheerleader rat halftime they need to be wearing purple
+     and gold uniforms like Laker girls"): the same five poses
+     repainted in matching purple-and-gold cheer uniforms, so
+     the walking rig, anchors, and every timing number in the
+     show keep working on them unchanged. Purple and gold does
+     the whole job — no logo, no wordmark, no number anywhere. */
+  loadArt('ratCheer:'+id,'assets/sprites/rat-cheer-'+id+'.webp');
 });
 loadArt('raccoonStand','assets/sprites/raccoon-stand.webp');
 loadArt('raccoonPeek','assets/sprites/raccoon-peek.webp');
@@ -6905,18 +6957,48 @@ function frameTotals(frames){
   }
   return totals;
 }
+/* What a roll is, in one place (Kenneth, 2026-12-20, by way of
+   the bench cats: he asked for a strike to startle them, and a
+   tenth-frame spare could still do it). Three places used to
+   decide this separately and they didn't agree. The startle
+   guard only applied its first-ball test before frame nine, so
+   a tenth opening with a gutter still faced a full rack and
+   picking all ten up woke the cats. finishRoll had the same
+   hole, which meant that spare also got the strike banner. And
+   rollSymbol called any ten in the tenth an X before it ever
+   checked for a spare, so the scoreboard agreed with the banner
+   and both of them were wrong. Now the score, the banner, the
+   turkey count, and the cats all read these two, so they can't
+   drift apart again.
+
+   The rule itself is just bowling: a strike is ten with the
+   first ball at a fresh rack, and a spare is the rest of a rack
+   somebody already had a ball at. The tenth gets three balls,
+   so it gets more ways to be either one. Gutter then ten is a
+   spare, however good it felt. Strike, gutter, then ten is a
+   spare too, because the second rack had already been bowled
+   at. Strike, strike, ten is three strikes, and a spare
+   followed by ten earns its strike on the fill ball. */
+function rollIsStrike(f,fr,i){
+  if(!fr || fr[i]!==10) return false;
+  if(f<9 || i===0) return i===0;
+  if(i===1) return fr[0]===10;                 /* fresh rack after a strike */
+  return (fr[0]===10 && fr[1]===10)            /* fresh again */
+      || (fr[0]!==10 && fr[0]+fr[1]===10);     /* the fill ball after a spare */
+}
+function rollIsSpare(f,fr,i){
+  if(!fr || fr[i]===undefined || rollIsStrike(f,fr,i)) return false;
+  if(f<9) return i===1 && fr[0]!==10 && fr[0]+fr[i]===10;
+  if(i===1) return fr[0]!==10 && fr[0]+fr[i]===10;
+  if(i===2) return fr[0]===10 && fr[1]!==10 && fr[1]+fr[i]===10;
+  return false;
+}
 function rollSymbol(f, i, frames){
   var fr=(frames||S.frames)[f], v=fr[i];
   if(v===undefined) return '';
+  if(rollIsStrike(f,fr,i)) return 'X';
+  if(rollIsSpare(f,fr,i)) return '/';
   if(v===0) return '–';
-  if(f<9){
-    if(i===0 && v===10) return 'X';
-    if(i===1 && fr[0]+v===10) return '/';
-    return String(v);
-  }
-  if(v===10) return 'X';
-  if(i===1 && fr[0]!==10 && fr[0]+v===10) return '/';
-  if(i===2 && fr[0]===10 && fr[1]!==10 && fr[1]+v===10) return '/';
   return String(v);
 }
 /* One line of frames per bowler (Kenneth, 2026-12-19): frames
@@ -7744,7 +7826,11 @@ function rollSoundLevel(speed,z,gutter,airborne){
   var level=0.16*clamp((speed-0.8)/6.2,0,1)*(1-0.35*dist);
   if(gutter) level*=0.55;
   if(airborne) level*=0.15;
-  var rate=clamp(0.88+speed*0.022,0.88,1.06);
+  /* the cap rose with the power range (2026-12-20), and only
+     past about 18 mph does it matter: a normal roll sounds
+     exactly as quiet as Kenneth approved it, a ripped one gets
+     to sound ripped */
+  var rate=clamp(0.88+speed*0.022,0.88,1.10);
   if(rollGain&&AC){
     rollGain.gain.setTargetAtTime(level,AC.currentTime,0.14);
     if(rollSrc) rollSrc.playbackRate.setTargetAtTime(rate,AC.currentTime,0.16);
@@ -7834,6 +7920,7 @@ function newGame(mode,opponentId){
   S.laneCue='dog'; S.laneCueKey=''; S.laneCueSince=S.time;
   S.shotArmed=false; S.shotArmKey=''; S.shotArmSince=S.time;
   S.bowlerNudgeAt=-99; S.bowlerNudgesThisGame=0;
+  S.catStartleAt=-99; S.catStartleDone=false;
   beginCueGame();   /* this game's place in the fade, fixed at the start */
   if(typeof hideCoach==='function') hideCoach();
   startRatSetup(isVersus()
@@ -7882,7 +7969,7 @@ function releaseCat(){
   S.catGone=false; S.catGoneT=0;
   S.dogMood='follow';
   setStatus('Cat away…');
-  pinCrash=null; rollDone=false;
+  pinCrash=null; rollDone=false; S.catStartleDone=false;
   /* rolling sound starts on lane landing, not in the air */
   /* Mouse chase (Kenneth): truly random, independent on every
      single player bowl — no counter, no pity, no cooldown,
@@ -8030,6 +8117,72 @@ function setMood(mood){
   if(mood==='howl') S.howlViaFollow=(S.dogMood==='follow');
   S.dogMood=mood; S.reactT=0;
 }
+/* ================================================================
+   A strike startles the bench cats awake (Kenneth, 2026-12-20:
+   "Have a strike startle the cats awake")
+
+   The bench moved down the lane earlier that same night, close
+   enough to the rack that the cats sleeping on it have an
+   opinion about ten bottles going down at once. This is that
+   opinion. The crash jolts them up out of a dead sleep, they
+   stare at the wreckage wide-eyed, and then they do the slow
+   cat recovery — deciding, one by one, that it wasn't worth
+   waking up for.
+
+   Timing is the whole gag, and finishRoll alone couldn't carry
+   it. The score waits for the settle check, at least half a
+   second of physics after contact and longer on screen, because
+   the deck runs in slow motion. Cats who woke up then wouldn't
+   be startled by the crash; they'd be startled by the banner.
+   So the roll watches for the moment the last bottle goes down
+   by the score's own test, and that's when they come up, while
+   the bottles are still tumbling and the crash is still loud.
+   Measured over real strikes through the physics, the last
+   bottle decides it half a second to a second after contact —
+   the deck's slow motion stretches the rack's fall out that
+   far — and the cats beat the banner every time, which is the
+   right order anyway: crash, bench, then the dog gets his
+   celebration. A stricter test that waited for every bottle to
+   be past recovering sounded safer and almost never fired,
+   because strikes routinely leave a bottle leaning on the
+   cushion or slid upright into the pit. The score's own test
+   never jumped early in those same runs; every roll where all
+   ten read down finished a strike. finishRoll keeps the
+   fallback regardless, for a strike the early watch somehow
+   missed. Either way it fires once a
+   roll, and only on a strike. Spares, gutters, and big counts
+   leave the bench asleep, because a strike is the trigger
+   Kenneth named and the cats would wear out their welcome fast
+   if they jumped at everything.
+
+   No cat sound rides along. Kenneth retired the cat sound on pin
+   hit ("Ok whatever that cat sound is, lose it"), and the crash,
+   the barks, and the banner are already doing the audio work
+   here; a chirp on top would be noise about noise. The startle
+   is painted, not a bounce of the sleeping drawings — see
+   CAT_STARTLE down by drawSleepingCats for who does what.
+   ================================================================ */
+function startleBenchCats(){
+  if(S.catStartleDone) return;
+  S.catStartleDone=true; S.catStartleAt=S.time;
+}
+function maybeStartleBenchCats(){
+  if(S.catStartleDone||S.phase!=='rolling'||!S.sim||!S.sim.hitPin) return;
+  /* the scoring code's own strike test, asked about the roll
+     this would be if all ten go down, before it lands in the
+     book. Re-deriving it here is what let a tenth-frame spare
+     through: the old first-ball guard stopped at frame nine,
+     and a tenth that opened with a gutter still had a full rack
+     standing. Gutter-then-ten and strike-gutter-ten are spares
+     to rollIsStrike, so they're spares to the bench. */
+  if(S.pinsBefore!==10) return;
+  var fr=curFrames()[S.frame];
+  if(!rollIsStrike(S.frame,fr.concat([10]),fr.length)) return;
+  var live=S.sim.bottles.filter(function(b){ return b.world===S.sim.world; });
+  if(live.length<10) return;
+  var decided=live.every(bottleDown);
+  if(decided) startleBenchCats();
+}
 /* Turkey (Kenneth, 2026-12-18): three strikes in a row and the
    bowler spins a complete tail-chase circle at the foul line,
    front visible for part of it — his explicit exception to the
@@ -8047,22 +8200,15 @@ var DOG_LINES={
   fifi:  { strike:'Naturally.', spare:'You may applaud.' }
 };
 function strikeStreak(frames){
+  /* every ball in order, judged by the scoring code's own test:
+     a strike extends the run and anything else ends it, which
+     covers the tenth's bonus rolls without a second copy of the
+     rule to keep in step */
   var streak=0;
   for(var f=0;f<10;f++){
     var fr=frames[f]||[];
-    if(f<9){
-      if(fr.length) streak=(fr[0]===10)?streak+1:0;
-    } else {
-      if(fr.length>=1) streak=(fr[0]===10)?streak+1:0;
-      if(fr.length>=2){
-        if(fr[0]===10) streak=(fr[1]===10)?streak+1:0;
-      }
-      if(fr.length>=3){
-        var thirdStrike=(fr[0]===10&&fr[1]===10&&fr[2]===10)||
-                        (fr[0]!==10&&fr[0]+fr[1]===10&&fr[2]===10);
-        streak=thirdStrike?streak+1:0;
-      }
-    }
+    for(var i=0;i<fr.length;i++)
+      streak=rollIsStrike(f,fr,i)?streak+1:0;
   }
   return streak;
 }
@@ -8077,13 +8223,18 @@ function finishRoll(){
                   downIds:verdict.downIds.slice() };
   var knocked=S.pinsBefore-verdict.standingIds.length;
   var fr=curFrames()[S.frame]; fr.push(knocked);
-  var isStrike=(S.pinsBefore===10 && knocked===10 && (S.frame<9 ? fr.length===1 : true));
-  var isSpare=false;
-  if(S.frame<9 && fr.length===2 && fr[0]+fr[1]===10 && fr[0]!==10) isSpare=true;
-  if(S.frame===9 && fr.length===2 && fr[0]!==10 && fr[0]+fr[1]===10) isSpare=true;
-  if(S.frame===9 && fr.length===3 && fr[0]===10 && fr[1]!==10 && fr[1]+fr[2]===10) isSpare=true;
+  /* the scoring code's verdict, not a local one: a tenth-frame
+     gutter followed by all ten is a spare here, on the
+     scoreboard, and on the bench, and it gets the spare banner
+     it earned instead of the strike one it didn't */
+  var isStrike=rollIsStrike(S.frame,fr,fr.length-1);
+  var isSpare=rollIsSpare(S.frame,fr,fr.length-1);
 
   var streak=isStrike?strikeStreak(curFrames()):0;
+  /* the early watch usually woke the bench mid-crash; a strike
+     it couldn't call — a bottle left leaning on the cushion,
+     say — still wakes them here, on the verdict */
+  if(isStrike) startleBenchCats();
   var bowlerId=displayDogId();
   var lines=DOG_LINES[bowlerId]||DOG_LINES.buster;
   var isTurkey=streak>=3;
@@ -9226,7 +9377,13 @@ function drawPowerDown(){
   var catInPaw=t<T.drop;
   if(!catInPaw&&catAlpha>0.01){
     ctx.save(); ctx.globalAlpha=catAlpha;
-    drawCatSprite(catX,catY,catHeld.r,catRot,pd.catId);
+    /* dropped and glaring, arms still crossed — the disgust
+       survives the fall, and the tail flings and settles with
+       the bounce instead of hanging there */
+    drawCatSprite(catX,catY,catHeld.r,catRot,pd.catId,
+      { side:pd.dogId==='sarge'?-1:1, held:1, lift:0.12,
+        fling:Math.exp(-(t-T.drop)*1.7)*Math.sin((t-T.drop)*8.5)*0.85,
+        sway:Math.exp(-(t-T.drop)*1.7)*0.35 });
     ctx.restore();
   }
   /* the man, sprinting and yelling until he's clean out. He
@@ -9353,7 +9510,8 @@ function drawPowerDown(){
 
   /* in the paw the cat paints last, face showing, exactly as
      drawDog does it in normal play */
-  if(catInPaw) drawCatSprite(catX,catY,catHeld.r,catRot,pd.catId);
+  if(catInPaw) drawCatSprite(catX,catY,catHeld.r,catRot,pd.catId,
+    { side:pd.dogId==='sarge'?-1:1, held:1 });
 }
 
 /* Game over collapses to player select by itself (Kenneth,
@@ -9642,6 +9800,7 @@ function stepPhysics(dt){
        b.position.y<PHYS.BALL_R+0.05) rollSoundStart();
     rollSoundLevel(spd,b.position.z,S.sim.gutter,b.position.y>PHYS.BALL_R+0.03);
     maybeCatGone();
+    maybeStartleBenchCats();   /* all ten past saving: the bench comes up mid-crash */
     /* Resolve only once the cat has reached the pit (or stopped)
        and everything has settled — scoring is read at finishRoll,
        so the settle check itself is unchanged. The confirmation
@@ -11395,6 +11554,214 @@ function drawCatBench(){
   ctx.beginPath(); ctx.moveTo(A.fx+2,A.y+1); ctx.lineTo(B.fx+2,B.y+1); ctx.stroke();
   ctx.restore();
 }
+/* Who does what when the rack explodes (Kenneth, 2026-12-20).
+   Three cats, three opinions, because they wouldn't all react
+   the same and a synchronized bounce would read as machinery.
+   Pocket is the dramatic one: she's up first, in a full arch
+   with her tail in a bottle-brush, and she holds the suspicious
+   glare longest before she'll fold back down. Mochi rears
+   straight up on her haunches with her coat poofed to twice its
+   size, then deflates into a mound. Cheddar barely leaves the
+   bench — he's sixteen pounds and he knows it — so he comes up
+   sitting, one paw lifted, ears back, and he's the first to
+   decide it wasn't worth it and go back to sleep. The cat nearer
+   the rack also hears it a beat sooner than the cat down the
+   bench, which is free stagger the placement already paid for.
+
+   The beats run flinch, scramble, stare, glare, sleep. The
+   flinch is seventy milliseconds of the sleeping drawing
+   flattening, because a cat doesn't rise from rest, she loads
+   the spring first. Then the painted startled pose takes over
+   with a hop, a scramble back away from the noise, a few tufts
+   of fur in the air, and a tremble that dies out while she
+   stares at the rack — every pose is painted looking up the
+   lane to the left, where the wreckage actually is, never at
+   the camera. The recovery is deliberately slower than the
+   fright: the arch collapses into the half-mast annoyed pose,
+   she glares for a while, and only then does she sink back into
+   the pose she was sleeping in, with the z drifting back a
+   moment after she's down. All in, the last cat is asleep again
+   inside three seconds, so the bench never fights the dog's
+   celebration or the Pin Rats coming out of their door — the
+   rats draw over the bench anyway, and by the time they're
+   working the deck the cats are just glaring at them, which is
+   honestly the best part. */
+var CAT_STARTLE={
+  pocket: { delay:0.02, hop:20, back:11, w:104, stare:1.34, grudge:2.38, fur:[44,47,56] },
+  mochi:  { delay:0.09, hop:13, back:7,  w:90,  stare:1.18, grudge:2.08, fur:[232,211,174] },
+  cheddar:{ delay:0.16, hop:7,  back:5,  w:90,  stare:1.02, grudge:1.78, fur:[217,138,53] }
+};
+function catKeys(u,keys){
+  if(u<=keys[0][0]) return keys[0][1];
+  for(var i=1;i<keys.length;i++){
+    if(u<keys[i][0]){
+      var a=keys[i-1], b=keys[i], t=(u-a[0])/(b[0]-a[0]);
+      return lerp(a[1],b[1],t*t*(3-2*t));
+    }
+  }
+  return keys[keys.length-1][1];
+}
+function drawBenchCat(o){
+  var sp=o.sp, cfg=CAT_STARTLE[o.id]||CAT_STARTLE.mochi;
+  var sleepImg=ART[o.id+sp.pose];
+  if(!sleepImg) return;
+  /* geometry per pose, all read off the spot's own depth: a
+     stretched cat is long and a curled one is round, so the
+     sleeping width can't size the awake cat directly */
+  var depth=sp.w/(sp.pose==='Stretch'?106:sp.pose==='Curl'?90:86);
+  var geoms={ sleep:{ img:sleepImg, w:sp.w,
+                      anchor:(sp.pose==='Stretch')?0.86:(sp.pose==='Curl')?0.985:1.0 } };
+  ['startled','annoyed'].forEach(function(kind){
+    var img=ART[o.id+(kind==='startled'?'Startled':'Annoyed')];
+    if(img) geoms[kind]={ img:img, anchor:1.0,
+      w:cfg.w*depth*(kind==='annoyed'&&ART[o.id+'Startled']
+                     ? img.width/ART[o.id+'Startled'].width : 1) };
+  });
+  Object.keys(geoms).forEach(function(k){
+    geoms[k].h=geoms[k].w*geoms[k].img.height/geoms[k].img.width; });
+  /* the far cat is closer to the rack, so she hears it first */
+  var u=S.time-S.catStartleAt-cfg.delay-clamp((sp.y-545)*0.0007,0,0.09);
+  var awake=geoms.startled&&geoms.annoyed&&u>=0&&u<cfg.grudge+0.95;
+  function startledT(t){
+    return { sy:catKeys(t,[[0.07,0.84],[0.15,1.10],[0.21,1.03],[0.27,0.93],
+                           [0.38,1.02],[0.50,1.0],[cfg.stare-0.16,1.0],[cfg.stare,0.90]])
+                *(1+0.012*Math.sin(t*22)*Math.exp(-t*1.4)),
+             lift:catKeys(t,[[0.07,0],[0.17,cfg.hop],[0.27,0],
+                             [0.33,cfg.hop*0.16],[0.40,0],[cfg.stare,0]]),
+             dx:cfg.back*smooth(0.07,0.22,t)
+                +(t<0.75?Math.sin(t*88+sp.x)*1.7*Math.exp(-(t-0.07)*5):0),
+             rot:0.07*Math.exp(-(t-0.07)*4.5)*Math.cos((t-0.07)*15) };
+  }
+  function annoyedT(t){
+    var v=t-cfg.stare, dur=cfg.grudge-cfg.stare;
+    return { sy:catKeys(v,[[0,1.07],[0.12,0.96],[0.28,1.01],[0.45,1.0],
+                           [Math.max(0.5,dur-0.22),1.0],[dur,0.92]])
+                *(1+0.008*Math.sin(v*5.2+sp.x)),
+             lift:0,
+             dx:cfg.back*(1-0.35*smooth(0,0.5,v))+Math.sin(v*7+sp.x)*0.6*Math.exp(-v),
+             rot:-0.015*Math.exp(-v*2) };
+  }
+  var layers=[], zAlpha=0.92, zLift=0, zRot=0, furT=null;
+  if(!awake){
+    /* breathing: a slow, tiny rise, offset per cat */
+    var breathe=Math.sin(S.time*1.1+sp.x*0.05)*1.2;
+    /* a chase through the approach wakes the bench up fast */
+    if(S.phase==='powerdown'&&S.powerDown){
+      var pu=clamp((S.powerDown.t-0.38)/0.85,0,1);
+      breathe-=Math.sin(pu*Math.PI)*(18+sp.w*0.08);
+    }
+    layers.push({ kind:'sleep', sy:1, lift:-breathe, dx:0, rot:0, alpha:1 });
+  } else if(u<0.07){
+    /* the flinch: flat, loaded, not up yet */
+    layers.push({ kind:'sleep', sy:1-0.11*smooth(0,0.07,u), lift:0,
+                  dx:2*smooth(0,0.07,u), rot:0.02*smooth(0,0.07,u), alpha:1 });
+    zLift=16*smooth(0,0.18,u); zRot=-0.6*u*3; zAlpha=0.92*(1-smooth(0.03,0.07,u)*0.4);
+  } else if(u<cfg.stare){
+    var st=startledT(u); st.kind='startled'; st.alpha=1; layers.push(st);
+    if(u<0.34){ zLift=16+12*smooth(0.07,0.34,u); zRot=-0.5;
+                zAlpha=0.6*(1-smooth(0.07,0.34,u)); }
+    else zAlpha=0;
+    if(u<0.62) furT=u-0.07;
+  } else if(u<cfg.grudge){
+    /* the arch collapses: a short crossfade while she sinks, so
+       the pose change reads as deflating rather than a cut */
+    var v=u-cfg.stare;
+    if(v<0.13){ var prev=startledT(cfg.stare); prev.kind='startled'; prev.alpha=1;
+                layers.push(prev); }
+    var an=annoyedT(u); an.kind='annoyed';
+    an.alpha=v<0.13?clamp(v/0.13,0,1):1; layers.push(an);
+    zAlpha=0;
+  } else {
+    /* it wasn't worth waking up for */
+    var w2=u-cfg.grudge;
+    if(w2<0.14){ var prev2=annoyedT(cfg.grudge); prev2.kind='annoyed'; prev2.alpha=1;
+                 layers.push(prev2); }
+    layers.push({ kind:'sleep',
+      sy:catKeys(w2,[[0,0.92],[0.18,1.03],[0.38,0.98],[0.62,1.0]]),
+      lift:-Math.sin(S.time*1.1+sp.x*0.05)*1.2*smooth(0.3,0.8,w2),
+      dx:cfg.back*0.65*(1-smooth(0,0.35,w2)), rot:0,
+      alpha:w2<0.14?clamp(w2/0.14,0,1):1 });
+    zAlpha=0.92*smooth(0.32,0.85,w2);   /* the z comes back once she's really down */
+  }
+  /* contact, not a hover disc: tight under the resting body,
+     shifted toward the supported half of a draped stretch, and
+     it shrinks while she's in the air so the hop has a floor */
+  var main=layers[layers.length-1], mg=geoms[main.kind];
+  var shX=sp.x+main.dx+(main.kind==='sleep'&&sp.pose==='Stretch'?sp.w*0.10:0);
+  var shW=mg.w*(main.kind==='sleep'&&sp.pose==='Stretch'?0.34:0.40)
+          *(1-clamp(main.lift,0,24)/95);
+  var shA=1-clamp(main.lift,0,24)/60;
+  ellipse(shX,sp.y+3,shW,Math.max(3,mg.w*0.055),'rgba(30,18,6,'+(0.42*shA)+')');
+  ellipse(shX,sp.y+2,shW*0.72,Math.max(2,mg.w*0.038),'rgba(20,12,4,'+(0.35*shA)+')');
+  layers.forEach(function(L){
+    var g=geoms[L.kind];
+    /* awake cats scramble back from the noise, but the bench
+       ends where it ends: nobody scrambles out of the phone
+       crop, and nobody's feet leave the seat for the gutter */
+    var cx=L.kind==='sleep'?sp.x+L.dx:Math.min(sp.x+L.dx,766-g.w/2);
+    var base=sp.y+(L.kind==='sleep'?0:2);
+    ctx.save();
+    ctx.globalAlpha=L.alpha;
+    ctx.translate(cx,base-L.lift);
+    ctx.rotate(L.rot||0);
+    ctx.scale(1+(1-L.sy)*0.45,L.sy);
+    ctx.drawImage(g.img,-g.w/2,-g.h*g.anchor,g.w,g.h);
+    ctx.restore();
+  });
+  if(furT!==null){
+    /* a few tufts in the air, thrown off the scramble and
+       already falling — deterministic per spot, so a replayed
+       frame doesn't shimmer */
+    ctx.save(); ctx.lineCap='round';
+    for(var i=0;i<7;i++){
+      var hsh=Math.sin(sp.x*12.9+i*78.2)*43758.5, r=hsh-Math.floor(hsh);
+      var vx=(r-0.32)*95, vy=-(55+r*80);
+      var fx=sp.x+main.dx+(i-3)*mg.w*0.10+vx*furT;
+      var fy=sp.y-mg.h*0.78+vy*furT+330*furT*furT;
+      var fa=(1-furT/0.55)*0.85;
+      if(fa<=0) continue;
+      ctx.strokeStyle='rgba('+cfg.fur.join(',')+','+fa+')';
+      ctx.lineWidth=2.4;
+      ctx.beginPath(); ctx.moveTo(fx,fy);
+      ctx.quadraticCurveTo(fx+4,fy-3-r*4,fx+8+r*5,fy-1+r*6);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if(zAlpha>0.02){
+    /* "zzz" above sleeping cats, not a single z (Kenneth,
+       2026-12-20). Same painted cream letter, same bob, lift, and
+       fade the startle already drove — the three letters just
+       climb away from her head, each one bigger and a beat late
+       to the bob, which is how sleep actually gets drawn. It
+       starts clear of the cat and climbs up-left, so it labels
+       her without sitting on her. This is the only place a
+       sleeping cat gets letters, so the bench and the settle
+       back down after a strike both come through here. */
+    var sg=geoms.sleep, bob=Math.sin(S.time*1.4+sp.x*0.03)*3;
+    ctx.save();
+    ctx.translate(sp.x-sp.w*0.34-zLift*0.35,sp.y-sg.h*sg.anchor-4+bob-zLift);
+    ctx.rotate(zRot);
+    ctx.textAlign='center';
+    ctx.shadowColor='rgba(0,0,0,0.6)'; ctx.shadowBlur=3;
+    ctx.lineJoin='round';
+    for(var zi=0;zi<3;zi++){
+      var zSize=sp.w*(0.13+zi*0.045);
+      var zx=-zi*sp.w*0.115, zy=-zi*sp.w*0.135
+             +Math.sin(S.time*1.4+sp.x*0.03-zi*0.9)*2.2;
+      ctx.save();
+      ctx.translate(zx,zy); ctx.rotate(-0.06-zi*0.05);
+      ctx.font='700 '+Math.round(zSize)+'px Fredoka, sans-serif';
+      ctx.strokeStyle='rgba(40,26,12,'+(zAlpha*0.75)+')';
+      ctx.lineWidth=Math.max(1.6,zSize*0.16);
+      ctx.strokeText('z',0,0);
+      ctx.fillStyle='rgba(255,246,220,'+zAlpha+')';
+      ctx.fillText('z',0,0);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+}
 function drawSleepingCats(){
   drawCatBench();
   var ball=displayCatId();
@@ -11465,35 +11832,7 @@ function drawSleepingCats(){
   /* far cats first, so the near stretch overlaps them naturally */
   var order=sleepers.map(function(id,i){ return {id:id,sp:spots[i]}; })
     .sort(function(a,b){ return a.sp.y-b.sp.y; });
-  order.forEach(function(o){
-    var sp=o.sp, img=ART[o.id+sp.pose];
-    if(!img) return;
-    var w=sp.w, h=w*img.height/img.width;
-    /* the body rests on sp.y; a dangling paw hangs below it, so
-       the stretch sprite anchors a little above its bottom */
-    var anchor=(sp.pose==='Stretch')?0.86:(sp.pose==='Curl')?0.985:1.0;
-    var top=sp.y-h*anchor;
-    /* breathing: a slow, tiny rise, offset per cat */
-    var breathe=Math.sin(S.time*1.1+sp.x*0.05)*1.2;
-    /* a chase through the approach wakes the bench up fast */
-    if(S.phase==='powerdown'&&S.powerDown){
-      var pu=clamp((S.powerDown.t-0.38)/0.85,0,1);
-      breathe-=Math.sin(pu*Math.PI)*(18+sp.w*0.08);
-    }
-    /* contact, not a hover disc: tight under the resting body,
-       shifted toward the supported half of a draped stretch */
-    var shX=sp.x+(sp.pose==='Stretch'?w*0.10:0);
-    var shW=w*(sp.pose==='Stretch'?0.34:0.42);
-    ellipse(shX,sp.y+3,shW,Math.max(3,w*0.055),'rgba(30,18,6,0.42)');
-    ellipse(shX,sp.y+2,shW*0.72,Math.max(2,w*0.038),'rgba(20,12,4,0.35)');
-    ctx.drawImage(img,sp.x-w/2,top+breathe,w,h);
-    var bob=Math.sin(S.time*1.4+sp.x*0.03)*3;
-    ctx.fillStyle='rgba(255,246,220,0.92)';
-    ctx.font='700 '+Math.round(w*0.15)+'px Fredoka, sans-serif'; ctx.textAlign='center';
-    ctx.shadowColor='rgba(0,0,0,0.55)'; ctx.shadowBlur=3;
-    ctx.fillText('z',sp.x-w*0.30,top+2+bob);
-    ctx.shadowBlur=0;
-  });
+  order.forEach(drawBenchCat);
 }
 /* ================================================================
    The lane teaches itself (Kenneth, 2026-12-19).
@@ -12900,8 +13239,12 @@ var RAT_RIG={
         poly:[[0.75,0.73],[0.89,0.75],[0.97,1.0],[0.77,1.0]] } ] }
 };
 var RAT_LAYERS={};
-function ratLayers(id,img){
-  if(RAT_LAYERS[id]) return RAT_LAYERS[id];
+function ratLayers(id,img,key){
+  /* a costume sprite gets its own cut layers under its own key;
+     the seams are the show pose's, because the costumes are
+     repainted on those poses rather than re-posed */
+  key=key||id;
+  if(RAT_LAYERS[key]) return RAT_LAYERS[key];
   var rig=RAT_RIG[id]; if(!rig) return null;
   function cut(poly,erase){
     var c=document.createElement('canvas');
@@ -12925,7 +13268,7 @@ function ratLayers(id,img){
   var out={ body:cut(pieces,true),
             legs:rig.legs.map(function(l){ return cut(l.poly,false); }),
             tail:rig.tail?cut(rig.tail.poly,false):null };
-  RAT_LAYERS[id]=out;
+  RAT_LAYERS[key]=out;
   return out;
 }
 /* A trip of `dist` effective ground pixels, `u` of the way along
@@ -12950,15 +13293,35 @@ function showRat(id,x,y,h,o){
     var ex=halftimeExit(id,x,y,h,o);
     if(ex){ x=ex.x; y=ex.y; h=ex.h; o=ex.o; }
   }
-  var img=ART['ratShow:'+id];
+  /* o.art names a costume painted on this rat's show pose (the
+     dance squad's uniforms); it rides along through the exit
+     and the manhole climb, because both copy the whole option
+     bag, so nobody changes back into work clothes on the walk
+     home. Until the costume has loaded, the show pose stands
+     in rather than the rat missing his entrance. */
+  var img=(o.art&&ART[o.art+':'+id])||ART['ratShow:'+id];
   if(!img) return;
   /* at the manhole he is climbing in or out, with the original
      climb mechanics (see applyManholeClimb): straight drop of
      sink * h * 1.05, clipped at MANHOLE.y+3, no squash, no
      fade — entrances and exits both route through here, so no
-     show can fade a rat in or out */
+     show can fade a rat in or out.
+
+     Position alone can't say he's climbing, though (Kenneth,
+     2026-12-20: "One rat looks like he flies in then immediately
+     out of the manhole on [his] way down from parachuting").
+     That was Bronzo, and there was no second entrance and no
+     duplicate rat — his descent simply passes almost dead
+     center over the hole on its way down the lane, and this
+     check read those coordinates as a climb, sank him to his
+     head, and clipped him at the lip for about a fifth of a
+     second before letting him back out. A rat a show marks
+     airborne is over the ground, not in it, so the hole doesn't
+     get a vote until his feet are down; the walk home clears
+     the flag (see halftimeExit), because that part is ground
+     work and he leaves through the manhole like everybody. */
   var mhD=Math.hypot((x-MANHOLE.x)/(MANHOLE.rx*0.96),(y-MANHOLE.y)/(MANHOLE.ry*2.14));
-  if(mhD<1 && !o.noSink){
+  if(mhD<1 && !o.noSink && !o.airborne){
     var sink=(1-mhD)*0.92;
     ctx.save();
     ctx.beginPath(); ctx.rect(0,0,W,MANHOLE.y+3); ctx.clip();
@@ -12972,7 +13335,7 @@ function showRat(id,x,y,h,o){
   var w=img.width*h/img.height;
   var wk=(o.walk&&o.walk.amt>0.02)?o.walk:null;
   var rig=wk?RAT_RIG[id]:null;
-  var layers=rig?ratLayers(id,img):null;
+  var layers=rig?ratLayers(id,img,(o.art&&ART[o.art+':'+id])?o.art+':'+id:id):null;
   ctx.save();
   if(o.alpha!==undefined) ctx.globalAlpha=clamp(o.alpha,0,1);
   if(!o.noShadow)
@@ -13067,9 +13430,10 @@ function captionAt(list,t){
 }
 /* deterministic confetti burst, so a show frame is a pure
    function of its clock (skipping and screenshots stay honest) */
-function showConfetti(t,t0,x,y,n,seed,power){
+function showConfetti(t,t0,x,y,n,seed,power,colors){
   var u=t-t0; if(u<0||u>2.2) return;
-  var rnd=seeded(seed), colors=['#f5b53f','#ff6b9d','#2bb3a3','#ef5252','#fff3d6','#7ec8ff'];
+  var rnd=seeded(seed);
+  colors=colors||['#f5b53f','#ff6b9d','#2bb3a3','#ef5252','#fff3d6','#7ec8ff'];
   power=power||1;
   for(var i=0;i<n;i++){
     var a=-Math.PI/2+(rnd()-0.5)*1.9, v=(260+rnd()*420)*power;
@@ -13238,6 +13602,7 @@ function halftimeExit(id,x,y,h,o){
   }
   var dist=Math.hypot(tx-x,(ty-y)*2.6)+120;
   var no={}; for(var k in o) no[k]=o[k];
+  no.airborne=false;   /* walking home is ground work, however he arrived */
   no.rot=(o.rot||0)*(1-u);
   no.lift=(o.lift||0)*(1-u);
   no.walk=tripWalk(u,dist,clamp((tx-x)/280,-1,1),idx*1.9);
@@ -13439,16 +13804,35 @@ function enterFrom(t,i,x,y,t0){
            walk:tripWalk(uu,dist,dx/Math.max(1,Math.hypot(dx,dy*2.6)),i*1.7) };
 }
 function pomPom(x,y,r,t,seed){
-  var cols=['#ff6b9d','#ffd34d','#fff3d6','#ef5252'];
+  /* the squad's own pom-poms, purple and gold like the uniforms
+     (Kenneth, 2026-12-20). Gold carries the read, because the
+     rats are small on a phone and a dark purple pom against a
+     dark alley is just a paw; the violet strands and the white
+     ones are what make it a pom-pom instead of a spark. A dark
+     pass underneath keeps the whole thing from dissolving into
+     the boards when a rat dances in front of them. */
+  var cols=['#ffd34d','#7b4fd0','#fff3d6','#f5b53f','#5a339e','#ffd34d'];
   ctx.save(); ctx.lineCap='round';
-  for(var i=0;i<26;i++){
-    var a=i/26*6.283+Math.sin(t*16+seed)*0.25;
-    var len=r*(0.75+((i*37)%10)/22);
-    ctx.strokeStyle=cols[i%cols.length]; ctx.lineWidth=5;
-    ctx.beginPath(); ctx.moveTo(x,y);
-    ctx.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len); ctx.stroke();
-  }
-  ellipse(x,y,r*0.34,r*0.34,'#ff8fb5');
+  /* dense and a little ragged, in two lengths, with no disc in
+     the middle — evenly spaced strands around a gold center
+     read as a sunflower at phone size, and the squad has enough
+     to live down already */
+  [0,1].forEach(function(pass){
+    for(var i=0;i<52;i++){
+      var inner=i>=34;
+      var a=(i%34)/34*6.283+Math.sin(t*16+seed)*0.22
+            +(((i*53+seed*7)%11)-5)*0.045+(inner?0.09:0);
+      var len=r*(inner?0.52+((i*29)%7)/30:0.78+((i*37)%10)/26);
+      var bx=x+Math.cos(a)*r*0.10, by=y+Math.sin(a)*r*0.10;
+      ctx.strokeStyle=pass?cols[(i*5)%cols.length]:'rgba(34,16,64,0.80)';
+      ctx.lineWidth=pass?(inner?4.4:3.8):6.4;
+      ctx.beginPath(); ctx.moveTo(bx,by);
+      ctx.quadraticCurveTo(x+Math.cos(a+0.16)*len*0.62,
+                           y+Math.sin(a+0.16)*len*0.62,
+                           x+Math.cos(a)*len,y+Math.sin(a)*len);
+      ctx.stroke();
+    }
+  });
   ctx.restore();
 }
 function sunglasses(h,id){
@@ -14439,6 +14823,13 @@ function drawShowChute(t,show){
     var cx=st.cx, cy=st.cy, h=st.h, landed=st.landed;
     if(h<=2) return;
     showRat(m.id,cx,cy,h,{
+      /* all five, not just Bronzo, whose line happens to cross
+         the hole: until the drop finishes nobody in this show is
+         on the ground, so no ground feature gets to claim him.
+         drop reaches 1 when his feet do — Bronzo's faceplant
+         included, since his plummet ends on the hit — and from
+         there the manhole exit works as it always did. */
+      airborne:st.drop<1,
       rot:st.rot, squash:st.squash, lift:st.lift,
       /* no shadow blob under a rat who is still in the air; it
          arrives with him as he gets down to the boards */
@@ -14758,8 +15149,29 @@ function drawShirtSplat(t){
   ctx.restore();
 }
 
+/* The dance squad owns uniforms now (Kenneth, 2026-12-20:
+   "cheerleader rat halftime they need to be wearing purple and
+   gold uniforms like Laker girls"). A teal sash over work clothes
+   was a crew that had found some ribbon; this is a crew with a
+   kit bag, and the joke lands harder for it, because the
+   uniforms genuinely fit and they have clearly rehearsed. Deep
+   purple sleeveless tops with the broad gold V and white piping,
+   gold waistbands, pleated skirts with the wide gold hem, white
+   sneakers — painted onto each rat's own show pose, big color
+   shapes rather than fine detail, since the front pair is only
+   about sixty pixels tall on a phone and piping thinner than
+   that just turns to mush. Everybody stays himself under there:
+   Scruffy's flat cap, Bronzo's bandana and the arms he's so proud
+   of, Patch's markings, Tiny's green cap mid-kick, and Inky in
+   his own vest and skirt with his neckerchief still on, because
+   Inky wasn't taking that off for anybody. No logo, no wordmark,
+   no number — purple and gold does the whole job, and nothing in
+   Kenneth's game belongs to a league. The pom-poms, name tags,
+   confetti, and the TA-DA all moved into the same colors. Timing,
+   the rim shot, the pyramid, and how often the show comes up are
+   exactly what they were. */
 function drawShowDance(t,show){
-  drawLaneStage(show,{ dark:0.12 });
+  drawLaneStage(show,{ dark:0.12, titleColor:'#ffd34d' });
   spotlight(120,CX+Math.sin(t*1.4)*150,815,175,0.35);
   spotlight(780,CX-Math.sin(t*1.4)*150,815,175,0.35);
   var spots=lineSpots();
@@ -14797,32 +15209,26 @@ function drawShowDance(t,show){
       rot:rot*(1-toPyr)+toPyr*Math.sin(t*5.2+oi)*0.02,
       lift:e.bob+hop*(1-toPyr)+toPyr*(id==='inky'?Math.abs(Math.sin(t*6))*8:0),
       squash:squash, shadow:1-toPyr*(p.y<800?0.8:0),
+      art:'ratCheer',   /* the uniforms, entrance to walk home */
       front:function(hh){
         var a=RAT_ANCHOR[id];
         a.paws.forEach(function(pw,k){
-          pomPom(pw[0]*hh+(k?10:-10),pw[1]*hh-6,hh*0.125,t,oi*3+k*7);
+          pomPom(pw[0]*hh+(k?10:-10),pw[1]*hh-6,hh*0.14,t,oi*3+k*7);
         });
-        /* teal-and-gold squad sash, no team anywhere near it */
-        if(id!=='inky'){
-          ctx.save();
-          ctx.translate(0,-hh*0.52); ctx.rotate(0.62);
-          ctx.fillStyle='#0f7a72'; ctx.fillRect(-hh*0.17,-hh*0.038,hh*0.34,hh*0.076);
-          ctx.fillStyle='#f5b53f'; ctx.fillRect(-hh*0.17,-hh*0.038,hh*0.34,hh*0.020);
-          ctx.restore();
-        }
       }});
     var tagA=Math.min(smooth(0.75+i*0.08,1.1+i*0.08,t),1-smooth(2.2,2.7,t));
-    if(tagA>0) nameTag(sp.x,sp.y+36,crewRat(id).short,tagA,'#ff8fb5',
+    if(tagA>0) nameTag(sp.x,sp.y+36,crewRat(id).short,tagA,'#ffd34d',
                        laneScaleAtY(sp.y));
   });
-  showConfetti(t,5.0,laneX(-1.25,860),740,46,1234,1.1);
-  showConfetti(t,5.08,laneX(1.25,860),740,46,5678,1.1);
+  var squadConfetti=['#ffd34d','#6b3fb8','#fff3d6','#f5b53f','#8a5fd6','#ffd34d'];
+  showConfetti(t,5.0,laneX(-1.25,860),740,46,1234,1.1,squadConfetti);
+  showConfetti(t,5.08,laneX(1.25,860),740,46,5678,1.1,squadConfetti);
   if(t>4.95){
     ctx.save(); ctx.textAlign='center';
     var u=smooth(4.95,5.25,t);
     ctx.translate(CX,282); ctx.scale(u,u); ctx.rotate(-0.03);
     ctx.font='700 62px Fredoka, sans-serif';
-    ctx.lineWidth=9; ctx.strokeStyle='rgba(120,20,60,0.95)';
+    ctx.lineWidth=9; ctx.strokeStyle='rgba(45,18,92,0.97)';
     ctx.strokeText('TA-DA!',0,0); ctx.fillStyle='#ffd34d'; ctx.fillText('TA-DA!',0,0);
     ctx.restore();
   }
@@ -16675,7 +17081,13 @@ function drawReveal(){
     var x2=CX+120+Math.sin(u*Math.PI*2)*190;
     var bounce=Math.abs(Math.sin(u*Math.PI*4))*22;
     ellipse(x2,canY+10,64,10,'rgba(0,0,0,0.4)');
-    drawCatSprite(x2,canY-58-bounce,64,(x2-CX)/64,'raccoon');   /* regulation ball vs his standing height */
+    /* regulation ball vs his standing height, ringed tail out:
+       he's showing you the goods, so the tail lags behind the
+       lap he's rolling himself */
+    drawCatSprite(x2,canY-58-bounce,64,(x2-CX)/64,'raccoon',
+      { lift:0.55, rolling:true,
+        sway:-Math.cos(u*Math.PI*2)*0.55,
+        fling:Math.abs(Math.sin(u*Math.PI*4))*0.35 });
   }
   showConfetti(t,2.55,CX,560,90,6500,1.2);
   ctx.save(); ctx.textAlign='center';
@@ -17240,7 +17652,8 @@ function drawDog(){
       catCx=lerp(catCx,pose.x+contact.dx,rest);
       catCy=lerp(catCy,pose.baseY-pose.hop+drawn.drop+contact.dy-r*0.86,rest);
     }
-    drawCatSprite(catCx,catCy,r,pose.cat.rot);
+    drawCatSprite(catCx,catCy,r,pose.cat.rot,null,
+      { side:pose.dogId==='sarge'?-1:1, held:1 });
     /* the paw and forearm back at full strength over the cat's
        bottom edge, stance sprites only — during the swing the
        moving arm carries him plainly enough, and a solid slice
@@ -17495,7 +17908,8 @@ function drawDogRig(){
   /* cat in the paw, face showing, fully opaque; paw over the bottom */
   ctx.globalAlpha=1;
   if(pose.cat){
-    drawCatSprite(pose.cat.x,pose.cat.y,pose.cat.r,pose.cat.rot);
+    drawCatSprite(pose.cat.x,pose.cat.y,pose.cat.r,pose.cat.rot,null,
+      { side:pose.dogId==='sarge'?-1:1, held:1 });
     ellipse(pose.cat.x+pose.cat.r*0.52,pose.cat.y+pose.cat.r*0.78,
             pose.cat.r*0.30,pose.cat.r*0.24,st.fur);
     ctx.strokeStyle='rgba(58,36,20,0.65)'; ctx.lineWidth=Math.max(1.3,h*0.005);
@@ -17529,8 +17943,351 @@ function heldCatR(pose){
   var half=(pose&&pose.laneHalf)||HALF_FOUL;
   return PHYS.BALL_R*half/PHYS.LANE_HALF;
 }
-function drawCatSprite(x,y,r,rot,catId){
+
+/* ================================================================
+   The cat ball, ears and tail (Kenneth, 2026-12-20, off a
+   playtester who bowled five frames of the newest build on
+   Kenneth's own phone and never noticed the ball was a cat):
+   "pointy ears protruding from head, so it looks like two little
+   triangles sticking up from ball and DUH!!! The cats tail need
+   to be out, not hanging limply not pointing straight out but
+   like a cat tail in space."
+
+   Kenneth judged it first in a separate Neighborhood Lanes demo
+   with Buster and Pocket, shortened the tail once — "Tail is
+   just a bit long" — and then ordered it into the real game:
+   "apply the new cat/ball model to game and to all 3 cats across
+   all venues and all bowlers," with Bandit added a minute later
+   ("My bad him as well"). This is that demo's model as he
+   approved it, shorter tail included, not a reinvention. Pocket
+   keeps her demo paintings, curve, springs, and numbers exactly;
+   Mochi, Cheddar, and Bandit got their own head and curled body
+   painted in the same style, and their own tails.
+
+   Art and animation only. The physics body, lane coordinates,
+   shot, hook, and knockdowns are exactly what they were, and
+   nothing here writes to the sim or rolls a die. The tail also
+   draws behind the bottles once the cat is into the deck, the
+   same depth sort the body already had, so it can't read as
+   something that caught a bottle on the way through.
+
+   Three layers, because a single sprite can't do the job:
+   1. The curled body rolls at the game's own catRot, so the paws
+      cycle around the way the old sprite did.
+   2. The head refuses to go around with it. Cats right their
+      heads, and that's the joke and the read at once: ears
+      painted on a rolling sprite would be a blur of triangles at
+      five turns a second, and nobody would see a cat. Head up,
+      ears up, the whole way to the rack, with a lagged tilt so it
+      doesn't look pasted on.
+   3. The tail is simulated, not painted. A tail in zero gravity
+      curls into a loose S and drifts, so each point carries a
+      traveling wave with its own delay, the whole curve springs
+      behind the cat's lateral motion and overshoots when the hook
+      bites, it streams a little as she speeds up without ever
+      going straight or touching the boards, and the pin hit
+      flings it forward over her back before it settles.
+
+   Kenneth also caught what the demo had left in the curl, with a
+   red circle around the dark curve under Pocket's white paws:
+   "Hit might be the front arm but I'm sure that's a tail." He was
+   right, and not only about Pocket. All four curled bodies had a
+   tail tucked along the bottom edge — Cheddar's even had the
+   cream tip and Bandit's had faint rings in it — which meant
+   every animal briefly had two tails. The tucked ones are
+   painted out and the front legs are proper legs now.
+
+   Cats are still only a ball in the dog's hands and during the
+   roll. The bench cats and the select cards are full cats with
+   collars and didn't change at all, and Bandit's cameos around
+   the venues are still a raccoon going about his business.
+
+   Two things the demo never had to answer, because it was one
+   dog on one lane. Sarge is a lefty who holds the cat like he's
+   punching it, which Kenneth likes because it reads as a cat, so
+   the hold stays and the tail curls out on Sarge's side instead
+   of across his chest — and it stays on that side for the roll,
+   because a tail that flips sides at release would pop. And in
+   the gutter the cat tucks the tail up and in a little, the way
+   a cat keeps a tail out of a channel: the flat gutter lip and
+   the bench beside it aren't places a floating tail should drag
+   through, and a tail clipping the furniture looks worse than no
+   tail at all.
+   ================================================================ */
+var CB={ sway:0, swayV:0, lift:0, liftV:0, fling:0, flingV:0,
+         tilt:0, tiltV:0, tuck:0, tuckV:0, lastTime:-1, lastVz:0, flingCool:0 };
+function cbSpring(cur,vel,target,k,c,dt){
+  var a=(target-cur)*k-vel*c; vel+=a*dt; cur+=vel*dt; return [cur,vel];
+}
+function cbStep(){
+  var dt=(CB.lastTime<0)?0.016:clamp(S.time-CB.lastTime,0,0.05);
+  CB.lastTime=S.time;
+  if(dt<=0) return;
+  var vx=0,vz=0,speed=0,tuck=0;
+  if(S.phase==='rolling' && S.sim && S.sim.ball){
+    vx=S.sim.ball.velocity.x; vz=S.sim.ball.velocity.z;
+    speed=clamp(Math.abs(vz)/7.2,0,1.15);
+    /* off the boards, the tail comes up and in — see above */
+    tuck=clamp((Math.abs(S.sim.ball.position.x)-PHYS.LANE_HALF*0.92)
+               /(PHYS.LANE_HALF*0.22),0,1);
+    /* the rack: a sudden loss of lane speed throws the tail
+       forward, the way a loose thing in a crash keeps going */
+    CB.flingCool-=dt;
+    if(CB.flingCool<=0 && CB.lastVz-vz>1.6 && CB.lastVz>2.5){
+      CB.flingV+=clamp((CB.lastVz-vz)*1.15,1.4,4.2); CB.flingCool=0.9;
+    }
+    CB.lastVz=vz;
+  } else if(S.phase==='approach'){
+    var u=clamp(S.approachT/RELEASE_T,0,1);
+    speed=u*0.45; vx=Math.sin(u*9)*0.35; CB.lastVz=0;
+  } else CB.lastVz=0;
+  var r;
+  r=cbSpring(CB.sway,CB.swayV,clamp(-vx*0.62,-0.85,0.85),30,4.6,dt); CB.sway=r[0]; CB.swayV=r[1];
+  r=cbSpring(CB.lift,CB.liftV,speed,16,4.2,dt); CB.lift=r[0]; CB.liftV=r[1];
+  r=cbSpring(CB.fling,CB.flingV,0,46,5.2,dt); CB.fling=r[0]; CB.flingV=r[1];
+  r=cbSpring(CB.tilt,CB.tiltV,clamp(vx*0.14,-0.22,0.22),36,6.5,dt); CB.tilt=r[0]; CB.tiltV=r[1];
+  r=cbSpring(CB.tuck,CB.tuckV,tuck,22,6.0,dt); CB.tuck=clamp(r[0],0,1); CB.tuckV=r[1];
+}
+/* the resting S, in ball radii from the body center: out of her
+   rear flank, away to the side, then curling up and back in over
+   itself. No droop in it anywhere. This is the curve after
+   Kenneth's "just a bit long" — the demo's first cut came down
+   about fifteen percent around its base, a bit and not a lot,
+   which kept every proportion of the S instead of trimming the
+   curl off the end and leaving a stub. The motion offsets scaled
+   by the same fifteen percent, because leaving them full size on
+   a shorter tail would have flattened the curl when she streams.
+   Timing, spring stiffness, fling angle, thickness, and the white
+   tip's share of the length are all the demo's, untouched. */
+var CB_TAIL=[[0.55,0.40],[1.12,0.59],[1.68,0.55],[2.00,0.25],[2.04,-0.14],
+             [1.78,-0.47],[1.54,-0.76],[1.61,-1.08],[1.89,-1.28]];
+/* Bandit's isn't Pocket's curve recolored. A raccoon's tail is
+   bushier and shorter against the body than a cat's, so his S
+   runs about 2.9 ball radii against the cats' 3.45, curls a
+   little tighter and more upright, and stays thick nearly to
+   the tip instead of tapering away. The rings do the rest —
+   they're the most recognizable thing about him, and at the rack
+   they'll read before his mask does. */
+var CB_TAIL_RACCOON=[[0.52,0.38],[1.02,0.56],[1.42,0.50],[1.66,0.20],
+                     [1.65,-0.16],[1.42,-0.46],[1.18,-0.68],[1.22,-0.94],
+                     [1.47,-1.08]];
+var CB_ANIMALS={
+  /* Pocket is the approved demo, number for number */
+  pocket:{ headW:1.54, headY:-0.50, curve:CB_TAIL, w0:0.28, w1:0.14,
+    outline:'rgba(16,14,20,0.95)', fur:'#2c2f38',
+    hi:[['#454a58',0.58,-0.055],['#6a7080',0.24,-0.10]],
+    tick:'rgba(20,18,26,0.55)',
+    tip:{ from:0.82, fur:'#f4f1e8', hi:'#ffffff' } },
+  /* Mochi's tail is the dark brown plume she sleeps behind, and
+     it's doing real work here: she's pale, her ball painting had
+     to be strengthened once already because she read as a blank
+     ball at phone size, and a dark tail plus the dark mask and
+     ears put contrast on three sides of her. A little bushier
+     than Pocket's, because she's long-haired. */
+  mochi:{ headW:1.46, headY:-0.48, curve:CB_TAIL, w0:0.33, w1:0.17,
+    outline:'rgba(30,18,10,0.95)', fur:'#4a2f20',
+    hi:[['#6b4630',0.58,-0.055],['#936c4e',0.24,-0.10]],
+    tick:'rgba(28,16,8,0.55)',
+    tip:{ from:0.86, fur:'#33200f', hi:'#5a3b26' } },
+  /* Cheddar keeps his stripes on the tail and the cream tip his
+     bench paintings have; the highlights go translucent so the
+     bands still show through them */
+  cheddar:{ headW:1.60, headY:-0.50, curve:CB_TAIL, w0:0.30, w1:0.15,
+    outline:'rgba(74,36,8,0.95)', fur:'#d97616',
+    rings:{ color:'#9a4c07', at:[[0.16,0.27],[0.40,0.51],[0.64,0.75]] },
+    hi:[['rgba(255,198,138,0.34)',0.58,-0.055],
+        ['rgba(255,224,182,0.42)',0.24,-0.10]],
+    tick:'rgba(96,48,10,0.5)',
+    tip:{ from:0.87, fur:'#f6e3c2', hi:'#fff6e2' } },
+  /* four dark rings counting the tip, gray between them, and the
+     rings are wide on purpose — thin ones would mush into gray
+     at the rack, which is exactly where they need to work */
+  raccoon:{ headW:1.64, headY:-0.52, curve:CB_TAIL_RACCOON, w0:0.44, w1:0.30,
+    outline:'rgba(22,18,14,0.97)', fur:'#9a8d7a',
+    rings:{ color:'#2b2620',
+            at:[[0.04,0.17],[0.29,0.44],[0.56,0.72],[0.85,1.01]] },
+    hi:[['rgba(238,228,210,0.38)',0.56,-0.07],
+        ['rgba(250,244,228,0.45)',0.22,-0.13]],
+    tick:'rgba(26,20,14,0.55)' }
+};
+function cbTailPoints(cfg,m){
+  var curve=cfg.curve, pts=[], base=curve[0];
+  for(var i=0;i<curve.length;i++){
+    var u=i/(curve.length-1);
+    var x=curve[i][0], y=curve[i][1];
+    /* speed streams it back toward the camera, but only partway:
+       the curl loosens, it never pulls straight */
+    y+=m.lift*u*u*0.49; x-=m.lift*u*u*0.085;
+    /* lateral lag and overshoot, growing toward the tip. Sway is
+       a screen direction, so it doesn't mirror with the tail */
+    x+=m.side*m.sway*Math.pow(u,1.4)*0.81;
+    y+=Math.abs(m.sway)*u*u*0.10;
+    /* the drift: a slow wave traveling out along the tail, each
+       segment late to its own motion. This is the space part. */
+    x+=Math.sin(m.time*3.4-u*5.2)*0.085*u*(0.45+m.lift*0.7);
+    y+=Math.cos(m.time*2.7-u*4.4)*0.068*u*(0.45+m.lift*0.6);
+    /* the gutter tuck: in toward the body and up off the lip,
+       most of it at the tip, so the S closes instead of shrinking */
+    if(m.tuck>0.002){
+      x=base[0]+(x-base[0])*(1-0.40*m.tuck*Math.pow(u,0.7));
+      y-=0.34*m.tuck*u;
+    }
+    /* the fling rotates the whole loose curve around its base */
+    if(Math.abs(m.fling)>0.002){
+      var a=-m.fling*0.55*(0.25+0.75*u), dx=x-base[0], dy=y-base[1];
+      x=base[0]+dx*Math.cos(a)-dy*Math.sin(a);
+      y=base[1]+dx*Math.sin(a)+dy*Math.cos(a);
+    }
+    y=Math.min(y,0.90);   /* floating means floating: it never drags the boards */
+    pts.push([x*m.side,y,u]);
+  }
+  return pts;
+}
+function cbDrawTail(g,cfg,r,m){
+  var raw=cbTailPoints(cfg,m), pts=[];
+  for(var s2=0;s2<raw.length-1;s2++){
+    var p0=raw[Math.max(0,s2-1)],p1=raw[s2],p2=raw[s2+1],p3=raw[Math.min(raw.length-1,s2+2)];
+    for(var k=0;k<6;k++){
+      var t=k/6,t2=t*t,t3=t2*t;
+      pts.push([0.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),
+                0.5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3),
+                lerp(p1[2],p2[2],t)]);
+    }
+  }
+  pts.push(raw[raw.length-1]);
+  function thickAt(u){ return r*lerp(cfg.w0,cfg.w1,u); }
+  function ringed(u){
+    if(!cfg.rings) return false;
+    for(var i=0;i<cfg.rings.at.length;i++)
+      if(u>=cfg.rings.at[i][0]&&u<cfg.rings.at[i][1]) return true;
+    return false;
+  }
+  function tube(list,wMul,dy,colorOf){
+    for(var i=0;i<list.length-1;i++){
+      var u=list[i][2];
+      g.strokeStyle=colorOf(u);
+      g.lineWidth=Math.max(m.floor,thickAt(u))*wMul;
+      g.beginPath();
+      g.moveTo(list[i][0]*r,(list[i][1]+dy)*r);
+      var mx=(list[i][0]+list[i+1][0])/2*r,
+          my=((list[i][1]+list[i+1][1])/2+dy)*r;
+      g.quadraticCurveTo(list[i][0]*r,(list[i][1]+dy)*r,mx,my);
+      g.lineTo(list[i+1][0]*r,(list[i+1][1]+dy)*r);
+      g.stroke();
+    }
+  }
+  g.save(); g.lineCap='round'; g.lineJoin='round';
+  /* tapered tube in passes: dark outline, fur with whatever
+     markings the animal actually has, then a lighter top edge.
+     Thickness has a floor in screen pixels so the tail is still
+     a tail at the rack. */
+  tube(pts,1.34,0,function(){ return cfg.outline; });
+  tube(pts,1.00,0,function(u){
+    return ringed(u)?cfg.rings.color:cfg.fur; });
+  cfg.hi.forEach(function(h){
+    tube(pts,h[1],h[2],function(){ return h[0]; }); });
+  /* fur ticks along the top edge, cheap and they keep it from
+     reading as a rope */
+  g.strokeStyle=cfg.tick; g.lineWidth=Math.max(m.floor*0.4,r*0.035);
+  for(var j=4;j<pts.length;j+=5){
+    var uu=pts[j][2], len=r*(0.16-0.06*uu);
+    g.beginPath();
+    g.moveTo(pts[j][0]*r,pts[j][1]*r-r*0.10);
+    g.lineTo(pts[j][0]*r+len*0.5*m.side,pts[j][1]*r-r*0.10-len);
+    g.stroke();
+  }
+  /* the tip, last stretch only, outlined so a white or cream one
+     survives the pale boards. Bandit doesn't get one — his last
+     ring is the tip. */
+  if(cfg.tip){
+    var tip=pts.filter(function(q){ return q[2]>cfg.tip.from; });
+    tube(tip,1.30,0,function(){ return cfg.outline; });
+    tube(tip,0.96,0,function(){ return cfg.tip.fur; });
+    tube(tip,0.45,0,function(){ return cfg.tip.hi; });
+  }
+  g.restore();
+}
+/* One routine for every surface that shows a rolled-up animal:
+   the paw, the walk-up, the roll, the AI's turns, the chase drop,
+   Bandit's reveal lap, and — through window.CATBALL below — the
+   tutorial windows and the title opening, which run on their own
+   canvases and bring their own motion. Nothing should be drawing
+   a ball any other way. */
+function cbDrawAnimal(g,id,x,y,r,rot,opts){
+  opts=opts||{};
+  var cfg=CB_ANIMALS[id]; if(!cfg) return false;
+  var head=opts.head||ART[id+'Head'], body=opts.body||ART[id+'Body'];
+  if(!head||!body||!head.width||!body.width) return false;
+  var m={ side:opts.side||1,
+          time:(opts.time!==undefined?opts.time:S.time),
+          lift:(opts.lift!==undefined?opts.lift:CB.lift),
+          sway:(opts.sway!==undefined?opts.sway:CB.sway),
+          fling:(opts.fling!==undefined?opts.fling:CB.fling),
+          tilt:(opts.tilt!==undefined?opts.tilt:CB.tilt),
+          tuck:(opts.tuck!==undefined?opts.tuck:CB.tuck),
+          floor:opts.floor||2.6,
+          rolling:(opts.rolling!==undefined?opts.rolling:S.phase==='rolling') };
+  /* the tail is already out in the dog's paw: the joke has to
+     land before the throw, not during it */
+  g.save(); g.translate(x,y);
+  if(opts.scale) g.scale(opts.scale,opts.scale);
+  cbDrawTail(g,cfg,r,m);
+  /* body rolls exactly as the old sprite did, furry edge a touch
+     past the physics circle, with a faint squash as she goes */
+  g.save();
+  var sq=m.rolling?Math.sin(m.time*17)*0.018*m.lift:0;
+  g.scale(1+sq,1-sq); g.rotate(rot||0);
+  var bd=r*2.10, bh=bd*body.height/body.width;
+  /* Arms crossed in disgust is a held pose (Kenneth, 2026-12-20:
+     "She a has her arms crossed in disgust"). Each animal has a
+     held body painted that way — Pocket's white forearms in a
+     sharp X, Mochi prim and symmetrical, Cheddar loose and
+     lopsided because he can barely be bothered, Bandit's fingers
+     wrapped around his own arms like he's planning something.
+     The cross belongs to the paw and the walk-up. At release it
+     hands over to the rolling body over the first beat of the
+     roll, while she's still in the air, so nobody has to watch
+     a disgusted cat rotate her crossed arms around the lane and
+     the paws go back to cycling the way they always did. */
+  var heldImg=opts.heldImg||ART[id+'Held'], heldAmt=clamp(opts.held||0,0,1);
+  if(heldImg&&heldImg.width&&heldAmt>=1){
+    g.drawImage(heldImg,-bd/2,-bd*heldImg.height/heldImg.width/2,bd,
+                bd*heldImg.height/heldImg.width);
+  } else {
+    g.drawImage(body,-bd/2,-bh/2,bd,bh);
+    if(heldImg&&heldImg.width&&heldAmt>0.01){
+      g.globalAlpha*=heldAmt;
+      g.drawImage(heldImg,-bd/2,-bd*heldImg.height/heldImg.width/2,bd,
+                  bd*heldImg.height/heldImg.width);
+    }
+  }
+  g.restore();
+  /* head up. It grows a little relative to the body as she gets
+     far away — a deliberate cheat, because the rack is where a
+     player is watching hardest and where honest scale would make
+     the ears two pixels. */
+  var boost=opts.boost||(1+clamp((36-r)/36,0,1)*0.52);
+  var hw=r*cfg.headW*boost, hh=hw*head.height/head.width;
+  var bob=(m.rolling?Math.sin(m.time*11)*0.035*m.lift
+           :Math.sin(m.time*2.4)*0.02)*r;
+  g.save();
+  g.translate(-r*0.06*m.side+m.sway*r*0.06,r*cfg.headY*boost+bob);
+  g.rotate(m.tilt+Math.sin(m.time*3.1)*0.025-m.fling*0.10);
+  g.drawImage(head,-hw/2,-hh/2,hw,hh);
+  g.restore();
+  g.restore();
+  return true;
+}
+window.CATBALL={ draw:cbDrawAnimal, animals:CB_ANIMALS, state:CB,
+                 tailPoints:function(id,m){
+                   return cbTailPoints(CB_ANIMALS[id],m); } };
+
+function drawCatSprite(x,y,r,rot,catId,opts){
+  cbStep();
   var id=catId||displayCatId();
+  if(cbDrawAnimal(ctx,id,x,y,r,rot,opts)) return;
+  /* the old painting only until the head and body land, so a slow
+     connection shows a cat rather than a hole in the dog's paw */
   var img=ART[id];
   ctx.save(); ctx.translate(x,y); ctx.rotate(rot||0);
   ctx.beginPath(); ctx.arc(0,0,r,0,6.283); ctx.clip();
@@ -17570,10 +18327,13 @@ function drawCatBall(){
     }
   }
   ctx.save(); ctx.globalAlpha=1-goneP;
-  drawCatSprite(p.x,cy,catR,S.phase==='rolling'?S.catRot:Math.sin(S.time*1.6)*0.05);
+  drawCatSprite(p.x,cy,catR,S.phase==='rolling'?S.catRot:Math.sin(S.time*1.6)*0.05,null,
+    { side:displayDogId()==='sarge'?-1:1,
+      /* the crossed arms uncross in the air just after release */
+      held:S.phase==='rolling'?clamp(1-(S.rollT||0)/0.22,0,1):0 });
   ctx.restore();
   if(!S.catGone && S.bubble && S.bubbleT>0 && S.bubble.who==='cat')
-    drawBubble(p.x,cy-catR*1.6,S.bubble.text,true);
+    drawBubble(p.x,cy-catR*2.15,S.bubble.text,true);   /* clear of the ears */
 }
 function drawBubble(x,y,text,flip){
   ctx.save();
@@ -17685,7 +18445,7 @@ var lastTs=0;
 function loop(ts){
   requestAnimationFrame(loop);
   var dt=Math.min(0.033,(ts-lastTs)/1000||0.016); lastTs=ts;
-  if(S.paused||S.helpModal) dt=0;   /* Pause and the help signboard freeze the whole game; the clock toggle only holds the clock */
+  if(S.paused||S.helpModal||S.debugHold) dt=0;   /* Pause and the help signboard freeze the whole game; the clock toggle only holds the clock. The screenshot hold freezes time too, or a held frame of a timed animation is whatever the clock wandered to */
   S.time+=dt;
   S.dogAlpha+=(dogAlphaTarget()-S.dogAlpha)*Math.min(1,dt*6.5);
   if(S.bubbleT>0){ S.bubbleT-=dt; if(S.bubbleT<=0) S.bubble=null; }
@@ -18059,18 +18819,73 @@ function readSwipe(pts){
   var dy=Math.max(1,Y(rawStart)-Y(rawEnd)), dx=X(end)-X(start);
   var dur=Math.max(60,rawEnd.t-rawStart.t);
   var speed=dy/dur;                                    /* canvas px per ms */
-  /* Power for the shorter stroke (2026-12-19). Speed and length
-     both count, and length credit stops at 260 canvas pixels —
-     a full approach, low behind the dog to the foul line — so a
-     long haul up the lane can never out-bowl the flick the game
-     teaches. A slow short flick reads about 0.55, a lazy one
-     0.63, a normal flick through the approach (270 px in about
-     240 ms, the cue arrows' own pace) 0.82, a brisk one 0.88,
-     and only a genuine rip gets past 0.94. Slow still carries
-     enough to knock bottles down and feel good; it just won't
-     carry the corner. */
-  var power=clamp(0.38+0.46*(1-Math.exp(-speed/1.0))
-                  +0.13*clamp(dy/260,0,1),0.42,0.97);
+  /* Power for the shorter stroke (2026-12-19), widened
+     2026-12-20 because Shane Bennett was right. His survey said
+     he couldn't make the ball go faster, and measuring the old
+     read showed why: it saturated so early that a normal full
+     flick read 0.82, twice the thumb speed read 0.92, and the
+     fastest flick the read could even see topped out at 0.97,
+     which through mph=9.8+7.6p was about one mile an hour
+     between a normal Buster shot and a full rip. Nearly all the
+     range lived between gentle and normal, so flicking harder
+     genuinely didn't do much, and no tutorial line could hand
+     him speed that wasn't in the numbers. Kenneth's call, with
+     those numbers in front of him: "Widen the power range."
+
+     The fix slows the saturation down instead of just turning
+     the volume up, and it keeps the normal shot exactly where
+     it was. Measured with Buster bowling, on full approach
+     flicks (270 canvas pixels, low behind the dog to the line)
+     apart from the gentle one, which nobody throws from low:
+     a gentle flick (160 in 400 ms) reads 0.53 and leaves at
+     14.3 mph, the
+     normal flick at the cue arrows' own pace (270 in 240 ms)
+     reads 0.82 and leaves at 16.5 — the same shot it always
+     was — a brisk one reads 0.93 for 17.3, a hard one 1.04
+     for 18.1, a genuine rip (270 in 90 ms) 1.12 for 18.8, and
+     the fastest flick the read can see reaches 1.22 for 19.5.
+     Normal to ripped is 2.3 mph and about a third of a second
+     less time getting to the bottles, which a thumb can feel
+     without a speedometer. Gentle got a little gentler on the
+     way, from 14.9 to 14.3, and it still knocks bottles down;
+     it just won't carry the corner, same as before.
+
+     Speed and length still both count, and length credit still
+     stops at 260 canvas pixels, so a long haul up the lane can
+     never out-bowl the flick the game teaches. Length now also
+     gates part of the speed term, because a short jab thrown as
+     fast as a thumb moves used to read the same as a normal
+     full flick. Starting low is worth something real now, which
+     is what step three of the tutorial has been telling people.
+
+     The power scale itself didn't move, on purpose. The rivals,
+     the Space key, the clock's rushed delivery, and the
+     teaching line all bowl at fixed values on it, so re-centering
+     the scale would have quietly retuned every one of them; the
+     thumb is the only thing that got more room, and readings
+     past 1.0 are that room. The ceilings in shotFromAim and
+     applyReleaseError rose with it, since the old 1.0 clamp was
+     eating Buster's trait outright — a ripped Buster flick and a
+     ripped Madame Fifi flick used to land within a third of a
+     mile an hour of each other. Now Buster out-throws her by the
+     same margin at every effort, and she never out-throws him.
+     Her edge stays what it always was: she repeats.
+
+     What speed costs, measured through the real physics rather
+     than assumed, is mostly honest bowling. A faster cat skids
+     further on the oil and hooks later, so the same hooked line
+     that finds the pocket at normal pace arrives well wide of it
+     when ripped — power moves your line, and a player who wants
+     the speed has to aim for it. The release spread grows up
+     there too (see releaseFactor), so a rip is harder to repeat
+     than a committed flick without turning into a lottery
+     ticket. Nothing about the lane changed: real coordinates,
+     no scripted knockdown, entry angle still decides the strike,
+     a straight ball still isn't always a split, and dead center
+     still doesn't strike just because you threw it harder. */
+  var lenK=clamp(dy/260,0,1);
+  var power=clamp(0.32+0.88*(1-Math.exp(-speed/1.8))*(0.70+0.30*lenK)
+                  +0.09*lenK,0.40,1.24);
   /* Direction, read from the first half of the stroke so the
      curved finish can't steal the aim: a flick that sets out
      right and curves back left is the classic out-and-back, and
@@ -18517,7 +19332,7 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
     S.profile.total=Math.max(0,parseInt(q.get('profile'),10)||0);
     renderProfile();
   }
-  if(q.has('venue')) setVenue(q.get('venue'));
+  if(q.has('venue')){ window.TUT.done=true; DEMO.venues[q.get('venue')]=true; setVenue(q.get('venue')); }
   var t=parseFloat(q.get('t')||'0')||0;
   function go(){
     S.started=true; overlayEl.hidden=true;
@@ -18584,9 +19399,16 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
     var kind=q.get('react'), lines=DOG_LINES[S.dogId]||DOG_LINES.buster;
     if(kind==='turkey'){
       S.dogMood='turkey'; S.reactT=t;
+      S.catStartleDone=true;
+      S.catStartleAt=S.time-(q.has('cats')?parseFloat(q.get('cats'))||0:t+0.6);
       showBanner('TURKEY!',false,60000); say('dog','THREE IN A ROW!',60);
     } else if(kind==='strike'){
       S.dogMood='jump'; S.reactT=t;
+      /* the bench woke mid-crash, a beat before this verdict, so
+         t=0 already finds the cats up and staring; ?cats=1.6
+         puts them in the annoyed glare, ?cats=2.6 back asleep */
+      S.catStartleDone=true;
+      S.catStartleAt=S.time-(q.has('cats')?parseFloat(q.get('cats'))||0:t+0.6);
       showBanner(S.dogId==='fifi'?'GOOD GIRL!':'GOOD BOY!',false,60000);
       say('dog',lines.strike,60);
     } else if(kind==='spare'){
@@ -18657,7 +19479,7 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              startRatMock:startRatMock, ratMockPose:ratMockPose, RAT_MOCK_T:RAT_MOCK_T,
              finishRatSetup:finishRatSetup, ratDoors:RAT_DOORS, ratJobPose:ratJobPose,
              startHalftime:startHalftime, finishHalftime:finishHalftime, applyNext:applyNext, profileAddScore:profileAddScore,
-             strikeStreak:strikeStreak, TURKEY_DUR:TURKEY_DUR, drawManhole:drawManhole, MANHOLE:MANHOLE,
+             strikeStreak:strikeStreak, rollIsStrike:rollIsStrike, rollIsSpare:rollIsSpare, rollSymbol:rollSymbol, TURKEY_DUR:TURKEY_DUR, startleBenchCats:startleBenchCats, maybeStartleBenchCats:maybeStartleBenchCats, CAT_STARTLE:CAT_STARTLE, drawManhole:drawManhole, MANHOLE:MANHOLE,
              HALFTIME_SHOWS:HALFTIME_SHOWS, RAT_CREW:RAT_CREW,
              startReveal:startReveal, finishReveal:finishReveal,
              selectBall:selectBall, raccoonUnlocked:raccoonUnlocked,
@@ -18934,6 +19756,13 @@ var IMG = {}, loaded = 0;
 });
 /* the real crew, straight from the game: Scruffy Grey, Bronzo,
    Patch, Tiny, and Inky in their off-duty show poses */
+/* Cheddar's head, curled body, and crossed-arms body, so the
+   title rolls the same animal the game does */
+['cheddar-head','cheddar-body','cheddar-held'].forEach(function(n){
+  var i = new Image();
+  i.onload = function(){ draw(currentT); };
+  i.src = 'assets/'+n+'.webp'; IMG[n]=i;
+});
 ['scruffy','bronzo','patch','tiny','inky'].forEach(function(n){
   var i = new Image();
   i.onload = function(){ draw(currentT); };
@@ -19283,7 +20112,7 @@ function catPos(t){
   return { x:p.x, y:p.y, r:lerp(84, 47, persp(s)), s:s, f:f };
 }
 function drawCat(t){
-  if(t<T.catRoll[0] || !IMG.catball.width) return;
+  if(t<T.catRoll[0] || !(IMG.catball.width||(IMG['cheddar-head']&&IMG['cheddar-head'].width))) return;
   var c = catPos(t), im=IMG.catball;
   var appear = clamp((t-T.catRoll[0])/0.09,0,1);
   var spin = (c.s-0.165)*1150/c.r;
@@ -19302,19 +20131,41 @@ function drawCat(t){
     }
   }
   shadowEllipse(c.x+6, c.y+6, c.r*0.92, 0.30*appear);
-  ctx.save();
-  ctx.translate(c.x, c.y-c.r*0.92);
-  ctx.rotate(spin+wobble);
-  ctx.scale(appear,appear);
-  var h=c.r*2, w=h*im.width/im.height;
-  ctx.drawImage(im,-w/2,-h/2,w,h);
-  ctx.restore();
+  /* The game's own cat ball (Kenneth, 2026-12-20): the body takes
+     the title's spin, wobble and all, the head refuses to go
+     around with it, and the tail trails off the left because this
+     lane runs diagonally and Buster threw him from down there.
+     The crossed arms uncross in the first beat after the release,
+     the strike flings the tail forward over his back, and then he
+     settles glaring under his dizzy stars. The old painting is
+     only a fallback until the head and body land. */
+  var drawn=window.CATBALL && IMG['cheddar-head'].width && IMG['cheddar-body'].width
+    && window.CATBALL.draw(ctx,'cheddar',c.x,c.y-c.r*0.92,c.r,spin+wobble,{
+      head:IMG['cheddar-head'], body:IMG['cheddar-body'],
+      heldImg:IMG['cheddar-held'], scale:appear, side:-1, time:t,
+      held:t<T.catRoll[0]+0.20?clamp(1-(t-T.catRoll[0])/0.20,0,1):0,
+      rolling:t<T.strike+0.25,
+      lift:t<T.strike?0.95*Math.min(1,(t-T.catRoll[0])/0.25)
+                      :0.95*Math.exp(-(t-T.strike)*2.4),
+      sway:t<T.strike?-0.30*Math.sin(clamp(c.f,0,1)*Math.PI):0,
+      fling:t>T.strike?Math.exp(-(t-T.strike)*2.2)
+                        *Math.sin((t-T.strike)*7.5)*1.1:0,
+      tilt:wobble*0.7, tuck:0 });
+  if(!drawn && im.width){
+    ctx.save();
+    ctx.translate(c.x, c.y-c.r*0.92);
+    ctx.rotate(spin+wobble);
+    ctx.scale(appear,appear);
+    var h=c.r*2, w=h*im.width/im.height;
+    ctx.drawImage(im,-w/2,-h/2,w,h);
+    ctx.restore();
+  }
 
   var se=t-T.strike-0.30;
   if(se>0 && se<2.6){
     for(var k=0;k<3;k++){
       var ang=se*4.2+k*2.1;
-      var sx=c.x+Math.cos(ang)*c.r*0.95, sy=c.y-c.r*2.0+Math.sin(ang)*12;
+      var sx=c.x+Math.cos(ang)*c.r*0.95, sy=c.y-c.r*2.55+Math.sin(ang)*12;   /* above the ears, which are up now */
       drawStarShape(sx,sy,11,ang,'#ffd23e','#173a4d',2.5, clamp(se*4,0,1)*clamp((2.6-se),0,1));
     }
   }
@@ -20453,10 +21304,17 @@ function $(id){ return document.getElementById(id); }
    ================================================================ */
 var demo=$('tutDemo'), dg=demo.getContext('2d');
 var dogImg=new Image(); dogImg.src='assets/sprites/buster-stance.webp';
-var catImg=new Image(); catImg.src='assets/sprites/mochi-curl.png';
+/* Mochi in the new ball model, ears up and tail out, because the
+   tutorial is where a cold player first meets the cat and the old
+   curled donut taught the thumb without ever showing the joke.
+   The model itself lives in the game (window.CATBALL); this little
+   canvas just brings its own motion and a thinner tail floor. */
+var catHead=new Image(); catHead.src='assets/mochi-head.webp';
+var catBody=new Image(); catBody.src='assets/mochi-body.webp';
+var catHeld=new Image(); catHeld.src='assets/mochi-held.webp';
 var RED=30;                       /* the red line, in window-canvas pixels */
 function halfAt(y){ return 38+(y/92)*58; }
-function drawApproach(g){
+function drawApproach(g,bottles){
   g.clearRect(0,0,200,92);
   var sky=g.createLinearGradient(0,0,0,92);
   sky.addColorStop(0,'#17323b'); sky.addColorStop(.3,'#3a2c1a'); sky.addColorStop(1,'#241708');
@@ -20474,8 +21332,19 @@ function drawApproach(g){
     g.moveTo(100+i/5*halfAt(92),92); g.lineTo(100+i/5*halfAt(0),0); g.stroke(); }
   g.restore();
   /* the bottles, far enough away to just read as the target */
-  [[100,21],[91,17],[109,17],[83,13],[100,13],[117,13]].forEach(function(b){
+  bottles=bottles||{};
+  [[100,21],[91,17],[109,17],[83,13],[100,13],[117,13]].forEach(function(b,bi){
     var h=12,w=h*.36,x=b[0],y=b[1];
+    /* step three's two endings: a soft cat only rocks them, a
+       ripped one sends them flying the way they were standing */
+    var rot=(bottles.wobble||0)*(bi%2?1:-0.7);
+    if(bottles.scatter){
+      var p=bottles.scatter, q=1-(1-p)*(1-p);
+      x+=(x-100)*1.5*q+(bi%2?7:-7)*q;
+      y+=-Math.sin(p*Math.PI)*(5+bi*1.6)+p*5;
+      rot=(bi%2?1:-1)*(0.7+bi*0.35)*q;
+    }
+    g.save(); g.translate(x,y); g.rotate(rot); x=0; y=0;
     g.fillStyle='#dfe9e0'; g.strokeStyle='rgba(40,60,58,.8)'; g.lineWidth=.7;
     g.beginPath();
     g.moveTo(x-w/2,y); g.lineTo(x-w/2,y-h*.58);
@@ -20484,6 +21353,7 @@ function drawApproach(g){
     g.quadraticCurveTo(x+w/2,y-h*.78,x+w/2,y-h*.58); g.lineTo(x+w/2,y);
     g.closePath(); g.fill(); g.stroke();
     g.fillStyle='#c22727'; g.fillRect(x-w*.19,y-h*.92,w*.38,h*.09);
+    g.restore();
   });
   g.fillStyle='rgba(0,0,0,.45)'; g.fillRect(100-halfAt(RED)*1.14,RED+2,halfAt(RED)*2.28,2);
   g.fillStyle='#d93a3a'; g.fillRect(100-halfAt(RED)*1.14,RED-1.5,halfAt(RED)*2.28,3.5);
@@ -20496,12 +21366,19 @@ function drawDog(g,x,feet,h){
   g.beginPath(); g.ellipse(x,feet+1,w*.52,3,0,0,7); g.fill();
   g.drawImage(dogImg,x-w/2,feet-h,w,h);
 }
-function drawCat(g,x,y,r,spin){
-  if(!catImg.complete||!catImg.naturalWidth) return;
+function drawCat(g,x,y,r,spin,roll){
   g.fillStyle='rgba(20,12,4,.45)';
   g.beginPath(); g.ellipse(x,y+1,r*.95,r*.3,0,0,7); g.fill();
-  g.save(); g.translate(x,y-r*.82); g.rotate(spin||0);
-  g.drawImage(catImg,-r,-r*.82,r*2,r*1.64); g.restore();
+  if(!window.CATBALL||!catHead.naturalWidth||!catBody.naturalWidth) return;
+  var k=(roll===undefined?0:clamp(roll,0,1));
+  window.CATBALL.draw(g,'mochi',x,y-r,r,spin||0,{
+    head:catHead, body:catBody, heldImg:catHeld,
+    /* arms crossed while she waits, uncrossing as she leaves */
+    held:roll===undefined?1:clamp(1-k/0.22,0,1),
+    time:performance.now()/1000, floor:1.15,
+    rolling:roll!==undefined, lift:k*0.9,
+    sway:roll===undefined?0:Math.sin(k*Math.PI)*0.4,
+    fling:k>0.9?Math.sin((k-0.9)/0.1*Math.PI)*0.7:0, tilt:0, tuck:0 });
 }
 function drawFinger(g,x,y,press){
   g.save(); g.translate(x,y); g.scale(.46,.46);
@@ -20546,12 +21423,12 @@ function at(pts,t){
   var a=pts[i], b=pts[Math.min(pts.length-1,i+1)];
   return { x:lerp(a.x,b.x,f-i), y:lerp(a.y,b.y,f-i) };
 }
-function trail(g,pts,upto,color){
+function trail(g,pts,upto,color,wide){
   var n=Math.max(2,Math.floor(pts.length*clamp(upto,0,1)));
   g.save(); g.lineCap='round'; g.lineJoin='round';
-  g.strokeStyle='rgba(20,10,3,.6)'; g.lineWidth=5;
+  g.strokeStyle='rgba(20,10,3,.6)'; g.lineWidth=wide?7.5:5;
   g.beginPath(); pts.slice(0,n).forEach(function(p,i){ i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y); }); g.stroke();
-  g.strokeStyle=color; g.lineWidth=3.2; g.setLineDash([0.1,6.5]);
+  g.strokeStyle=color; g.lineWidth=wide?4.6:3.2; g.setLineDash([0.1,6.5]);
   g.beginPath(); pts.slice(0,n).forEach(function(p,i){ i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y); }); g.stroke();
   g.restore();
 }
@@ -20561,9 +21438,142 @@ var flickCurve=pathPts(function(t){
   var bend=t<.45?0:Math.pow((t-.45)/.55,1.7);
   return { x:142-2*t-34*bend, y:88-(88-RED)*t };
 });
+/* ================================================================
+   Power joins step three (Kenneth, 2026-12-20, off Shane Bennett's
+   survey the same morning: "Could not make ball go faster." —
+   "Ok well let's add power to 3rd instruction")
+
+   The line teaches the flick readSwipe actually reads, and that
+   read is speed AND length together, which matters more than it
+   sounds. Power is 0.38 + 0.46(1-e^-speed) + 0.13 of length
+   credit, the length capped at 260 canvas pixels, so a short jab
+   thrown as fast as a thumb can move — 100 pixels in 60 ms —
+   reads 0.80, exactly what a normal full flick reads. Flicking
+   harder from the same short start genuinely doesn't make the
+   cat go faster, and Shane may well have been doing that, since
+   nothing in the game ever told him to start low. A flick that
+   begins at the dog instead of low in the approach gives up most
+   of the length credit before it starts.
+
+   The top end is compressed too, and Kenneth should know the
+   numbers before anybody calls this solved. A full flick at a
+   normal pace reads about 0.81, twice the thumb speed reads
+   0.92, and the fastest flick the read can even see tops out at
+   0.96, because 0.97 is an asymptote rather than a ceiling a
+   thumb reaches. Through mph=9.8+7.6p that's roughly 16.4 mph
+   for a normal Buster flick against 17.4 for a full rip — one
+   mile an hour for all that extra effort, with the release
+   spread growing past 0.88 on top of it. Gentle-to-normal is
+   where the range lives; normal-to-ripped mostly isn't. Nothing
+   here retunes any of that. The tutorial now teaches the one
+   thing that does work — long and fast — and whether the top
+   end wants more room is Kenneth's call with the numbers in
+   front of him. He made it the same morning ("Widen the power
+   range"), and readSwipe carries the widened read and its
+   numbers. This window didn't need a word changed for it: long
+   and fast was already the honest instruction, and now it's
+   worth 2.3 miles an hour instead of one.
+
+   The animation shows the result, not just a quicker finger,
+   because a fast finger on its own doesn't read as power. The
+   same curved flick goes twice: short and slow first, the cat
+   trundling up to rock the bottles, then long and fast from low
+   in the approach, the cat leaving with speed lines and putting
+   the bottles in the air. The bend stays picked out in teal in
+   both, since the curve is still this window's first job.
+   ================================================================ */
+var flickSoft=pathPts(function(t){
+  var bend=t<.4?0:Math.pow((t-.4)/.6,1.7);
+  return { x:138-2*t-26*bend, y:70-(70-RED)*t };
+});
+var flickHard=pathPts(function(t){
+  var bend=t<.45?0:Math.pow((t-.45)/.55,1.7);
+  return { x:144-2*t-38*bend, y:90-(90-RED)*t };
+});
+function demoSign(g,text,hot,pop){
+  g.save(); g.translate(6,5); g.scale(pop,pop);
+  g.font='700 10.5px Fredoka, sans-serif';
+  var w=g.measureText(text).width+14;
+  g.fillStyle=hot?'#8a2c14':'#3d2a16';
+  g.strokeStyle='#1c1006'; g.lineWidth=1.6;
+  g.beginPath(); g.moveTo(4,0); g.arcTo(w,0,w,16,4); g.arcTo(w,16,0,16,4); g.arcTo(0,16,0,0,4); g.arcTo(0,0,w,0,4); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle=hot?'#ffd98a':'#d8bfa0'; g.textAlign='center';
+  g.fillText(text,w/2,12);
+  g.restore();
+}
+function drawDemo3(g,s){
+  var hard=s>=2.85;
+  var o=hard
+    ? { t0:2.85, flick:[0.30,0.65], roll:[0.65,1.20], path:flickHard,
+        label:'long + fast!', spin:22 }
+    : { t0:0, flick:[0.35,1.15], roll:[1.15,2.15], path:flickSoft,
+        label:'short + slow', spin:8 };
+  var t=s-o.t0, after=t-o.roll[1];
+  drawApproach(g, after>0
+    ? (hard?{ scatter:clamp(after/0.55,0,1) }
+           :{ wobble:Math.sin(after*17)*0.13*Math.exp(-after*3.5) })
+    : null);
+  /* the two throws hand over with a dip, and the loop ends the
+     same way the other windows do */
+  g.globalAlpha=s>2.60&&s<2.85 ? 1-(s-2.60)/0.25
+              : s>5.30 ? Math.max(0,1-(s-5.30)/0.30) : 1;
+  demoSign(g,o.label,hard,hard?1+0.25*Math.exp(-t*7)*Math.cos(t*18):1);
+  drawDog(g,66,92,58);
+  if(t<=o.roll[0]) drawCat(g,96,91,11,0);
+  if(t>o.flick[0])
+    trail(g,o.path,(t-o.flick[0])/(o.flick[1]-o.flick[0]),
+          hard?'#ffb84a':'#8fe6d8',hard);
+  if(t>o.flick[0]+(o.flick[1]-o.flick[0])*0.72 && t<o.roll[1]){
+    var bend=o.path.slice(24);
+    g.save(); g.lineCap='round'; g.strokeStyle='#3d9790'; g.lineWidth=8;
+    g.globalAlpha*=.5;
+    g.beginPath(); bend.forEach(function(p,i){ i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y); }); g.stroke();
+    g.restore();
+  }
+  if(t>o.roll[0]){
+    var kk=clamp((t-o.roll[0])/(o.roll[1]-o.roll[0]),0,1);
+    /* a soft cat runs out of puff on the way; a ripped one is
+       still accelerating through the picture */
+    var e=hard?Math.pow(kk,0.92):1-Math.pow(1-kk,1.6);
+    var y=lerp(88,hard?13:18,e), x=96+22*Math.sin(kk*Math.PI*.82)-4*kk;
+    if(hard&&kk<1){
+      g.save(); g.lineCap='round';
+      for(var i=0;i<6;i++){
+        var lx=x+(i-2.5)*5.5, len=14+((i*37)%13);
+        g.strokeStyle='rgba(255,222,170,'+(0.75-kk*0.35)+')';
+        g.lineWidth=1.7;
+        g.beginPath(); g.moveTo(lx,y+6); g.lineTo(lx-(i-2.5)*1.6,y+6+len); g.stroke();
+      }
+      g.restore();
+    }
+    drawCat(g,x,y,lerp(11,5,kk),kk*o.spin,kk);
+  }
+  var fp=null;
+  if(t<o.flick[0]){ var a=ease(t/o.flick[0]);
+    fp={ x:lerp(195,o.path[0].x,a), y:lerp(116,o.path[0].y,a) }; }
+  else if(t<o.flick[1]){
+    var q=(t-o.flick[0])/(o.flick[1]-o.flick[0]);
+    fp=at(o.path,hard?Math.pow(q,1.35):ease(q)*.3+q*.7);
+    if(hard){ /* the thumb itself smears when it rips */
+      g.save(); g.globalAlpha*=0.35;
+      var gp=at(o.path,Math.pow(Math.max(0,q-0.16),1.35));
+      drawFinger(g,gp.x,gp.y,false); g.restore();
+    }
+  }
+  else if(t<o.flick[1]+0.20){
+    var b=ease((t-o.flick[1])/0.20), en=o.path[o.path.length-1];
+    fp={ x:lerp(en.x,en.x+38,b), y:lerp(en.y,en.y+58,b) };
+  }
+  if(fp) drawFinger(g,fp.x,fp.y,t>=o.flick[0]&&t<o.flick[1]);
+  g.globalAlpha=1;
+}
 var demoStep=1, demoStart=0, demoRAF=0;
 function drawDemo(now){
   var g=dg; g.setTransform(2,0,0,2,0,0);
+  if(demoStep===3){
+    drawDemo3(g,((now-demoStart)%5600)/1000);
+    demoRAF=requestAnimationFrame(drawDemo); return;
+  }
   var T=3200, t=((now-demoStart)%T)/T;
   drawApproach(g);
   g.globalAlpha=t>.93?1-(t-.93)/.07:1;
@@ -20608,7 +21618,7 @@ function drawDemo(now){
     if(t>.46){
       var kk=clamp((t-.46)/.40,0,1), y=lerp(88,15,Math.pow(kk,.85));
       var x=curved? 96+22*Math.sin(kk*Math.PI*.82)-4*kk : 96+4*kk;
-      drawCat(g,x,y,lerp(11,5,kk),kk*11);
+      drawCat(g,x,y,lerp(11,5,kk),kk*11,kk);
     }
     var fp=null;
     if(t<.14){ var a=ease(t/.14); fp={ x:lerp(195,path[0].x,a), y:lerp(116,path[0].y,a) }; }
@@ -20668,8 +21678,8 @@ var STEPS={
       say:'<b>Tap arms shot.</b> Drag moves dog left or right first.' },
   2:{ title:'Flick up to roll',
       say:'Start <b>behind the red line</b>. Flick points, cat goes.' },
-  3:{ title:'Curve the end of it',
-      say:'<b>Bend the finish</b> before the red line and the cat hooks. Straight counts too.' }
+  3:{ title:'Curve it. Rip it.',
+      say:'<b>Bend the finish</b> before the red line and the cat hooks. <b>Long, fast flick, cat flies.</b> Straight counts too.' }
 };
 var cur=null;          /* {key, stage, carry} for the roll being taught */
 var asked=false;       /* this Downtown game's offer has been made */
@@ -20824,6 +21834,23 @@ document.addEventListener('pointermove',function(){
   if(d&&d.mode==='swipe') showStep(2);
 });
 setInterval(tick,30);
+/* screenshot hook, ?nostats only like the rest: ?nostats&tut=3&demo=4.3
+   holds window three with its animation at 4.3 seconds */
+(function(){
+  var q=new URLSearchParams(location.search);
+  if(!q.has('nostats')||!q.has('tut')) return;
+  var n=parseInt(q.get('tut'),10)||3;
+  setTimeout(function(){
+    cur={ key:'debug', stage:'win'+n }; showStep(n);
+    if(q.has('demo')){
+      var at=parseFloat(q.get('demo'))||0;
+      stopDemo(); demoStep=n;
+      var paint=function(){ var g=dg; g.setTransform(2,0,0,2,0,0);
+        if(n===3) drawDemo3(g,at); else { demoStart=performance.now()-at*1000; drawDemo(performance.now()); stopDemo(); } };
+      paint(); setInterval(paint,250);   /* repaint while sprites load */
+    }
+  },60);
+})();
 
 /* ================================================================
    The clock's escalation. This only reads the game's timer and
