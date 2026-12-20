@@ -5911,7 +5911,10 @@ function renderVenues(){
         var v=venueById(btn.getAttribute('data-venue'));
         var demoOpened=!venueUnlocked(v);
         if(demoOpened) DEMO.venues[v.id]=true;   /* session only; the save never hears about it */
-        if(setVenue(v.id)){ scrollRowTo('venues','[data-venue="'+v.id+'"]',true); if(typeof setStatus==='function')
+        audio();
+        if(setVenue(v.id)){
+          if(demoOpened) sndPadlock();
+          sndMenuVoice('greatChoice',demoOpened?0.16:0); scrollRowTo('venues','[data-venue="'+v.id+'"]',true); if(typeof setStatus==='function')
           setStatus(v.name+' \u2014 '+v.sub+'. Same lane, same Pin Rats, '
             +({junkyard:'and a crushed station wagon for a backstop. Nobody chases the dogs out of their own place.',
                downtown:'and the road-work barricade for a backstop.',
@@ -5957,7 +5960,7 @@ var PROFILE_KEY='bowling-alley-cats-profile-v1';
    and left only the blinking boards, and neither new build
    brought the teaching back. The animation itself was never
    broken. Bump it every build, no exceptions. */
-var CUE_BUILD_VERSION='2026-12-19-junkyard-demo-cues';
+var CUE_BUILD_VERSION='2026-12-19-menu-voices-rescue';
 /* The fade (Kenneth, 2026-12-19: "in your second game same as
    first but arrows and line retire after 2nd frame then your 3rd
    game retire after 1st frame then stay gone all replaced by
@@ -6910,7 +6913,9 @@ var lastHitAudio=null;   /* {crashStart} on the audio clock */
 var rollElPlaying=false, rollDone=false, pinCrash=null;
 var audioLog=[];
 var SND_FILES={ pin:'assets/pin-crash.mp3', howl:'assets/dog-howl.mp3',
-                bark:'assets/dog-bark.mp3' };   /* roll is synthesized, see above */
+                bark:'assets/dog-bark.mp3',
+                greatChoice:'assets/great-choice.mp3',
+                letsBowl:'assets/lets-bowl.mp3' };   /* roll is synthesized, see above */
 var sndBufs={}, sndLoading={}, sndEls={};
 Object.keys(SND_FILES).forEach(function(k){
   try{ sndEls[k]=new Audio(SND_FILES[k]); sndEls[k].preload='auto'; }catch(e){}
@@ -7296,6 +7301,144 @@ function sndBarks(){
     });
   }
 }
+
+/* ---------- the menu makes the cast audible (Kenneth, 2026-12-19) ----------
+   "Not noticing the ball is a cat is really common. I mean it
+   select cat and they're standing like cats. Ok when you choose
+   the dog they'll bark their specific bark, then cat select cat
+   will meow, and choose venue you'll hear great choice and
+   hitting start you'll hear let's bowl!"
+
+   The card says "Select your ball" and keeps saying it — the
+   sound does the noticing work instead. A dog answers in his own
+   runaway voice (RUNAWAY_BARKS, same profiles as the chases, so
+   the dog you picked is the dog you later hear bolting), in the
+   grouping that names him: Pip's triple, Shorty's emphatic pair,
+   Duke's one long bay, Sarge's two even barks, one labored
+   Buster, one offended Fifi. Each cat meows at his own weight —
+   Mochi soft and high, Pocket sleek and quick, Cheddar low and
+   slow — using the title meow's recipe (closed "m," formants
+   climbing into the vowel, chest underneath, pitch falling as
+   he closes it). Bandit doesn't meow, because he isn't a cat;
+   he chitters. The two spoken lines are the first actual voice
+   in the game (the strike phrases are banners, never spoken),
+   one excitable sportscaster, recorded as small mp3s beside
+   the bark. (Kenneth heard a warm announcer first, asked
+   "can we sound more like Dickie V?", then picked the takes
+   himself: plain big for the venue, since that one can fire
+   while somebody's still browsing, and the held-out bigger
+   one for Start, since the send-off only happens once a
+   game. Original voice in that register, not a clone.)
+
+   Selection only, never browsing: sliding a row is looking (see
+   the sliding-row comment), and these fire from the card and
+   button clicks themselves. A locked card's demo tap really does
+   select, so the animal still answers — but a padlock rattle
+   lands first, so you can hear the difference between earned
+   and borrowed. Voices hand off instead of stacking: picking
+   three alleys fast doesn't get you three announcers. */
+var menuVoiceSrc=null;
+function sndMenuVoice(key,delay){
+  audioLog.push('menu-voice:'+key);
+  if(!S.sound) return;
+  var ac=audio();
+  if(menuVoiceSrc){ try{menuVoiceSrc.stop();}catch(e){} menuVoiceSrc=null; }
+  if(ac&&sndBufs[key]){
+    var src=ac.createBufferSource(); src.buffer=sndBufs[key];
+    var g=ac.createGain(); g.gain.value=0.95;
+    src.connect(g).connect(ac.destination);
+    src.start(ac.currentTime+(delay||0));
+    menuVoiceSrc=src;
+  } else if(sndEls[key]){
+    setTimeout(function(){
+      if(!S.sound) return;
+      try{
+        sndEls[key].pause(); sndEls[key].currentTime=0;
+        sndEls[key].volume=0.95;
+        var pr=sndEls[key].play(); if(pr&&pr.catch) pr.catch(function(){});
+      }catch(e){}
+    },(delay||0)*1000);
+  }
+}
+function sndPadlock(){
+  audioLog.push('menu-padlock');
+  if(!S.sound||!audio()) return;
+  tone(2093,1980,0.10,'sine',0.07,0);
+  noiseBurst(0.05,3400,0.09,0);
+  noiseBurst(0.04,2600,0.07,0.07);
+  tone(1568,1480,0.14,'sine',0.06,0.07);
+}
+var MENU_BARK_PATTERN={ buster:[0], pip:[0,0.115,0.225], duke:[0],
+                        shorty:[0,0.19], sarge:[0,0.38], fifi:[0] };
+function sndMenuBark(dogId,delay){
+  audioLog.push('menu-bark:'+dogId);
+  if(!S.sound||!audio()) return;
+  (MENU_BARK_PATTERN[dogId]||[0]).forEach(function(at,i){
+    runawayBark({dogId:dogId,catcher:false},0,(delay||0)+at,i);
+  });
+}
+var MENU_MEOWS={
+  mochi:  { f:[640,860,920,760,600], dur:0.62, vol:1.15, body:950,  vib:26 },
+  pocket: { f:[560,760,830,680,520], dur:0.50, vol:1.35, body:850,  vib:22 },
+  cheddar:{ f:[400,540,590,480,370], dur:0.78, vol:1.60, body:700,  vib:17 }
+};
+function sndMenuMeow(catId,delay){
+  audioLog.push('menu-meow:'+catId);
+  if(!S.sound) return;
+  var ac=audio(); if(!ac) return;
+  var at=ac.currentTime+(delay||0);
+  if(catId==='raccoon'){
+    /* Bandit chitters — five quick chirps falling away, no meow in him */
+    for(var i=0;i<5;i++){
+      var ct=at+i*0.075, co=ac.createOscillator(), cg=ac.createGain();
+      var cf=ac.createBiquadFilter(); cf.type='bandpass'; cf.Q.value=3.5;
+      cf.frequency.value=2100-i*140;
+      co.type='sawtooth';
+      co.frequency.setValueAtTime(1150-i*70,ct);
+      co.frequency.exponentialRampToValueAtTime(760-i*50,ct+0.06);
+      cg.gain.setValueAtTime(0,ct);
+      cg.gain.linearRampToValueAtTime(0.55,ct+0.012);
+      cg.gain.exponentialRampToValueAtTime(0.001,ct+0.065);
+      co.connect(cf).connect(cg).connect(ac.destination);
+      co.start(ct); co.stop(ct+0.09);
+    }
+    return;
+  }
+  var m=MENU_MEOWS[catId]||MENU_MEOWS.mochi, dur=m.dur, until=at+dur;
+  var o=ac.createOscillator(); o.type='sawtooth';
+  o.frequency.setValueAtTime(m.f[0],at);
+  o.frequency.exponentialRampToValueAtTime(m.f[1],at+dur*0.20);
+  o.frequency.exponentialRampToValueAtTime(m.f[2],at+dur*0.38);
+  o.frequency.exponentialRampToValueAtTime(m.f[3],at+dur*0.72);
+  o.frequency.exponentialRampToValueAtTime(m.f[4],until);
+  var vib=ac.createOscillator(), vg=ac.createGain();
+  vib.frequency.value=m.vib;
+  vg.gain.setValueAtTime(0,at);
+  vg.gain.linearRampToValueAtTime(7,at+dur*0.35);
+  vg.gain.linearRampToValueAtTime(3,until);
+  vib.connect(vg); vg.connect(o.frequency);
+  var g=ac.createGain();
+  g.gain.setValueAtTime(0,at);
+  g.gain.linearRampToValueAtTime(m.vol*0.23,at+0.05);       /* the closed "m" */
+  g.gain.linearRampToValueAtTime(m.vol,at+dur*0.28);        /* mouth open */
+  g.gain.setValueAtTime(m.vol*0.92,at+dur*0.52);
+  g.gain.linearRampToValueAtTime(m.vol*0.52,at+dur*0.84);
+  g.gain.linearRampToValueAtTime(0,until);
+  var k=m.f[2]/765;
+  [[650,1150,620,6,1],[1700,2500,1450,8,0.32]].forEach(function(fm){
+    var f=ac.createBiquadFilter(); f.type='bandpass'; f.Q.value=fm[3];
+    f.frequency.setValueAtTime(fm[0]*k,at);
+    f.frequency.exponentialRampToValueAtTime(fm[1]*k,at+dur*0.38);
+    f.frequency.exponentialRampToValueAtTime(fm[2]*k,until);
+    var fg=ac.createGain(); fg.gain.value=fm[4];
+    o.connect(f); f.connect(fg); fg.connect(g);
+  });
+  var body=ac.createBiquadFilter(); body.type='lowpass'; body.frequency.value=m.body;
+  var bg=ac.createGain(); bg.gain.value=0.20;
+  o.connect(body); body.connect(bg); bg.connect(g);
+  g.connect(ac.destination);
+  o.start(at); vib.start(at); o.stop(until+0.02); vib.stop(until+0.02);
+}
 function sndThud(volScale){ var v=volScale||1;
   tone(120,55,0.18,'sine',0.28*v); noiseBurst(0.12,300,0.16*v); }
 function sndStrike(){ [523,659,784,1047].forEach(function(f,i){ tone(f,f,0.22,'triangle',0.16,i*0.09); }); }
@@ -7382,7 +7525,8 @@ function stopAllSounds(){
   stopRatVoices();
   stopHalftimeRimshots();
   stopPowerDownSounds();
-  ['pin','howl','bark'].forEach(function(k){
+  if(menuVoiceSrc){ try{menuVoiceSrc.stop();}catch(e){} menuVoiceSrc=null; }
+  ['pin','howl','bark','greatChoice','letsBowl'].forEach(function(k){
     if(sndEls[k]){ try{sndEls[k].pause();}catch(e){} }
   });
 }
@@ -9423,6 +9567,7 @@ function drawScene(){
   if(!ballDeep) drawCatBall();   /* cat opaque, on top of the dog */
   drawParticles();
   drawBowlerNudge();
+  drawFlickPill();
 }
 /* "Tap or move bowler first." (Kenneth, 2026-12-19, playing:
    "If you try to swipe the bowl before you move the dog, maybe a
@@ -10970,11 +11115,47 @@ function armShot(){
 function playerAiming(){
   return !!(S.started && S.phase==='aim' && !isAiTurn());
 }
+/* The blinks retire with the instructions at level three
+   (Kenneth, 2026-12-19, told the blinking dog and approach were
+   still showing there: "Let's get rid of them"). They were the
+   control, not teaching, but a clean screen is the point of a
+   higher alley — the rescue below is what catches a player who
+   actually gets stuck, on any level. */
 function dogBlinkActive(){
-  return playerAiming() && !syncShotArming() && !laneCuesActive();
+  return playerAiming() && curVenue().num<3 && !syncShotArming() && !laneCuesActive();
 }
 function swipeAreaBlinkActive(){
-  return playerAiming() && !!syncShotArming() && !laneCuesActive();
+  return playerAiming() && curVenue().num<3 && !!syncShotArming() && !laneCuesActive();
+}
+/* The rescue (Kenneth, 2026-12-19): "on any level if someone
+   swiped twice in a row on single roll then the info arrows and
+   tap&drag pop up as a reminder." A failed swipe is an upward
+   flick the input code actually read as a delivery attempt that
+   didn't get the ball away — the shot wasn't armed (the blocked
+   gesture), or the flick was too short to bowl. Taps, stance
+   drags, and sideways wanders don't count, and one failure
+   doesn't either; the second one on the same roll brings the
+   whole teaching back for that roll only. The key is the arming
+   key, so the count and the rescue both die the moment the ball
+   count moves — a successful roll clears it by construction,
+   and no flow path has to remember to. Nothing here touches the
+   profile or the fade schedule. */
+function rescueKey(){
+  return S.frame+':'+(S.frames[S.frame]?S.frames[S.frame].length:0)+':'+S.turn;
+}
+function rescueActive(){
+  return S.rescueKey===rescueKey() && (S.failedSwipes||0)>=2;
+}
+function noteFailedSwipe(){
+  if(!playerAiming()) return;
+  var key=rescueKey();
+  if(S.rescueKey!==key){ S.rescueKey=key; S.failedSwipes=0; }
+  S.failedSwipes++;
+  if(S.failedSwipes===2){
+    /* the teaching restarts at the dog, because the usual reason
+       somebody's stuck is the shot was never armed */
+    S.laneCueKey=null; S.laneCue='dog'; S.laneCueSince=S.time;
+  }
 }
 /* 1 at the top of the pulse, starting bright the moment the state
    changes so the eye catches what just lit up. A warm pulse, not
@@ -11072,14 +11253,16 @@ function drawSwipeAreaBlink(){
    three and up — Neighborhood Lanes, Uptown Bowl, City Club,
    Park Avenue Alley, by the num each venue carries — get no
    instructions at all, any frame, any game count. The
-   blinking dog and blinking approach aren't teaching, they're
-   the control, so they still show wherever the cues don't.
+   The blinks retire at level three too (see dogBlinkActive);
+   the one exception everywhere is the rescue, where two failed
+   swipes on one roll bring the teaching back for that roll.
    Only this gate changes: the fade schedule, the cue words
    and art, and the stage advancing in the profile keep the
    behavior they had, and flipping DEMO_BUILD off for a store
    build drops the Junkyard exception with the demo copy. */
 function laneCuesActive(){
   if(!(S.started && S.phase==='aim' && !isAiTurn())) return false;
+  if(rescueActive()) return true;   /* any level, this roll only */
   if(curVenue().num>=3) return false;
   if(DEMO_BUILD && S.venue==='junkyard') return true;
   return !!(S.frame<(S.cueFramesThisGame||0)
@@ -11516,6 +11699,51 @@ function teachingCurvePoints(stance){
                          power:0.76 },   /* +Buster's 0.06 = a normal 0.82 flick */
                        'buster','pocket');
   return previewPath(shot);
+}
+
+/* The flick, on the main screen (Kenneth, 2026-12-19: "flick at
+   the end needs to be on main screen somehow. All frames venue 1
+   and retire after 3 on venue 2"). The swipe word only exists
+   once the shot's armed, which means the second move — and the
+   curve at the end of it, the whole skill — is invisible to a
+   player who hasn't found the first one yet. This is a small
+   steady pill low on the screen, under the dog's feet and clear
+   of the lane, the rack, and the cues: it never blinks, because
+   a line somebody's trying to read can't. Venue one keeps it
+   every frame, venue two retires it after frame three, level
+   three and up don't show it at all — and the rescue brings it
+   back anywhere, since a stuck player needs both moves, not
+   just the arrows. */
+function flickPillActive(){
+  if(!playerAiming()) return false;
+  if(rescueActive()) return true;
+  var num=curVenue().num;
+  if(num===1) return true;
+  if(num===2) return S.frame<3;
+  return false;
+}
+function drawFlickPill(){
+  if(!flickPillActive()) return;
+  var vis=S.visibleX||[0,W];
+  var text='Flick up behind the line — curve the end to hook';
+  ctx.save();
+  var size=27;
+  ctx.font='700 '+size+'px Fredoka, "Title Fredoka", sans-serif';
+  var maxW=(vis[1]-vis[0])-24;
+  while(ctx.measureText(text).width+36>maxW && size>17){
+    size-=1;
+    ctx.font='700 '+size+'px Fredoka, "Title Fredoka", sans-serif';
+  }
+  var w=ctx.measureText(text).width+36, h=size+20;
+  var x=(vis[0]+vis[1])/2, y=H-h/2-10;
+  ctx.shadowColor='rgba(12,6,2,0.45)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4;
+  rr(x-w/2,y-h/2,w,h,h/2);
+  ctx.fillStyle='rgba(38,22,12,0.82)'; ctx.fill();
+  ctx.shadowColor='rgba(0,0,0,0)'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+  ctx.strokeStyle='rgba(255,222,150,0.85)'; ctx.lineWidth=2.5; ctx.stroke();
+  ctx.fillStyle='#fff3d6'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(text,x,y+1);
+  ctx.restore();
 }
 function drawTeachingLine(){
   if(!laneCuesActive()) return;
@@ -12883,7 +13111,7 @@ function stepHalftimeRimshot(h){
   var master2=rim.live.gain, srcs=rim.live.srcs;
   /* show time to audio time, from where the show actually is
      this frame — that's what keeps a lagging phone honest */
-  function at(showT){ return ac.currentTime+Math.max(0,showT-h.t); }
+  function at(showT){ return ac.currentTime+Math.max(0,showT-h.t)/halftimeScale(h); }   /* a show second runs long now */
   function noiseHit(t,dur,type,freq,q,vol){
     var src=ac.createBufferSource(); src.buffer=rimNoiseBuf;
     var f=ac.createBiquadFilter(); f.type=type;
@@ -13026,11 +13254,36 @@ function pickHalftime(){
   }
   return HALFTIME_SHOWS[0];
 }
+var HALFTIME_ANNOUNCE=1.25;   /* seconds of big wording before t=0 */
+/* And the show itself runs longer (Kenneth, 2026-12-19: "let's
+   run their halftime show 1.5 seconds longer"). The stretch
+   lives in the show clock, not in thirteen shows' worth of
+   hand-tuned numbers: each show's clock advances at
+   dur/(dur+1.5), so the performance itself — entrances,
+   captions, squeaked singing, drum rolls, the walk home —
+   takes exactly 1.5 real seconds longer, spread through the
+   pacing instead of parked as dead air at either end. Every
+   cue still reads the same show time it always did, so a rim
+   shot can't drift off its moment; the rimshot scheduler's
+   show-to-audio conversion divides by the same scale, because
+   a show second is a little more than a real one now. The
+   announcement beat before zero isn't stretched — big wording
+   doesn't need to linger. */
+var HALFTIME_EXTRA=1.5;
+function halftimeScale(h){ return h.show.dur/(h.show.dur+HALFTIME_EXTRA); }
 function startHalftime(setupArgs,forceId){
   var show=null;
   HALFTIME_SHOWS.forEach(function(s){ if(s.id===forceId) show=s; });
   if(!show) show=pickHalftime();
-  S.halftime={ show:show, t:0, beat:0, nextBeat:0.55, cued:{}, vocalIdx:0 };
+  /* the announcement beat (Kenneth, 2026-12-19: "after the 5th
+     frame before Pin Rats come out need big wording on screen
+     \"Halftime show!\""). The show clock starts a little before
+     zero, so the wording gets the lane to itself and then the
+     show begins at exactly the t=0 it always did — entrances,
+     captions, singing, drum rolls, and rim shots keep every
+     number they had, and nothing about the show itself got
+     longer or later relative to itself. */
+  S.halftime={ show:show, t:-HALFTIME_ANNOUNCE, beat:0, nextBeat:0.55, cued:{}, vocalIdx:0 };
   S.afterHalftime=setupArgs||null;
   S.phase='halftime'; S.rats=null; S.bubble=null;
   /* frames 1-5 get a short beat over the lane before the show
@@ -13202,7 +13455,8 @@ function halftimeBeat(show,n,t){
 }
 function stepHalftime(dt){
   var h=S.halftime; if(!h){ finishHalftime(); return; }
-  h.t+=dt;
+  h.t+= (h.t<0? dt : dt*halftimeScale(h));
+  if(h.t<0) return;   /* announcement only: no beats, cues, or singing yet */
   while(h.t>=h.nextBeat && h.nextBeat<h.show.dur-0.3){
     halftimeBeat(h.show,h.beat,h.nextBeat);
     h.beat++;
@@ -13289,6 +13543,33 @@ function stepHalftime(dt){
 function drawHalftime(){
   var h=S.halftime; if(!h) return;
   var t=h.t, show=h.show;
+  if(t<0){
+    /* "Halftime show!" in the banner's own clothes — white
+       Fredoka, the red-dark drop, the same -2 degree lean as
+       GOOD BOY! — over the lit lane stage with its hanging sign,
+       before a single rat has come out. It pops in, holds long
+       enough to read, and is gone on the frame the show starts,
+       so it never sits over an entrance or a caption. */
+    drawLaneStage(show,{});
+    var u=(t+HALFTIME_ANNOUNCE)/HALFTIME_ANNOUNCE;
+    var pop=u<0.16 ? 0.72+0.28*smooth(0,0.16,u)+Math.sin(smooth(0,0.16,u)*Math.PI)*0.10 : 1;
+    var alpha=(1-smooth(0.84,1,u))*smooth(0,0.05,u);
+    ctx.save();
+    ctx.globalAlpha=alpha;
+    ctx.translate(CX,520); ctx.scale(pop,pop); ctx.rotate(-2*Math.PI/180);
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    var vis=S.visibleX||[0,W], size=104;
+    ctx.font='700 '+size+'px Fredoka, "Title Fredoka", sans-serif';
+    while(ctx.measureText('Halftime show!').width>(vis[1]-vis[0])-36 && size>40){
+      size-=4; ctx.font='700 '+size+'px Fredoka, "Title Fredoka", sans-serif';
+    }
+    ctx.shadowColor='rgba(0,0,0,0.5)'; ctx.shadowBlur=22; ctx.shadowOffsetY=8;
+    ctx.fillStyle='#b32727'; ctx.fillText('Halftime show!',0,5);
+    ctx.shadowBlur=18;
+    ctx.fillStyle='#ffffff'; ctx.fillText('Halftime show!',0,0);
+    ctx.restore();
+    return;
+  }
   HALF_EXIT={ t:t, dur:show.dur,
               mode:show.id==='swim'?'gutter':'door' };
   if(show.id==='dance') drawShowDance(t,show);
@@ -16893,6 +17174,7 @@ function returnToMenu(){
 }
 function startNewGame(){
   audio();
+  sndMenuVoice('letsBowl',0);
   var wasStarted=S.started;
   S.started=true; overlayEl.hidden=true;
   setPaused(false,true);
@@ -16904,7 +17186,7 @@ function startNewGame(){
      menu can never deal you yourself. The reveal card in
      newGame says who showed up. */
   newGame(S.setupMode, S.setupMode==='versus' ? drawRandomOpponent() : null);
-  say('cat', wasStarted?'Again! Again!':'Let\'s bowl!',1.8);
+  /* no bubble with it (Kenneth, 2026-12-19: "Sounds only too no arf arf or meow dialogue box") — the announcer says it, the screen doesn't caption it, and the cat's old "Let's bowl!" bubble went with that rule */
 }
 document.querySelectorAll('[data-action]').forEach(function(btn){
   btn.addEventListener('click',function(){
@@ -17262,6 +17544,7 @@ function finishSwipe(d,pts){
   /* a short, fast flick bowls; a tiny accidental touch doesn't.
      Nothing explains itself on the lane either way. */
   if(sw.dy<28){
+    noteFailedSwipe();
     setStatus('Flick a little further up behind the foul line to bowl.');
     return false;
   }
@@ -17409,6 +17692,7 @@ canvas.addEventListener('pointerup',function(e){
     return;
   }
   if(d.mode==='blocked'){
+    noteFailedSwipe();
     setStatus('Tap or drag the dog first — that arms the shot, then flick up behind the foul line.');
     return;
   }
@@ -17465,13 +17749,14 @@ document.addEventListener('click',function(e){
         : (S.started && S.phase==='aim' && overlayEl.hidden)
           ? ' Line it up, Boss.'
           : (S.started && overlayEl.hidden) ? ' That dog bowls your next roll.' : '')+demoNote);
-  tone(520,780,0.14,'triangle',0.10);
+  if(demoOpened) sndPadlock();
+  sndMenuBark(id,demoOpened?0.16:0);
 });
 /* Ball select, integrated: selectBall() is the one place selection
    state changes, clicks are delegated over the flex cat row, and
    renderBallCards() is the only code that knows the raccoon card
    exists — present only when raccoonUnlocked(), never before. */
-function selectBall(id,quiet){
+function selectBall(id,quiet,demoOpened){
   if(id==='raccoon' && !raccoonUnlocked()) return;
   if(!CATS[id] || !catUnlocked(id)) return;
   S.catId=id;
@@ -17486,7 +17771,8 @@ function selectBall(id,quiet){
     : cat.name+' it is — '+cat.massLb+' lb of tucked cat. '+
       (S.phase==='aim'?'Line it up, Boss.':'In the paws next roll.')
       +(!catEarned(id)?' Open for the demo — your points didn\'t move, and the shading comes back next visit.':''));
-  tone(660,990,0.14,'triangle',0.10);
+  if(demoOpened) sndPadlock();
+  sndMenuMeow(id,demoOpened?0.16:0);
 }
 function renderBallCards(){
   /* Three cats, and that's the whole row until Bandit is
@@ -17567,11 +17853,12 @@ document.addEventListener('click',function(e){
   if(!btn||!CATS[btn.getAttribute('data-cat')]) return;
   audio();
   var cid=btn.getAttribute('data-cat');
-  if(!catUnlocked(cid)){
+  var demoOpened=!catUnlocked(cid);
+  if(demoOpened){
     DEMO.cats[cid]=true;   /* session only; the save never hears about it */
     renderBallCards();
   }
-  selectBall(cid);
+  selectBall(cid,false,demoOpened);
 });
 
 /* ---------- boot ---------- */
@@ -17727,6 +18014,7 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              releaseFactor:releaseFactor, applyReleaseError:applyReleaseError,
              dragState:function(){ return drag?{ mode:drag.mode, zone:drag.zone }:null; },
              laneCueState:laneCueState, advanceLaneCue:advanceLaneCue, shotBlinkState:shotBlinkState, armShot:armShot,
+             flickPillActive:flickPillActive, rescueActive:rescueActive, laneCuesActive:laneCuesActive,
              setPaused:setPaused, returnToMenu:returnToMenu, drawMenuTheme:drawMenuTheme,
              menuTheme:function(){ return document.documentElement.getAttribute('data-menu-theme'); }, startNewGame:startNewGame, setTimerStopped:setTimerStopped, openHelpModal:openHelpModal, closeHelpModal:closeHelpModal, pointerZone:pointerZone, showCoach:showCoach, hideCoach:hideCoach,
              forceMouseChase:function(){ S.forceMouse=true; },
