@@ -21,6 +21,14 @@
   document.documentElement.setAttribute('data-menu-theme',
     t[Math.floor(Math.random()*t.length)]);
 })();
+/* Demo build flag (Kenneth, 2026-12-19). No build-level flag
+   existed before this — DEMO further down only holds which
+   locked cards a tester has tapped open this session, so it
+   can't tell a demo from a store build. Flip this one line to
+   false for the store version and demo-only copy like the
+   thank-you around "Tap to play" never paints. */
+var DEMO_BUILD=true;
+if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
 </script>
 <style>
   * { box-sizing: border-box; }
@@ -1360,7 +1368,7 @@
   }
   .panel .roster-grid{ gap:7px; }
   .panel .roster-grid .card-art{ flex:none; height:84px; }
-  .panel .mode-row{ margin:2px 0 7px; }
+  .panel .mode-row{ margin:7px 0 7px; }
   .panel .slot-row{ margin:0 0 2px; }
   .panel .mode-btn{ min-height:40px; font-size:14px; }
   .panel .slot-btn b{ font-size:14.5px; }
@@ -3546,6 +3554,13 @@
      never waits on a font CDN and the game's own Fredoka is left alone */
   @font-face{ font-family:"Title Fredoka"; src:url(assets/title/fredoka500.ttf); font-weight:500 600; font-display:swap; }
   @font-face{ font-family:"Title Fredoka"; src:url(assets/title/fredoka700.ttf); font-weight:700; font-display:swap; }
+  /* Caveat, only for the demo thank-you (Kenneth, 2026-12-19).
+     That's him talking to whoever opened the link, not the game
+     announcing something, so it gets real handwriting and its own
+     ink instead of the poster lettering. Self-hosted and subset
+     like the rest of the title faces, so the first screen never
+     waits on a font CDN to say thanks. */
+  @font-face{ font-family:"Caveat"; src:url(assets/title/caveat700.ttf); font-weight:700; font-display:swap; }
   body.title-up{ overflow:hidden; }
   #titleOpening{
     position:fixed; inset:0; z-index:200; overflow:hidden;
@@ -3558,7 +3573,10 @@
   }
   #titleOpening.leaving{ opacity:0; pointer-events:none; }
   #titleOpening.leaving.fast{ transition-duration:.35s; }
-  #titleStage{ position:relative; flex:none; }
+  /* the stage is the sizing reference for the thank-you: its width
+     is the phone on a phone, but only a portrait slice of a desktop
+     window, so viewport units would oversize the note there */
+  #titleStage{ position:relative; flex:none; container-type:inline-size; }
   #titleCanvas{ display:block; width:100%; height:100%; }
   #titleTap{
     position:absolute; inset:0; border:0; cursor:pointer; background:transparent;
@@ -3573,6 +3591,33 @@
     text-shadow:0 3px 0 #173a4d, 3px 0 0 #173a4d, -3px 0 0 #173a4d, 0 -3px 0 #173a4d, 0 9px 0 rgba(23,58,77,.25);
   }
   @keyframes titlePawPulse{ 0%,100%{transform:scale(1) rotate(-6deg)} 50%{transform:scale(1.12) rotate(6deg)} }
+  /* Demo-only thank-you (Kenneth, 2026-12-19). He'd killed a
+     volume-up line here so the paw and "Tap to play" stood
+     alone; this is the one thing coming back, and only for
+     people who opened the demo link. Half of it sits above the
+     prompt and half below, so the paw and "Tap to play" stay
+     together in the middle with the note around them. Caveat in
+     plum ink — a face and a color nothing else on this screen
+     uses, because this is Kenneth, not the poster. No card and
+     no button styling, and both halves live inside the tap
+     button itself, so the whole screen still takes the tap.
+     DEMO_BUILD up in the head gates them — a store build never
+     paints either one. The size tracks the stage, not the
+     window, which is what keeps each half on one line from a
+     small phone up to a desktop slice. */
+  #titleTap .demo-thanks{
+    display:none; padding:0 10px;
+    font-family:"Caveat", "Segoe Print", cursive; font-weight:700;
+    font-size:26px; font-size:clamp(21px,6.7cqw,31px);
+    line-height:1.15; text-align:center;
+    color:#6d1e3a; transform:rotate(-1.2deg);
+  }
+  /* a little air between the note and the prompt, on top of the
+     button's own gap — the bottom half also has to clear the
+     poster's drop shadow */
+  #titleTap .demo-thanks.top{ margin-bottom:10px; }
+  #titleTap .demo-thanks.bottom{ margin-top:12px; }
+  html[data-build="demo"] #titleTap .demo-thanks{ display:block; }
   /* No skip before the opening (Kenneth, 2026-12-19). The Skip
      button only appears once someone has tapped to play, and it
      just says "Skip". The button itself is the tap target, so a
@@ -3597,6 +3642,250 @@
     #titleTap .paw, #titleSkip .skip-pill{ animation:none; }
     #titleOpening, #titleOpening.leaving.fast{ transition-duration:.01s; }
   }
+
+  /* ================================================================
+     The menu reads as decisions, then the commitment (Kenneth,
+     2026-12-19: "Menu screen let's move everything above choose
+     bowler to bottom and actually let's flip start game and mode
+     selection and maybe a little select mode banner... you start
+     with bowler, then ball, then venue, then mode and finally
+     start game," then, settling the two details, "Store is in
+     same place just at bottom of screen" and "start game will be
+     at the very bottom").
+
+     So CHOOSE BOWLER opens the screen, the ball and the alley
+     follow, mode gets a small banner of its own in the same
+     painted-plank family, Single and VS keep their equal boxes,
+     and START BOWLING is the last thing on the screen with the
+     store beside it in its usual corner. The store didn't get a
+     new home — it spans the mode and start rows at the bottom
+     exactly the way it spanned them at the top, and its dialogue
+     bubble still leans up over the roof, which now has the whole
+     venue row to lean into instead of the edge of the phone.
+     Nothing sits under that row; the foot carries the safe-area
+     padding itself.
+
+     The old hint line is gone, because four banners in decision
+     order say what it said. The final-score line moved down with
+     everything else and sits just above the mode banner after a
+     game, where the rematch decision actually happens.
+
+     Height, honestly: the mode banner is new height, and the
+     pictures paid for it. On a tall phone the rows had flex to
+     spare, so the cats and alleys came down a little from their
+     stretched sizes and the dogs kept their floor. Short phones
+     got lower floors (dogs 205 to 192, cats 128 to 120, alleys
+     78 to 72 at the tightest), and the game-over menu got floors
+     of its own for the first time — it used to borrow the tall
+     ones and scroll past its own alleys, which didn't matter
+     when Start stuck to the top and matters a lot now. Where a
+     screen still can't hold it all (landscape, a short phone
+     under the pinned score strip), the foot sticks to the bottom
+     of the scroll instead, so mode and START BOWLING are never
+     below the fold and the portraits never crush into strips to
+     prove a point. Start also grew a little and mode gave a
+     little, because the commitment shouldn't be the smallest
+     button on the screen.
+     ================================================================ */
+  .overlay-card{ padding-bottom:0; }
+  .overlay .menu-foot{
+    flex:0 0 auto; position:sticky; bottom:0; z-index:12;
+    display:flex; flex-direction:column; gap:4px;
+    padding:5px 0 calc(5px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:linear-gradient(180deg, rgba(18,10,6,.94), rgba(15,8,5,.99) 34%);
+    box-shadow:0 -8px 16px rgba(0,0,0,.30);
+  }
+  html[data-menu-theme] .overlay .menu-foot{
+    background:
+      var(--mt-pattern) center bottom/192px 192px repeat,
+      linear-gradient(180deg,var(--mt-bg2),var(--mt-bg3) 42%);
+    box-shadow:0 -8px 16px rgba(0,0,0,.16);
+  }
+  .overlay .menu-foot .final-line{ margin:0; }
+  /* the mode banner: the same plank, a size down, with a die in
+     the medallion because VS rolls one */
+  .sep-mode{ --sep-accent:#f0b84a; }
+  .sep-mode h2 span{ color:#f0b84a; }
+  .overlay .sep-mode{ padding:1px 9px 1px 10px; }
+  .overlay .sep-mode .sep-icon{ width:23px; height:23px; }
+  .overlay .sep-mode .sep-icon svg{ width:15px; height:15px; }
+  .overlay .sep-mode h2,body.over-collapsed .overlay .sep-mode h2{
+    font-size:clamp(13px,3.8vw,18px);
+  }
+  .sep-mode .sep-icon .pip{ fill:#e0a53c; }
+  .mode-note{
+    margin-left:auto; flex:0 0 auto; white-space:nowrap;
+    font-size:9.5px; font-weight:900; letter-spacing:.06em;
+    text-transform:uppercase; color:#d8bfa0; line-height:1.2;
+    text-shadow:0 1.5px 0 rgba(20,10,3,.9);
+  }
+  html[data-menu-theme="night"]{ --mt-mode:#ffd166; --mt-mode-icon:#e8a81c; --mt-mode-text:#33200a; }
+  html[data-menu-theme="classic"]{ --mt-mode:#f6ecd4; --mt-mode-icon:#f6ecd4; --mt-mode-text:#0d4a46; }
+  html[data-menu-theme="plum"]{ --mt-mode:#ffd166; --mt-mode-icon:#e8a81c; --mt-mode-text:#33200a; }
+  html[data-menu-theme="blue"]{ --mt-mode:#d96a00; --mt-mode-icon:#f08a1d; --mt-mode-text:#fff; }
+  html[data-menu-theme] .overlay .sep-mode{ --sep-accent:var(--mt-mode); }
+  html[data-menu-theme] .overlay .sep-mode h2 span{ color:var(--mt-mode); }
+  html[data-menu-theme] .overlay .sep-mode .sep-icon{
+    color:var(--mt-mode-text);
+    background:radial-gradient(circle at 35% 30%,var(--mt-mode-icon),var(--mt-mode-icon) 72%);
+  }
+  html[data-menu-theme] .overlay .sep-mode .sep-icon .pip{ fill:var(--mt-mode-icon); }
+  html[data-menu-theme] .overlay .mode-note{ color:var(--mt-profile); text-shadow:var(--mt-sep-shadow); }
+  /* mode over start on the left, the store in its usual corner */
+  .overlay .menu-end{ display:flex; gap:6px; flex:0 0 auto; min-width:0; }
+  .overlay .menu-end-main{
+    flex:1 1 auto; min-width:0;
+    display:flex; flex-direction:column; gap:4px;
+    justify-content:space-between;   /* Start's base lines up with the store's step */
+  }
+  .overlay .menu-end-main .mode-row{ gap:5px; }
+  .overlay .menu-end-main .mode-btn{
+    min-height:40px; font-size:clamp(12px,3.6vw,15px); padding:5px 3px;
+    white-space:nowrap; min-width:0;
+  }
+  .overlay .menu-foot .top-controls{
+    position:static; padding:0; background:none; box-shadow:none;
+  }
+  .overlay .menu-foot [data-action="start"],
+  body.over-collapsed .overlay .menu-foot [data-action="start"]{
+    min-height:44px; white-space:nowrap;
+  }
+  /* the rows own the floors now; older floors on the tracks
+     inside them would let a row's cards spill over the next
+     banner whenever the row itself got shorter */
+  .overlay .slide-track,body.over-collapsed .overlay .slide-track,
+  .overlay .roster-grid,body.over-collapsed .overlay .roster-grid,
+  .overlay .cat-select,body.over-collapsed .overlay .cat-select{ min-height:0; }
+  /* the floors the banner bought — see the comment above */
+  .overlay .slide-dogs{ min-height:230px; }
+  .overlay .slide-cats{ min-height:144px; }
+  .overlay .slide-venues{ min-height:84px; }
+  @media (min-height:820px){
+    .overlay .slide-dogs{ min-height:270px; }
+    .overlay .slide-cats{ min-height:168px; }
+    .overlay .slide-venues{ min-height:98px; }
+  }
+  @media (max-height:760px){
+    .overlay .slide-dogs{ min-height:208px; }
+    .overlay .slide-cats{ min-height:130px; }
+    .overlay .slide-venues{ min-height:78px; }
+  }
+  @media (max-height:680px){
+    .overlay .slide-dogs{ min-height:192px; }
+    .overlay .slide-cats{ min-height:120px; }
+    .overlay .slide-venues{ min-height:72px; }
+    .overlay .menu-end-main .mode-btn{ min-height:38px; }
+    .overlay .menu-foot [data-action="start"],
+    body.over-collapsed .overlay .menu-foot [data-action="start"]{ min-height:42px; }
+    .mode-note{ font-size:9px; }
+  }
+  /* under the pinned score strip the menu is a shorter screen,
+     so it gets shorter floors instead of scrolling by default */
+  body.over-collapsed .overlay .slide-dogs{ min-height:202px; }
+  body.over-collapsed .overlay .slide-cats{ min-height:132px; }
+  body.over-collapsed .overlay .slide-venues{ min-height:80px; }
+  @media (min-height:820px){
+    body.over-collapsed .overlay .slide-dogs{ min-height:210px; }
+    body.over-collapsed .overlay .slide-cats{ min-height:138px; }
+    body.over-collapsed .overlay .slide-venues{ min-height:82px; }
+  }
+  @media (max-height:560px){
+    /* landscape keeps portraits worth looking at and scrolls;
+       the sticky foot is what keeps Start on screen here */
+    .overlay .slide-dogs,body.over-collapsed .overlay .slide-dogs{ min-height:230px; }
+    .overlay .slide-cats,body.over-collapsed .overlay .slide-cats{ min-height:150px; }
+    .overlay .slide-venues,body.over-collapsed .overlay .slide-venues{ min-height:92px; }
+  }
+
+  /* ================================================================
+     The VS draw introduces itself (Kenneth, 2026-12-19: "vs mode
+     random opponent you don't choose"). Nobody picks the other
+     side anymore, so the match has to say who showed up, and a
+     status line under the lane wasn't going to carry that. The
+     card lands over the top of the lane while the Pin Rats set
+     frame one: your dog, the VS medallion, whoever the draw
+     produced, plus the scouting report the old opponent cards
+     carried — title, cat, usual score — because that's still
+     information, it just arrives after the draw instead of
+     before it. The rats get a slightly longer beat so the card
+     is gone before aim and the clock start; a tap puts it away
+     early and gives the rats their normal pace back.
+     ================================================================ */
+  .vs-reveal{
+    position:absolute; left:50%; top:52px; z-index:9;   /* under the speaker, over the storefronts */
+    width:min(92%,430px); line-height:1.2; cursor:pointer;
+    transform:translate(-50%,-14px) scale(.96) rotate(-1deg);
+    opacity:0; pointer-events:none;
+    transition:opacity .22s ease-out, transform .34s cubic-bezier(.2,1.35,.4,1);
+    font-family:"Nunito",sans-serif; color:#f3ddb2;
+    padding:9px 12px 10px; border:2.5px solid #241207; border-radius:13px;
+    background:
+      repeating-linear-gradient(91deg, rgba(0,0,0,.15) 0 2px, transparent 2px 34px),
+      repeating-linear-gradient(0deg, transparent 0 15px, rgba(0,0,0,.26) 15px 17px),
+      linear-gradient(180deg,rgba(90,58,32,.98),rgba(65,40,18,.98) 60%,rgba(51,32,14,.98));
+    box-shadow:inset 0 1px 0 rgba(255,214,150,.35), 0 14px 34px rgba(0,0,0,.6);
+    text-shadow:0 1.5px 0 rgba(20,10,3,.9);
+  }
+  .vs-reveal.show{
+    opacity:1; pointer-events:auto;
+    transform:translate(-50%,0) scale(1) rotate(-1deg);
+  }
+  .vs-reveal[hidden]{ display:none; }
+  .vs-reveal .vr-kicker{
+    display:block; text-align:center;
+    font-family:"Fredoka",sans-serif; font-weight:700; font-size:12px;
+    letter-spacing:.16em; text-transform:uppercase; color:#f0b84a;
+  }
+  .vs-reveal .vr-row{
+    display:flex; align-items:center; justify-content:center;
+    gap:10px; margin-top:6px;
+  }
+  .vs-reveal .vr-dog{ flex:1 1 0; min-width:0; text-align:center; }
+  .vs-reveal .vr-art{
+    display:block; height:92px; border-radius:9px; overflow:hidden;
+    border:2px solid #241207; background:#2a1a0a;
+    box-shadow:inset 0 0 0 1.5px rgba(255,214,150,.35);
+  }
+  .vs-reveal .vr-dog.foe .vr-art{ border-color:#ff9a66; box-shadow:0 0 0 2px rgba(217,106,68,.7); }
+  .vs-reveal .vr-art img{
+    width:100%; height:100%; object-fit:cover; object-position:50% 6%;
+    display:block;
+  }
+  .vs-reveal .vr-dog.foe .vr-art img{ transform:scaleX(-1); }  /* they face each other */
+  .vs-reveal .vr-name{
+    display:block; margin-top:4px;
+    font-family:"Fredoka",sans-serif; font-weight:700; font-size:18px;
+    line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .vs-reveal .vr-dog.foe .vr-name{ color:#ffb08a; }
+  .vs-reveal .vr-side{
+    display:block; font-size:9px; font-weight:900;
+    letter-spacing:.14em; text-transform:uppercase; color:#c4a87e;
+  }
+  .vs-reveal .vr-vs{
+    flex:0 0 auto; width:44px; height:44px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Fredoka",sans-serif; font-weight:700; font-size:16px;
+    color:#ffe9c4; border:2.5px solid #5c2412;
+    background:radial-gradient(circle at 35% 30%,#e88a5c,#b34a26 72%);
+    box-shadow:0 3px 8px rgba(0,0,0,.55);
+  }
+  .vs-reveal .vr-report{
+    display:block; text-align:center; margin-top:7px;
+    font-size:13px; font-weight:800; color:#e6cfa4;
+  }
+  .vs-reveal .vr-report b{ color:#f0c26a; }
+  @media (max-width:600px){
+    .vs-reveal{ top:50px; padding:7px 10px 8px; }
+    .vs-reveal .vr-art{ height:78px; }
+    .vs-reveal .vr-name{ font-size:16px; }
+    .vs-reveal .vr-vs{ width:38px; height:38px; font-size:14px; }
+    .vs-reveal .vr-report{ font-size:12px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .vs-reveal{ transition:opacity .15s ease-out; transform:translate(-50%,0); }
+    .vs-reveal.show{ transform:translate(-50%,0); }
+  }
 </style>
 </head>
 <body>
@@ -3604,7 +3893,8 @@
   <div id="titleStage">
     <canvas id="titleCanvas" width="720" height="1280" role="img"
       aria-label="Animated title opening: a bowling lane slides in and milk bottle pins start dropping into place, Buster the bulldog appears with the first of them and doesn't wait for the rack — he gives a little ruff ruff as he twangs like a spring doorstop and releases a curled-up cat while bottles are still falling, the cat meows just before he reaches them, and the crash cuts him off as he strikes them just as the last pin lands. The title Bowling Alley Cats builds itself, The Pin Rats run in the moment their gold star appears and their feet take over halfway in, and after a short hold the title fades into the menu."></canvas>
-    <button id="titleTap" type="button" aria-label="Play the title opening">
+    <button id="titleTap" type="button">
+      <span class="demo-thanks top">Thanks for taking the time to play this.</span>
       <svg class="paw" viewBox="0 0 100 100" aria-hidden="true">
         <g fill="#f2762e" stroke="#173a4d" stroke-width="4">
           <ellipse cx="50" cy="68" rx="24" ry="19"/>
@@ -3615,6 +3905,7 @@
         </g>
       </svg>
       <span class="big">Tap to play</span>
+      <span class="demo-thanks bottom">It really does mean a lot.</span>
     </button>
     <button id="titleSkip" type="button" aria-label="Skip">
       <span class="skip-pill">Skip</span>
@@ -3650,23 +3941,77 @@
         aria-label="Down-the-lane view: a dog in a brick alley behind the Downtown Dive, about to roll a curled-up cat toward ten glass milk bottles. Tap or drag the dog first, then flick up behind the foul line to bowl. The direction of the flick aims the shot, and curving the end of it hooks the cat."></canvas>
       <div class="banner" id="banner" aria-hidden="true"></div>
       <div class="score-pop" id="scorePop" hidden></div>
+      <div class="vs-reveal" id="vsReveal" role="status" hidden></div>
       <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound on. Tap to mute." title="Sound">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp-body" d="M3.5 9.2v5.6h3.7L12.4 19V5L7.2 9.2z"/><path class="sp-wave" d="M15.2 9.4a3.7 3.7 0 0 1 0 5.2" fill="none"/><path class="sp-wave" d="M17.8 7a7 7 0 0 1 0 10" fill="none"/><path class="sp-slash" d="M15.4 9.6l5.2 5.2M20.6 9.6l-5.2 5.2" fill="none"/></svg>
       </button>
       <div class="paused-badge" id="pausedBadge" hidden>PAUSED<small>Tap Resume up top to keep bowling</small><button class="clock-toggle" id="clockToggleBtn" type="button" aria-pressed="true">Frame clock: <span class="ct-state" id="clockToggleState">On</span></button></div>
       <div class="overlay" id="overlay">
         <div class="overlay-card">
-          <div class="select-sticky">
-          <div class="menu-head">
-            <div class="menu-head-main">
-              <div class="top-controls" role="group" aria-label="Game controls">
-                <button class="tc-btn tc-new" type="button" data-action="start">Start Bowling</button>
-              </div>
-              <div class="mode-row" role="group" aria-label="Game mode">
-                <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true" aria-label="Single Player">Single</button>
-                <button class="mode-btn mode-vs" type="button" data-mode="versus" aria-pressed="false" aria-label="VS Mode">VS</button>
+          <h1 class="sr-only">Bowling Alley Cats — player select</h1>
+          <div class="rivals-bar select-sep sep-dogs"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.2"/><ellipse cx="4.6" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.6 10.5)"/><ellipse cx="8.6" cy="7.2" rx="2.2" ry="3" transform="rotate(-6 8.6 7.2)"/><ellipse cx="15.4" cy="7.2" rx="2.2" ry="3" transform="rotate(6 15.4 7.2)"/><ellipse cx="19.4" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.4 10.5)"/></svg></span>
+            <div class="sep-stack">
+              <h2 data-dogs-title>Choose <span>bowler</span></h2>
+              <div class="unlock-bar sep-rule" aria-hidden="true"><div id="unlockFill" style="width:0%"></div></div>
+              <div class="rivals-meta">
+                <div class="profile-line" id="profileLine">Profile total: <b>0</b> points</div>
+                <p class="unlock-next" id="unlockNext"></p>
               </div>
             </div>
+          </div>
+          <div class="slide-row slide-dogs" data-slide="dogs">
+            <button class="slide-arrow prev" type="button" aria-label="More dogs, slide back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="dog-select roster-grid slide-track" role="group" aria-label="Dog roster, slide sideways for more dogs" data-roster></div>
+            <button class="slide-arrow next" type="button" aria-label="More dogs, slide forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5 16 12l-7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <div class="select-sep sep-cats"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.4 8.6 6.2a8.6 8.6 0 0 1 6.8 0l3.4-2.8-.7 5.1a7.4 7.4 0 1 1-12.2 0z"/><circle cx="9" cy="13.4" r="1.15" fill="#0a4f4c"/><circle cx="15" cy="13.4" r="1.15" fill="#0a4f4c"/><path d="M11 16.6h2l-1 1.3z" fill="#0a4f4c"/></svg></span><h2>Select <span>ball</span></h2></div>
+          <div class="slide-row slide-cats" data-slide="cats">
+            <button class="slide-arrow prev" type="button" aria-label="More cats, slide back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="cat-select slide-track" role="group" aria-label="Ball select, slide sideways for more cats" data-cat-grid>
+        <!-- lightest to heaviest, left to right (Kenneth, 2026-12-19):
+             Mochi 12, Pocket 14 in the middle where he was, Cheddar 16
+             on the far right. Selection rides on data-cat, never on the
+             slot, and renderBallCards appends Bandit after all three
+             cats only once he's actually earned — before that this row
+             is simply three cats, with no window hinting at a fourth
+             ball (Kenneth, 2026-12-19). -->
+        <button class="cat-card sel-card" type="button" data-cat="mochi" aria-pressed="false" aria-label="Mochi, 12 pounds. Soft fluffy roll, deflects most.">
+          <span class="card-art"><img src="assets/select/mochi.webp" alt="" draggable="false"></span>
+          <span class="card-plate"><span class="cname">Mochi</span><span class="cmeta">12 LB</span></span>
+          <span class="cdesc">Soft fluffy roll, deflects most</span>
+        </button>
+        <button class="cat-card sel-card" type="button" data-cat="pocket" aria-pressed="true" aria-label="Pocket, 14 pounds. Sleek tuxedo, strongest clean hook.">
+          <span class="card-art"><img src="assets/select/pocket.webp" alt="" draggable="false"></span>
+          <span class="card-plate"><span class="cname">Pocket</span><span class="cmeta">14 LB</span></span>
+          <span class="cdesc">Sleek tuxedo, strongest clean hook</span>
+        </button>
+        <button class="cat-card sel-card" type="button" data-cat="cheddar" aria-pressed="false" aria-label="Cheddar, 16 pounds. Heavy spherical mass, plows through.">
+          <span class="card-art"><img src="assets/select/cheddar.webp" alt="" draggable="false"></span>
+          <span class="card-plate"><span class="cname">Cheddar</span><span class="cmeta">16 LB</span></span>
+          <span class="cdesc">Heavy spherical mass, plows through</span>
+        </button>
+      </div>
+            <button class="slide-arrow next" type="button" aria-label="More cats, slide forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5 16 12l-7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <div class="select-sep sep-venue"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 2.2h3.6v2.6l1.7 2.7c.3.5.5 1 .5 1.6v11a1.7 1.7 0 0 1-1.7 1.7H9.7A1.7 1.7 0 0 1 8 20.1v-11c0-.6.2-1.1.5-1.6l1.7-2.7z"/><rect x="9.6" y="12.4" width="4.8" height="4.6" rx="1" fill="#5c2412"/></svg></span><h2>Pick <span>venue</span></h2></div>
+          <div class="slide-row slide-venues" data-slide="venues">
+            <button class="slide-arrow prev" type="button" aria-label="More alleys, slide back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="venue-grid slide-track" id="venueGrid" role="group" aria-label="Venue select, slide sideways for more alleys"></div>
+            <button class="slide-arrow next" type="button" aria-label="More alleys, slide forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5 16 12l-7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <div class="menu-foot">
+            <p class="final-line" id="finalLine" role="status" hidden></p>
+            <div class="select-sep sep-mode"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5" transform="rotate(-8 12 12)"/><g class="pip"><circle cx="8.2" cy="8.6" r="1.9"/><circle cx="15.8" cy="7.4" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="8.2" cy="16.6" r="1.9"/><circle cx="15.8" cy="15.4" r="1.9"/></g></svg></span><h2>Select <span>mode</span></h2><span class="mode-note">VS draws a random dog</span></div>
+            <div class="menu-end">
+              <div class="menu-end-main">
+                <div class="mode-row" role="group" aria-label="Game mode">
+                  <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true" aria-label="Single Player">Single</button>
+                  <button class="mode-btn mode-vs" type="button" data-mode="versus" aria-pressed="false" aria-label="VS Mode — your opponent is drawn at random when the match starts">VS</button>
+                </div>
+                <div class="top-controls" role="group" aria-label="Game controls">
+                  <button class="tc-btn tc-new" type="button" data-action="start">Start Bowling</button>
+                </div>
+              </div>
             <button class="store-btn" id="storeBtn" type="button" aria-label="Store — coming soon. The store isn't open yet. Tap and it'll tell you to come back later.">
               <svg viewBox="0 0 116 96" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
                 <defs>
@@ -3775,65 +4120,7 @@
                 </g>
               </svg>
             </button>
-          </div>
-          <p class="final-line" id="finalLine" role="status" hidden></p>
-          <h1 class="sr-only">Bowling Alley Cats — player select</h1>
-          <div class="slot-row" data-slot-row role="group" aria-label="Who bowls which side" hidden>
-            <button class="slot-btn" type="button" data-slot="player" aria-pressed="false"><small>You</small><b data-slot-name="player">Buster</b></button>
-            <span class="slot-vs" aria-hidden="true">VS</span>
-            <button class="slot-btn" type="button" data-slot="opponent" aria-pressed="true"><small>Opponent</small><b data-slot-name="opponent">Pip</b></button>
-          </div>
-          </div>
-          <p class="select-hint" data-select-hint>Pick a bowler and a ball, then <b>Start Bowling</b> up top.</p>
-          <div class="rivals-bar select-sep sep-dogs"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.2"/><ellipse cx="4.6" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.6 10.5)"/><ellipse cx="8.6" cy="7.2" rx="2.2" ry="3" transform="rotate(-6 8.6 7.2)"/><ellipse cx="15.4" cy="7.2" rx="2.2" ry="3" transform="rotate(6 15.4 7.2)"/><ellipse cx="19.4" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.4 10.5)"/></svg></span>
-            <div class="sep-stack">
-              <h2 data-dogs-title>Choose <span>bowler</span></h2>
-              <div class="unlock-bar sep-rule" aria-hidden="true"><div id="unlockFill" style="width:0%"></div></div>
-              <div class="rivals-meta">
-                <div class="profile-line" id="profileLine">Profile total: <b>0</b> points</div>
-                <p class="unlock-next" id="unlockNext"></p>
-              </div>
             </div>
-          </div>
-          <div class="slide-row slide-dogs" data-slide="dogs">
-            <button class="slide-arrow prev" type="button" aria-label="More dogs, slide back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <div class="dog-select roster-grid slide-track" role="group" aria-label="Dog roster, slide sideways for more dogs" data-roster></div>
-            <button class="slide-arrow next" type="button" aria-label="More dogs, slide forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5 16 12l-7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          </div>
-          <div class="select-sep sep-cats"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.4 8.6 6.2a8.6 8.6 0 0 1 6.8 0l3.4-2.8-.7 5.1a7.4 7.4 0 1 1-12.2 0z"/><circle cx="9" cy="13.4" r="1.15" fill="#0a4f4c"/><circle cx="15" cy="13.4" r="1.15" fill="#0a4f4c"/><path d="M11 16.6h2l-1 1.3z" fill="#0a4f4c"/></svg></span><h2>Select <span>ball</span></h2></div>
-          <div class="slide-row slide-cats" data-slide="cats">
-            <button class="slide-arrow prev" type="button" aria-label="More cats, slide back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <div class="cat-select slide-track" role="group" aria-label="Ball select, slide sideways for more cats" data-cat-grid>
-        <!-- lightest to heaviest, left to right (Kenneth, 2026-12-19):
-             Mochi 12, Pocket 14 in the middle where he was, Cheddar 16
-             on the far right. Selection rides on data-cat, never on the
-             slot, and renderBallCards appends Bandit after all three
-             cats only once he's actually earned — before that this row
-             is simply three cats, with no window hinting at a fourth
-             ball (Kenneth, 2026-12-19). -->
-        <button class="cat-card sel-card" type="button" data-cat="mochi" aria-pressed="false" aria-label="Mochi, 12 pounds. Soft fluffy roll, deflects most.">
-          <span class="card-art"><img src="assets/select/mochi.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Mochi</span><span class="cmeta">12 LB</span></span>
-          <span class="cdesc">Soft fluffy roll, deflects most</span>
-        </button>
-        <button class="cat-card sel-card" type="button" data-cat="pocket" aria-pressed="true" aria-label="Pocket, 14 pounds. Sleek tuxedo, strongest clean hook.">
-          <span class="card-art"><img src="assets/select/pocket.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Pocket</span><span class="cmeta">14 LB</span></span>
-          <span class="cdesc">Sleek tuxedo, strongest clean hook</span>
-        </button>
-        <button class="cat-card sel-card" type="button" data-cat="cheddar" aria-pressed="false" aria-label="Cheddar, 16 pounds. Heavy spherical mass, plows through.">
-          <span class="card-art"><img src="assets/select/cheddar.webp" alt="" draggable="false"></span>
-          <span class="card-plate"><span class="cname">Cheddar</span><span class="cmeta">16 LB</span></span>
-          <span class="cdesc">Heavy spherical mass, plows through</span>
-        </button>
-      </div>
-            <button class="slide-arrow next" type="button" aria-label="More cats, slide forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5 16 12l-7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          </div>
-          <div class="select-sep sep-venue"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 2.2h3.6v2.6l1.7 2.7c.3.5.5 1 .5 1.6v11a1.7 1.7 0 0 1-1.7 1.7H9.7A1.7 1.7 0 0 1 8 20.1v-11c0-.6.2-1.1.5-1.6l1.7-2.7z"/><rect x="9.6" y="12.4" width="4.8" height="4.6" rx="1" fill="#5c2412"/></svg></span><h2>Pick <span>venue</span></h2></div>
-          <div class="slide-row slide-venues" data-slide="venues">
-            <button class="slide-arrow prev" type="button" aria-label="More alleys, slide back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <div class="venue-grid slide-track" id="venueGrid" role="group" aria-label="Venue select, slide sideways for more alleys"></div>
-            <button class="slide-arrow next" type="button" aria-label="More alleys, slide forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5 16 12l-7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
       </div>
       </div>
@@ -3842,18 +4129,9 @@
     <div class="side-col">
     <aside class="panel player-panel" aria-label="Player select">
       <h2 class="player-title">Player select</h2>
-      <div class="mode-row" role="group" aria-label="Game mode">
-        <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true" aria-label="Single Player">Single</button>
-        <button class="mode-btn mode-vs" type="button" data-mode="versus" aria-pressed="false" aria-label="VS Mode">VS</button>
-      </div>
-      <div class="slot-row" data-slot-row role="group" aria-label="Who bowls which side" hidden>
-        <button class="slot-btn" type="button" data-slot="player" aria-pressed="false"><small>You</small><b data-slot-name="player">Buster</b></button>
-        <span class="slot-vs" aria-hidden="true">VS</span>
-        <button class="slot-btn" type="button" data-slot="opponent" aria-pressed="true"><small>Opponent</small><b data-slot-name="opponent">Pip</b></button>
-      </div>
       <div class="select-sep sep-dogs"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.2"/><ellipse cx="4.6" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.6 10.5)"/><ellipse cx="8.6" cy="7.2" rx="2.2" ry="3" transform="rotate(-6 8.6 7.2)"/><ellipse cx="15.4" cy="7.2" rx="2.2" ry="3" transform="rotate(6 15.4 7.2)"/><ellipse cx="19.4" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.4 10.5)"/></svg></span><h2 data-dogs-title>Choose <span>bowler</span></h2></div>
       <div class="dog-select roster-grid" role="group" aria-label="Dog roster" data-roster></div>
-      <p class="locked-note">Every dog can be your bowler or your VS opponent. Shorty, Sarge, and Madame Fifi stay locked until 1,500 / 3,000 / 4,500 cumulative profile points — then they open up for both sides.</p>
+      <p class="locked-note">Every dog can be your bowler, and every dog you've opened can turn up as your random VS opponent. Shorty, Sarge, and Madame Fifi stay locked until 1,500 / 3,000 / 4,500 cumulative profile points — then they join both sides.</p>
       <div class="profile-line" id="profileLinePanel">Profile total: <b>0</b> points</div>
       <div class="unlock-bar"><div id="unlockFillPanel" style="width:0%"></div></div>
       <p class="unlock-next" id="unlockNextPanel"></p>
@@ -3889,16 +4167,21 @@
 
       <h2>Pick venue</h2>
       <div class="venue-grid" id="venueGridPanel" role="group" aria-label="Venue select"></div>
-      <p class="hint">Single Player is you against the lane. VS Mode puts any unlocked dog on the other side, alternating frames with you on the same lane. Every final game score adds to your profile total and climbs the unlock ladder.</p>
+      <div class="select-sep sep-mode"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5" transform="rotate(-8 12 12)"/><g class="pip"><circle cx="8.2" cy="8.6" r="1.9"/><circle cx="15.8" cy="7.4" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="8.2" cy="16.6" r="1.9"/><circle cx="15.8" cy="15.4" r="1.9"/></g></svg></span><h2>Select <span>mode</span></h2></div>
+      <div class="mode-row" role="group" aria-label="Game mode">
+        <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true" aria-label="Single Player">Single</button>
+        <button class="mode-btn mode-vs" type="button" data-mode="versus" aria-pressed="false" aria-label="VS Mode — your opponent is drawn at random when the match starts">VS</button>
+      </div>
+      <p class="hint">Single Player is you against the lane. VS Mode draws your opponent at random from the dogs you've opened — never your own bowler — and introduces whoever showed up when the match starts, then you alternate frames on the same lane. Every final game score adds to your profile total and climbs the unlock ladder.</p>
 
-      <div class="status" id="status" role="status" aria-live="polite">Pick your bowler and ball, then hit Start Bowling up top, Boss.</div>
+      <div class="status" id="status" role="status" aria-live="polite">Choose your bowler, ball, venue, and mode — Start Bowling is at the very bottom, Boss.</div>
 
       <details class="how">
         <summary>Good to know</summary>
         <ul>
           <li><b>Ten frames.</b> Regulation scoring, perfect game 300. The score pops up between frames, so nothing covers the bottles while the dogs bowl.</li>
           <li><b>The clock.</b> 25 seconds to line up each frame. Don't want it? Pause, then switch the frame clock off there.</li>
-          <li><b>The dogs.</b> Every unlocked dog can play either side in VS Mode. Shorty, Sarge, and Madame Fifi unlock at 1,500 / 3,000 / 4,500 profile points.</li>
+          <li><b>The dogs.</b> You don't pick your VS opponent; the game draws one at random from the dogs you've opened, never your own bowler, and introduces them at the start of the match. Shorty, Sarge, and Madame Fifi unlock at 1,500 / 3,000 / 4,500 profile points.</li>
           <li><b>The Pin Rats</b> set the rack from their manhole and put on a halftime show after frame five. Tap to skip the show.</li>
           <li><b>Venues and the ladder.</b> Downtown Dive and Neighborhood Lanes play from the start. Uptown Bowl unlocks at 500 profile points, City Club at 8,000, and Park Avenue Alley at 10,000 — and the points keep climbing past them. This is the demo, though — tap any shaded dog or alley and it opens anyway, without touching your points.</li>
           <li>A mouse works too — tap or drag the dog, then flick up behind the foul line.</li>
@@ -4868,7 +5151,7 @@ var S = {
      2026-12-19): the mode, the dog on the other side in VS, and
      which side the next roster tap fills. The game in progress
      keeps S.mode/S.opponent until New Game applies these. */
-  setupMode:'solo', setupOpponentId:'pip', pickSlot:'opponent',
+  setupMode:'solo', setupOpponentId:'pip',   /* the last dog the VS draw produced; nobody picks him */
   scoreHalf:0,   /* 0: frames 1-5 on the board; 1: 6-10, from halftime's end */
   aiFrames:[[],[],[],[],[],[],[],[],[],[]], aiAim:null, aiTimer:0,
   profile:{ total:0, games:0, wins:0, bandit:false, cuesDone:false, cueStage:1, cueBuild:'' },
@@ -5330,7 +5613,7 @@ var PROFILE_KEY='bowling-alley-cats-profile-v1';
    are, because wiping those every build would make the unlocks
    untestable.
    ================================================================ */
-var CUE_BUILD_VERSION='2026-12-19-ladder-question-marks';
+var CUE_BUILD_VERSION='2026-12-19-menu-sequence-random-vs';
 /* The fade (Kenneth, 2026-12-19: "in your second game same as
    first but arrows and line retire after 2nd frame then your 3rd
    game retire after 1st frame then stay gone all replaced by
@@ -5491,75 +5774,62 @@ function renderProfile(){
   renderVenues();      /* an alley may have just come off the ladder */
   renderSetup();
 }
-/* ---------- player select setup (Kenneth, 2026-12-19) ----------
-   One roster of six serves every choice. Single Player: a tap
-   picks your bowler. VS Mode: the You / Opponent chips say which
-   side the next tap fills, both sides read right on the cards
-   (YOU and VS badges), and picking the dog who's already on the
-   other side simply swaps them — nobody bowls against himself,
-   and no card ever needs disabling to prevent it. Locked dogs
-   stay visible and dimmed, names showing, unlock points across
-   the top (Kenneth, 2026-12-17); the portrait art carries no
-   baked padlock or points, so the same card looks right the
-   moment it unlocks, playable and available for VS at once.
-   The overlay and the side panel render from this one function,
-   so they can't disagree. */
+/* ---------- player select setup (Kenneth, 2026-12-19; the
+   opponent picker came out the same day) ----------
+   One roster of six, and a tap picks your bowler — that's the
+   only dog decision on the menu now. "Vs mode random opponent
+   you don't choose," so the You / Opponent chips, the "Choose
+   opponent" heading, and the swap-sides logic are all gone,
+   from the overlay and the side panel both. In VS your card
+   still wears a YOU badge, because who you're bowling as is
+   worth confirming when the other side is a surprise.
+
+   The draw happens when the match starts, not when the mode is
+   tapped, so changing your bowler afterward can't deal you
+   yourself. The pool is the dogs available to this player —
+   earned ones, plus any the demo has opened this session, since
+   a dog you can bowl as is a dog who can show up across the
+   lane — minus your own bowler, always. Locked dogs stay
+   visible and dimmed on the roster, names showing, unlock
+   points across the top (Kenneth, 2026-12-17). The overlay and
+   the side panel render from this one function, so they can't
+   disagree. */
+function drawRandomOpponent(){
+  var pool=ROSTER.filter(function(id){
+    return id!==S.dogId && dogUnlocked(id);
+  });
+  /* three dogs play from the first launch, so the pool can't
+     honestly be empty; if a save ever says otherwise, anyone
+     who isn't your bowler beats no match at all */
+  if(!pool.length) pool=ROSTER.filter(function(id){ return id!==S.dogId; });
+  return pool[Math.floor(Math.random()*pool.length)];
+}
 function renderSetup(){
   var vs=S.setupMode==='versus';
-  var slot=vs?S.pickSlot:'player';
   document.querySelectorAll('[data-mode]').forEach(function(b){
     b.setAttribute('aria-pressed',String(b.getAttribute('data-mode')===S.setupMode));
-  });
-  document.querySelectorAll('[data-slot-row]').forEach(function(r){ r.hidden=!vs; });
-  document.querySelectorAll('[data-slot]').forEach(function(b){
-    b.setAttribute('aria-pressed',String(b.getAttribute('data-slot')===S.pickSlot));
-  });
-  document.querySelectorAll('[data-slot-name="player"]').forEach(function(el){
-    el.textContent=DOGS[S.dogId].name;
-  });
-  document.querySelectorAll('[data-slot-name="opponent"]').forEach(function(el){
-    el.textContent=DOGS[S.setupOpponentId].name;
-  });
-  document.querySelectorAll('[data-dogs-title]').forEach(function(h){
-    h.innerHTML=(slot==='opponent')
-      ? 'Choose <span>opponent</span>'
-      : 'Choose <span>bowler</span>';
-  });
-  document.querySelectorAll('[data-select-hint]').forEach(function(h){
-    h.innerHTML=vs
-      ? DOGS[S.dogId].name+' vs '+DOGS[S.setupOpponentId].name
-        +' — <b>Start Bowling</b> up top starts the match.'
-      : 'Pick a bowler and a ball, then <b>Start Bowling</b> up top.';
   });
   document.querySelectorAll('[data-roster]').forEach(function(grid){
     var keepScroll=grid.scrollLeft;
     grid.innerHTML=ROSTER.map(function(id){
       var dog=DOGS[id], card=DOG_CARD[id], opp=opponentById(id);
       var unlocked=dogUnlocked(id), demo=unlocked&&!dogEarned(id);
-      var picked=(slot==='opponent') ? S.setupOpponentId===id : S.dogId===id;
-      var badge='';
-      if(vs && S.dogId===id) badge='<span class="side-badge you">YOU</span>';
-      else if(vs && S.setupOpponentId===id) badge='<span class="side-badge foe">VS</span>';
+      var picked=S.dogId===id;
+      var badge=(vs && picked) ? '<span class="side-badge you">YOU</span>' : '';
       /* no breed line (Kenneth, 2026-12-19: "we don't need to
          know what type of or what breed they are of dog"). The
          picture already shows a bulldog; the thinner plank
-         gives that strip back to the portrait. Picking an
-         opponent keeps its line, because a scoring range is
-         information, not taxonomy. */
-      var meta=(slot==='opponent') ? 'Bowls '+opp.range : '';
-      var desc=(slot==='opponent')
-        ? opp.title+' · bowls '+CATS[opp.catId].name+' · '+opp.range : card.desc;
+         gives that strip back to the portrait. A dog's scoring
+         range used to ride here when you picked an opponent —
+         it lives on the reveal card now, after the draw. */
       var label=!unlocked
         ? dog.name+', locked until '
-          +opp.unlock.toLocaleString()+' profile points. Demo: tap to play '
-          +'anyway, as your bowler or a VS opponent, without changing your points.'
-        : (slot==='opponent')
-          ? 'Pick '+dog.name+' as your opponent. '+opp.title+', bowls '
-            +CATS[opp.catId].name+', usually scores '+opp.range+'.'
-          : 'Bowl as '+dog.name+'. '+card.desc+'.';
+          +opp.unlock.toLocaleString()+' profile points. Demo: tap to bowl as '
+          +dog.name+' anyway, without changing your points.'
+        : 'Bowl as '+dog.name+'. '+card.desc+'.';
       return '<button class="dog-card sel-card roster-card'+(unlocked?'':' locked')
         +'" type="button" data-dog="'+id+'" '
-        +'aria-pressed="'+(unlocked?picked:false)+'"' 
+        +'aria-pressed="'+(unlocked?picked:false)+'"'
         +' aria-label="'+label+'">'
         +badge
         +'<span class="card-art"><img src="assets/select/'+id+'.webp" alt="" draggable="false">'
@@ -5568,9 +5838,8 @@ function renderSetup(){
                       +'<span class="demo-shade" aria-hidden="true"><b>DEMO</b>tap to play anyway</span>'
                       +'<span class="padlock" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="#e8c37a" stroke-width="3"/><rect x="2.5" y="11" width="19" height="15" rx="3" fill="#c99a3f" stroke="#6e4d14" stroke-width="1.6"/><circle cx="12" cy="17.5" r="2.6" fill="#3a2a10"/><rect x="10.8" y="17.5" width="2.4" height="4.6" fill="#3a2a10"/></svg></span>')
         +'</span>'
-        +'<span class="card-plate"><span class="cname">'+dog.name+'</span>'
-        +(meta?'<span class="cmeta">'+meta+'</span>':'')+'</span>'
-        +'<span class="cdesc">'+desc+'</span>'
+        +'<span class="card-plate"><span class="cname">'+dog.name+'</span></span>'
+        +'<span class="cdesc">'+card.desc+'</span>'
         +'</button>';
     }).join('');
     grid.scrollLeft=keepScroll;   /* choosing a dog never throws the row home */
@@ -5579,29 +5848,72 @@ function renderSetup(){
 }
 function setSetupMode(mode,quiet){
   S.setupMode=(mode==='versus')?'versus':'solo';
-  /* coming into VS, your bowler is already picked — the choice
-     in front of you is who stands across the lane */
-  if(S.setupMode==='versus') S.pickSlot='opponent';
   renderSetup();
-  if(!quiet) scrollRowsToSelected(true);
   if(quiet) return;
+  /* mode lives at the bottom now, so tapping it doesn't scroll
+     the dog row around the way the old opponent picker had to */
   setStatus(S.setupMode==='versus'
-    ? 'VS Mode — '+DOGS[S.dogId].name+' vs '+DOGS[S.setupOpponentId].name
-      +'. Tap a dog to change the opponent, or the You chip to change your bowler. Start Bowling starts the match.'
-    : 'Single Player — just you and the lane. Pick any unlocked dog, then Start Bowling.');
+    ? 'VS Mode — you don\'t pick the other side. Start Bowling draws your opponent at random from the dogs you\'ve opened, never '+DOGS[S.dogId].name+', and introduces whoever showed up.'
+    : 'Single Player — just you and the lane. Start Bowling is right below.');
 }
-function setPickSlot(slot){
-  S.pickSlot=(slot==='opponent')?'opponent':'player';
-  renderSetup();
-  scrollRowTo('dogs','[data-dog="'+(S.pickSlot==='opponent'?S.setupOpponentId:S.dogId)+'"]',true);
+
+/* The reveal card itself (see its CSS comment). It only ever
+   describes a match that has actually started, and the timer
+   that puts it away is cleared on every path that leaves the
+   lane, so it can't hang over a later game or the menu. */
+var vsRevealEl=document.getElementById('vsReveal');
+var vsRevealTimer=null, vsRevealSetupDur=null;
+function hideVsReveal(){
+  if(vsRevealTimer){ clearTimeout(vsRevealTimer); vsRevealTimer=null; }
+  /* a tap that puts the card away early also gives the Pin Rats
+     their normal pace back — the longer beat was the card's */
+  if(vsRevealSetupDur!==null && S.phase==='setup')
+    S.setupDur=Math.min(S.setupDur,Math.max(vsRevealSetupDur,S.setupT+0.05));
+  vsRevealSetupDur=null;
+  if(!vsRevealEl) return;
+  vsRevealEl.classList.remove('show');
+  vsRevealEl.hidden=true;
 }
-function selectOpponent(dogId){
-  if(!DOGS[dogId]) return;
-  if(dogId===S.dogId) S.dogId=S.setupOpponentId;   /* swap sides */
-  S.setupOpponentId=dogId;
-  renderSetup();
-  scrollRowTo('dogs','[data-dog="'+dogId+'"]',true);
+function showVsReveal(){
+  if(!vsRevealEl || !isVersus()) return;
+  var opp=S.opponent, me=DOGS[S.dogId];
+  vsRevealEl.innerHTML=
+    '<span class="vr-kicker">The draw says&hellip;</span>'
+    +'<span class="vr-row">'
+    +'<span class="vr-dog"><span class="vr-art"><img src="assets/select/'+S.dogId+'.webp" alt=""></span>'
+    +'<span class="vr-name">'+me.name+'</span><span class="vr-side">You</span></span>'
+    +'<span class="vr-vs" aria-hidden="true">VS</span>'
+    +'<span class="vr-dog foe"><span class="vr-art"><img src="assets/select/'+opp.dogId+'.webp" alt=""></span>'
+    +'<span class="vr-name">'+opp.name+'</span><span class="vr-side">Your opponent</span></span>'
+    +'</span>'
+    +'<span class="vr-report"><b>'+opp.title+'</b> &middot; bowls '
+    +CATS[opp.catId].name+' &middot; usually '+opp.range
+    +'. You bowl first.</span>';
+  vsRevealEl.setAttribute('aria-label','VS match: you are '+me.name
+    +', and the random draw produced '+opp.name+', '+opp.title
+    +', who bowls '+CATS[opp.catId].name+' and usually scores '+opp.range
+    +'. You bowl first.');
+  vsRevealEl.hidden=false;
+  void vsRevealEl.getBoundingClientRect();   /* land the entrance, don't skip it */
+  vsRevealEl.classList.add('show');
+  /* the rats take a longer beat under the card, so it's gone
+     before aim and the frame clock start */
+  if(S.phase==='setup'){
+    vsRevealSetupDur=S.setupDur;
+    S.setupDur=S.setupDur+1.05;
+  }
+  if(vsRevealTimer) clearTimeout(vsRevealTimer);
+  vsRevealTimer=setTimeout(hideVsReveal,2950);
+  if(AC){
+    tone(392,392,0.12,'triangle',0.09,0);
+    tone(523,523,0.12,'triangle',0.09,0.11);
+    tone(659,784,0.22,'triangle',0.11,0.22);
+  }
 }
+if(vsRevealEl) vsRevealEl.addEventListener('pointerdown',function(e){
+  e.stopPropagation();   /* putting the card away isn't a lane tap */
+  hideVsReveal();
+});
 
 /* ================================================================
    One sliding row, three times (Kenneth, 2026-12-19). Dogs, cats,
@@ -5669,8 +5981,7 @@ function scrollRowTo(name,selector,smooth){
 }
 /* the menu opens on what's already chosen, in every row */
 function scrollRowsToSelected(smooth){
-  var slot=(S.setupMode==='versus')?S.pickSlot:'player';
-  scrollRowTo('dogs','[data-dog="'+(slot==='opponent'?S.setupOpponentId:S.dogId)+'"]',smooth);
+  scrollRowTo('dogs','[data-dog="'+S.dogId+'"]',smooth);
   scrollRowTo('cats','[data-cat="'+S.catId+'"]',smooth);
   scrollRowTo('venues','[data-venue="'+S.venue+'"]',smooth);
   updateSlideArrows();
@@ -6703,6 +7014,7 @@ function stopAllSounds(){
 function newGame(mode,opponentId){
   clearOverCollapse();
   hideScorePop();
+  hideVsReveal();
   if(S.started) enterPlayLayout();
   statHit('games-started');
   if(mode){ S.mode=mode; S.opponent=opponentById(opponentId); }
@@ -6751,6 +7063,7 @@ function newGame(mode,opponentId){
       ? 'Versus '+S.opponent.name+' — '+S.opponent.title+'. You bowl first: tap or drag the dog, then flick up behind the foul line.'
       : 'Frame 1. 1) Tap or drag the dog. 2) Flick up behind the foul line — the flick aims it.',
                 'Pin Rats setting up Frame 1 — fresh milk, coming right up.');
+  if(isVersus()) showVsReveal();   /* who the draw produced, before the clock starts */
   renderScoreboard(); updateTimerUI(); renderProfile();
 }
 function launchCommon(shot,dogId,catId,status){
@@ -7290,11 +7603,15 @@ function applyNext(){
    yelling starts off screen, the dog hears it, drops the cat,
    and gets down on all fours with the worry all over his face.
    Only then does the man burst into view, and the two of them
-   leave the alley at speed with a little rolling sign behind
+   leave the alley at speed with a little sign floating behind
    them. Nobody is upright when the character appears. The sign
-   isn't a pop-up. It's about the size the old sliders were,
-   it rides on wheels at the end of a rope, and it carries
-   Kenneth's exact words across two lines.
+   isn't a pop-up, and it isn't a prop anymore either: Kenneth,
+   2026-12-19, "Available in store soon sign can just float
+   behind them lol" — so the wheels, the legs, the rope, and the
+   sign's own entrance timing all went. It simply hangs in the
+   air a fixed distance behind the intruder, carried by whatever
+   he's doing, and it carries Kenneth's exact words across two
+   lines.
 
    Nobody creeps back afterward. Kenneth, 2026-12-19: "the dog
    really doesn't have to come running back, just return to
@@ -7331,10 +7648,16 @@ function startPowerDown(due){
     dogId:dogId, catId:catId, ai:isAiTurn(), t:0, applied:false,
     after:due.after||null, cued:{}, yellNext:0.05, yipNext:1.62,
     /* hear it, drop the cat, get down, wait on all fours, and
-       only then does anyone burst in. A short empty-lane beat
-       after the sign leaves, then the scene resets to normal. */
+       only then does anyone burst in. There's no signClear
+       anymore — the sign has no timing of its own, it just
+       follows the intruder out — so the chase ends when the
+       last of them is gone. That took a little of the empty
+       lane with it (4.15 to 4.02): the sign's board clears the
+       right edge at 3.81, or 3.87 for the catcher, who runs a
+       step behind everyone else, which leaves a short beat of
+       nobody home before the scene resets to normal. */
     times:{ drop:0.38, down:0.48, fours:1.08, burst:1.42, launch:1.58,
-            chase:3.05, clear:3.47, signClear:3.89, dur:4.15 }
+            chase:3.05, clear:3.47, dur:4.02 }
   };
   setStatus('Somebody out there is yelling, and '+DOGS[dogId].name+' knows exactly who it is…');
   renderScoreboard(); updateTimerUI();
@@ -7544,15 +7867,32 @@ function powerDownPose(pd){
     return list[list.length-1][1];
   }
   /* fully off the canvas — every crop of it — until the burst,
-     so the dog is down and waiting before anyone sees this man */
+     so the dog is down and waiting before anyone sees this man.
+     The last key isn't a retune: the run used to simply stop at
+     T.clear, with a trailing leg still on screen, because
+     nothing read charX after that. Now the sign does, so the
+     man keeps going at exactly the speed he was already
+     leaving at and the sign follows him out on the same
+     motion. Nothing up to T.clear moved a frame. */
+  var exitV=340/(T.clear-T.chase);
   var charX=keys([[0,-260],[T.burst,-260],[T.burst+0.38,205],
-                  [T.chase,720,'in'],[T.clear,1060]]);
+                  [T.chase,720,'in'],[T.clear,1060],
+                  [T.dur,1060+exitV*(T.dur-T.clear)]]);
   if(pd.catcher) charX-=48;   /* the loop stays empty, with daylight in it */
   /* the gallop starts near where the dog actually stands
      (stanceX 350, with a lunge in it) and leaves for good */
   var dogX=keys([[0,412],[T.launch,412],[T.launch+0.34,585],[T.chase,982,'in'],[T.clear,1120]]);
-  var signX=keys([[0,-640],[T.burst,-640],[T.burst+0.55,-60],
-                  [T.chase,474,'in'],[T.clear,772],[T.signClear,1100]]);
+  /* the whole of the sign's animation, and Kenneth's point
+     exactly: it's just behind them. It enters when the intruder
+     bursts in, slows where he slows, leaves when he leaves, and
+     the catcher drags his a step further back without anybody
+     having to say so. 302 was measured against the painted run
+     cycles rather than eyeballed — at the sign's height the
+     furthest anything trails is the catcher's pole at 194px
+     behind his center, and the words end 216px back, so a pole
+     or a rake can clip the board's border, which sells the sign
+     being behind them, but nothing ever stands on the words. */
+  var signX=charX-STORE_SIGN.trail;
   return { charX:charX, dogX:dogX, signX:signX };
 }
 function drawChaseSprite(id,frame,x,baseY,w,flip,bob,rot,alpha){
@@ -7582,44 +7922,50 @@ function drawPowerDownDust(x,y,t,seed,amt){
   }
   ctx.restore();
 }
+/* The floating store sign. Down on the boards this board had a
+   problem no timing could fix: it's the only thing telling a
+   demo player what these characters are for, and the catcher's
+   trailing boot stood on half the words for most of the run,
+   because boots and boards wanted the same strip of lane. Up
+   here at shoulder height there's nothing behind them but air,
+   so floating it — Kenneth's joke — is also what makes it
+   readable. The board got a little bigger and the words went
+   from 27 to 31, since a sign in the air owes nobody a
+   sidewalk sign's proportions, and it hangs level: a slow bob
+   and about a degree of sway, instead of the old bounce and
+   tilt it had from wheels it no longer owns. A soft shadow
+   under the board is the only thing saying it's floating, and
+   that's plenty. */
+var STORE_SIGN={ trail:302, w:272, h:100, y:668 };
 function drawStoreSign(pd,x,t){
-  var T=pd.times;
-  if(t<T.burst || t>T.signClear+0.05) return;
-  var bounce=Math.abs(Math.sin(t*15))*7;
-  var tilt=Math.sin(t*15)*0.035;
-  var baseY=1092-bounce;
-  ctx.save(); ctx.translate(x,baseY); ctx.rotate(tilt);
-  ellipse(0,8,112,9,'rgba(0,0,0,0.32)');
-  /* little rolling sidewalk sign: wood legs, two wheels, and
-     a board only about as wide as the old aim slider was */
-  ctx.strokeStyle='#4a2c14'; ctx.lineWidth=9; ctx.lineCap='round';
-  [-82,82].forEach(function(lx){
-    ctx.beginPath(); ctx.moveTo(lx,-28); ctx.lineTo(lx*0.82,-4); ctx.stroke();
-  });
-  rr(-121,-116,242,88,10);
-  var g=ctx.createLinearGradient(0,-116,0,-28);
+  var T=pd.times, half=STORE_SIGN.w/2;
+  if(t<T.burst || x+half<0 || x-half>W) return;
+  var drift=(t-T.burst)*4.4;
+  var bob=Math.sin(drift)*6;
+  var sway=Math.sin(drift+0.7)*0.018;
+  ctx.save(); ctx.translate(x,STORE_SIGN.y+bob); ctx.rotate(sway);
+  rr(-half,-STORE_SIGN.h/2,STORE_SIGN.w,STORE_SIGN.h,12);
+  var g=ctx.createLinearGradient(0,-STORE_SIGN.h/2,0,STORE_SIGN.h/2);
   g.addColorStop(0,'#fff3d6'); g.addColorStop(1,'#e6cf9f');
-  ctx.fillStyle=g; ctx.fill();
+  ctx.fillStyle=g;
+  ctx.shadowColor='rgba(12,6,2,0.42)'; ctx.shadowBlur=18;
+  ctx.shadowOffsetY=11;
+  ctx.fill();
+  ctx.shadowColor='rgba(0,0,0,0)'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
   ctx.strokeStyle='#7c2418'; ctx.lineWidth=6; ctx.stroke();
-  rr(-111,-106,222,68,7);
+  rr(-half+10,-STORE_SIGN.h/2+10,STORE_SIGN.w-20,STORE_SIGN.h-20,8);
   ctx.strokeStyle='rgba(124,36,24,0.45)'; ctx.lineWidth=2; ctx.stroke();
+  /* the corner screws stayed when the legs went */
+  ctx.fillStyle='#8a6a2f';
+  [-1,1].forEach(function(sx){ [-1,1].forEach(function(sy){
+    ctx.beginPath();
+    ctx.arc(sx*(half-11),sy*(STORE_SIGN.h/2-11),3.4,0,6.283); ctx.fill();
+  }); });
   ctx.textAlign='center';
   ctx.fillStyle='#33200f';
-  ctx.font='700 27px Fredoka, sans-serif';
-  ctx.fillText('Available in',0,-76);
-  ctx.fillText('store soon',0,-45);
-  [-76,76].forEach(function(wx,i){
-    ctx.save(); ctx.translate(wx,-3); ctx.rotate(t*9+i*2);
-    ctx.beginPath(); ctx.arc(0,0,17,0,6.283);
-    ctx.fillStyle='#2c2118'; ctx.fill();
-    ctx.strokeStyle='#c99a3f'; ctx.lineWidth=4; ctx.stroke();
-    ctx.strokeStyle='#e6cf9f'; ctx.lineWidth=3;
-    for(var k=0;k<3;k++){
-      ctx.beginPath(); ctx.moveTo(0,0);
-      ctx.lineTo(Math.cos(k*2.1)*14,Math.sin(k*2.1)*14); ctx.stroke();
-    }
-    ctx.restore();
-  });
+  ctx.font='700 31px Fredoka, sans-serif';
+  ctx.fillText('Available in',0,-6);
+  ctx.fillText('store soon',0,30);
   ctx.restore();
 }
 function drawPowerDown(){
@@ -7673,28 +8019,20 @@ function drawPowerDown(){
     ctx.restore();
   }
 
-  /* the rope and sign trail the chase, never the camera */
-  if(t>=T.burst&&t<T.signClear){
-    ctx.save();
-    ctx.strokeStyle='rgba(58,38,20,0.9)'; ctx.lineWidth=4; ctx.lineCap='round';
-    ctx.beginPath();
-    ctx.moveTo(pose.signX+116,1018-Math.abs(Math.sin(t*15))*7);
-    ctx.quadraticCurveTo((pose.signX+pose.charX)/2+30,1052,
-                         pose.charX-72,982);
-    ctx.stroke();
-    ctx.restore();
-  }
+  /* behind the chase in the painting order too, so the runners
+     pass in front of it and it never sits on top of anybody */
   drawStoreSign(pd,pose.signX,t);
 
   /* The dropped cat bounces and glares, then just fades out as
      the dog runs away (Kenneth, 2026-12-19: "Have the ball just
      fade out as the dog runs away"). He used to sit on the
      boards through the whole chase, which put a leftover ball
-     in front of the rolling "Available in / store soon" sign
-     for about a beat — the one thing on screen that actually
-     needs reading. The fade runs from just after the launch to
-     well before the sign's board reaches his spot, so the sign
-     passes clean and the lane belongs to the chase. The reset
+     in front of the "Available in / store soon" sign for about
+     a beat — the one thing on screen that actually needs
+     reading. The sign floats up at shoulder height now and
+     wouldn't meet him anyway, but the fade stays exactly as
+     Kenneth set it, from just after the launch: the lane
+     belongs to the chase either way. The reset
      at the end is how he comes back: simply in the dog's paw
      again, the way any frame starts. */
   var catX,catY,catRot=0,catAlpha=1;
@@ -7727,8 +8065,13 @@ function drawPowerDown(){
     drawCatSprite(catX,catY,catHeld.r,catRot,pd.catId);
     ctx.restore();
   }
-  /* the man, sprinting and yelling until he's clean out */
-  if(t>=T.burst&&t<T.clear+0.05){
+  /* the man, sprinting and yelling until he's clean out. He
+     used to stop being drawn a beat after T.clear, which took
+     a trailing leg off the screen mid-stride; with the sign
+     floating behind him that would have read as the sign
+     following nobody, so he now runs until his own painting is
+     past the edge, at the speed he was already going. */
+  if(t>=T.burst){
     /* a painted four-frame run cycle at stride speed. No bob and
        no tilt on the whole drawing — the legs, the pumping arm,
        and the trailing clothes carry the motion now, and the
@@ -7738,6 +8081,7 @@ function drawPowerDown(){
     var ch=pd.grade.h;
     var cw=img?ch*img.width/img.height:260;
     var bob=0;
+    if(pose.charX-cw/2>=W) img=null;   /* he's gone, not vanished */
     if(img){
       ctx.save();
       ellipse(pose.charX,1101,cw*0.30,10,'rgba(0,0,0,0.30)');
@@ -7745,7 +8089,7 @@ function drawPowerDown(){
       ctx.restore();
     }
     /* anger flecks, not words: the voice stays garbled */
-    if(t<T.chase+0.2){
+    if(img&&t<T.chase+0.2){
       ctx.save(); ctx.strokeStyle='rgba(255,226,170,0.9)';
       ctx.lineWidth=4; ctx.lineCap='round';
       var mx=pose.charX+cw*0.16, my=1094-bob-ch*0.76;
@@ -7921,7 +8265,7 @@ function collapseToSelect(){
   document.body.classList.add('over-collapsed');
   if(overlayEl.hidden) drawMenuTheme();   /* arriving, so draw; already up, leave it alone */
   overlayEl.hidden=false;
-  overlayEl.scrollTop=0;   /* never return to a menu scrolled past its own mode choice */
+  overlayEl.scrollTop=0;   /* back to the bowler; the sticky foot keeps Start in view */
   if(typeof scrollRowsToSelected==='function') scrollRowsToSelected(false);
   sizeOverStrip();
   window.scrollTo(0,0);
@@ -7958,7 +8302,7 @@ function unlockedText(unlockedNow){
   var out='';
   if(dogs.length) out+=' Unlocked: '+dogs.map(function(o){
       return o.name+' — '+o.title; }).join(', ')
-    +'! Playable as your bowler now, and available across the lane in VS Mode.';
+    +'! Playable as your bowler now, and in the random VS draw too.';
   if(alleys.length) out+=' Unlocked: '+alleys.map(function(v){
       return v.name; }).join(', ')
     +'! It\'s on the venue row at full color now, ready to bowl.';
@@ -8292,7 +8636,7 @@ function drawScene(){
   drawDogBlinkHalo();
   drawDog();
   drawTeachingLine();  /* teaching frames only: an example curve, not a prediction */
-  drawLaneCueArrows();   /* tap&hold, then the climbing swipe, while the fade lasts */
+  drawLaneCueArrows();   /* tap&hold, then the flicking swipe, while the fade lasts */
   drawMouse();
   if(!ballDeep) drawCatBall();   /* cat opaque, on top of the dog */
   drawParticles();
@@ -9235,11 +9579,11 @@ function drawSleepingCats(){
    1. blinking arrows beside the dog, pointing out both ways,
       with "tap&hold" on the dog's back between them;
    2. once the player taps or drags the dog, the word "swipe"
-      climbs the approach behind the foul line, one letter
-      appearing above the other from the bottom up at the speed
-      of a normal swipe, a single arrow at the end of it. Once
-      the whole word and the arrow are up, the lot fades away
-      together and the climb repeats.
+      spells itself out low in the approach, s first and reading
+      left to right the way a word does, a single arrow finishes
+      it, and then the whole cue flicks up behind the foul line
+      together. It holds there a beat, fades away as one piece,
+      and spells itself out again.
 
    The cues started wordless earlier that day — a curving line
    of arrows did the second job — and Kenneth put exactly two
@@ -9249,11 +9593,27 @@ function drawSleepingCats(){
    letter with a single arrow at the end when word and arrow
    have appeared completely all fades away and process
    repeats." His spelling stands, ampersand tight, and there
-   are no other words in the teaching. The letters keep the
-   old arrows' gentle bend toward the middle of the lane, so
-   the cue still teaches the swipe and the hook together, but
-   the letters themselves stay upright — a word you have to
-   tilt your head for isn't teaching anything.
+   are no other words in the teaching.
+
+   The first version of that second cue took "starting at
+   bottom" too literally: the letters stacked up the approach,
+   s lowest and e highest, so the finished word could only be
+   read bottom-up. Kenneth played it and called it plainly —
+   "fix it so the word comes spelled correctly, hopefully
+   starting with s but goes upward like the bowling flick or
+   swipe or motion because right now it looks funky and feels
+   funky because it is funky." He was right, and no vertical
+   stack fixes it. Stack the letters the other way and they
+   read top-down, but then either the s appears last or the
+   word grows downward, against the motion it's teaching.
+   Reading order and flick direction can't both live in a
+   stack, so the stack is gone. The letters now arrive in
+   spelling order along one baseline, where anybody can read
+   them at a glance, and the upward part belongs to the whole
+   word traveling, which is what a thumb actually does anyway.
+   The travel keeps the old arrows' gentle bend toward the
+   middle of the lane, most of it late, so the cue still
+   teaches the swipe and the hook together.
 
    There used to be a third control between them, a red slider
    under the dog, and Kenneth asked the obvious question: "So do
@@ -9272,7 +9632,7 @@ function drawSleepingCats(){
    sell. Kenneth corrected the framing on that too —
    "Not swipe along swiping behind foul line" — so the line is
    something the player looks at, never something the thumb
-   follows. The climbing word down in the approach carries all
+   follows. The flicking word down in the approach carries all
    the "your thumb does this here" energy, and nothing in the
    teaching invites a thumb up the lane.
 
@@ -9284,16 +9644,22 @@ function drawSleepingCats(){
    How to bowl? button stays, because opening it is the
    player's choice.
    ================================================================ */
-/* A normal approach flick crosses the roughly 290 canvas pixels
-   from low in the approach to the foul line in about 240 ms, and
-   the cue keeps that pace: five letters and an arrow, one every
-   60 ms, each one rising into place rather than popping in flat,
-   so the climb reads as a swipe instead of a typewriter. The
-   finished word then holds just long enough to read, fades as
-   one piece, and rests a beat before it climbs again, because a
-   cue that only ever existed for a third of a second would teach
-   the speed and hide the place. */
-var SWIPE_CUE_STEP=0.060, SWIPE_CUE_CLIMB=0.300, SWIPE_CUE_CYCLE=1.18;
+/* The timing splits reading from moving, because asking a
+   player to do both at once is how the stack went wrong. Five
+   letters land one every 60 ms, s first, and the arrow finishes
+   the cue at 300 ms; the spelled word then sits still long
+   enough to actually read. Only after that does it move, and
+   the move keeps a real flick's pace — a normal approach flick
+   crosses the boards behind the foul line in roughly 240 ms, so
+   the word covers its travel in 300 ms, accelerating the way a
+   thumb does and easing just enough at the end that it doesn't
+   slam to a stop. It holds behind the line a beat, fades as one
+   piece, and rests before it spells itself out again. */
+var SWIPE_CUE_STEP=0.060;      /* one letter, then the next */
+var SWIPE_CUE_FLICK=0.68;      /* word read; now it travels */
+var SWIPE_CUE_TRAVEL=0.30;     /* low in the approach to the line */
+var SWIPE_CUE_FADE=1.24;       /* held at the top, now let go */
+var SWIPE_CUE_CYCLE=1.62;
 var SWIPE_CUE_WORD='swipe', DOG_CUE_WORD='tap&hold';
 /* Every shot starts disarmed, and touching the dog is what arms
    it (Kenneth, 2026-12-19: "can't swipe to bowl until after at
@@ -9312,7 +9678,7 @@ var SWIPE_CUE_WORD='swipe', DOG_CUE_WORD='tap&hold';
    disarmed the dog blinks, except in the teaching frames, where
    the arrows beside the dog are already doing that job and don't
    need competition. Once the dog's been touched, the approach
-   behind the foul line blinks instead — the curving arrows in
+   behind the foul line blinks instead — the flicking word in
    the teaching frames, the boards themselves, quietly, after that.
    Arming resets every shot, second ball and tenth-frame bonus
    rolls included, because the key counts the balls in the frame;
@@ -9467,30 +9833,57 @@ function laneCueGeometry(){
   var len=clamp(pose.h*0.155,68,92);
   var vis=S.visibleX||[0,W];
   var lo=vis[0]+len/2+5, hi=vis[1]-len/2-5;
-  /* The climbing word stands on the dog's stance and bends
-     toward the middle of the lane, the same gentle curve the
-     old arrows took, so a dog standing right gets a flick that
-     hooks left and a dog standing left gets the mirror. The s
-     starts low in the approach and the single arrow at the end
-     stops its tip behind the foul line, so the cue spans the
-     actual control and never touches the lane it's keeping
-     clear. The bend is a touch straighter than the arrows'
-     was, because letters scattered too far sideways stop
-     reading as one word; the arrow takes the full tilt, since
-     direction is its whole job. Letters ease a little smaller
-     as they climb, the way the boards themselves narrow. */
+  /* "swipe" is one ordinary horizontal word, measured in the
+     real font so the letters sit exactly where typesetting puts
+     them, with a hair of extra tracking because every letter
+     wears a thick sticker outline. The s is leftmost at every
+     stance and in every frame of the cycle — the curve belongs
+     to the travel, never to the spelling.
+
+     The word starts low in the approach, a little to the
+     outside of the dog's stance, and finishes a little to the
+     inside of it, so a dog standing right gets a flick that
+     hooks left and a dog standing left gets the mirror. Its
+     resting height isn't hand-placed, either: the end of the
+     travel is solved backward from the arrow, whose tip stops
+     14 canvas pixels behind the foul line whatever size dog is
+     standing there. The cue spans the actual control and never
+     touches the lane it's keeping clear. The whole thing eases
+     a tenth smaller as it travels, the way the boards
+     themselves narrow. Both ends of the travel clamp inside the
+     phone crop with the full word, not just its center, so a dog
+     hard against a gutter can't carry half the spelling off
+     screen with him. */
   var dir=aim.stance>=0?-1:1;
-  var offsets=[54,42,24,0,-26], arrowOff=-48;
-  var baseX=clamp(pose.stanceX,vis[0]+92,vis[1]-92);
-  var bottomY=1082, topY=890;      /* s center -> e center */
-  var letters=offsets.map(function(off,i){
-    var f=i/(offsets.length-1);
-    return { ch:SWIPE_CUE_WORD.charAt(i), x:baseX-dir*off,
-             y:bottomY+(topY-bottomY)*f, size:58-8*f };
+  var swipeSize=68, swipeTracking=3, swipeEndScale=0.90;
+  var swipeTilt=0.42;          /* the arrow's lean at the end of the flick */
+  ctx.save();
+  ctx.font='700 '+swipeSize+'px Fredoka, "Title Fredoka", sans-serif';
+  var swipeEdges=[];
+  for(var li=0;li<SWIPE_CUE_WORD.length;li++)
+    swipeEdges.push(ctx.measureText(SWIPE_CUE_WORD.slice(0,li)).width
+                    +swipeTracking*li);
+  var swipeWidth=ctx.measureText(SWIPE_CUE_WORD).width
+                 +swipeTracking*(SWIPE_CUE_WORD.length-1);
+  ctx.restore();
+  var swipeHalf=swipeWidth/2+10;   /* the word plus its outline */
+  var wordLo=vis[0]+swipeHalf+6, wordHi=vis[1]-swipeHalf-6;
+  var startX=clamp(pose.stanceX-dir*24,wordLo,wordHi);
+  var endX=clamp(pose.stanceX+dir*34,wordLo,wordHi);
+  var arrowLen=len*0.88;
+  var arrowOffY=44+arrowLen*0.48;  /* word center to arrow center */
+  var startY=1072;
+  var endY=FOUL_Y+14+(arrowOffY+Math.cos(swipeTilt)*arrowLen/2)*swipeEndScale;
+  var letters=swipeEdges.map(function(edge,i){
+    var next=(i+1<swipeEdges.length)?swipeEdges[i+1]-swipeTracking:swipeWidth;
+    var dx=(edge+next)/2-swipeWidth/2;
+    return { ch:SWIPE_CUE_WORD.charAt(i), dx:dx,
+             x:startX+dx, y:startY, size:swipeSize };
   });
-  var arrowLen=len*0.82;
-  var arrow={ x:baseX-dir*arrowOff, y:FOUL_Y+14+Math.cos(0.44)*arrowLen/2,
-              len:arrowLen, angle:-Math.PI/2+dir*0.44 };
+  var swipeStart={ x:startX, y:startY, scale:1 };
+  var swipeEnd={ x:endX, y:endY, scale:swipeEndScale };
+  var arrow={ x:endX+dir*12*swipeEndScale, y:endY-arrowOffY*swipeEndScale,
+              len:arrowLen*swipeEndScale, angle:-Math.PI/2+dir*swipeTilt };
   /* "tap&hold" rides the dog's lower back, between the side
      arrows: above the shirt hem on every dog, clear of the
      shirt lettering, and clamped inside the phone crop so a
@@ -9508,15 +9901,54 @@ function laneCueGeometry(){
            dogWordY:pose.baseY-pose.h*0.365, dogWordSize:wordSize,
            foulY:FOUL_Y, swipeDir:dir,
            swipeWord:SWIPE_CUE_WORD, swipeLetters:letters,
+           swipeWordWidth:swipeWidth, swipeWordSize:swipeSize,
+           swipeStart:swipeStart, swipeEnd:swipeEnd,
+           swipeArrowLen:arrowLen, swipeArrowOffsetY:arrowOffY,
+           swipeTilt:swipeTilt,
            swipeArrow:arrow, swipePts:letters.concat([arrow]),
-           swipeX:baseX, swipeYs:letters.map(function(q){return q.y;}),
-           swipeTailY:bottomY+30,
-           swipeTipY:arrow.y-Math.cos(0.44)*arrowLen/2,
+           swipeX:startX, swipeYs:letters.map(function(q){return q.y;}),
+           swipeTailY:startY+34,
+           swipeTipY:arrow.y-Math.cos(swipeTilt)*arrow.len/2,
            swipeStepMs:SWIPE_CUE_STEP*1000,
-           swipeClimbMs:SWIPE_CUE_CLIMB*1000,
+           swipeFlickMs:SWIPE_CUE_FLICK*1000,
+           swipeTravelMs:SWIPE_CUE_TRAVEL*1000,
+           swipeClimbMs:SWIPE_CUE_TRAVEL*1000,
+           swipeFadeMs:SWIPE_CUE_FADE*1000,
            swipeCycleMs:SWIPE_CUE_CYCLE*1000,
            sightLine:laneCuesActive(),
            poseX:pose.x, poseH:pose.h, stanceX:pose.stanceX };
+}
+/* Where the spelled cue is at one moment of its cycle. Before
+   the flick and after it, this is a resting place; in between,
+   the word accelerates up the approach the way a thumb does —
+   slow leaving the boards, quick through the middle, easing
+   just enough at the end that the stop doesn't slam. The
+   sideways part runs on a steeper curve than the upward part,
+   so most of the bend arrives late, and the arrow leans into
+   it as it comes: nearly straight up while the word is being
+   read, visibly curving toward the middle by the time its tip
+   reaches the foul line. That's the actual shape of the
+   control, where curving the end of the flick is what hooks
+   the cat. */
+function swipeCueTime(){
+  var t=(S.time-(S.laneCueSince||0))%SWIPE_CUE_CYCLE;
+  return t<0?t+SWIPE_CUE_CYCLE:t;
+}
+function swipeCuePose(geo,t){
+  var u=clamp((t-SWIPE_CUE_FLICK)/SWIPE_CUE_TRAVEL,0,1);
+  var f=u*u*(2-u);
+  var curve=Math.pow(f,1.55);
+  var scale=lerp(geo.swipeStart.scale,geo.swipeEnd.scale,f);
+  var x=lerp(geo.swipeStart.x,geo.swipeEnd.x,curve);
+  var y=lerp(geo.swipeStart.y,geo.swipeEnd.y,f);
+  var tilt=lerp(0.12,geo.swipeTilt,curve);
+  return { t:t, flick:u, travel:f, curve:curve, x:x, y:y, scale:scale,
+           letters:geo.swipeLetters.map(function(q){
+             return { ch:q.ch, x:x+q.dx*scale, y:y, size:q.size }; }),
+           arrow:{ x:x+geo.swipeDir*12*curve*scale,
+                   y:y-geo.swipeArrowOffsetY*scale,
+                   len:geo.swipeArrowLen*scale,
+                   angle:-Math.PI/2+geo.swipeDir*tilt } };
 }
 function drawCueArrow(cx,cy,len,angle,alpha){
   var headLen=len*0.44, headHalf=len*0.31, shaftHalf=len*0.145;
@@ -9554,7 +9986,13 @@ function drawCueArrow(cx,cy,len,angle,alpha){
    Madame Fifi's black one, the see-through dog over brick —
    because plain red sinks into warm wood and plain cream
    vanishes on it. Same family as the sight line's dots. */
-function drawCueWord(text,x,y,size,alpha,scale){
+/* One glyph, one pass. The passes matter now that "swipe"
+   arrives a letter at a time along a baseline: painting each
+   letter whole would let the next letter's thick dark outline
+   chew the edge off the one before it, so the word is drawn the
+   way a single word is — every outline first, every cream edge
+   next, every red face last, on top of the lot. */
+function drawCueGlyph(text,x,y,size,alpha,scale,pass){
   ctx.save();
   ctx.translate(x,y);
   if(scale && scale!==1) ctx.scale(scale,scale);
@@ -9562,18 +10000,35 @@ function drawCueWord(text,x,y,size,alpha,scale){
   ctx.font='700 '+size+'px Fredoka, "Title Fredoka", sans-serif';
   ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.lineJoin='round'; ctx.miterLimit=2;
-  ctx.shadowColor='rgba(20,10,3,0.55)'; ctx.shadowBlur=7; ctx.shadowOffsetY=3;
-  ctx.strokeStyle='#3a1c08'; ctx.lineWidth=size*0.24;
-  ctx.strokeText(text,0,0);
-  ctx.shadowBlur=0; ctx.shadowOffsetY=0;
-  ctx.strokeStyle='#fff3d6'; ctx.lineWidth=size*0.135;
-  ctx.strokeText(text,0,0);
-  var g=ctx.createLinearGradient(0,-size*0.55,0,size*0.55);
-  g.addColorStop(0,'#ff6a4d'); g.addColorStop(0.55,'#d93a3a');
-  g.addColorStop(1,'#a8240f');
-  ctx.fillStyle=g;
-  ctx.fillText(text,0,0);
+  if(pass==='outline'){
+    ctx.shadowColor='rgba(20,10,3,0.55)'; ctx.shadowBlur=7; ctx.shadowOffsetY=3;
+    ctx.strokeStyle='#3a1c08'; ctx.lineWidth=size*0.24;
+    ctx.strokeText(text,0,0);
+  } else if(pass==='edge'){
+    ctx.strokeStyle='#fff3d6'; ctx.lineWidth=size*0.135;
+    ctx.strokeText(text,0,0);
+  } else {
+    var g=ctx.createLinearGradient(0,-size*0.55,0,size*0.55);
+    g.addColorStop(0,'#ff6a4d'); g.addColorStop(0.55,'#d93a3a');
+    g.addColorStop(1,'#a8240f');
+    ctx.fillStyle=g;
+    ctx.fillText(text,0,0);
+  }
   ctx.restore();
+}
+var CUE_GLYPH_PASSES=['outline','edge','face'];
+function drawCueWord(text,x,y,size,alpha,scale){
+  CUE_GLYPH_PASSES.forEach(function(pass){
+    drawCueGlyph(text,x,y,size,alpha,scale,pass);
+  });
+}
+/* glyphs: [{ch,x,y,size,alpha,scale}], drawn as one word */
+function drawCueLetters(glyphs){
+  CUE_GLYPH_PASSES.forEach(function(pass){
+    glyphs.forEach(function(q){
+      drawCueGlyph(q.ch,q.x,q.y,q.size,q.alpha,q.scale,pass);
+    });
+  });
 }
 function drawLaneCueArrows(){
   var stage=syncLaneCue(); if(!stage) return;
@@ -9593,60 +10048,76 @@ function drawLaneCueArrows(){
                 cueReducedMotion()?1:1+0.035*pulse);
     return;
   }
-  /* The motion itself, not a glow at the player: an s low in the
-     approach, then the w above it, the whole word climbing the
-     curve and the single arrow landing at the end of it behind
-     the foul line, all inside the time a normal flick takes.
-     Every letter rises into its place from a little below, the
-     way a thumb would have carried it, and stays once it's
-     there; then the finished word and its arrow fade away
-     together and the climb repeats. Nothing here is drawn on
-     the lane at any point in the cycle — the thumb's whole job
-     is down in the approach. Reduced motion gets the finished
-     word steady, which still shows the shape of the stroke. */
+  /* The motion itself, not a glow at the player, in the order
+     a player needs it. The s lands low in the approach, then
+     the w beside it — beside, never above — until "swipe" is
+     sitting there spelled correctly and reading the way every
+     other word on the screen reads. The single arrow finishes
+     the cue over the word, pointing up the approach. The whole
+     thing holds still long enough to read, then flicks up
+     behind the foul line together, bending toward the middle
+     late the way a hooked flick does, and rests there a beat
+     before it fades as one piece and the spelling starts over.
+
+     Nothing here is drawn on the lane at any point in the cycle
+     — the thumb's whole job is down in the approach, and the
+     arrow's tip stops behind the line to say so. Reduced motion
+     gets the finished cue steady where the thumb starts, word
+     spelled and arrow up, which still shows both the place and
+     the direction without anything traveling. */
   if(cueReducedMotion()){
-    geo.swipeLetters.forEach(function(q){
-      drawCueWord(q.ch,q.x,q.y,q.size,1,1);
-    });
-    drawCueArrow(geo.swipeArrow.x,geo.swipeArrow.y,geo.swipeArrow.len,
-                 geo.swipeArrow.angle,0.96);
+    var still=swipeCuePose(geo,0);
+    drawCueArrow(still.arrow.x,still.arrow.y,still.arrow.len,
+                 still.arrow.angle,0.96);
+    drawCueLetters(still.letters.map(function(q){
+      return { ch:q.ch, x:q.x, y:q.y, size:q.size, alpha:1, scale:1 };
+    }));
     return;
   }
-  var t=(S.time-(S.laneCueSince||0))%SWIPE_CUE_CYCLE;
-  if(t<0) t+=SWIPE_CUE_CYCLE;
-  /* climb to 0.36 (arrow settled), read to 0.78, fade as one
-     piece to 1.02, rest, climb again */
-  var lineAlpha=t<0.78?1:t<1.02?1-(t-0.78)/0.24:0;
+  var t=swipeCueTime();
+  var lineAlpha=t<SWIPE_CUE_FADE?1
+    :t<SWIPE_CUE_FADE+0.22?1-(t-SWIPE_CUE_FADE)/0.22:0;
   if(lineAlpha<=0.01) return;
-  geo.swipeLetters.forEach(function(q,i){
-    var appear=i*SWIPE_CUE_STEP;
-    if(t<appear) return;
-    var pop=clamp((t-appear)/0.07,0,1);
-    var ease=1-Math.pow(1-pop,3);
-    drawCueWord(q.ch,q.x,q.y+(1-ease)*24,q.size,
-                (0.15+0.85*pop)*lineAlpha,
-                0.78+0.22*ease+Math.sin(pop*Math.PI)*0.07);
-  });
+  var pose=swipeCuePose(geo,t);
+  /* the arrow first, so the word's outline wins the little gap
+     between them. It arrives traveling up into its place over
+     the spelled word, then rides the flick with it, leaning
+     into the curve as the curve arrives. */
   var aAppear=geo.swipeLetters.length*SWIPE_CUE_STEP;
   if(t>=aAppear){
-    var aPop=clamp((t-aAppear)/0.07,0,1);
+    var aPop=clamp((t-aAppear)/0.09,0,1);
     var aEase=1-Math.pow(1-aPop,3);
-    /* the arrow arrives travelling, up the line the letters
-       just drew, and settles with its tip behind the foul line */
-    drawCueArrow(geo.swipeArrow.x+geo.swipeDir*(1-aEase)*10,
-                 geo.swipeArrow.y+(1-aEase)*26,
-                 geo.swipeArrow.len*(0.80+0.20*aEase),
-                 geo.swipeArrow.angle,
+    drawCueArrow(pose.arrow.x,pose.arrow.y+(1-aEase)*20,
+                 pose.arrow.len*(0.82+0.18*aEase),
+                 pose.arrow.angle,
                  (0.15+0.85*aPop)*lineAlpha);
   }
+  /* every letter rises a little into the baseline rather than
+     popping in flat, and once it's there it never leaves it:
+     through the hold, the flick, and the fade, the five letters
+     keep one baseline and one spelling. */
+  var glyphs=[];
+  pose.letters.forEach(function(q,i){
+    var appear=i*SWIPE_CUE_STEP;
+    if(t<appear) return;
+    var pop=clamp((t-appear)/0.08,0,1);
+    var ease=1-Math.pow(1-pop,3);
+    glyphs.push({ ch:q.ch, x:q.x, y:q.y+(1-ease)*16, size:q.size,
+                  alpha:(0.15+0.85*pop)*lineAlpha,
+                  scale:pose.scale*(0.82+0.18*ease+Math.sin(pop*Math.PI)*0.05) });
+  });
+  drawCueLetters(glyphs);
 }
 function laneCueState(){
   var stage=syncLaneCue();
+  var geo=laneCueGeometry();
   return { active:!!stage, stage:stage, frame:S.frame+1,
            cuesDone:!!(S.profile&&S.profile.cuesDone),
            cueStage:S.profile.cueStage, cueStageThisGame:S.cueStageThisGame,
            cueFramesThisGame:S.cueFramesThisGame, cueBuild:S.profile.cueBuild,
-           geometry:laneCueGeometry() };
+           geometry:geo,
+           swipePose:stage==='swipe'?swipeCuePose(geo,swipeCueTime()):null,
+           swipePoseAt:function(t){ return swipeCuePose(geo,t); } };
 }
 /* The red line (Kenneth, 2026-12-19: "Keep line until after
    3rd frame," then, correcting the framing, "Not swipe along
@@ -9668,7 +10139,7 @@ function laneCueState(){
    curving back toward the pocket on the dog's side. A dog
    standing right gets a shot that swings right and hooks
    left into the 1-3, a dog standing left gets the mirror
-   into the 1-2, and the bend agrees with the curving arrows
+   into the 1-2, and the bend agrees with the curving flick
    down in the approach, so the cue and the line teach one
    stroke instead of arguing about it. There's no ring and no
    arrowhead at the bottles, because a target would turn an
@@ -14339,11 +14810,11 @@ function setTimerStopped(v,quiet){
   syncControlButtons();
 }
 /* New Game goes back to the menu (Kenneth, 2026-12-19): a new
-   game means choosing again — mode, bowler, opponent in VS,
-   ball, and venue — not silently dealing a fresh game with
+   game means choosing again — bowler, ball, venue, and
+   mode — not silently dealing a fresh game with
    whatever happened to be selected. The last selections stay
-   pre-selected on the menu, so replaying the same matchup is
-   still one tap on Start Bowling, which is the menu's own
+   pre-selected on the menu, so bowling again is still one
+   tap on Start Bowling (a VS rematch draws fresh), which is the menu's own
    control; the two buttons carry different names and different
    actions, so neither can be mistaken for the other.
    Nothing here touches the profile: unlocks and the total only
@@ -14362,6 +14833,7 @@ function returnToMenu(){
   if(typeof hideCoach==='function') hideCoach();
   if(typeof hideReadout==='function') hideReadout();
   hideScorePop();
+  hideVsReveal();
   bannerEl.classList.remove('show','over-banner');
   /* the abandoned game stops where it stands: phase 'menu' means
      no clock, no AI turn, no roll resolving behind the menu */
@@ -14373,7 +14845,7 @@ function returnToMenu(){
   renderSetup(); renderProfile();
   if(overlayEl.hidden) drawMenuTheme();   /* every arrival gets a different one */
   overlayEl.hidden=false;
-  overlayEl.scrollTop=0;   /* menu at its top, Single Player / VS in view */
+  overlayEl.scrollTop=0;   /* menu at its top: bowler first, the foot sticks below */
   scrollRowsToSelected(false);
   window.scrollTo(0,0);
   requestAnimationFrame(function(){ overlayEl.scrollTop=0; });
@@ -14385,11 +14857,14 @@ function startNewGame(){
   var wasStarted=S.started;
   S.started=true; overlayEl.hidden=true;
   setPaused(false,true);
-  /* Start Bowling starts what player select says it starts — the mode
-     on the buttons and, in VS, the dog on the Opponent chip.
-     (It used to restart whatever mode happened to be running,
-     which is how a VS match could come back uninvited.) */
-  newGame(S.setupMode, S.setupMode==='versus' ? S.setupOpponentId : null);
+  /* Start Bowling starts what the menu says it starts — your
+     bowler, ball, venue, and mode, in that order. In VS the
+     opponent is drawn right here, at the start (Kenneth,
+     2026-12-19: "vs mode random opponent you don't choose"), so
+     a rematch is a fresh draw and changing your bowler on the
+     menu can never deal you yourself. The reveal card in
+     newGame says who showed up. */
+  newGame(S.setupMode, S.setupMode==='versus' ? drawRandomOpponent() : null);
   say('cat', wasStarted?'Again! Again!':'Let\'s bowl!',1.8);
 }
 document.querySelectorAll('[data-action]').forEach(function(btn){
@@ -14923,7 +15398,6 @@ canvas.addEventListener('pointercancel',function(){
    the overlay and the side panel all land in this one place. */
 function selectDog(dogId){
   if(!DOGS[dogId]) return;
-  if(dogId===S.setupOpponentId) S.setupOpponentId=S.dogId;   /* swap sides */
   S.dogId=dogId;
   renderSetup();
   scrollRowTo('dogs','[data-dog="'+dogId+'"]',true);
@@ -14937,12 +15411,6 @@ document.addEventListener('click',function(e){
     tone(460,690,0.13,'triangle',0.10);
     return;
   }
-  var slotBtn=e.target.closest('[data-slot]');
-  if(slotBtn){
-    audio(); setPickSlot(slotBtn.getAttribute('data-slot'));
-    tone(560,760,0.11,'triangle',0.09);
-    return;
-  }
   var btn=e.target.closest('.roster-card');
   if(!btn) return;
   var id=btn.getAttribute('data-dog');
@@ -14950,19 +15418,10 @@ document.addEventListener('click',function(e){
   if(demoOpened) DEMO.dogs[id]=true;   /* session only; the save never hears about it */
   var demoNote=demoOpened?' Open for the demo — your points didn\'t move.':'';
   audio();
-  if(S.setupMode==='versus' && S.pickSlot==='opponent'){
-    selectOpponent(id);
-    var opp=opponentById(id);
-    setStatus(DOGS[S.dogId].name+' vs '+opp.name+' — '+opp.title.toLowerCase()
-      +', bowls '+CATS[opp.catId].name+', usually scores '+opp.range
-      +'. Start Bowling up top starts the match.'+demoNote);
-    tone(392,587,0.14,'triangle',0.10);
-    return;
-  }
   selectDog(id);
   setStatus(DOG_CARD[id].blurb
     +(S.setupMode==='versus'
-        ? ' Across the lane: '+DOGS[S.setupOpponentId].name+'. Start Bowling starts the match.'
+        ? ' VS draws your opponent at random when you start — anyone you\'ve opened, except '+DOGS[id].name+'.'
         : (S.started && S.phase==='aim' && overlayEl.hidden)
           ? ' Line it up, Boss.'
           : (S.started && overlayEl.hidden) ? ' That dog bowls your next roll.' : '')+demoNote);
@@ -15160,8 +15619,8 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              mouseStats:function(){ return { rolls:S.mouseRolls,
                hits:S.mouseHits, forceMouse:S.forceMouse,
                mouseActive:!!(S.mouse&&S.mouse.active) }; },
-             selectDog:selectDog, selectOpponent:selectOpponent,
-             setSetupMode:setSetupMode, setPickSlot:setPickSlot,
+             selectDog:selectDog, drawRandomOpponent:drawRandomOpponent,
+             setSetupMode:setSetupMode, showVsReveal:showVsReveal, hideVsReveal:hideVsReveal,
              dogUnlocked:dogUnlocked, renderSetup:renderSetup,
              scoreHalfNow:scoreHalfNow, renderScoreboard:renderScoreboard, DOGS:DOGS, CATS:CATS,
              showScorePop:showScorePop, hideScorePop:hideScorePop, updateHUD:updateHUD,
