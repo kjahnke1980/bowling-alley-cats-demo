@@ -3568,12 +3568,14 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
      the sequence he approved in its own preview space, carried over
      as built: the paw and "Tap to play" with nothing else on
      screen, no skip before the opening starts, a small "Skip" once
-     it's running, and a fade into the real menu underneath — the
-     same menu, already drawn in one of its four backgrounds, with
-     the store and the carousels exactly where they live. The layer
-     sits above everything, menu included, and the script removes it
-     from the page for good once the fade lands, so coming back to
-     the menu from a game never replays it.
+     it's running, and the ending Kenneth added on 2026-12-19: the
+     poster fades to black, a cat meows in the dark, and the black
+     screen folds in thirds before it fades into the real menu
+     underneath — the same menu, already drawn in one of its four
+     backgrounds, with the store and the carousels exactly where
+     they live. The layer sits above everything, menu included, and
+     the script removes it from the page for good once the trifold
+     lands, so coming back to the menu from a game never replays it.
      ================================================================ */
   @font-face{ font-family:"Luckiest Guy"; src:url(assets/title/luckiest.ttf); font-display:swap; }
   /* the title keeps its own Fredoka files, so the poster lettering
@@ -3599,6 +3601,80 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
   }
   #titleOpening.leaving{ opacity:0; pointer-events:none; }
   #titleOpening.leaving.fast{ transition-duration:.35s; }
+  /* The trifold ending (Kenneth, 2026-12-19: "before the opening
+     cuts to menu fade to black have a cat meow timed to when it
+     finishes, screen trifold fades into menu screen").
+
+     Three black panels, exactly a third of the screen each, do the
+     whole ending. Together they're the fade to black — one sheet,
+     no seams showing — and the moment they're fully black the
+     poster behind them is taken away (.to-menu below), so what the
+     fold uncovers is the real, live menu and not a copy of it. The
+     cat meows on that first fully dark frame. Nothing else is
+     playing then; the crew's last thock was nearly two seconds
+     earlier, and the menu doesn't have music to swell in early.
+     On the meow's tail a warm seam of light shows at each third,
+     the side thirds swing in toward the viewer on those hinges
+     until they're edge-on, and the folded center third — edges
+     lit, shadow falling on the menu either side of it — fades out
+     last, so the middle of the menu is the last thing to arrive.
+
+     The panels are near-black rather than flat #000, and each one
+     carries a sheen the script brings up as it turns. A flat black
+     panel folding against a black center is invisible except for
+     the menu appearing behind it; the sheen is what lets you see
+     the board itself move. The whole ending stays short on purpose
+     (the timings live with the rest of the sequence in the title
+     script): Kenneth spent an afternoon cutting this opening down,
+     and a long black screen would hand some of that back. Skip sits
+     above all of it and keeps working through every frame, because
+     somebody who asked to skip shouldn't be held in the dark for a
+     meow. */
+  #titleOpening.to-menu{ background:transparent; }
+  #titleOpening.to-menu #titleStage{ visibility:hidden; }
+  #titleTrifold{
+    position:absolute; inset:0; z-index:4; display:none;
+    pointer-events:none;
+    perspective:clamp(620px, 92vw, 1400px);
+    transform-origin:50% 50%;
+  }
+  .tf-panel{
+    position:absolute; top:0; bottom:0;
+    width:33.3334%;   /* exact: an overlapped pixel would show as a dark seam while the black is still translucent */
+    background:#040607;
+    backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    will-change:transform, opacity;
+  }
+  .tf-panel i{ position:absolute; inset:0; opacity:0; }
+  /* the side thirds hinge where they meet the center, the way a
+     tri-fold board's wings do — never at the screen's edges */
+  .tf-left{ left:0; z-index:2; transform-origin:100% 50%; }
+  .tf-right{ left:66.6666%; z-index:2; transform-origin:0 50%; }
+  .tf-center{ left:33.3333%; z-index:1; }
+  /* each third lights as one plane, with shadow only where it meets
+     a hinge — a gradient right across a wing makes it look like a
+     column instead of a board. The lit top and bottom edges are
+     what draw the slant, so they matter as much as the faces */
+  .tf-left i{
+    background:linear-gradient(90deg, rgba(158,196,222,.50), rgba(112,154,188,.42) 82%, rgba(10,18,26,.55));
+    box-shadow:inset 2px 0 0 rgba(255,233,192,.90), inset 0 2px 0 rgba(255,233,192,.55), inset 0 -2px 0 rgba(255,233,192,.35);
+  }
+  .tf-right i{
+    background:linear-gradient(270deg, rgba(158,196,222,.50), rgba(112,154,188,.42) 82%, rgba(10,18,26,.55));
+    box-shadow:inset -2px 0 0 rgba(255,233,192,.90), inset 0 2px 0 rgba(255,233,192,.55), inset 0 -2px 0 rgba(255,233,192,.35);
+  }
+  .tf-center i{
+    background:linear-gradient(90deg, rgba(0,0,0,.34), rgba(120,165,195,.12) 14%, rgba(120,165,195,.12) 86%, rgba(0,0,0,.34));
+    box-shadow:inset 1px 0 0 rgba(255,233,192,.42), inset -1px 0 0 rgba(255,233,192,.42), inset 0 2px 0 rgba(255,233,192,.30), inset 0 -2px 0 rgba(255,233,192,.20);
+  }
+  /* light along the hinges, just before the wings move — the one
+     visual cue that the black is a board and not a blank screen */
+  .tf-seam{
+    position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; z-index:5;
+    background:linear-gradient(180deg, rgba(255,224,170,0), rgba(255,224,170,.95) 16%, rgba(255,224,170,.95) 84%, rgba(255,224,170,0));
+    box-shadow:0 0 14px 2px rgba(255,198,105,.55);
+    opacity:0;
+  }
   /* the stage is the sizing reference for the thank-you: its width
      is the phone on a phone, but only a portrait slice of a desktop
      window, so viewport units would oversize the note there */
@@ -3648,11 +3724,18 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
      button only appears once someone has tapped to play, and it
      just says "Skip". The button itself is the tap target, so a
      stray tap elsewhere on the stage won't cut the sequence off. */
+  /* Skip lives on the opening layer itself now, not inside the
+     stage, because the trifold panels cover the stage and the
+     stage is hidden once the screen is black. fit() publishes how
+     far the stage sits from the window's edges, so the button
+     still lands in the stage's corner on a desktop slice and in
+     the screen's corner on a phone. */
   #titleSkip{
-    position:absolute; right:14px; z-index:5; cursor:pointer;
+    position:absolute; z-index:10; cursor:pointer;
+    right:calc(var(--title-inset-x,0px) + 14px);
     font-family:inherit; border:0; background:transparent; padding:0;
     display:none;
-    bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    bottom:calc(var(--title-inset-y,0px) + 14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
   }
   #titleSkip .skip-pill{
     display:flex; align-items:center; justify-content:center;
@@ -4019,7 +4102,7 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
 <div id="titleOpening">
   <div id="titleStage">
     <canvas id="titleCanvas" width="720" height="1280" role="img"
-      aria-label="Animated title opening: a bowling lane slides in and milk bottle pins start dropping into place, Buster the bulldog appears with the first of them and doesn't wait for the rack — he gives a little ruff ruff as he twangs like a spring doorstop and releases a curled-up cat while bottles are still falling, the cat meows just before he reaches them, and the crash cuts him off as he strikes them just as the last pin lands. The title Bowling Alley Cats builds itself, The Pin Rats run in the moment their gold star appears and their feet take over halfway in, and after a short hold the title fades into the menu."></canvas>
+      aria-label="Animated title opening: a bowling lane slides in and milk bottle pins start dropping into place, Buster the bulldog appears with the first of them and doesn't wait for the rack — he gives a little ruff ruff as he twangs like a spring doorstop and releases a curled-up cat while bottles are still falling, the cat meows just before he reaches them, and the crash cuts him off as he strikes them just as the last pin lands. The title Bowling Alley Cats builds itself, The Pin Rats run in the moment their gold star appears and their feet take over halfway in, and after a short hold the title fades to black, a cat meows in the dark, and the black screen folds in thirds and fades into the menu."></canvas>
     <button id="titleTap" type="button">
       <span class="demo-thanks top">Thanks for taking the time to play this.</span>
       <svg class="paw" viewBox="0 0 100 100" aria-hidden="true">
@@ -4034,10 +4117,17 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
       <span class="big">Tap to play</span>
       <span class="demo-thanks bottom">It really does mean a lot.</span>
     </button>
-    <button id="titleSkip" type="button" aria-label="Skip">
-      <span class="skip-pill">Skip</span>
-    </button>
   </div>
+  <div id="titleTrifold" aria-hidden="true">
+    <div class="tf-panel tf-left"><i></i></div>
+    <div class="tf-panel tf-center"><i></i></div>
+    <div class="tf-panel tf-right"><i></i></div>
+    <div class="tf-seam" style="left:33.3333%"></div>
+    <div class="tf-seam" style="left:66.6666%"></div>
+  </div>
+  <button id="titleSkip" type="button" aria-label="Skip">
+    <span class="skip-pill">Skip</span>
+  </button>
 </div>
 <div class="wrap">
 
@@ -17262,8 +17352,10 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
    Bowling Alley Cats — the title opening, in the game
    Kenneth's beats, in order, exactly as he approved them in the
    preview space. The rats come running out the moment their
-   star appears, the finished title holds a moment, then it
-   fades into the real menu underneath. There's no skip before the opening; a Skip
+   star appears, the finished title holds a moment, then the
+   ending he added later takes over: fade to black, a cat meow
+   in the dark, and the black screen folding in thirds into the
+   real menu underneath. There's no skip before the opening; a Skip
    button appears only after someone taps to play. The preview's
    Replay and Timings card were for judging it and stayed there.
    ============================================================ */
@@ -17369,10 +17461,42 @@ var cv = document.getElementById('titleCanvas'), ctx = cv.getContext('2d');
    and from there the feet own the scene: taps thin into skids,
    "featuring" arcs over the star in silence, and "The Pin Rats"
    stamps while the last of them are still skidding. Inky's landing
-   thock is the last sound in the opening, done by 4.22. The poster
-   holds 1.45 seconds, the fade into the menu takes 0.70, and the
-   whole opening is 6.29 seconds, down from 6.45, 7.47, 8.48,
-   10.48, and 12.3 before that.
+   thock was the last sound in the opening, done by 4.22. The poster
+   holds 1.45 seconds, and the opening used to fade straight into
+   the menu in 0.70, for 6.29 seconds all in, down from 6.45, 7.47,
+   8.48, 10.48, and 12.3 before that. Kenneth replaced that plain
+   fade on 2026-12-19, after a cold tester had to be told the ball
+   is a cat even though she'd watched one strike the head pin: "is
+   the cats meow gone from opening, and select cat in menu does
+   some lifting and the pics do the rest. Ok so before the opening
+   cuts to menu fade to black have a cat meow timed to when it
+   finishes, screen trifold fades into menu screen."
+
+   The meow he was asking about hadn't gone anywhere, and it still
+   hasn't. The cat sees the rack coming at 1.888 and the crash cuts
+   him off 0.132 seconds later, which is exactly why it's easy to
+   miss — it was never a finished meow, it's a startled yelp that
+   doesn't get to land. Nothing about that beat changed here, and
+   neither did anything else he approved, including the two things
+   he hasn't ruled on: the clink tails ringing under Buster's ruffs,
+   and "Cats" bouncing over "Alley" around the crash. Every timing
+   through the poster's hold is untouched. The new ending only
+   takes the place of the crossfade that used to follow it.
+
+   So the poster fades to black in 0.48 seconds, and a full cat
+   meow starts on the frame the black finishes, at 6.07. This one
+   gets to finish: six tenths of a second, a soft closed "m" opening
+   into the vowel and the pitch falling away at the end, with
+   absolutely nothing under it. Inky's thock ended at 4.22 and the
+   menu has no music, so the cat has the dark to himself for as long
+   as he needs it — the last thing a player hears before they're
+   looking at SELECT BALL is the ball. A seam of light shows at each
+   third on the meow's tail, the side thirds fold in on those hinges
+   from 6.51 to 6.95, and the folded center fades into the menu by
+   7.12. That's 0.83 seconds more than the crossfade it replaced,
+   and only 0.44 of it is a black screen before something moves,
+   because a long hold in the dark would give back the cutting he
+   did to get this sequence tight.
 
    What's still stacked, said plainly rather than tidied quietly.
    The lane's whoosh and thump overlap by 0.04 seconds, because
@@ -17413,8 +17537,11 @@ var T = {
   featuring: [3.16, 3.60],  // silent letters, arcing over the star while the crew streams in under it
   pinRats:   3.73,          // silent stamp, settled by 4.03 while the last rats are still skidding
   hold:      [4.14, 5.59],  // 1.45 seconds on the finished poster; the cat's dizzy stars fade out early in it
-  fade:      [5.59, 6.29],  // 0.70s into the menu (the CSS transition matches)
-  end:       6.29
+  fade:      [5.59, 6.07],  // the poster fades to black; the three panels are one sheet here, no seams showing
+  darkMeow:  [6.07, 6.67],  // a full meow, starting on the frame the black finishes and alone in the dark — the first meow above still gets cut off by the crash
+  trifold:   [6.51, 6.95],  // light at the hinges on the meow's tail, then the side thirds fold in on them until they're edge-on
+  menuIn:    [6.82, 7.12],  // the folded center third fades into the live menu, so the middle arrives last
+  end:       7.12
 };
 /* The meow starts when the cat is an eighth of his run short of
    the head pin (Kenneth, 2026-12-19). It isn't typed in: catPos
@@ -17429,6 +17556,13 @@ function fit(){
   var s = Math.min(window.innerWidth/W, window.innerHeight/H);
   var st = document.getElementById('titleStage');
   st.style.width = (W*s)+'px'; st.style.height = (H*s)+'px';
+  /* Skip sits above the trifold, outside the stage; these keep it
+     in the stage's corner all the same */
+  var op = document.getElementById('titleOpening');
+  if(op){
+    op.style.setProperty('--title-inset-x', Math.max(0,(window.innerWidth-W*s)/2)+'px');
+    op.style.setProperty('--title-inset-y', Math.max(0,(window.innerHeight-H*s)/2)+'px');
+  }
   var dpr = Math.min(window.devicePixelRatio||1, 2);
   cv.width = Math.round(W*s*dpr); cv.height = Math.round(H*s*dpr);
   ctx.setTransform(s*dpr,0,0,s*dpr,0,0);
@@ -18167,8 +18301,77 @@ function drawBg(t){
 }
 
 var currentT=0;
+/* The ending, as a pure function of the sequence's clock. The
+   sound is scheduled against that same clock, so the meow and the
+   first fully black frame can't drift apart, and a debug freeze
+   like ?nostats&title=6.73 shows the fold exactly where a player
+   would see it. The poster keeps animating while it dims and
+   stops at full black, because nobody can see it after that and
+   .to-menu has taken it away in favor of the menu. */
+var tfRoot=document.getElementById('titleTrifold'),
+    tfOpening=document.getElementById('titleOpening'),
+    tfLeft=tfRoot.querySelector('.tf-left'),
+    tfCenter=tfRoot.querySelector('.tf-center'),
+    tfRight=tfRoot.querySelector('.tf-right'),
+    tfSeams=tfRoot.querySelectorAll('.tf-seam');
+function smoothStep(v){ v=clamp(v,0,1); return v*v*(3-2*v); }
+function endingState(t){
+  var foldRaw=seg(t,T.trifold);
+  /* the wings swing on an ease-out, not a smoothstep. A panel's
+     width goes with the cosine of its angle, so a symmetric ease
+     spends its first third looking like nothing is happening and
+     then rushes the rest; this way the fold is readable from the
+     frame the hinges light up, and it settles as the wings reach
+     edge-on instead of slamming there */
+  return { black:smoothStep(seg(t,T.fade)),
+           fold:Math.sin(foldRaw*Math.PI/2), foldRaw:foldRaw,
+           menu:smoothStep(seg(t,T.menuIn)),
+           dark:t>=T.fade[1] && t<T.trifold[0] };
+}
+function applyTitleEnding(t){
+  if(t<T.fade[0]){
+    if(tfRoot.style.display!=='none') tfRoot.style.display='none';
+    tfOpening.classList.remove('to-menu');
+    return;
+  }
+  var e=endingState(t), angle=e.fold*89;
+  tfRoot.style.display='block';
+  /* the board lifts a little way off the screen as it folds. Full
+     bleed, a wing turning toward you keeps its top and bottom edges
+     off the top and bottom of the screen, so all you'd see is a
+     black column getting narrower — curtains, not a board. Pulling
+     back a few percent brings those slanted edges into frame and
+     lets the menu show around the whole thing */
+  tfRoot.style.transform='scale('+(1-0.055*e.fold+0.018*e.menu).toFixed(4)+')';
+  /* the swap nobody sees: on the first fully black frame the
+     poster goes away and the live menu takes its place behind
+     the panels, so the fold uncovers the real thing */
+  tfOpening.classList.toggle('to-menu', t>=T.fade[1]);
+  /* the wings let go in their last stretch, when they're within
+     a few degrees of edge-on, rather than leaving a sliver
+     standing on the hinge */
+  var flap=e.black*(1-clamp((e.foldRaw-0.86)/0.14,0,1));
+  tfLeft.style.opacity=flap;
+  tfRight.style.opacity=flap;
+  tfLeft.style.transform='rotateY('+angle.toFixed(2)+'deg)';
+  tfRight.style.transform='rotateY('+(-angle).toFixed(2)+'deg)';
+  tfLeft.firstChild.style.opacity=(e.fold*0.95).toFixed(3);
+  tfRight.firstChild.style.opacity=(e.fold*0.95).toFixed(3);
+  tfCenter.style.opacity=e.black*(1-e.menu);
+  tfCenter.style.transform='scale('+(1+e.menu*0.035).toFixed(4)+')';
+  tfCenter.firstChild.style.opacity=clamp(e.fold*1.25,0,1).toFixed(3);
+  /* the folded board's shadow falls on the menu either side of
+     it, and goes away with the panel as it fades */
+  tfCenter.style.boxShadow=e.fold>0
+    ? '0 0 '+(72*e.fold).toFixed(1)+'px rgba(0,0,0,'+(0.52*e.fold).toFixed(3)+')'
+    : 'none';
+  var seam=e.black*seg(t,[T.trifold[0]-0.15,T.trifold[0]])
+                  *(1-seg(t,[T.trifold[0]+0.02,T.trifold[0]+0.18]));
+  for(var i=0;i<tfSeams.length;i++) tfSeams[i].style.opacity=seam.toFixed(3);
+}
 function draw(t){
   currentT=t;
+  t=Math.min(t,T.fade[1]);   /* the poster stops at full black; the ending below runs on the real clock */
   ctx.clearRect(0,0,W,H);
   drawBg(t);
   var lf=seg(t,T.laneIn);
@@ -18184,6 +18387,7 @@ function draw(t){
   drawTitle(t);
   drawStarBeat(t);
   drawRats(t);
+  applyTitleEnding(currentT);
 }
 
 /* Sound. Buster gets his ruff ruff, the cat meows when he sees
@@ -18294,6 +18498,66 @@ function meow(at,until){
   });
   g.connect(master);
   o.start(at); vib.start(at); o.stop(until); vib.stop(until);
+}
+/* The meow in the dark (Kenneth, 2026-12-19), and this one gets
+   to finish. It's a different animal from the startled yelp
+   above, which still runs 1.888 to 2.02 and still gets cut off
+   by the crash — that one is easy to miss precisely because it
+   never lands, and a cold tester proved it by needing to be told
+   the ball is a cat. This is the same voice with the whole
+   sentence: six tenths of a second, a quiet closed "m" before
+   the mouth opens, formants climbing into the vowel, a little
+   roughness in the middle the way a real cat's throat has, and
+   the pitch falling away as he closes it. A lowpassed path under
+   the formants gives it a chest, because bandpasses alone read
+   thin when there's nothing else in the room.
+
+   Nothing else is in the room, and that's the point. The crew's
+   last thock ended at 4.22, the poster held in silence, and the
+   menu has no music waiting to swell in. The meow starts on the
+   frame the fade to black finishes, has the dark entirely to
+   itself while it's loud, and only meets the fold on its tail,
+   when the hinges light up. Sounds hand off instead of stacking,
+   and this one hands off to silence and a menu. */
+function closingMeow(at,until){
+  if(!AC||!master) return;
+  var dur=until-at;
+  var o=AC.createOscillator(); o.type='sawtooth';
+  o.frequency.setValueAtTime(520,at);
+  o.frequency.exponentialRampToValueAtTime(700,at+dur*0.20);
+  o.frequency.exponentialRampToValueAtTime(765,at+dur*0.38);
+  o.frequency.exponentialRampToValueAtTime(615,at+dur*0.72);
+  o.frequency.exponentialRampToValueAtTime(465,until);
+  var vib=AC.createOscillator(), vg=AC.createGain();
+  vib.frequency.value=24;
+  vg.gain.setValueAtTime(0,at);
+  vg.gain.linearRampToValueAtTime(7,at+dur*0.35);
+  vg.gain.linearRampToValueAtTime(3,until);
+  vib.connect(vg); vg.connect(o.frequency);
+  var g=AC.createGain();
+  /* these numbers look large because the formants take most of the
+     sawtooth away: rendered offline, the finished meow peaks a
+     little above the startled yelp it answers, which is where a cat
+     with the whole screen to himself ought to sit */
+  g.gain.setValueAtTime(0,at);
+  g.gain.linearRampToValueAtTime(0.36,at+0.05);       /* the closed "m" */
+  g.gain.linearRampToValueAtTime(1.55,at+dur*0.28);   /* mouth open */
+  g.gain.setValueAtTime(1.42,at+dur*0.52);
+  g.gain.linearRampToValueAtTime(0.80,at+dur*0.84);
+  g.gain.linearRampToValueAtTime(0,until);
+  [[650,1150,620,6,1],[1700,2500,1450,8,0.32]].forEach(function(fm){
+    var f=AC.createBiquadFilter(); f.type='bandpass'; f.Q.value=fm[3];
+    f.frequency.setValueAtTime(fm[0],at);
+    f.frequency.exponentialRampToValueAtTime(fm[1],at+dur*0.38);
+    f.frequency.exponentialRampToValueAtTime(fm[2],until);
+    var fg=AC.createGain(); fg.gain.value=fm[4];
+    o.connect(f); f.connect(fg); fg.connect(g);
+  });
+  var body=AC.createBiquadFilter(); body.type='lowpass'; body.frequency.value=850;
+  var bg=AC.createGain(); bg.gain.value=0.20;
+  o.connect(body); body.connect(bg); bg.connect(g);
+  g.connect(master);
+  o.start(at); vib.start(at); o.stop(until+0.02); vib.stop(until+0.02);
 }
 /* The star, cut early on purpose. The explosion and its sparkle
    arpeggio run through one bus, the arpeggio keeps climbing right
@@ -18529,10 +18793,17 @@ function scheduleSound(t0){
   meow(t0+T.meow, t0+T.strike);
   popExplosion(t0+T.starPop, t0+STAR_SOUND_END);
   scheduleRats(t0);
+  /* and then, after the crew, the hold, and the fade, the cat.
+     Pinned to the same t0 and to T.darkMeow, whose start is the
+     fade's end, so the meow lands on the first fully black frame
+     however the sequence gets retimed later. Skipping kills the
+     master gain, so a skip at any point — before the dark, in it,
+     or mid-fold — takes this with it. */
+  closingMeow(t0+T.darkMeow[0], t0+T.darkMeow[1]);
 }
 
 
-var startAt=null, raf=null, playToken=0, fading=false, phase='tap';
+var startAt=null, raf=null, playToken=0, fading=false, phase='tap', menuPrepared=false;
 var opening=document.getElementById('titleOpening'),
     tap=document.getElementById('titleTap'),
     skip=document.getElementById('titleSkip');
@@ -18540,19 +18811,27 @@ var opening=document.getElementById('titleOpening'),
 /* The hand-off. The real menu has been sitting underneath the whole
    time — drawn before the page painted in one of its four
    backgrounds, carousels already scrolled to what's selected — so
-   the fade doesn't build anything or draw a new theme. It just
+   the trifold doesn't build anything or draw a new theme. It just
    uncovers the arrival that was already made, which is why the
    rotation stays honest: this load keeps the background it drew,
-   and every later trip back to the menu draws a different one. */
+   and every later trip back to the menu draws a different one. The
+   carousels get settled as the fade to black begins, while the
+   panels are covering everything, so nothing jumps while the fold
+   is uncovering it. */
 /* the game waits its turn: while the title is up, nothing behind
    it takes taps, tabs, or a screen reader's attention */
 var behindTitle=[document.querySelector('.wrap'),document.getElementById('helpOverlay')];
 function setBehindInert(v){
   behindTitle.forEach(function(el){ if(el) el.inert=!!v; });
 }
+function prepareMenu(){
+  if(menuPrepared) return;
+  menuPrepared=true;
+  if(window.BAC && window.BAC.scrollRowsToSelected) window.BAC.scrollRowsToSelected(false);
+}
 function landOnMenu(){
   setBehindInert(false);
-  if(window.BAC && window.BAC.scrollRowsToSelected) window.BAC.scrollRowsToSelected(false);
+  prepareMenu();
 }
 function removeTitle(){
   if(done) return;
@@ -18563,6 +18842,11 @@ function removeTitle(){
   setBehindInert(false);
   if(opening && opening.parentNode) opening.parentNode.removeChild(opening);
 }
+/* Skipping only. The natural ending doesn't come through here at
+   all — it runs the trifold to T.end and removes the layer — so
+   this fast fade is what a skip gets wherever it happens, the
+   dark and the fold included. Nobody who asked to skip waits out
+   a meow, and stopSound has already taken the meow itself. */
 function leaveTitle(fast){
   if(fading || done) return;
   fading=true; phase='leaving';
@@ -18593,9 +18877,13 @@ function play(withSound){
   if(AC && withSound!==false) scheduleSound(AC.currentTime+0.05);
   function frame(){
     var t=performance.now()/1000-startAt;
-    draw(Math.max(0,Math.min(t,T.hold[1]+1)));
-    if(t>=T.fade[0] && !fading) leaveTitle(false);
-    if(t<T.fade[1]+0.15 && !done) raf=requestAnimationFrame(frame);
+    /* Skip stays up and stays live through the black and the fold;
+       phase doesn't leave 'playing' until the menu has actually
+       arrived, which is what keeps skipToMenu answering */
+    if(t>=T.fade[0]) prepareMenu();
+    if(t>=T.end){ draw(T.end); removeTitle(); return; }
+    draw(Math.max(0,t));
+    if(!done) raf=requestAnimationFrame(frame);
   }
   raf=requestAnimationFrame(frame);
 }
@@ -18627,6 +18915,7 @@ if(q.has('nostats') && q.has('title')){
     phase='playing';
     tap.style.display='none';
     skip.style.display='block';
+    if(tt>=T.fade[0]) prepareMenu();
     draw(tt);
     setInterval(function(){ if(!done) draw(tt); },400);
   }
@@ -18638,10 +18927,13 @@ if(q.has('nostats') && q.has('title')){
 window.BACTitle={
   timing:T, busterFrame:busterFrame,
   state:function(){ return { phase:phase, done:done, t:currentT,
+    ending:endingState(currentT),
     skipVisible:skip.style.display==='block',
     inPage:!!document.getElementById('titleOpening') }; },
   seek:function(t){ if(done) return; cancelAnimationFrame(raf);
-    phase='playing'; tap.style.display='none'; skip.style.display='block'; draw(t); },
+    phase='playing'; tap.style.display='none'; skip.style.display='block';
+    if(t>=T.fade[0]) prepareMenu();
+    draw(t); },
   play:play, skip:skipToMenu
 };
 })();
