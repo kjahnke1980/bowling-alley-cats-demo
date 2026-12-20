@@ -4159,7 +4159,7 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
 <div id="titleOpening">
   <div id="titleStage">
     <canvas id="titleCanvas" width="720" height="1280" role="img"
-      aria-label="Animated title opening: a bowling lane slides in and milk bottle pins start dropping into place, Buster the bulldog appears with the first of them and doesn't wait for the rack — he gives a little ruff ruff as he twangs like a spring doorstop and releases a curled-up cat while bottles are still falling, the cat meows just before he reaches them, and the crash cuts him off as he strikes them just as the last pin lands. The title Bowling Alley Cats builds itself, The Pin Rats run in the moment their gold star appears and their feet take over halfway in, and after a short hold the title fades to black, a cat meows in the dark, and the black screen folds in thirds and fades into the menu."></canvas>
+      aria-label="Animated title opening: the tap pokes a sleepy cat awake and he trills a little questioning meow, then a bowling lane slides in and milk bottle pins start dropping into place, Buster the bulldog appears with the first of them and doesn't wait for the rack — he gives a little ruff ruff as he twangs like a spring doorstop and releases a curled-up cat while bottles are still falling, the cat meows just before he reaches them, and the crash cuts him off as he strikes them just as the last pin lands. The title Bowling Alley Cats builds itself, The Pin Rats run in the moment their gold star appears and their feet take over halfway in, and after a short hold the title fades to black, a cat meows in the dark, and the black screen folds in thirds and fades into the menu."></canvas>
     <button id="titleTap" type="button">
       <span class="demo-thanks top">Thanks for taking the time to play this.</span>
       <svg class="paw" viewBox="0 0 100 100" aria-hidden="true">
@@ -17898,6 +17898,7 @@ var cv = document.getElementById('titleCanvas'), ctx = cv.getContext('2d');
    and the cat's soft rolling rumble is what gave way for it. */
 var CAT_ROLL_EASE = 0.82;  /* the roll's easing, shared by the drawing and the meow */
 var T = {
+  tapMeow:   [-0.04, 0.58], // the tap itself, answered: a sleepy trill-chirp starting just before t0 so it feels like the finger did it, done before the bottles start falling at 0.62
   laneIn:    [0.08, 0.86],  // whoosh 0.08-0.60, thump on arrival at 0.56, decayed by 0.75; overshoot settles silently
   bottles:   [0.62, 2.02],  // row waves landing 0.87-0.96 / 1.25-1.31 / 1.64-1.67, head pin touching down at 2.02, the strike itself
   busterIn:  [0.62, 0.92],  // silent, appearing on the frame the bottles start falling; holds the pose 0.22s before the release
@@ -18842,6 +18843,76 @@ function clink(at,pitch,vol,endAt,out){
     o.stop(endAt ? Math.min(at+0.4,endAt) : at+0.4);
   });
 }
+/* The tap gets answered (Kenneth, 2026-12-19: "When tap play,
+   add a unique cat's meow"), and unique is the operative word —
+   the opening already has two meows, the startled yelp the crash
+   cuts off and the full one that owns the dark, so this third one
+   isn't either of them at a different pitch. It's the first sound
+   anybody hears, because the tap is what unlocks the audio, and
+   it's answering the player's own finger, so it's the sound a cat
+   makes when a finger pokes him awake: a closed-mouth trill,
+   "mrrp," with the throat fluttering the way a half-asleep cat's
+   does, and then the mouth comes open into a short questioning
+   "ow?" that ends pointing up. The yelp climbs because he's
+   scared and the dark meow falls because he's finished; this one
+   trills and asks, which is a different mood from both.
+
+   It starts a hair before t0, since t0 already sits 50
+   milliseconds after the tap and the answer should feel like the
+   finger caused it. The lane whoosh slides in under it quietly —
+   that overlap was already the price of the lane arriving almost
+   on the tap — but the meow is over and gone at 0.58, before the
+   bottles start falling, so it never rings under the glass.
+   Nothing settled moved to make room for it. */
+function tapMeow(at,until){
+  if(!AC||!master) return;
+  var dur=until-at;
+  var o=AC.createOscillator(); o.type='sawtooth';
+  /* low and sleepy through the trill, then up into the question,
+     with the last little uptick that makes it a question */
+  o.frequency.setValueAtTime(372,at);
+  o.frequency.exponentialRampToValueAtTime(448,at+dur*0.30);
+  o.frequency.setValueAtTime(468,at+dur*0.38);
+  o.frequency.exponentialRampToValueAtTime(688,at+dur*0.78);
+  o.frequency.exponentialRampToValueAtTime(762,until-0.03);
+  /* the trill: the throat flutters about 27 times a second while
+     the mouth is still closed, and the flutter dies as it opens */
+  var am=AC.createGain(); am.gain.value=1;
+  var trill=AC.createOscillator(), tg=AC.createGain();
+  trill.frequency.value=27;
+  tg.gain.setValueAtTime(0.58,at);
+  tg.gain.setValueAtTime(0.58,at+dur*0.24);
+  tg.gain.linearRampToValueAtTime(0,at+dur*0.42);
+  trill.connect(tg); tg.connect(am.gain);
+  var g=AC.createGain();
+  /* formants take most of the sawtooth away, same as the other two
+     meows, so these run past 1 on purpose; the trill stays quiet
+     and the question is the loud part */
+  g.gain.setValueAtTime(0,at);
+  g.gain.linearRampToValueAtTime(0.62,at+0.035);      /* mrrp */
+  g.gain.setValueAtTime(0.62,at+dur*0.26);
+  g.gain.linearRampToValueAtTime(0.30,at+dur*0.36);   /* the mouth deciding */
+  g.gain.linearRampToValueAtTime(1.28,at+dur*0.62);   /* ow? */
+  g.gain.setValueAtTime(1.14,at+dur*0.82);
+  g.gain.linearRampToValueAtTime(0,until);
+  [[480,560,1240,780,6,1],[1350,1500,2680,1900,8,0.30]].forEach(function(fm){
+    var f=AC.createBiquadFilter(); f.type='bandpass'; f.Q.value=fm[4];
+    f.frequency.setValueAtTime(fm[0],at);
+    f.frequency.exponentialRampToValueAtTime(fm[1],at+dur*0.36);
+    f.frequency.exponentialRampToValueAtTime(fm[2],at+dur*0.68);
+    f.frequency.exponentialRampToValueAtTime(fm[3],until);
+    var fg=AC.createGain(); fg.gain.value=fm[5];
+    o.connect(f); f.connect(fg); fg.connect(am);
+  });
+  /* a little chest under it, less than the dark meow gets — this
+     cat is barely awake and close to the glass */
+  var body=AC.createBiquadFilter(); body.type='lowpass'; body.frequency.value=720;
+  var bg=AC.createGain(); bg.gain.value=0.16;
+  o.connect(body); body.connect(bg); bg.connect(am);
+  am.connect(g); g.connect(master);
+  o.start(at); trill.start(at);
+  o.stop(until+0.02); trill.stop(until+0.02);
+}
 /* The cat sees it coming. This used to be a long complaint from
    the wreckage; Kenneth moved it to an eighth of the run short
    of the head pin (2026-12-19), which is 0.132 seconds before
@@ -19093,6 +19164,9 @@ function scheduleSound(t0){
      whoosh and the thump overlap by 0.04 seconds because they're
      one event; the timing comment above names that and every
      other place sounds still share the room. */
+  /* the finger pokes a cat awake before anything else happens;
+     he's done asking about it before the bottles fall */
+  tapMeow(t0+T.tapMeow[0], t0+T.tapMeow[1]);
   whoosh(t0+T.laneIn[0],0.52,240,900,0.20);
   thump(t0+T.laneIn[0]+0.48,92,0.5,0.19);
   /* a clink on each bottle's first touch of the deck, row by row
