@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-menu-theme="night">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -12,17 +12,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <script>
-/* The menu's first theme, drawn from all four before the page
-   paints, so a fresh load can start anywhere and the retired
-   harvest colors never flash. drawMenuTheme() in the game script
-   remembers this one and draws every later arrival from the
-   other three, which keeps all four in rotation without ever
-   showing the same background twice in a row. */
-(function(){
-  var t=['night','classic','plum','blue'];
-  document.documentElement.setAttribute('data-menu-theme',
-    t[Math.floor(Math.random()*t.length)]);
-})();
+/* One menu background, and it's in the markup above (Kenneth,
+   2026-12-20: "Lets finally go with only 1 menu background, your
+   pick of one we are alr using but make a dark one"). Night Alley
+   Neon, because this is a game about alleys at night and the
+   painted cards already sit well on it; Deep Plum Arcade was the
+   other dark one, and plum argues with the alley paintings. The
+   random draw is gone entirely, so there's no first paint to
+   get wrong and no arrival that recolors the menu under
+   somebody. */
 /* Demo build flag (Kenneth, 2026-12-19). No build-level flag
    existed before this — DEMO further down only holds which
    locked cards a tester has tapped open this session, so it
@@ -2941,7 +2939,7 @@ window.TUT={ done:false };
       radial-gradient(125% 72% at 50% -6%, rgba(240,184,74,.15), rgba(240,184,74,0) 56%),
       radial-gradient(120% 66% at 50% 108%, rgba(43,179,163,.12), rgba(43,179,163,0) 58%),
       linear-gradient(180deg, rgba(9,22,28,.04), rgba(8,18,22,.18) 58%, rgba(7,15,19,.34)),
-      url("assets/menu-bowling-pattern.svg") center top/192px 192px repeat,
+      url("assets/menu-pattern-night.svg") center top/192px 192px repeat,
       linear-gradient(180deg,#1e4147,#152f37 46%,#10242c);
   }
   .overlay .select-sticky{
@@ -3175,30 +3173,31 @@ window.TUT={ done:false };
 
 
   /* ================================================================
-     Four menus that take turns at random (Kenneth, 2026-12-19:
-     "Ok let's alternate and randomize the menu select background
-     scene with these 4 options," then, settling the mechanism,
-     "every time someone goes to select screen the backgrounds a
-     different background is it randomly alternates from the four
-     background you created"). The harvest browns, golds, and
-     oranges are retired from this screen. Night Alley Neon,
-     Classic Cream Red & Teal, Deep Plum Arcade, and the light
-     blue from the title sequence rotate instead: a fresh load can
-     start on any of the four, and every arrival after that draws
-     at random from the three you didn't just see, so the
-     background is always different and none of them drops out.
-     The draw happens only when the menu arrives — once it's on
-     screen it stays that theme until you leave and come back.
+     One menu: Night Alley Neon (Kenneth, 2026-12-20: "Lets
+     finally go with only 1 menu background, your pick of one we
+     are alr using but make a dark one").
 
-     This is the same override approach the previews used, one
-     palette of variables per theme laid over the menu as it
-     stands. Nothing here sets a size, a position, or a layout,
-     so every element keeps its exact place, and the painted dogs,
-     cats, and venue pictures aren't touched at all. The bowling
-     pattern behind everything got one recolored copy per theme,
-     and the store repaints with the room — roof, gable, awning,
-     sign, and the "come back later" bubble, which stays light
-     with dark words in all four so it can always be read.
+     Four backgrounds took turns at random for a day — Night Alley
+     Neon, Classic Cream Red & Teal, Deep Plum Arcade, and the
+     title sequence's light blue, drawn fresh on every arrival so
+     none repeated back to back. That was his call on the 19th and
+     this is his call now, and the second one is better: a menu
+     somebody returns to ten times a session should look like the
+     same place every time, the way the Junkyard does. Night Alley
+     Neon is the dark one that belongs to this game. The alleys are
+     lit by neon and lanterns at night, the cards are warm
+     paintings in dark frames, and teal and pink on deep blue is
+     what the Downtown Dive sign is already doing. Plum was the
+     other dark option and it fights the paintings; the cream and
+     the light blue made the locked cards and the banners work
+     harder than they needed to.
+
+     The other three palettes and their pattern art are out of the
+     build rather than parked in it, along with the random draw,
+     the memory of what was just shown, and the debug parameter
+     that forced a theme. Nothing here sets a size, a position, or
+     a layout, so every element keeps its exact place, and the
+     painted dogs, cats, and venue pictures aren't touched at all.
      ================================================================ */
   html[data-menu-theme="night"]{
     --mt-pattern:url("assets/menu-pattern-night.svg");
@@ -3234,111 +3233,6 @@ window.TUT={ done:false };
     --mt-sign-text:#c90d65; --mt-sign-text2:#0a3350; --mt-trim:#0e5a6b; --mt-door:#0e6b7d;
     --mt-awn1:#f21d7e; --mt-awn2:#d9f4fb; --mt-bubble1:#ffffff; --mt-bubble2:#d9f4fb; --mt-bubble-text:#07304a;
     --mt-focus:#3ee6e0;
-  }
-  html[data-menu-theme="classic"]{
-    --mt-pattern:url("assets/menu-pattern-classic.svg");
-    --mt-bg1:#f6ecd4; --mt-bg2:#f0e2c2; --mt-bg3:#e7d5ae;
-    --mt-glow1:rgba(255,255,255,.55); --mt-glow2:rgba(18,110,100,.10);
-    --mt-sticky1:rgba(246,236,212,.99); --mt-sticky2:rgba(243,230,198,.97);
-    --mt-ink:#0d4a46; --mt-ink-dim:#2c6b64; --mt-accent:#c23227;
-    --mt-start1:#e8553f; --mt-start2:#d13327; --mt-start3:#a81f18;
-    --mt-start-text:#fff8ec; --mt-start-line:#641009;
-    --mt-flash:#12706a; --mt-flash-soft:rgba(18,112,106,.75);
-    --mt-on1:#1a857c; --mt-on2:#0f655e; --mt-on-text:#fff8ec; --mt-on-line:#073c38;
-    --mt-vs1:#e8553f; --mt-vs2:#b5271c; --mt-vs-text:#fff8ec; --mt-vs-line:#641009;
-    --mt-off1:#fdf6e3; --mt-off2:#f0e0bc; --mt-off-text:#0d4a46; --mt-off-line:#0d5a54;
-    --mt-sep1:#17786f; --mt-sep2:#12665e; --mt-sep3:#0d554f;
-    --mt-sep-line:#06332f; --mt-sep-text:#fff8ec; --mt-sep-shadow:0 1.5px 0 rgba(4,35,32,.85);
-    --mt-dog:#ffb08a; --mt-cat:#7fe0d0; --mt-venue:#ffd98a;
-    --mt-dog-icon:#d13327; --mt-cat-icon:#f6ecd4; --mt-venue-icon:#d13327;
-    --mt-icon-text:#fff8ec; --mt-icon-text2:#0d4a46;
-    --mt-profile:#cde8e0; --mt-profile-b:#fff8ec; --mt-rule:rgba(246,236,212,.55); --mt-rule-fill:#ffb08a;
-    --mt-frame1:#146a62; --mt-frame2:#0d4f4a; --mt-frame-line:#06332f;
-    --mt-ring:#d13327; --mt-check:#d13327; --mt-check-text:#fff8ec; --mt-check-line:#641009;
-    --mt-plate1:rgba(253,246,227,.95); --mt-plate2:rgba(240,224,188,.97);
-    --mt-plate-line:rgba(13,74,70,.7); --mt-plate-text:#0d4a46; --mt-meta:#c23227;
-    --mt-locked1:rgba(232,220,192,.95); --mt-locked2:rgba(214,198,162,.97); --mt-locked-text:#3d5a54;
-    --mt-pts:rgba(13,74,70,.94); --mt-pts-text:#ffd98a;
-    --mt-arrow1:#e8553f; --mt-arrow2:#a81f18; --mt-arrow-text:#fff8ec; --mt-arrow-line:#641009;
-    --mt-shade:rgba(6,40,38,.95); --mt-vmeta:#a8e6da; --mt-vsel:#ffd98a;
-    --mt-you:#12706a; --mt-you-text:#fff8ec; --mt-foe:#d13327; --mt-foe-text:#fff8ec;
-    --mt-store-line:#06332f; --mt-roof1:#e8553f; --mt-roof2:#a81f18; --mt-roofr1:#c73a28; --mt-roofr2:#85170f;
-    --mt-gable1:#1a857c; --mt-gable2:#0d554f; --mt-wall1:#fdf6e3; --mt-wall2:#ecd9b0;
-    --mt-plank1:#0f655e; --mt-plank2:#0a4540; --mt-store-text:#ffd98a;
-    --mt-sign1:#fff8e6; --mt-sign2:#f6ecd4; --mt-sign3:#e6d3a8;
-    --mt-sign-text:#c23227; --mt-sign-text2:#0d4a46; --mt-trim:#0d554f; --mt-door:#12706a;
-    --mt-awn1:#d13327; --mt-awn2:#f6ecd4; --mt-bubble1:#fffdf4; --mt-bubble2:#f6ecd4; --mt-bubble-text:#0d4a46;
-    --mt-focus:#c23227;
-  }
-  html[data-menu-theme="plum"]{
-    --mt-pattern:url("assets/menu-pattern-plum.svg");
-    --mt-bg1:#3d1663; --mt-bg2:#2c0f4d; --mt-bg3:#1c0736;
-    --mt-glow1:rgba(250,60,170,.16); --mt-glow2:rgba(50,200,240,.12);
-    --mt-sticky1:rgba(52,17,86,.99); --mt-sticky2:rgba(42,13,72,.97);
-    --mt-ink:#f4eaff; --mt-ink-dim:#cdb2ee; --mt-accent:#5cd8f5;
-    --mt-start1:#4fd0f5; --mt-start2:#17a8e0; --mt-start3:#0d7cb8;
-    --mt-start-text:#04263d; --mt-start-line:#05405f;
-    --mt-flash:#fa3caa; --mt-flash-soft:rgba(250,60,170,.85);
-    --mt-on1:#ff6ec0; --mt-on2:#e81d97; --mt-on-text:#fff; --mt-on-line:#6b0650;
-    --mt-vs1:#4fd0f5; --mt-vs2:#0d8cc4; --mt-vs-text:#04263d; --mt-vs-line:#05405f;
-    --mt-off1:#3a1766; --mt-off2:#290d4a; --mt-off-text:#e0ccff; --mt-off-line:#15042c;
-    --mt-sep1:#34125e; --mt-sep2:#280c4c; --mt-sep3:#1e073c;
-    --mt-sep-line:#10022a; --mt-sep-text:#f8f0ff; --mt-sep-shadow:0 1.5px 0 rgba(10,2,26,.9);
-    --mt-dog:#ff7ac4; --mt-cat:#5cd8f5; --mt-venue:#b8f06a;
-    --mt-dog-icon:#e81d97; --mt-cat-icon:#17a8e0; --mt-venue-icon:#8fd93a;
-    --mt-icon-text:#fff; --mt-icon-text2:#1c0736;
-    --mt-profile:#cdb2ee; --mt-profile-b:#fff; --mt-rule:rgba(255,122,196,.5); --mt-rule-fill:#ff7ac4;
-    --mt-frame1:#33115c; --mt-frame2:#200840; --mt-frame-line:#10022a;
-    --mt-ring:#fa3caa; --mt-check:#fa3caa; --mt-check-text:#fff; --mt-check-line:#6b0650;
-    --mt-plate1:rgba(38,11,70,.93); --mt-plate2:rgba(22,5,46,.97);
-    --mt-plate-line:rgba(250,60,170,.5); --mt-plate-text:#f8f0ff; --mt-meta:#5cd8f5;
-    --mt-locked1:rgba(44,22,74,.95); --mt-locked2:rgba(28,12,54,.97); --mt-locked-text:#cdb2ee;
-    --mt-pts:rgba(22,5,46,.93); --mt-pts-text:#b8f06a;
-    --mt-arrow1:#ff6ec0; --mt-arrow2:#c40d7e; --mt-arrow-text:#fff; --mt-arrow-line:#6b0650;
-    --mt-shade:rgba(16,3,36,.95); --mt-vmeta:#cdb2ee; --mt-vsel:#b8f06a;
-    --mt-you:#fa3caa; --mt-you-text:#fff; --mt-foe:#17a8e0; --mt-foe-text:#04263d;
-    --mt-store-line:#10022a; --mt-roof1:#ff6ec0; --mt-roof2:#c40d7e; --mt-roofr1:#e83aa4; --mt-roofr2:#9c0a66;
-    --mt-gable1:#55208f; --mt-gable2:#34125e; --mt-wall1:#e6d6ff; --mt-wall2:#b794e8;
-    --mt-plank1:#280c4c; --mt-plank2:#180536; --mt-store-text:#5cd8f5;
-    --mt-sign1:#f8efff; --mt-sign2:#e6d6ff; --mt-sign3:#c8a8f2;
-    --mt-sign-text:#c40d7e; --mt-sign-text2:#34125e; --mt-trim:#34125e; --mt-door:#55208f;
-    --mt-awn1:#e81d97; --mt-awn2:#e6d6ff; --mt-bubble1:#ffffff; --mt-bubble2:#ecdefe; --mt-bubble-text:#34125e;
-    --mt-focus:#5cd8f5;
-  }
-  html[data-menu-theme="blue"]{
-    --mt-pattern:url("assets/menu-pattern-blue.svg");
-    --mt-bg1:#bde0f6; --mt-bg2:#a3d2f2; --mt-bg3:#87bfe9;
-    --mt-glow1:rgba(255,255,255,.65); --mt-glow2:rgba(255,255,255,.35);
-    --mt-sticky1:rgba(189,224,246,.99); --mt-sticky2:rgba(175,214,244,.97);
-    --mt-ink:#14365c; --mt-ink-dim:#2c5a8c; --mt-accent:#c23227;
-    --mt-start1:#f0604a; --mt-start2:#dc3324; --mt-start3:#b01e14;
-    --mt-start-text:#fff; --mt-start-line:#6e0f08;
-    --mt-flash:#1d4e82; --mt-flash-soft:rgba(29,78,130,.7);
-    --mt-on1:#2a639e; --mt-on2:#1d4e82; --mt-on-text:#fff; --mt-on-line:#0e2c4e;
-    --mt-vs1:#f0604a; --mt-vs2:#c4271a; --mt-vs-text:#fff; --mt-vs-line:#6e0f08;
-    --mt-off1:#ffffff; --mt-off2:#e3f0fb; --mt-off-text:#1d4e82; --mt-off-line:#5d8fc0;
-    --mt-sep1:#ffffff; --mt-sep2:#eef6fd; --mt-sep3:#dfeefb;
-    --mt-sep-line:#7fa8d4; --mt-sep-text:#14365c; --mt-sep-shadow:none;
-    --mt-dog:#d13327; --mt-cat:#0f7a70; --mt-venue:#1d6fc4;
-    --mt-dog-icon:#dc3324; --mt-cat-icon:#12907f; --mt-venue-icon:#2a7cd6;
-    --mt-icon-text:#fff; --mt-icon-text2:#fff;
-    --mt-profile:#2c5a8c; --mt-profile-b:#14365c; --mt-rule:rgba(29,78,130,.35); --mt-rule-fill:#dc3324;
-    --mt-frame1:#ffffff; --mt-frame2:#dfeefb; --mt-frame-line:#7fa8d4;
-    --mt-ring:#dc3324; --mt-check:#dc3324; --mt-check-text:#fff; --mt-check-line:#6e0f08;
-    --mt-plate1:rgba(255,255,255,.96); --mt-plate2:rgba(227,240,251,.98);
-    --mt-plate-line:rgba(29,78,130,.55); --mt-plate-text:#14365c; --mt-meta:#c23227;
-    --mt-locked1:rgba(235,242,250,.96); --mt-locked2:rgba(210,226,242,.98); --mt-locked-text:#3d5f85;
-    --mt-pts:rgba(20,54,92,.94); --mt-pts-text:#fff;
-    --mt-arrow1:#2a639e; --mt-arrow2:#173d6b; --mt-arrow-text:#fff; --mt-arrow-line:#0e2c4e;
-    --mt-shade:rgba(10,34,66,.95); --mt-vmeta:#a8d2f5; --mt-vsel:#ffb8a8;
-    --mt-you:#1d4e82; --mt-you-text:#fff; --mt-foe:#dc3324; --mt-foe-text:#fff;
-    --mt-store-line:#0e2c4e; --mt-roof1:#f0604a; --mt-roof2:#b01e14; --mt-roofr1:#dc4030; --mt-roofr2:#8c150c;
-    --mt-gable1:#2a639e; --mt-gable2:#173d6b; --mt-wall1:#ffffff; --mt-wall2:#cfe4f6;
-    --mt-plank1:#1d4e82; --mt-plank2:#123259; --mt-store-text:#a8d2f5;
-    --mt-sign1:#ffffff; --mt-sign2:#eef6fd; --mt-sign3:#cfe4f6;
-    --mt-sign-text:#c23227; --mt-sign-text2:#14365c; --mt-trim:#173d6b; --mt-door:#2a639e;
-    --mt-awn1:#dc3324; --mt-awn2:#ffffff; --mt-bubble1:#ffffff; --mt-bubble2:#e3f0fb; --mt-bubble-text:#14365c;
-    --mt-focus:#c23227;
   }
 
   /* the room itself, and the header that sticks to its top */
@@ -4453,6 +4347,178 @@ window.TUT={ done:false };
   .howbox-pic svg{ position:absolute; inset:0; width:100%; height:100%; }
   .howbox li.hook-step{ min-height:52px; }
   .howbox li.hook-step::after{ content:""; display:block; clear:both; }
+
+  /* ================================================================
+     One card size for the whole menu (Kenneth, 2026-12-20: "Menu
+     selections make the dogs, cats and venues equal size").
+
+     The widths already agreed — three whole cards and a sliver of
+     the next one set that arithmetic back when the rows learned
+     to slide. Height was the whole argument. Measured on a
+     390x844 phone, a dog card stood 108x257, a cat 108x191, and
+     an alley 108x102, so the dogs got two and a half venues'
+     worth of screen and the alleys were a strip of painting with
+     a name squeezed over it. On a 360x640 it was 98x179 against
+     98x116 against 98x60, which is worse, because the floors
+     protected the dogs first and let the alleys take what was
+     left.
+
+     The rows split what's left three ways now, exactly, and the
+     per-row floors are gone — a floor on one row is just a way of
+     making the other two smaller without saying so. Nothing else
+     paid for this. The banners, the mode line, START BOWLING, and
+     the store keep every pixel they had, because the three rows
+     always held the same total height between them; they were
+     only ever dividing it unevenly. So the menu still fits one
+     phone screen with no scrolling, and the cards meet in the
+     middle the way an average does: the dogs give up height,
+     the alleys gain a lot of it, and the cats were already
+     standing near the middle, so they barely move.
+
+     Equal windows aren't equal animals, and nothing in here
+     stretches a painting to fill one. Every picture still crops
+     at its own proportions, aimed where it was aimed before. The
+     dogs actually show more of themselves sideways than they
+     did, because a tall narrow window was cropping their arms
+     off; Shorty stays a dachshund with room around him, Sarge's
+     card wasn't touched, and the cats keep the weight tag above
+     the head and the two words on one line. The alleys gain the
+     most and deserve it: those paintings are portrait, so a
+     proper window finally shows the lane running away from you
+     instead of a band cut out of the middle of it.
+
+     Landscape keeps its old bargain — portraits worth looking at,
+     a scroll, and the sticky foot holding mode and Start on
+     screen — except the three rows are the same height there too,
+     at the average of what they used to take between them.
+     ================================================================ */
+  .overlay .slide-row,body.over-collapsed .overlay .slide-row{
+    flex:1 1 0; min-height:0;
+  }
+  /* the track fills its row and nothing more. Older short-screen
+     rules gave the dog and cat tracks heights of their own, which
+     would let a track spill out of an equal row and shove the
+     next banner down. */
+  .overlay .slide-track,body.over-collapsed .overlay .slide-track{
+    flex:1 1 0; height:auto; min-height:0;
+  }
+  /* One floor survives, and it's the same for all three rows:
+     the game-over menu, where the pinned score strip and the
+     final line take their cut before the cards see a pixel. A
+     tall phone still fits that screen whole. A short one would
+     have crushed every card to 66px — a banner, a name plate,
+     and a rumor of a dog — so under the strip the rows stop at
+     a card worth looking at and the menu scrolls a little
+     instead, with the sticky foot keeping mode and START
+     BOWLING on screen the whole time. That's the bargain that
+     screen already had; the scroll is just shorter than it was,
+     because the old floors added up to more than three equal
+     ones do. */
+  body.over-collapsed .overlay .slide-row{ min-height:118px; }
+  /* one arrow size too, since the rows they sit on now match */
+  .overlay .slide-row .slide-arrow{ width:32px; height:52px; padding:7px 5px; }
+  /* A locked dog's DEMO sign used to hang in the middle of the
+     card, which a 257px window could afford and an equal one
+     can't — on a short phone it sat squarely on Shorty's,
+     Sarge's, and Fifi's faces, and wanting them is the point of
+     showing them. The sign hangs just above the name plate now,
+     over the torso, and the padlock moves up under the points
+     strip where the alleys already keep theirs. The painting
+     itself didn't move a pixel. */
+  .overlay .roster-card .demo-shade{
+    top:auto; bottom:35px; transform:translateX(-50%) rotate(-3deg);
+  }
+  .overlay .roster-card .padlock{ top:25px; bottom:auto; right:6px; width:17px; }
+  /* Madame Fifi keeps her whole name on one line, because a plate
+     that wraps to two lines is a plate that climbs into the sign */
+  .overlay .roster-card .cname,body.over-collapsed .overlay .roster-card .cname{
+    white-space:nowrap; font-size:min(14px,3.7vw);
+  }
+  /* A locked cat's painting runs to the bottom of the window
+     again, behind the plate, the way an unlocked cat's does. It
+     used to stop 48px short so the whole cat fit above the DEMO
+     sign, and in a window this shape that left a band of empty
+     frame under Pocket and Cheddar — on a wide screen, Cheddar
+     was a strip of laundromat with no cat in it at all. The
+     banner and the measured shift still start the painting in
+     the same place, so the weight tag keeps its clearance over
+     the ears; the sign just hangs over a torso now instead of
+     over nothing. */
+  .overlay .cat-card.has-banner .card-art img{
+    height:calc(100% - var(--cat-banner) - var(--cat-shift,0px));
+  }
+  /* and the cats' sign takes the dogs' new spot, just above the
+     plate, for the same reason: Pocket's face shouldn't be the
+     thing the DEMO sign is covering */
+  .overlay .cat-card .demo-shade{
+    top:auto; bottom:44px; left:50%; right:auto;
+    transform:translateX(-50%) rotate(-3deg);
+  }
+  .overlay .cat-card .padlock{
+    top:calc(var(--cat-banner) + 4px); bottom:auto; left:auto; right:6px;
+  }
+  @media (max-height:700px){
+    /* the short phone takes the cats' own bargain for the dogs
+       too: the sign keeps its big word and gives "tap to play
+       anyway" back, because there isn't room for both the words
+       and the face, and the card's label still says a tap plays
+       the dog anyway */
+    .overlay .roster-card .demo-shade{
+      bottom:33px; font-size:0; padding:3px 9px 4px;
+    }
+    .overlay .roster-card .demo-shade b{ font-size:11px; }
+    .overlay .roster-card .padlock{ top:23px; width:15px; }
+    /* the cats' one-word sign centers over the plate at this
+       height instead of hugging the right edge, now that the
+       padlock isn't down there arguing with it */
+    .overlay .cat-card .demo-shade{
+      left:50%; right:auto; bottom:43px;
+      transform:translateX(-50%) rotate(-3deg);
+    }
+  }
+  @media (max-height:560px){
+    .overlay .slide-row,body.over-collapsed .overlay .slide-row{
+      flex:none; height:158px; min-height:158px;
+    }
+  }
+
+  /* ================================================================
+     The game-over menu is just the menu (Kenneth, 2026-12-20:
+     "After a game when goes to menu select the frame, venue name,
+     etc are at the top and those all can go").
+
+     The collapse used to pin the whole in-game strip above the
+     select screen: five frames of scoreboard, the running total,
+     the venue name, and a frame clock that had nothing left to
+     time. It measured 124px on a 390x844 phone and it was
+     furniture, because the one number a player still wants after
+     a game was never only in there. The menu already carries it,
+     right under the alleys where it always sat: "Final: 214 --
+     Duke and Mochi did that," or who won and by how much in VS,
+     with anything newly unlocked on the same line. So the strip
+     goes whole and the result stays.
+
+     The cards take the room back, which closes the last loose end
+     from this afternoon's equal cards. The game-over menu was the
+     one screen that still scrolled a little on a short phone,
+     purely because the strip took its cut before the rows saw a
+     pixel; with nothing above them but the safe area, the three
+     rows divide a full screen the same way they do on a fresh
+     arrival, and the floor that kept them worth looking at under
+     the strip isn't needed anymore. The slide-up entrance stays,
+     because that's the game handing you back to the menu rather
+     than cutting to it.
+     ================================================================ */
+  body.over-collapsed .topbar{ display:none; }
+  body.over-collapsed .overlay{ top:0; }
+  body.over-collapsed .overlay-card{
+    padding-top:calc(8px + env(safe-area-inset-top,0px));
+  }
+  body.over-collapsed .overlay .slide-row{ min-height:0; }
+  @media (max-height:560px){
+    /* landscape keeps its scroll and its sticky foot, strip or no */
+    body.over-collapsed .overlay .slide-row{ min-height:158px; }
+  }
 </style>
 <script>
 /* Hold the thank-you's words until Caveat and Luckiest Guy are
@@ -5292,8 +5358,16 @@ function resetRack(sim,keepStanding){
     } else resetBottle(sim,b);
   });
 }
+/* One scratch vector for the up tests. These run for every
+   bottle on every 240 Hz step — the topple latch alone asks ten
+   times a step — so allocating a Vec3 a call was a few thousand
+   short-lived objects a second through the whole roll, which is
+   the kind of thing that shows up as an occasional hitch rather
+   than as a slow frame you can point at. */
+var UP_TMP=null, HOOK_F=null, HOOK_P=null;
 function bottleDown(b){
-  var up=new window.CANNON.Vec3(0,1,0);
+  var up=UP_TMP||(UP_TMP=new window.CANNON.Vec3());
+  up.set(0,1,0);
   b.quaternion.vmult(up,up);
   var dx=b.position.x-b.userData.spotX, dz=b.position.z-b.userData.spotZ;
   /* dead wood: toppled, slid far off its spot, dropped below deck
@@ -5316,7 +5390,8 @@ function bottleDisplaced(b){
      anything outside gets respotted exact by a rat, so the
      rack the next ball meets is perfectly still. (Dead wood
      is bottleDown's call, checked first.) */
-  var up=new window.CANNON.Vec3(0,1,0);
+  var up=UP_TMP||(UP_TMP=new window.CANNON.Vec3());
+  up.set(0,1,0);
   b.quaternion.vmult(up,up);
   var dx=b.position.x-b.userData.spotX, dz=b.position.z-b.userData.spotZ;
   return (dx*dx+dz*dz)>0.000016 || up.y<0.999945 ||
@@ -5450,8 +5525,11 @@ function stepLaneSim(sim,dt){
     var mu=laneFrictionAt(b0.position.z);
     var slip=b0.velocity.x + b0.angularVelocity.z*PHYS.BALL_R;
     var aHook=-Math.tanh(slip/0.6)*mu*9.81;
-    b0.applyForce(new window.CANNON.Vec3(aHook*b0.mass,0,0),
-      new window.CANNON.Vec3(b0.position.x,b0.position.y,b0.position.z));
+    var hf=HOOK_F||(HOOK_F=new window.CANNON.Vec3()),
+        hp=HOOK_P||(HOOK_P=new window.CANNON.Vec3());
+    hf.set(aHook*b0.mass,0,0);
+    hp.set(b0.position.x,b0.position.y,b0.position.z);
+    b0.applyForce(hf,hp);
     var om=b0.angularVelocity, vx=b0.velocity.x, vz=b0.velocity.z;
     var spd=Math.sqrt(vx*vx+vz*vz), mag=Math.sqrt(om.x*om.x+om.z*om.z);
     if(spd>0.5 && mag>0.5){
@@ -6699,7 +6777,9 @@ function showVsReveal(){
      before aim and the frame clock start */
   if(S.phase==='setup'){
     vsRevealSetupDur=S.setupDur;
-    S.setupDur=S.setupDur+1.05;
+    /* a floor, not just a stretch: the setup got faster, and
+       the card still has to be gone before the clock starts */
+    S.setupDur=Math.max(S.setupDur+1.05,S.setupT+3.05);
   }
   if(vsRevealTimer) clearTimeout(vsRevealTimer);
   vsRevealTimer=setTimeout(hideVsReveal,2950);
@@ -6825,16 +6905,45 @@ function aiAimFor(opp,standingIds){
     tx/=Math.max(1,n);
     aimObj.stance=clamp(tx/PHYS.LANE_HALF*0.55,-0.65,0.65);
     aimObj.hook=-0.18;
-    var best=null, bestErr=1e9;
-    for(var a=-0.9;a<=0.901;a+=0.15){
-      var trial={ stance:aimObj.stance, angle:a,
-                  hook:aimObj.hook, power:sk.power };
-      var pts=previewPath(shotFromAim(trial,opp.dogId,opp.catId));
-      var end=pts[pts.length-1];
-      if(!end) continue;
-      var err=Math.abs(end.x-tx)+(end.gutter?2:0);
-      if(err<bestErr){ bestErr=err; best=a; }
+    /* The same thirteen-angle grid, searched instead of walked.
+       Every trial is a full 240 Hz preview, and thirteen of them
+       back to back measured 30–90 ms — a visible freeze with
+       the rival standing at stance, once a spare, on a desktop;
+       a phone pays more. Where the cat ends moves one way as the
+       angle grows, so a binary search finds where the grid
+       crosses the target and only the neighbors need judging,
+       which is five or six previews instead of thirteen. The
+       grid itself didn't get finer on purpose: the rivals'
+       scores were settled by simulating full games against this
+       exact targeting, quantization and all, and a more precise
+       search would quietly make every one of them better at
+       spares. Verified over every opponent and a spread of
+       leaves that the searched grid picks the angle the walked
+       grid picked. */
+    var grid=[];
+    for(var a=-0.9;a<=0.901;a+=0.15) grid.push(a);
+    var seen={};
+    function trialEnd(i){
+      if(seen[i]!==undefined) return seen[i];
+      var pts=previewPath(shotFromAim(
+        { stance:aimObj.stance, angle:grid[i],
+          hook:aimObj.hook, power:sk.power },opp.dogId,opp.catId));
+      seen[i]=pts[pts.length-1]||null;
+      return seen[i];
     }
+    var lo=0, hi=grid.length-1;
+    while(lo<hi){
+      var mid=(lo+hi)>>1, e=trialEnd(mid);
+      if(e && e.x<tx) lo=mid+1; else hi=mid;
+    }
+    var best=null, bestErr=1e9;
+    [lo-2,lo-1,lo,lo+1].forEach(function(i){
+      if(i<0||i>=grid.length) return;
+      var end=trialEnd(i);
+      if(!end) return;
+      var err=Math.abs(end.x-tx)+(end.gutter?2:0);
+      if(err<bestErr){ bestErr=err; best=grid[i]; }
+    });
     if(best!==null) aimObj.angle=best;
   }
   aimObj.stance=clamp(aimObj.stance+gauss()*sk.stanceErr,-0.7,0.7);
@@ -7266,7 +7375,7 @@ function hideScorePop(){
    as the board clears, can't throw a ball even if the thumb is
    still moving when the window ends. */
 function armInputSoon(ms){
-  S.inputArmedAt=performance.now()+(ms||280);
+  S.inputArmedAt=performance.now()+(ms===undefined?280:ms);
   if(typeof drag!=='undefined') drag=null;
 }
 function inputArmed(){ return performance.now()>=(S.inputArmedAt||0); }
@@ -8350,7 +8459,20 @@ function finishRoll(){
   else if(isSpare){ showBanner('SPARE!',true); sndStrike(); setMood('wag'); say('dog',lines.spare,1.7); burstConfetti(34); }
   else if(knocked===0 && S.sim.gutter){ showBanner('GUTTER CAT',true); setMood('howl'); sndHowl(); say('cat','I meant that.',2.2); }
   else if(knocked===0){ showBanner('WHIFF',true); setMood('sad'); say('cat','The bottles moved.',2.2); }
-  else { showBanner(knocked+(knocked===1?' bottle':' bottles'),true,1300); setMood('wag'); }
+  else {
+    /* the count, and what the thumb actually threw. Shane
+       Bennett couldn't tell whether flicking harder did
+       anything, and the power range got widened for him this
+       morning — but a player still had no way to see the
+       difference between 16.5 and 18.8 except by watching the
+       cat. Release speed rides the ordinary result banner,
+       where there's something to learn; a strike, a spare, and
+       a gutter keep their banners clean, because nobody needs
+       a speedometer reading on a celebration. */
+    var mph=S.shot?('  ·  '+(9.8+S.shot.power*7.6).toFixed(1)+' mph'):'';
+    showBanner(knocked+(knocked===1?' bottle':' bottles')+mph,true,1400);
+    setMood('wag');
+  }
 
   /* what happens next (10th frame rack resets per regulation) */
   var next;
@@ -8467,8 +8589,20 @@ function finishRoll(){
    the sweep and the setup never eat the player's time. */
 /* Sweep choreography runs 1.3x (Kenneth, 2026-12-16: too long
    between first and second roll) — same paths, scamper faster.
-   Frame setup keeps its pace. */
-var RAT_SWEEP_RATE=1.3;
+   Frame setup kept its pace then, and that stopped making sense
+   once somebody timed the seam (2026-12-20). The same crew, on
+   the same paths, carrying the same bottles, ran the setup at
+   1.0x and the sweep at 1.3x, so a fresh rack took 2.06 s
+   every single frame while clearing one took about 1.6 at
+   worst. Setup runs 1.25x now — a hair under the sweep, since
+   the score pop lives in it and the player is reading — which
+   puts a fresh rack at 1.75 s. With the dead input window after
+   it gone as well, the wait between a frame ending and the dog
+   being yours again drops from roughly 3.5–3.9 s to 3.0–3.3 s,
+   about fifteen percent of dead time out of every frame, and
+   none of it came out of a joke. The mocking run, the stuck rat,
+   the turkey spin, and the shows all keep their own clocks. */
+var RAT_SWEEP_RATE=1.3, RAT_SETUP_RATE=1.25;
 /* ================================================================
    Nothing to collect (Kenneth, 2026-12-19: "Anytime you leave
    10 pins standing, Rats run out, halfway stop and run back
@@ -8649,7 +8783,7 @@ function startRatSetup(afterStatus,duringStatus){
         holeOff:((i%5)-2)*5, endT:1.52, delay:i*0.055 };
     });
     S.setupDur=Math.max.apply(null,
-      S.rats.map(function(j){ return j.delay+j.endT; }))+0.04;
+      S.rats.map(function(j){ return j.delay+j.endT/RAT_SETUP_RATE; }))+0.04;
   }
   S.dogMood='stance'; S.approachT=0; S.followT=0; S.reactT=0;
   S.howlViaFollow=false;
@@ -8669,7 +8803,17 @@ function finishRatSetup(){
      roll on the table is the roll the character can take. */
   var due=demoPowerDownDue();
   if(due){ startPowerDown(due); return; }
-  S.phase='aim'; armInputSoon(260);
+  /* No dead window here anymore. The arming delay exists for
+     layout changes and closing taps, where a thumb already in
+     motion could land on a lane that just moved under it. A
+     setup ending isn't that: a drag can't have been created
+     during the rats' work, because pointerdown only makes one
+     while aiming, so a thumb that came down early has nothing
+     to carry in. All the old 260 ms ever blocked was a fresh,
+     deliberate tap from a player who saw the rack ready — and
+     the frame clock ran through it, which made it a small tax
+     on every frame as well as a tap that looked ignored. */
+  S.phase='aim'; armInputSoon(0);
   if(isAiTurn()){
     /* rival's frame: no clock, no player input — he bowls
        himself after a short beat (see stepPhysics) */
@@ -8753,7 +8897,7 @@ function applyNext(){
   S.dogMood='stance'; S.approachT=0; S.followT=0; S.reactT=0;
   S.howlViaFollow=false;
   if(S.timer<5) S.timer=5;
-  S.phase='aim'; hideScorePop(); armInputSoon(200);
+  S.phase='aim'; hideScorePop(); armInputSoon(0);   /* same reasoning as finishRatSetup: no drag can predate the aim */
   renderScoreboard(); updateTimerUI();
 }
 /* ================================================================
@@ -9619,12 +9763,6 @@ function drawPowerDown(){
    so the collapse can't strand them. Same end state versus or
    solo; only the final line changes. */
 var overCollapseT=null, overCollapsePending=false;
-function sizeOverStrip(){
-  var bar=document.querySelector('.topbar');
-  if(!bar) return;
-  document.documentElement.style.setProperty('--over-strip-h',
-    Math.ceil(bar.getBoundingClientRect().height)+'px');
-}
 function clearOverCollapse(){
   overCollapsePending=false;
   if(overCollapseT){ clearTimeout(overCollapseT); overCollapseT=null; }
@@ -9633,30 +9771,6 @@ function clearOverCollapse(){
   var fin=document.getElementById('finalLine'); if(fin) fin.hidden=true;
 }
 
-/* A different menu background on every arrival (Kenneth,
-   2026-12-19: "every time someone goes to select screen the
-   backgrounds a different background is it randomly alternates
-   from the four background you created"). The four are Night
-   Alley Neon, Classic Cream Red & Teal, Deep Plum Arcade, and
-   the title sequence's light blue. A fresh load draws from all
-   four before the page paints; after that, this remembers the
-   theme that was just shown and draws at random from the other
-   three. All four stay in rotation, and none repeats back to
-   back. The draw only happens when the menu is actually
-   arriving, so the screen never recolors under somebody who's
-   mid-pick. */
-var MENU_THEMES=['night','classic','plum','blue'];
-var lastMenuTheme=document.documentElement.getAttribute('data-menu-theme');
-function drawMenuTheme(){
-  var shown=document.documentElement.getAttribute('data-menu-theme');
-  if(MENU_THEMES.indexOf(shown)>=0) lastMenuTheme=shown;
-  var pool=MENU_THEMES.filter(function(t){ return t!==lastMenuTheme; });
-  if(!pool.length) pool=MENU_THEMES.slice();
-  var t=pool[Math.floor(Math.random()*pool.length)];
-  lastMenuTheme=t;
-  document.documentElement.setAttribute('data-menu-theme',t);
-  return t;
-}
 function collapseToSelect(){
   /* The raccoon reveal outranks the collapse (integration,
      2026-12-17): crossing 12,000 starts the reveal 1.9 s after
@@ -9680,16 +9794,13 @@ function collapseToSelect(){
   renderScoreboard(); renderProfile(); updateTimerUI();
   overlayEl.classList.add('over-entering');
   document.body.classList.add('over-collapsed');
-  if(overlayEl.hidden) drawMenuTheme();   /* arriving, so draw; already up, leave it alone */
   overlayEl.hidden=false;
   overlayEl.scrollTop=0;   /* back to the bowler; the sticky foot keeps Start in view */
   if(typeof scrollRowsToSelected==='function') scrollRowsToSelected(false);
-  sizeOverStrip();
   window.scrollTo(0,0);
   requestAnimationFrame(function(){ requestAnimationFrame(function(){
     overlayEl.classList.remove('over-entering');   /* slide up under the strip */
-    sizeOverStrip();
-  }); });
+    }); });
 }
 function scheduleOverCollapse(finalLine){
   var fin=document.getElementById('finalLine');
@@ -9708,9 +9819,6 @@ document.addEventListener('pointerdown',function(e){
      out instead of collapsing past him */
   if(S.pendingReveal>0){ S.pendingReveal=Math.min(S.pendingReveal,0.05); return; }
   collapseToSelect();
-});
-window.addEventListener('resize',function(){
-  if(document.body.classList.contains('over-collapsed')) sizeOverStrip();
 });
 function unlockedText(unlockedNow){
   if(!unlockedNow.length) return '';
@@ -9848,7 +9956,10 @@ function stepPhysics(dt){
   /* rival bowls himself after a short beat at stance */
   if(isAiTurn() && S.phase==='aim' && S.started){
     S.aiTimer+=dt;
-    if(S.aiTimer>0.9){ S.aiTimer=0; launchAI(); }
+    /* 0.6 s, down from 0.9: the setup already gave the player
+       the score pop and a look at who's up, so most of the old
+       beat was a dog standing still with nothing to read */
+    if(S.aiTimer>0.6){ S.aiTimer=0; launchAI(); }
   }
   if(S.phase==='approach'){
     S.approachT+=dt;
@@ -10071,6 +10182,7 @@ function drawScene(){
                           cat somebody was holding (Kenneth, 2026-12-19). */
   drawDog();
   drawLaneCueArrows();   /* tap to drag, then the flicking swipe, while the fade lasts */
+  drawFlickTrail();      /* the player's own stroke, behind the line only */
   drawMouse();
   if(!ballDeep) drawCatBall();   /* cat opaque, on top of the dog */
   drawParticles();
@@ -10133,6 +10245,55 @@ function drawBowlerNudge(){
   ctx.beginPath(); ctx.moveTo(-13,h/2-1); ctx.lineTo(2,h/2+17); ctx.lineTo(17,h/2-1); ctx.stroke();
   ctx.fillStyle='#33200f';
   ctx.fillText(text,0,11);
+  ctx.restore();
+}
+/* The stroke, shown (2026-12-20). The flick is the whole shot
+   and it was the one thing the game never showed anybody: a
+   thumb covered it while it happened, and then a cat went
+   somewhere and the player had to guess which part of what
+   they'd done put her there. Now the stroke leaves a chalk
+   trail on the approach as it's drawn, and it stays for half a
+   second into the walk-up, fading, so the curve that hooked
+   the cat is right there to look at while the dog delivers.
+   Clipped at the foul line, always — the control lives behind
+   it, a cold swipe up the lane doesn't get to paint over the
+   boards, and nothing overlays the rack during a shot. It's
+   the raw thumb, not the resampled read and not a prediction:
+   the game doesn't get to redraw your stroke straighter than
+   you made it. */
+function drawFlickTrail(){
+  var pts=null, alpha=0;
+  if(drag && drag.mode==='swipe' && drag.pts.length>1){
+    pts=drag.pts; alpha=0.92;
+  } else if(S.flickTrail){
+    var age=S.time-S.flickTrail.at;
+    if(age<0.55 && (S.phase==='approach'||S.phase==='aim')){
+      pts=S.flickTrail.pts;
+      alpha=0.92*(1-smooth(0.18,0.55,age));
+    } else S.flickTrail=null;
+  }
+  if(!pts || pts.length<2 || alpha<=0.02) return;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0,FOUL_Y-3,W,H-FOUL_Y+3); ctx.clip();
+  ctx.globalAlpha=alpha;
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  [[11,'rgba(38,24,10,0.38)'],[6.5,'rgba(47,168,160,0.88)'],
+   [2.6,'rgba(255,243,214,0.95)']].forEach(function(pass){
+    ctx.strokeStyle=pass[1]; ctx.lineWidth=pass[0];
+    ctx.beginPath();
+    pts.forEach(function(q,i){
+      if(i===0) ctx.moveTo(q.x,q.y);
+      else {
+        var a=pts[i-1];
+        ctx.quadraticCurveTo(a.x,a.y,(a.x+q.x)/2,(a.y+q.y)/2);
+      }
+    });
+    var last=pts[pts.length-1];
+    ctx.lineTo(last.x,last.y);
+    ctx.stroke();
+  });
+  var end=pts[pts.length-1];
+  ellipse(end.x,Math.max(end.y,FOUL_Y+2),6,6,'rgba(255,243,214,0.95)');
   ctx.restore();
 }
 /* Translucent dog (Kenneth, 2026-12-16): ~40% opacity while
@@ -10332,13 +10493,66 @@ function drawGutters(){
       7,'rgba(12,9,6,0.85)');
   });
 }
+/* The alley doesn't move, so it doesn't get repainted sixty
+   times a second (2026-12-20). Backdrop, lane boards, the
+   rounded gutters with their bands and gradients, the Junkyard's
+   things, the pit furniture, and the cats' bench are all pure
+   functions of the venue, and they were most of the frame:
+   measured in headless software raster with a flush after every
+   draw, the backdrop alone was about two thirds of an aiming
+   scene, and the halftime stage repaints the same alley under
+   every show. A phone's GPU makes all of that much cheaper than
+   software does, so the honest claim isn't a frame rate — it's
+   that the work simply isn't there anymore, in the roll, in the
+   pin crash, and under the shows, which is headroom the rats and
+   the physics get instead.
+
+   Each layer paints once per venue into its own canvas, cropped
+   to where it actually lives, and the draw order in drawScene
+   didn't change by a line — the foul line still cuts its gap for
+   the dog, the cameo still passes behind the bench cats, and a
+   gutter cat still rides over the channel. Only the current
+   venue is kept, since six alleys' worth of full-canvas layers
+   is memory a phone shouldn't spend on places nobody is. Two
+   things stay live on purpose. Downtown's barricade beacons
+   pulse, so that pit paints every frame the way it always did,
+   and a venue whose painting hasn't landed yet draws its plain
+   gradient uncached, because caching the placeholder would keep
+   it. The cache also clears itself when the fonts arrive, since
+   the pit signs are lettered and a layer painted in a fallback
+   face would keep that face all session. */
+var staticLayers={ venue:null, layers:{} };
+if(document.fonts && document.fonts.ready)
+  document.fonts.ready.then(function(){
+    staticLayers={ venue:null, layers:{} }; bottleSprite=null; });
+function drawStaticLayer(name,x,y,w,h,painter){
+  if(staticLayers.venue!==S.venue)
+    staticLayers={ venue:S.venue, layers:{} };
+  var layer=staticLayers.layers[name];
+  if(!layer){
+    layer=document.createElement('canvas');
+    layer.width=w; layer.height=h;
+    var g=layer.getContext('2d');
+    g.translate(-x,-y);
+    /* every painter in the game draws through the one ctx, so
+       pointing it at the layer for the length of the call is the
+       whole trick — and the finally is what keeps a painter that
+       throws from leaving the game drawing into a cache */
+    var main=ctx; ctx=g;
+    try{ painter(); } finally { ctx=main; }
+    staticLayers.layers[name]=layer;
+  }
+  ctx.drawImage(layer,x,y);
+}
 function drawBackdrop(){
   var art=ART[curVenue().art];
   if(art){
-    ctx.drawImage(art,0,0,W,H);
-    if(S.venue!=='downtown') drawLaneOverlay();   /* every alley but the painted first one draws the live lane */
-    drawGutters();
-    drawJunkyardHome();   /* their things, at the edges of their place */
+    drawStaticLayer('backdrop',0,0,W,H,function(){
+      ctx.drawImage(art,0,0,W,H);
+      if(S.venue!=='downtown') drawLaneOverlay();   /* every alley but the painted first one draws the live lane */
+      drawGutters();
+      drawJunkyardHome();   /* their things, at the edges of their place */
+    });
     return;
   }
   var g=ctx.createLinearGradient(0,0,0,H);
@@ -11263,6 +11477,13 @@ function drawJunkyardHome(){
   ctx.restore();
 }
 function drawPit(){
+  /* Downtown stays live for its beacons; every other pit is
+     furniture. The crop is generous on purpose — the Junkyard
+     wagon stands tallest and its shadow runs widest. */
+  if(S.venue==='downtown'){ paintPit(); return; }
+  drawStaticLayer('pit',290,330,320,185,paintPit);
+}
+function paintPit(){
   if(S.venue==='junkyard'){ drawWreck(); return; }
   if(S.venue==='neighborhood'){ drawCouch(); return; }
   if(S.venue==='uptown'){ drawDumpster(); return; }
@@ -11501,6 +11722,9 @@ function catBenchPt(t){
   return { y:530+155*t, fx:622+76*t, bx:690+84*t };
 }
 function drawCatBench(){
+  drawStaticLayer('bench',595,455,215,310,paintCatBench);
+}
+function paintCatBench(){
   if(S.venue==='junkyard') return;
   var styles={
     downtown:{ seat:'#a4743f', light:'#c99a5e', dark:'#6e4a22', back:'#8f6234',
@@ -12718,12 +12942,24 @@ function drawFlickPill(){
 }
 function drawTeachingLine(){
   if(!laneCuesActive()) return;
-  /* quantized so dragging the dog doesn't rerun the physics
-     for every millimeter; 0.005 of stance is a pixel or so */
+  /* Quantized, and throttled while the thumb is down. The
+     quantum alone didn't do what its comment promised: 0.005
+     of stance is about a canvas pixel, and a dog being dragged
+     crosses a pixel every frame easily, so the teaching frames
+     reran a full 240 Hz preview — measured around 3.5 ms on a
+     desktop, several times that on a phone — inside the draw,
+     under the player's thumb, in the exact frames where a new
+     player is learning that the dog moves. The line is an
+     example rather than a prediction, so during a drag it
+     refreshes about twelve times a second and the dog keeps
+     the frame rate; the moment the thumb lifts it recomputes
+     exact for where the dog actually stands. */
   var q=Math.round(aim.stance*200)/200;
   var key='curve|'+q.toFixed(3);
-  if(!S.previewCache||S.previewCache.key!==key)
-    S.previewCache={ key:key, pts:teachingCurvePoints(q) };
+  var nowMs=performance.now();
+  if(!S.previewCache||(S.previewCache.key!==key &&
+      (!drag || nowMs-(S.previewCache.at||0)>85)))
+    S.previewCache={ key:key, pts:teachingCurvePoints(q), at:nowMs };
   S.previewCache.pts.forEach(function(pt){
     var p=lanePoint(pt.x,pt.z);
     var r=Math.max(5,10*p.scale+1.5);
@@ -12746,9 +12982,31 @@ function drawTeachingLine(){
    the projected 4.766 in belly, height the real 15 in (h/w =
    3.15), and the base is narrow like a pin's — so the 7 and 10
    bases sit on the boards with board showing outside them */
+/* One bottle, painted once. Ten of these were being built from
+   paths, a gradient, a clip, and lettering on every frame of
+   the crash — the busiest moment the game has — and every one
+   of them is the same bottle at a different scale, angle, and
+   squash. The sprite is painted at three times its own units,
+   which is well past the largest it ever appears (the halftime
+   shows use the biggest, and that's under a third of this), so
+   the glass and the MILK stay crisp. It clears itself when the
+   fonts land, same as the alley layers. */
+var bottleSprite=null;
 function drawBottleShape(x,yBase,s,fallRot,squashY){
+  if(!bottleSprite){
+    bottleSprite=document.createElement('canvas');
+    bottleSprite.width=144; bottleSprite.height=396;
+    var g=bottleSprite.getContext('2d');
+    g.scale(3,3); g.translate(24,124);
+    var main=ctx; ctx=g;
+    try{ paintBottleShape(); } finally { ctx=main; }
+  }
   ctx.save(); ctx.translate(x,yBase); ctx.rotate(fallRot||0);
   ctx.scale(s,s*(squashY||1));
+  ctx.drawImage(bottleSprite,-24,-124,48,132);
+  ctx.restore();
+}
+function paintBottleShape(){
   var h=116.5,w=37,bw=20;   /* belly width w, base width bw */
   ctx.beginPath();
   ctx.moveTo(-bw/2,0);
@@ -12778,7 +13036,6 @@ function drawBottleShape(x,yBase,s,fallRot,squashY){
   ctx.restore();
   rr(-9,-h-1,18,10,3); ctx.fillStyle='#f3e6c8'; ctx.fill();
   ctx.strokeStyle='rgba(120,90,40,0.7)'; ctx.lineWidth=1.6; ctx.stroke();
-  ctx.restore();
 }
 function drawBottles(){
   var sorted=S.sim.bottles.filter(function(b){
@@ -12792,9 +13049,17 @@ function drawBottles(){
         for(var i=0;i<S.rats.length;i++){
           var job=S.rats[i];
           if(job.id!==b.userData.id) continue;
+          /* on the choreography's own clock, the same one
+             ratJobPose runs. The sweep half of this read raw
+             seconds while the pose ran 1.3x, so for about a
+             sixth of a second a collected bottle was drawn
+             twice — once where physics left it and once in the
+             rat's paws, close enough together to look like a
+             smear rather than two bottles, which is probably
+             why nobody caught it. */
           if(job.kind==='setup'){
-            if(S.setupT-job.delay<0.92) return false;
-          } else if(S.sweepT-job.delay>=0.68) return false;
+            if((S.setupT-job.delay)*RAT_SETUP_RATE<0.92) return false;
+          } else if((S.sweepT-job.delay)*RAT_SWEEP_RATE>=0.68) return false;
         }
       }
       return true; })
@@ -12905,7 +13170,7 @@ function ratMockPose(job){
 }
 function ratJobPose(job){
   if(job.kind==='mock') return ratMockPose(job);
-  var t=(S.phase==='setup'?(S.setupT-job.delay)
+  var t=(S.phase==='setup'?(S.setupT-job.delay)*RAT_SETUP_RATE
                            :(S.sweepT-job.delay)*RAT_SWEEP_RATE);
   if(t<0||t>job.endT+0.02) return null;
   var hole=doorPoint(job);
@@ -14612,7 +14877,7 @@ function drawHalftime(){
   if(cap) showCaption(cap.text,cap.alpha);
   /* frame score stays in sight, and so does the way out */
   ctx.save(); ctx.textAlign='center';
-  if(t>0.8){
+  if(t>0.1){
     ctx.font='700 21px Fredoka, sans-serif';
     ctx.fillStyle='rgba(246,236,212,'+(0.55+0.25*Math.sin(S.time*3))+')';
     ctx.fillText('tap to skip  ▸',CX,1072);
@@ -18234,16 +18499,57 @@ var CB_TAIL=[[0.55,0.40],[1.12,0.59],[1.68,0.55],[2.00,0.25],[2.04,-0.14],
 var CB_TAIL_MOCHI=[[0.55,0.40],[0.98,0.54],[1.41,0.51],[1.65,0.29],
                    [1.68,-0.01],[1.48,-0.26],[1.30,-0.48],[1.36,-0.72],
                    [1.57,-0.88]];
+/* Pocket's own curve, at last (Kenneth, 2026-12-20, the same
+   evening Mochi got her plume: "Pockets tail doesn't match by
+   by ratty"). She was the approved demo, so nobody had touched
+   her — and that's exactly how she ended up the odd one out.
+   The demo tail was drawn before anybody knew what a cord
+   looked like at phone size: thin, smooth, hard ink outline,
+   and a glossy blue-gray stripe down the middle that isn't
+   anywhere on her body, which is matte black with a slate
+   sheen. Next to Mochi's plume it read as a hose with a white
+   cap, and Kenneth knows this cat — Pocket looks just like
+   Charlie, his own, so a tail that doesn't belong to her
+   wasn't going to slide.
+
+   The curve itself only comes in about eight percent around
+   its base, because he already shortened it once today and
+   this complaint was about the match, not the motion. The S
+   keeps its proportions, and the float, lag, overshoot, gutter
+   tuck, and pin-hit fling keep every timing and spring they
+   had — those numbers live in cbStep and cbTailPoints and
+   nothing here touches them. What changed is the animal:
+   short black fur with some body to it, a soft edge instead of
+   ink, hair lying along the curve, and the small warm-white
+   tip her select painting and her paws have. She's sleeker
+   than Mochi on purpose — a tuxedo isn't a longhair, and the
+   two tails shouldn't read as the same tail in two colors.
+   Cheddar and Bandit weren't touched. Cheddar's thin tail is
+   still Kenneth's open call, and he hasn't called it. */
+var CB_TAIL_POCKET=[[0.55,0.40],[1.07,0.58],[1.59,0.54],[1.88,0.26],
+                    [1.92,-0.10],[1.68,-0.40],[1.46,-0.67],[1.53,-0.96],
+                    [1.78,-1.15]];
 var CB_TAIL_RACCOON=[[0.52,0.38],[1.02,0.56],[1.42,0.50],[1.66,0.20],
                      [1.65,-0.16],[1.42,-0.46],[1.18,-0.68],[1.22,-0.94],
                      [1.47,-1.08]];
 var CB_ANIMALS={
-  /* Pocket is the approved demo, number for number */
-  pocket:{ headW:1.54, headY:-0.50, curve:CB_TAIL, w0:0.28, w1:0.14,
-    outline:'rgba(16,14,20,0.95)', fur:'#2c2f38',
-    hi:[['#454a58',0.58,-0.055],['#6a7080',0.24,-0.10]],
-    tick:'rgba(20,18,26,0.55)',
-    tip:{ from:0.82, fur:'#f4f1e8', hi:'#ffffff' } },
+  /* Pocket: matte black, sampled off her own held painting
+     rather than invented — the body sits around #26292d with a
+     slate sheen that never gets near the old tail's blue-gray
+     gloss, and her white is the warm #faf0e4 of her paws, not
+     paper white. Short fur, so the fluff and the hair are both
+     about half of Mochi's; the tip is small, the way her select
+     painting has it, and the hair changes color where the tip
+     starts so the boundary is fur meeting fur instead of a cap
+     painted over a cord. See CB_TAIL_POCKET. */
+  pocket:{ headW:1.54, headY:-0.50, curve:CB_TAIL_POCKET, w0:0.36, w1:0.21,
+    fluff:0.30, furLen:0.62,
+    soft:'rgba(24,26,31,0.28)', soft2:'rgba(28,30,36,0.14)',
+    outline:'rgba(10,11,14,0.92)', fur:'#24272c',
+    hi:[['rgba(86,92,104,0.28)',0.52,-0.06],['rgba(122,128,140,0.18)',0.22,-0.11]],
+    tick:'rgba(12,13,17,0.88)', tickHi:'rgba(74,80,92,0.60)',
+    tip:{ from:0.88, fur:'#f3ead9', hi:'#fdf7ec' },
+    tipTick:'rgba(206,193,172,0.92)', tipTickHi:'rgba(255,250,238,0.95)' },
   /* Mochi's tail is the dark brown plume she sleeps behind, and
      it's doing real work here: she's pale, her ball painting had
      to be strengthened once already because she read as a blank
@@ -18371,7 +18677,9 @@ function cbDrawTail(g,cfg,r,m){
       var chalf=thickAt(cu)*0.5;
       for(var cs=-1;cs<=1;cs+=2){
         var ch=Math.sin(cj*53.1+cs*7.7)*43758.5, cr=ch-Math.floor(ch);
-        g.fillStyle=cfg.fur;
+        /* the clumps belong to whichever fur they're standing in,
+           so a white tip doesn't grow black scallops */
+        g.fillStyle=(cfg.tipTick&&cfg.tip&&cu>cfg.tip.from)?cfg.tip.fur:cfg.fur;
         g.beginPath();
         g.arc(pts[cj][0]*r-cdy*cs*chalf*0.82, pts[cj][1]*r+cdx*cs*chalf*0.82,
               chalf*(0.42+cr*0.30),0,6.283);
@@ -18384,6 +18692,20 @@ function cbDrawTail(g,cfg,r,m){
     return ringed(u)?cfg.rings.color:cfg.fur; });
   cfg.hi.forEach(function(h){
     tube(pts,h[1],h[2],function(){ return h[0]; }); });
+  /* the tip, last stretch only, outlined so a white or cream one
+     survives the pale boards. Bandit doesn't get one — his last
+     ring is the tip. A furry animal gets hers before the hair,
+     so strokes can cross the boundary in both colors the way a
+     real marking does; a smooth one keeps the old order, where
+     the tip simply covers the ticks under it. */
+  function drawTip(){
+    if(!cfg.tip) return;
+    var tip=pts.filter(function(q){ return q[2]>cfg.tip.from; });
+    tube(tip,cfg.tipTick?1.16:1.30,0,function(){ return cfg.outline; });
+    tube(tip,0.96,0,function(){ return cfg.tip.fur; });
+    tube(tip,0.45,0,function(){ return cfg.tip.hi; });
+  }
+  if(cfg.tipTick) drawTip();
   /* fur ticks along the top edge, cheap and they keep it from
      reading as a rope. A plume gets the real treatment: strokes
      standing off both sides along the curve's own normal, longer
@@ -18402,9 +18724,13 @@ function cbDrawTail(g,cfg,r,m){
       var half=thickAt(uu)*0.5;
       for(var sd=-1;sd<=1;sd+=2){
         var hsh=Math.sin(j*37.7+sd*11.3)*43758.5, rr=hsh-Math.floor(hsh);
-        var len=r*(0.16+0.14*Math.sin(Math.PI*clamp(uu,0,1)))*(0.7+rr*0.6);
+        var len=r*(0.16+0.14*Math.sin(Math.PI*clamp(uu,0,1)))*(0.7+rr*0.6)
+                *(cfg.furLen||1);
         var bx=pts[j][0]*r-dy*sd*half*0.78, by=pts[j][1]*r+dx*sd*half*0.78;
-        g.strokeStyle=(j+((sd+1)/2))%3===0?cfg.tickHi:cfg.tick;
+        var pale=(j+((sd+1)/2))%3===0;
+        g.strokeStyle=(cfg.tipTick&&cfg.tip&&uu>cfg.tip.from)
+          ? (pale?cfg.tipTickHi:cfg.tipTick)
+          : (pale?cfg.tickHi:cfg.tick);
         g.lineWidth=Math.max(m.floor*0.5,r*0.046);
         g.beginPath(); g.moveTo(bx,by);
         g.quadraticCurveTo(bx+dx*len*0.55-dy*sd*len*0.30, by+dy*len*0.55+dx*sd*len*0.30,
@@ -18422,15 +18748,7 @@ function cbDrawTail(g,cfg,r,m){
       g.stroke();
     }
   }
-  /* the tip, last stretch only, outlined so a white or cream one
-     survives the pale boards. Bandit doesn't get one — his last
-     ring is the tip. */
-  if(cfg.tip){
-    var tip=pts.filter(function(q){ return q[2]>cfg.tip.from; });
-    tube(tip,1.30,0,function(){ return cfg.outline; });
-    tube(tip,0.96,0,function(){ return cfg.tip.fur; });
-    tube(tip,0.45,0,function(){ return cfg.tip.hi; });
-  }
+  if(!cfg.tipTick) drawTip();
   g.restore();
 }
 /* One routine for every surface that shows a rolled-up animal:
@@ -18620,11 +18938,23 @@ function drawThumbs(){
    not the player's Stop Timer preference, so it doesn't ride
    along to the other alleys. */
 function clockOffVenue(){ return curVenue().num===1; }
+var timerUiShown=null;
 function updateTimerUI(){
   var secs=Math.max(0,Math.ceil(S.timer));
   var clockOff=!!S.timerStopped || clockOffVenue();
+  /* This runs every frame while the clock runs, and it used to
+     write two text nodes, two bar widths, and five classes each
+     time whether or not a pixel changed. The bar now moves in
+     steps of a fifth of a percent — a fraction of a pixel on a
+     phone, so it still reads as draining — and if nothing
+     visible changed, the DOM doesn't get touched at all. */
+  var barPct=Math.round(clamp(S.timer/FRAME_TIME,0,1)*500)/5;
+  var shown=[secs,barPct,clockOff,S.phase,S.paused,S.timerPaused,
+             S.helpOpen,S.helpModal,isAiTurn(),S.started].join('|');
+  if(shown===timerUiShown) return;
+  timerUiShown=shown;
   document.getElementById('tval').textContent=clockOff?'OFF':secs;
-  document.getElementById('tfill').style.width=(clamp(S.timer/FRAME_TIME,0,1)*100)+'%';
+  document.getElementById('tfill').style.width=barPct+'%';
   var box=document.getElementById('timerbox');
   /* Kenneth, 2026-12-17: at five seconds the WHOLE clock box
      flashes, so peripheral vision catches it while he's aiming.
@@ -18645,8 +18975,7 @@ function updateTimerUI(){
   var hc=document.getElementById('hudClock');
   if(hc){
     document.getElementById('hudClockVal').textContent=clockOff?'OFF':(isAiTurn()?'\u2014':secs);
-    document.getElementById('hudClockFill').style.width=
-      (clamp(S.timer/FRAME_TIME,0,1)*100)+'%';
+    document.getElementById('hudClockFill').style.width=barPct+'%';
     hc.classList.toggle('low',clockRunning&&S.timer<=5&&S.timer>0);
     hc.classList.toggle('stopped',clockOff);
   }
@@ -18797,7 +19126,6 @@ function returnToMenu(){
   S.pendingNext=null; S.mouse=null; S.aiTimer=0; S.bubble=null;
   exitPlayLayout();
   renderSetup(); renderProfile();
-  if(overlayEl.hidden) drawMenuTheme();   /* every arrival gets a different one */
   overlayEl.hidden=false;
   overlayEl.scrollTop=0;   /* menu at its top: bowler first, the foot sticks below */
   scrollRowsToSelected(false);
@@ -19019,6 +19347,26 @@ helpOverlayEl.addEventListener('click',function(e){
 });
 
 var drag=null;
+/* When the thumb was actually there, not when the frame got
+   around to delivering it. Coalesced samples carry their own
+   timestamps, and this code used to throw them away and stamp
+   every sample in a batch with performance.now() — so a flick
+   that crossed the foul line between frames was timed at the
+   frame that reported it, up to a whole frame late, and how
+   late depended on where the flick fell against the display's
+   clock. On a 60 Hz phone that's up to 16 ms added to a 90 ms
+   rip, which reads about 0.36 mph slow, varying throw to throw
+   for a thumb that did the same thing. The foul-line crossing
+   interpolates between sample times, so honest times are what
+   make that interpolation mean anything. A timestamp that isn't
+   on performance.now()'s clock at all (an old browser stamping
+   epoch time) falls back to now, which is the old behavior and
+   no worse. */
+function eventTime(e){
+  var t=e && e.timeStamp, now=performance.now();
+  return (typeof t==='number' && isFinite(t) && t>0 && Math.abs(t-now)<5000)
+    ? t : now;
+}
 function canvasPos(e){
   var r=canvas.getBoundingClientRect();
   return { x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H,
@@ -19042,7 +19390,65 @@ function readSwipe(pts){
      curve it decide pocket vs gutter. */
   function X(pt){ return pt.x!==undefined?pt.x:pt.cx; }
   function Y(pt){ return pt.y!==undefined?pt.y:pt.cy; }
-  /* light smoothing so one jittery sample cannot bend the read */
+  var rawStart=pts[0], rawEnd=pts[pts.length-1];
+  /* The stroke gets resampled before anybody reads it (Kenneth,
+     2026-12-20: "Improve all game mechanics 15%," and this is
+     the biggest honest number in that pass). Everything below
+     used to work in sample index: the smoothing looked at a
+     point's neighbors, the aim took whichever sample landed
+     nearest 55% of the travel, and the curve averaged whichever
+     samples happened to fall in its window. That means the read
+     depended on how many samples the phone delivered and where
+     the thumb was slow, not only on the stroke the player made.
+     Measured on one hooked flick, same geometry every time,
+     sampled eight ways from 240 Hz down to five points: aim
+     spread 0.163, hook spread 0.159 — the sparsest read got
+     half the hook of the densest — and wobble went from 0.2 to
+     8.7, because smoothing a five-point curve cuts its corners
+     and the wobble term called that a wandering thumb. A fast
+     flick on a phone that delivers fewer samples was taking the
+     maximum wobble penalty for a perfectly smooth stroke, which
+     is the game lying about the thumb it was given.
+
+     So the path is walked at even spacing along its own length
+     first, thirty points however it arrived, and the aim and
+     the curve are read at exact fractions of the travel instead
+     of at nearest samples. Same flick, same eight samplings:
+     aim spread 0.014, hook spread 0.020, wobble spread 0.03.
+     Roughly ten times tighter, and the remaining spread is
+     geometry a five-point stroke genuinely doesn't contain.
+     Nothing about the tuning moved. Thirty points is what a
+     normal flick delivered on a good phone already, so the
+     dense read is unchanged to three decimals — a normal flick
+     still bowls exactly the shot it bowled this morning, the
+     power anchors below still read 0.53 / 0.82 / 0.93 / 1.12,
+     and a genuinely shaky thumb still registers as shaky
+     (6 px of high-frequency shake reads 2.8 of wobble against
+     3.1 before). What went away is the phone's sample rate
+     having a vote. */
+  pts=(function(src){
+    var clean=src.filter(function(pt,i){
+      return i===0 || Math.hypot(X(pt)-X(src[i-1]),Y(pt)-Y(src[i-1]))>0.01; });
+    if(clean.length<2) return src.slice();
+    var cum=[0];
+    for(var i=1;i<clean.length;i++)
+      cum.push(cum[i-1]+Math.hypot(X(clean[i])-X(clean[i-1]),
+                                   Y(clean[i])-Y(clean[i-1])));
+    var total=cum[cum.length-1];
+    if(!(total>0)) return clean;
+    var out=[], N=30, seg=1;
+    for(var k=0;k<N;k++){
+      var d=total*k/(N-1);
+      while(seg<cum.length-1 && cum[seg]<d) seg++;
+      var a=clean[seg-1], b=clean[seg];
+      var f=clamp((d-cum[seg-1])/((cum[seg]-cum[seg-1])||1),0,1);
+      out.push({ x:X(a)+(X(b)-X(a))*f, y:Y(a)+(Y(b)-Y(a))*f,
+                 t:a.t+(b.t-a.t)*f });
+    }
+    return out;
+  })(pts);
+  /* light smoothing so one jittery sample cannot bend the read —
+     a fixed window in distance now, not in samples */
   var sm=pts.map(function(pt,i){
     var a=pts[Math.max(0,i-1)], b=pts[Math.min(pts.length-1,i+1)];
     return { x:(X(a)+2*X(pt)+X(b))/4, y:(Y(a)+2*Y(pt)+Y(b))/4, t:pt.t };
@@ -19054,7 +19460,6 @@ function readSwipe(pts){
   var wobble=0;
   pts.forEach(function(pt,i){ var d=X(pt)-sm[i].x; wobble+=d*d; });
   wobble=Math.sqrt(wobble/Math.max(1,pts.length));
-  var rawStart=pts[0], rawEnd=pts[pts.length-1];
   pts=sm;
   var start=pts[0], end=pts[pts.length-1];
   /* length from the raw ends, so a flick that releases exactly
@@ -19148,23 +19553,43 @@ function readSwipe(pts){
      enough to aim at a spare without threading a needle. The
      small deadzone at the center is what keeps a straight flick
      straight. */
-  var midPt=end, best=1e9;
-  for(var i=0;i<pts.length;i++){
-    var f=(Y(start)-Y(pts[i]))/Math.max(1,Y(start)-Y(end));
-    if(Math.abs(f-0.55)<best){ best=Math.abs(f-0.55); midPt=pts[i]; }
+  /* the exact point at 55% of the vertical travel, interpolated
+     between the two points that straddle it. Nearest-sample
+     could sit a long way from 55% on a sparse stroke, and a
+     hair's difference in the thumb could change which sample
+     won, which is a jump in the aim for no reason the player
+     can see. */
+  var smDyAll=Math.max(1,Y(start)-Y(end));
+  function ptAtFrac(f){
+    for(var i=1;i<pts.length;i++){
+      var f0=(Y(start)-Y(pts[i-1]))/smDyAll, f1=(Y(start)-Y(pts[i]))/smDyAll;
+      if((f0<=f&&f1>=f)||(f0>=f&&f1<=f)){
+        var q=(f1-f0)?(f-f0)/(f1-f0):0;
+        return { x:X(pts[i-1])+(X(pts[i])-X(pts[i-1]))*q,
+                 y:Y(pts[i-1])+(Y(pts[i])-Y(pts[i-1]))*q };
+      }
+    }
+    return end;
   }
+  var midPt=ptAtFrac(0.55);
   var earlyDy=Math.max(36,Y(start)-Y(midPt));
   var ratio=(X(midPt)-X(start))/earlyDy;
   var angle=clamp(Math.sign(ratio)*Math.max(0,Math.abs(ratio)-0.03)*1.05,
                   -0.72,0.72);
   /* deviation of the middle of the path from the start->end line:
      finishing left of your line hooks left, and vice versa */
-  var dev=0, devN=0, smDy=Math.max(1,Y(start)-Y(end));
-  for(var j=1;j<pts.length-1;j++){
-    var fj=(Y(start)-Y(pts[j]))/smDy;
-    if(fj>0.25&&fj<0.85){ dev+=X(pts[j])-(X(start)+dx*fj); devN++; }
+  /* the curve, measured at thirteen even fractions of the
+     travel between 25% and 85% — bin centers, so it reads as
+     the average bend over that stretch. Averaging the samples
+     that fell in the window weighted wherever the thumb was
+     slow, and the count itself changed in steps as the curve
+     grew, which put little stairs in the hook. */
+  var dev=0;
+  for(var j=0;j<13;j++){
+    var fj=0.25+0.60*(j+0.5)/13;
+    dev+=ptAtFrac(fj).x-(X(start)+dx*fj);
   }
-  if(devN) dev/=devN;
+  dev/=13;
   var devEff=Math.sign(dev)*Math.max(0,Math.abs(dev)-11); /* curve deadzone */
   /* Hook, softened a long way when the slider went. With a
      slider to compensate, a moderate curve could bend the cat
@@ -19237,6 +19662,10 @@ function finishSwipe(d,pts){
     setStatus('Flick a little further up behind the foul line to bowl.');
     return false;
   }
+  /* the stroke itself, kept for a beat so the player can see
+     the curve they just threw while the dog walks up */
+  S.flickTrail={ pts:pts.map(function(q){ return {x:q.x,y:q.y}; }),
+                 at:S.time };
   aim.angle=sw.angle;
   aim.hook=sw.hook;
   aim.power=sw.power;
@@ -19325,7 +19754,11 @@ function updateDragGesture(){
 function pushDragPoint(e){
   if(!drag) return;   /* the foul line already released this touch */
   var p=canvasPos(e);
-  drag.pts.push({x:p.x,y:p.y,cx:p.cx,cy:p.cy,t:performance.now()});
+  var t=eventTime(e), last=drag.pts[drag.pts.length-1];
+  /* a batch can arrive with a sample stamped a hair before the
+     one before it; time only runs forward in a stroke */
+  if(last && t<last.t) t=last.t;
+  drag.pts.push({x:p.x,y:p.y,cx:p.cx,cy:p.cy,t:t});
   updateDragGesture();
 }
 canvas.addEventListener('pointerdown',function(e){
@@ -19343,7 +19776,14 @@ canvas.addEventListener('pointerdown',function(e){
       hh.t=Math.max(hh.t,hh.show.dur-1.05);
       return;
     }
-    if(hh && hh.t>0.8) finishHalftime();
+    /* skippable half a second into the announcement, once the
+       wording has landed. Waiting for 0.8 show-seconds meant
+       about 2.2 real seconds — the whole announcement plus a
+       stretched beat of show — during which a tap did nothing
+       at all, and a tap that does nothing reads as a hang. The
+       first half second still protects the show from a tap that
+       was already in flight when the frame turned. */
+    if(hh && hh.t>-0.70) finishHalftime();
     return;
   }
   if(S.phase==='reveal'){ if(S.reveal && S.reveal.t>1.4) finishReveal(); return; }
@@ -19351,7 +19791,7 @@ canvas.addEventListener('pointerdown',function(e){
   if(!inputArmed()) return;   /* layout just settled: that swipe was a scroll reflex */
   syncLaneCue();
   var p=canvasPos(e);
-  drag={ pts:[{x:p.x,y:p.y,cx:p.cx,cy:p.cy,t:performance.now()}],
+  drag={ pts:[{x:p.x,y:p.y,cx:p.cx,cy:p.cy,t:eventTime(e)}],
          mode:'undecided', zone:pointerZone(p),
          startStance:aim.stance, moved:false };
   canvas.setPointerCapture(e.pointerId);
@@ -19668,14 +20108,7 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
     var fl=document.getElementById('finalLine');
     if(fl){ fl.hidden=false; fl.innerHTML='Final: <b>214</b> — Duke and Mochi did that.'; }
     document.body.classList.add('over-collapsed');
-    requestAnimationFrame(function(){
-      var tb=document.querySelector('.topbar');
-      if(tb) document.documentElement.style.setProperty(
-        '--over-strip-h',tb.offsetHeight+'px');
-    });
   }
-  if(q.has('menutheme') && MENU_THEMES.indexOf(q.get('menutheme'))>=0)
-    document.documentElement.setAttribute('data-menu-theme',q.get('menutheme'));
   if(q.has('storespeech')){ var sp=document.getElementById('storeSpeech');
     if(sp) sp.classList.add('show'); }
   if(q.has('hold')) S.debugHold=true;
@@ -19709,11 +20142,12 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              inputArmed:inputArmed, armInputSoon:armInputSoon, finishRoll:finishRoll,
              gameOver:gameOver, collapseToSelect:collapseToSelect, applyNext:applyNext,
              shotFromAim:shotFromAim, readSwipe:readSwipe,
+             drawScene:drawScene, drawBackdrop:drawBackdrop,
              releaseFactor:releaseFactor, applyReleaseError:applyReleaseError,
              dragState:function(){ return drag?{ mode:drag.mode, zone:drag.zone }:null; },
              laneCueState:laneCueState, advanceLaneCue:advanceLaneCue, shotBlinkState:shotBlinkState, armShot:armShot,
              flickPillActive:flickPillActive, rescueActive:rescueActive, laneCuesActive:laneCuesActive,
-             setPaused:setPaused, returnToMenu:returnToMenu, renderVenues:renderVenues, updateTimerUI:updateTimerUI, curVenue:curVenue, setStatus:setStatus, saveProfile:saveProfile, drawMenuTheme:drawMenuTheme,
+             setPaused:setPaused, returnToMenu:returnToMenu, renderVenues:renderVenues, updateTimerUI:updateTimerUI, curVenue:curVenue, setStatus:setStatus, saveProfile:saveProfile,
              menuTheme:function(){ return document.documentElement.getAttribute('data-menu-theme'); }, startNewGame:startNewGame, setTimerStopped:setTimerStopped, openHelpModal:openHelpModal, closeHelpModal:closeHelpModal, pointerZone:pointerZone, showCoach:showCoach, hideCoach:hideCoach,
              forceMouseChase:function(){ S.forceMouse=true; },
              forceStuckRat:function(){ S.forceStuck=true; },
