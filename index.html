@@ -5431,7 +5431,7 @@ var S = {
   scoreHalf:0,   /* 0: frames 1-5 on the board; 1: 6-10, from halftime's end */
   aiFrames:[[],[],[],[],[],[],[],[],[],[]], aiAim:null, aiTimer:0,
   profile:{ total:0, games:0, wins:0, bandit:false, cuesDone:false, cueStage:1, cueBuild:'' },
-  cueStageThisGame:1, cueFramesThisGame:3, cuesRetiredThisGame:false, profileCounted:false, venue:'downtown',
+  cueStageThisGame:1, cueFramesThisGame:3, cuesRetiredThisGame:false, profileCounted:false, venue:'junkyard',   /* the Junkyard is the default venue (Kenneth, 2026-12-19) */
   setupT:0, setupDur:2.05, afterSetupStatus:null, pendingCoach:false,
   halftime:null, halftimeDone:false, afterHalftime:null,
   cameo:null, cameoNext:nextCameoDelay(), cameoLast:null,
@@ -5957,7 +5957,7 @@ var PROFILE_KEY='bowling-alley-cats-profile-v1';
    and left only the blinking boards, and neither new build
    brought the teaching back. The animation itself was never
    broken. Bump it every build, no exceptions. */
-var CUE_BUILD_VERSION='2026-12-19-foul-line-pin-rats-plane';
+var CUE_BUILD_VERSION='2026-12-19-junkyard-demo-cues';
 /* The fade (Kenneth, 2026-12-19: "in your second game same as
    first but arrows and line retire after 2nd frame then your 3rd
    game retire after 1st frame then stay gone all replaced by
@@ -5987,7 +5987,7 @@ function loadProfile(){
       if(p && typeof p.total==='number'){
         var profile={ total:Math.max(0,Math.floor(p.total)),
                  games:p.games|0, wins:p.wins|0,
-                 venue:(['junkyard','downtown','neighborhood','uptown','city','park'].indexOf(p.venue)>=0?p.venue:'downtown'),
+                 venue:(['junkyard','downtown','neighborhood','uptown','city','park'].indexOf(p.venue)>=0?p.venue:'junkyard'),   /* no saved choice means home, the Junkyard; a saved earned choice still stands */
                  bandit:!!p.bandit, cuesDone:!!p.cuesDone,
                  cueStage:clamp(p.cueStage|0||1,1,4), cueBuild:p.cueBuild||'' };
         /* Bandit went 6,500 to 10,000 to 12,000, and nobody who
@@ -11021,7 +11021,7 @@ function drawDogBlinkHalo(){
   ctx.strokeStyle='rgba(255,222,150,'+(0.35+0.65*pulse).toFixed(3)+')';
   ctx.lineWidth=4+3*pulse;
   ctx.beginPath();
-  ctx.ellipse(pose.x,pose.baseY+10,pose.h*(0.32+0.03*pulse),
+  ctx.ellipse(pose.x,pose.baseY+2,pose.h*(0.32+0.03*pulse),
               pose.h*0.075,0,0,6.283);
   ctx.stroke();
   ctx.restore();
@@ -11060,9 +11060,29 @@ function drawSwipeAreaBlink(){
   });
   ctx.restore();
 }
+/* Instructions by level (Kenneth, 2026-12-19: "demo mode leave
+   instructions on all frames for Junkyard venue only," then
+   "Let's turn off instructions completely for the levels 3
+   and above"). Level one, the Junkyard, is the first lane a
+   tester meets, so in the demo its teaching cues — tap to
+   drag, the flicking swipe, and the red example line that
+   lives and dies with them — stay on for every frame, both
+   balls, whatever stage the fade has reached. Level two,
+   Downtown Dive, keeps the fade exactly as it was. Level
+   three and up — Neighborhood Lanes, Uptown Bowl, City Club,
+   Park Avenue Alley, by the num each venue carries — get no
+   instructions at all, any frame, any game count. The
+   blinking dog and blinking approach aren't teaching, they're
+   the control, so they still show wherever the cues don't.
+   Only this gate changes: the fade schedule, the cue words
+   and art, and the stage advancing in the profile keep the
+   behavior they had, and flipping DEMO_BUILD off for a store
+   build drops the Junkyard exception with the demo copy. */
 function laneCuesActive(){
-  return !!(S.started && S.phase==='aim' && !isAiTurn()
-            && S.frame<(S.cueFramesThisGame||0)
+  if(!(S.started && S.phase==='aim' && !isAiTurn())) return false;
+  if(curVenue().num>=3) return false;
+  if(DEMO_BUILD && S.venue==='junkyard') return true;
+  return !!(S.frame<(S.cueFramesThisGame||0)
             && !S.cuesRetiredThisGame);
 }
 function syncLaneCue(){
@@ -16187,8 +16207,8 @@ function drawTurkeySpin(pose){
   var view=views[vi].img?views[vi]:views[0];
   var wf=0.84+0.16*Math.cos(delta*2);       /* 1 centered, .84 at handoff */
   var skew=Math.sin(delta)*0.10*view.flip;
+  drawGroundShadow(cx,pose.baseY,pose.h*0.30+14,pose.h,pose.hop);
   ctx.save(); ctx.globalAlpha=S.dogAlpha;
-  ellipse(cx,pose.baseY+6,pose.h*0.30+14,pose.h*0.035+3,'rgba(0,0,0,0.30)');
   /* motion arcs whipping around him */
   ctx.strokeStyle='rgba(255,211,77,0.75)'; ctx.lineCap='round';
   for(var i=0;i<3;i++){
@@ -16212,6 +16232,47 @@ function drawTurkeySpin(pose){
    dog and the hole he punches in the foul line read the same
    answer, because a second copy of this arithmetic is exactly
    how the line would start missing him by a few pixels. */
+/* Ground contact (Kenneth, 2026-12-19: "buster looks like he's
+   floating check all dogs all venues"). Every venue shares one
+   approach geometry, so the ground line was never the problem;
+   the sprites were. Their paintings carry a few transparent
+   rows under the shoes, and the old shadow was a hard ellipse
+   centered below the soles that faded along with the see-through
+   aiming dog, so the dark part sat in front of the feet instead
+   of under them. The drop below is each dog's measured padding
+   (the howl paintings are trimmed tighter), which puts the
+   soles themselves on baseY, and the shadow is now a soft pool
+   centered on that line with a tight dark contact under the
+   shoes. The shadow doesn't ride dogAlpha anymore — the dog can
+   go see-through for aiming, but the boards still know he's
+   standing on them. A hop still shrinks and lightens it. */
+function spriteGroundDrop(dogId,name,img,dispH){
+  var pad={ buster:6,pip:6,duke:6,shorty:3,sarge:3,fifi:1.5 }[dogId]||0;
+  if((name==='howl'||name==='howlMid')
+     && (dogId==='buster'||dogId==='pip'||dogId==='duke')) pad=1;
+  return pad*dispH/img.height;
+}
+function drawGroundShadow(x,baseY,rx,h,hop){
+  var lift=clamp((hop||0)/160,0,0.4);
+  rx*=1-lift;
+  var ry=(h*0.030+2)*(1-lift*0.5);
+  var dark=1-lift*0.9;
+  ctx.save();
+  ctx.translate(x,baseY-1); ctx.scale(1,ry/rx);
+  var g=ctx.createRadialGradient(0,0,rx*0.08,0,0,rx);
+  g.addColorStop(0,'rgba(24,12,4,'+(0.50*dark).toFixed(3)+')');
+  g.addColorStop(0.55,'rgba(24,12,4,'+(0.36*dark).toFixed(3)+')');
+  g.addColorStop(1,'rgba(24,12,4,0)');
+  ctx.fillStyle=g;
+  ctx.beginPath(); ctx.arc(0,0,rx,0,6.283); ctx.fill();
+  ctx.restore();
+  /* the tight contact itself, right where the soles meet the
+     boards; without it a soft pool reads as a stain the dog
+     happens to be hovering over */
+  if(lift<0.35)
+    ellipse(x,baseY-1,rx*0.72,ry*0.55,
+            'rgba(18,8,2,'+(0.34*(1-lift*2.2)).toFixed(3)+')');
+}
 function dogSpriteDraw(pose){
   var sp=currentSpritePose(pose);
   var img=spriteImg(pose.dogId,sp.name);
@@ -16219,8 +16280,9 @@ function dogSpriteDraw(pose){
   var meta=SPRITE_META[pose.dogId].poses[sp.name];
   var dispH=pose.h*img.height/SPRITE_META[pose.dogId].stanceH;
   var dispW=img.width*dispH/img.height;
-  return { sp:sp, img:img, meta:meta, dispH:dispH, dispW:dispW,
-           x:pose.x-meta.ax*dispW, y:pose.baseY-pose.hop-dispH };
+  var drop=spriteGroundDrop(pose.dogId,sp.name,img,dispH);
+  return { sp:sp, img:img, meta:meta, dispH:dispH, dispW:dispW, drop:drop,
+           x:pose.x-meta.ax*dispW, y:pose.baseY-pose.hop-dispH+drop };
 }
 function drawDog(){
   var pose=dogPose();
@@ -16232,10 +16294,8 @@ function drawDog(){
   var sp=drawn.sp, img=drawn.img, meta=drawn.meta;
   var h=pose.h, dispH=drawn.dispH, dispW=drawn.dispW;
   var fallDir=pose.x<CX?1:-1;
-  var shW=dispW*0.36*(1-clamp(pose.hop/160,0,0.4));
+  drawGroundShadow(pose.x,pose.baseY,dispW*0.38,h,pose.hop);
   ctx.save(); ctx.globalAlpha=S.dogAlpha;
-  ellipse(pose.x,pose.baseY+6,shW,
-          h*0.035+3,'rgba(0,0,0,0.30)');
   ctx.drawImage(img,drawn.x,drawn.y,dispW,dispH);
   ctx.restore();
   /* Cat in the paw, face showing, regulation size against the
@@ -16271,10 +16331,10 @@ function drawDog(){
       rest=1-smooth(0,0.14,u);
     }
     var contact=stanceContact(pose.dogId,pose.h);
-    var catCx=swingX, catCy=pose.baseY-pose.hop+sp.paw.dy-r*0.52;
+    var catCx=swingX, catCy=pose.baseY-pose.hop+drawn.drop+sp.paw.dy-r*0.52;
     if(contact&&rest>0){
       catCx=lerp(catCx,pose.x+contact.dx,rest);
-      catCy=lerp(catCy,pose.baseY-pose.hop+contact.dy-r*0.86,rest);
+      catCy=lerp(catCy,pose.baseY-pose.hop+drawn.drop+contact.dy-r*0.86,rest);
     }
     drawCatSprite(catCx,catCy,r,pose.cat.rot);
     /* the paw and forearm back at full strength over the cat's
@@ -16289,7 +16349,7 @@ function drawDog(){
         a[0]*img.width,a[1]*img.height,
         (a[2]-a[0])*img.width,(a[3]-a[1])*img.height,
         pose.x-meta.ax*dispW+a[0]*dispW,
-        pose.baseY-pose.hop-dispH+a[1]*dispH,
+        pose.baseY-pose.hop-dispH+drawn.drop+a[1]*dispH,
         (a[2]-a[0])*dispW,(a[3]-a[1])*dispH);
       ctx.restore();
     }
@@ -16304,9 +16364,8 @@ function drawDogRig(){
   var pose=dogPose();
   var st=DOG_STYLE[pose.dogId];
   var h=pose.h, width=DOGS[pose.dogId].width;
-  var shW=h*0.34*(1-clamp(pose.hop/160,0,0.4));
+  drawGroundShadow(pose.x,pose.baseY,h*0.36,h,pose.hop);
   ctx.save(); ctx.globalAlpha=S.dogAlpha;
-  ellipse(pose.x,pose.baseY+6,shW,h*0.035+3,'rgba(0,0,0,0.30)');
   ctx.translate(pose.x,pose.baseY-pose.hop);
 
   /* legs: alternating steps, then the slide */
