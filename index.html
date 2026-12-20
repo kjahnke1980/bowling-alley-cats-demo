@@ -31,6 +31,13 @@
    thank-you around "Tap to play" never paints. */
 var DEMO_BUILD=true;
 if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
+/* The tutorial (Kenneth, 2026-12-19, into the real game
+   2026-12-20). This only says whether the tutorial counts as
+   done; loadProfile fills it in from the real save, where a
+   profile with points or finished games already counts. The
+   preview cleared its own save on load, and nothing like that
+   happens here. */
+window.TUT={ done:false };
 </script>
 <style>
   * { box-sizing: border-box; }
@@ -4132,6 +4139,163 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     .vs-reveal{ transition:opacity .15s ease-out; transform:translate(-50%,0); }
     .vs-reveal.show{ transform:translate(-50%,0); }
   }
+  /* ================================================================
+     The tutorial (Kenneth, 2026-12-19, into the real game
+     2026-12-20). The game under this is untouched — same lane, same dog, same
+     flick, same Pin Rats. The only generic thing anywhere is
+     the little finger animation, and it lives inside this
+     instruction window and nowhere else.
+
+     The window isn't a full-size pop-up. Kenneth pointed back
+     at the instructions that used to sit on the left side of
+     the screen — the small painted-wood signboard, 224px
+     across on a desktop and 214px on a phone — and said
+     "Window that size," then corrected the spot: that old
+     window is the size reference only, and this one sits in
+     the middle of the screen. So it's that signboard at that
+     size, same wood and same gold number, centered, with the
+     animation where the stacked steps used to be and OK where
+     "Got it" was. The lane stays in view around it while play
+     is frozen, dog included.
+     ================================================================ */
+  .tut-blocker{
+    position:absolute; inset:0; z-index:40;
+    background:rgba(10,6,2,.20);
+  }
+  .tut-blocker[hidden]{ display:none; }
+  .tut-win{
+    position:fixed; left:50%; top:50%; width:224px;
+    transform:translate(-50%,-50%);
+    padding:7px 8px 8px; border-radius:8px;
+    color:#f3ddb2; border:1.5px solid #241207;
+    font-family:"Fredoka",sans-serif; line-height:1.2;
+    background:
+      repeating-linear-gradient(93deg, rgba(0,0,0,.15) 0 2px, transparent 2px 20px),
+      linear-gradient(180deg, rgba(90,58,32,.97), rgba(58,37,17,.97));
+    box-shadow:inset 0 1px 0 rgba(255,214,150,.28), 0 3px 8px rgba(0,0,0,.45);
+    text-shadow:0 1px 0 rgba(20,10,3,.9);
+    animation:tutIn .2s cubic-bezier(.22,.9,.28,1);
+  }
+  @keyframes tutIn{ from{ opacity:0; transform:translate(-50%,calc(-50% - 6px)); } to{ opacity:1; transform:translate(-50%,-50%); } }
+  @media (prefers-reduced-motion: reduce){ .tut-win{ animation:none; } }
+  .tut-head{ display:flex; align-items:center; gap:7px; }
+  .tut-head .num{
+    flex:0 0 auto; width:19px; height:19px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; color:#33200a;
+    background:radial-gradient(circle at 35% 30%,#ffd98a,#e0a53c 70%);
+    border:1.5px solid #6e4d14; text-shadow:none;
+  }
+  .tut-head h2{
+    margin:0; font-size:14.5px; font-weight:700; line-height:1.12;
+    color:#f8e7c2; letter-spacing:.01em;
+  }
+  .tut-of{ margin-left:auto; font-size:10px; font-weight:700; color:#d3b58c; white-space:nowrap; }
+  .tut-say{
+    margin:3px 1px 0; font-family:"Nunito",sans-serif;
+    font-size:11px; font-weight:800; line-height:1.3; color:#e6cfa4;
+  }
+  .tut-say b{ color:#ffd98a; }
+  .tut-win canvas{
+    display:block; width:100%; aspect-ratio:200/92; margin-top:6px;
+    border-radius:6px; border:1.5px solid rgba(20,10,3,.9);
+    background:#17323b; box-shadow:inset 0 2px 6px rgba(0,0,0,.5);
+  }
+  .tut-ok{
+    display:block; width:100%; min-height:40px; margin-top:7px; cursor:pointer;
+    font-family:"Fredoka",sans-serif; font-weight:700; font-size:15px;
+    color:#ffe9c4; border:2px solid #3a0f08; border-bottom:4px solid #3a0f08; border-radius:8px;
+    background:
+      repeating-linear-gradient(93deg, rgba(0,0,0,.14) 0 2px, transparent 2px 26px),
+      linear-gradient(180deg,#b0402a,#93301c 55%,#77240f);
+    box-shadow:inset 0 1px 0 rgba(255,214,150,.35), 0 3px 7px rgba(0,0,0,.45);
+    text-shadow:0 1.5px 0 rgba(30,15,5,.9);
+  }
+  .tut-ok:active{ transform:translateY(2px); border-bottom-width:2px; }
+  .tut-alt{
+    display:block; width:100%; min-height:38px; margin-top:5px; cursor:pointer;
+    font-family:"Fredoka",sans-serif; font-weight:600; font-size:13px;
+    color:#f7e3bc; border:1.5px solid #241207; border-radius:8px;
+    background:
+      repeating-linear-gradient(93deg, rgba(0,0,0,.13) 0 2px, transparent 2px 26px),
+      linear-gradient(180deg,#7a4a28,#5d3719 55%,#4a2a12);
+    box-shadow:inset 0 1px 0 rgba(255,214,150,.35), 0 3px 7px rgba(0,0,0,.4);
+    text-shadow:0 1.5px 0 rgba(30,15,5,.9);
+  }
+  .tut-alt[hidden]{ display:none !important; }
+  @media (max-width:600px){
+    /* the phone signboard, exactly: 214 across */
+    .tut-win{ width:214px; padding:6px 7px 7px; }
+    .tut-head .num{ width:18px; height:18px; font-size:11.5px; }
+    .tut-head h2{ font-size:13.5px; }
+  }
+  /* a locked alley answering a tap while the gate is up */
+  @keyframes tutDeny{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)} 40%{transform:translateX(5px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(3px)} }
+  .venue-card.tut-deny{ animation:tutDeny .38s ease; }
+  @media (prefers-reduced-motion: reduce){ .venue-card.tut-deny{ animation:none; } }
+
+  /* ================================================================
+     The clock getting angry (Kenneth, 2026-12-19): "at 15
+     seconds box blinking and flashing, 10 seconds more
+     blinking and flashing and box shakes, and 5 seconds more
+     noticeable shaking, blinking and flashing are more
+     prominent and numbers, box and rays from flashing
+     extended far down on to screen are all different shades
+     of red." Level one never sees any of this — its clock is
+     off. Everywhere else the box up top runs the whole show,
+     and the rays are thrown from the box itself, wherever the
+     layout has put it, far down the screen.
+     ================================================================ */
+  @keyframes tutBlink15{ 0%,55%{filter:brightness(1)} 56%,100%{filter:brightness(1.9)} }
+  @keyframes tutBlink10{ 0%,50%{filter:brightness(1)} 51%,100%{filter:brightness(2.3)} }
+  @keyframes tutShake10{ 0%,100%{transform:translate(0,0) rotate(0)} 25%{transform:translate(-2px,1px) rotate(-1.6deg)} 50%{transform:translate(2px,-1px) rotate(1.6deg)} 75%{transform:translate(-2px,-1px) rotate(-1.2deg)} }
+  @keyframes tutShake5{ 0%,100%{transform:translate(0,0) rotate(0) scale(1.16)} 16%{transform:translate(-5px,2px) rotate(-3.6deg) scale(1.2)} 33%{transform:translate(5px,-2px) rotate(3.6deg) scale(1.16)} 50%{transform:translate(-5px,-3px) rotate(-2.8deg) scale(1.22)} 66%{transform:translate(5px,3px) rotate(3deg) scale(1.16)} 83%{transform:translate(-3px,1px) rotate(-3.2deg) scale(1.2)} }
+  .top-clock.tut-warn15,.timerbox.tut-warn15{
+    animation:tutBlink15 .5s steps(1) infinite; border-color:#e0684a !important;
+  }
+  .top-clock.tut-warn15 .hud-clock-val,.timerbox.tut-warn15 .tval{ color:#ff9a6a; }
+  .top-clock.tut-warn10,.timerbox.tut-warn10{
+    animation:tutBlink10 .32s steps(1) infinite, tutShake10 .22s linear infinite;
+    border-color:#e83a2a !important;
+    background:linear-gradient(180deg,#6e1a10,#45100a) !important;
+    z-index:70; position:relative;
+  }
+  .top-clock.tut-warn10 .hud-clock-val,.timerbox.tut-warn10 .tval{ color:#ff6a4d; }
+  .top-clock.tut-warn5,.timerbox.tut-warn5{
+    animation:tutBlink10 .18s steps(1) infinite, tutShake5 .14s linear infinite;
+    border-color:#ff2015 !important; border-width:3px !important;
+    background:linear-gradient(180deg,#8f1208,#5c0a05) !important;
+    box-shadow:0 0 26px 6px rgba(255,32,21,.75), 0 0 70px 18px rgba(200,10,5,.45) !important;
+    z-index:70; position:relative;
+  }
+  .top-clock.tut-warn5::before,.timerbox.tut-warn5::before{ animation:none !important; opacity:0 !important; }
+  .top-clock.tut-warn5 .hud-clock-val{ color:#ffb3a0; font-size:22px; }
+  .timerbox.tut-warn5 .tval{ color:#ffb3a0; }
+  #tutRays{ position:fixed; inset:0; z-index:55; pointer-events:none; opacity:0; }
+  #tutRays.on{ opacity:1; }
+  @keyframes tutRayFlash{ 0%,50%{opacity:.95} 51%,100%{opacity:.22} }
+  #tutRays.on svg{ animation:tutRayFlash .18s steps(1) infinite; width:100%; height:100%; display:block; }
+  @media (prefers-reduced-motion: reduce){
+    .top-clock.tut-warn15,.timerbox.tut-warn15,
+    .top-clock.tut-warn10,.timerbox.tut-warn10,
+    .top-clock.tut-warn5,.timerbox.tut-warn5{ animation:none; }
+    #tutRays.on svg{ animation:none; opacity:.6; }
+  }
+  /* Step three gets its own picture in both How to bowl copies
+     (Kenneth, 2026-12-19): the hook was an unnumbered line under
+     the list, with no picture, while step two's drawing already
+     showed a curved path. Step two draws the straight roll now,
+     step three draws the bend, and the bend finishes before the
+     red line, because that's the only part the game reads. */
+  .help-pic .pic-cat-hook{ width:23px; right:3px; top:0; left:auto; bottom:auto; }
+  .howbox-pic{
+    float:right; width:58px; height:48px; margin:1px 0 2px 8px; position:relative;
+    overflow:hidden; border-radius:8px; border:1.5px solid rgba(110,77,20,.55);
+    background:linear-gradient(180deg, rgba(23,50,59,.95) 0 30%, rgba(122,82,44,.95) 30% 100%);
+  }
+  .howbox-pic svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .howbox li.hook-step{ min-height:52px; }
+  .howbox li.hook-step::after{ content:""; display:block; clear:both; }
 </style>
 <script>
 /* Hold the thank-you's words until Caveat and Luckiest Guy are
@@ -4436,8 +4600,8 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
         <ol>
           <li>Tap or drag the dog<small>Tap arms shot, drag moves dog.</small></li>
           <li>Flick up behind the foul line<small>Flick points, cat goes.</small></li>
+          <li class="hook-step"><span class="howbox-pic" aria-hidden="true"><svg viewBox="0 0 78 68"><path d="M6 15 H72" stroke="#d93a3a" stroke-width="3.5" stroke-linecap="round"/><path d="M54 65 L54 42 C 54 28, 44 20, 30 17" fill="none" stroke="#3d9790" stroke-width="9" stroke-linecap="round" opacity=".55"/><path d="M54 65 L54 42 C 54 28, 44 20, 30 17" fill="none" stroke="#8fe6d8" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="0.1 8.5"/><polygon points="22,15 33,12 32,24" fill="#8fe6d8"/></svg></span>Curve the end of the flick<small>Bend the finish before the red line to hook the cat. Straight counts too.</small></li>
         </ol>
-        <p class="howbox-hook">Curve the end of the flick to hook the cat.</p>
       </div>
 
       <h2>Pick venue</h2>
@@ -4456,10 +4620,10 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
         <summary>Good to know</summary>
         <ul>
           <li><b>Ten frames.</b> Regulation scoring, perfect game 300. The score pops up between frames, so nothing covers the bottles while the dogs bowl.</li>
-          <li><b>The clock.</b> 25 seconds to line up each frame. Don't want it? Pause, then switch the frame clock off there.</li>
+          <li><b>The clock.</b> Off in the Junkyard, where the tutorial lives. Everywhere else you've got 25 seconds to line up each frame, and the box gets angrier as they run down. Don't want it? Pause, then switch the frame clock off there.</li>
           <li><b>The dogs.</b> You don't pick your VS opponent; the game draws one at random from the dogs you've opened, never your own bowler, and introduces them at the start of the match. Shorty, Sarge, and Madame Fifi unlock at 1,500 / 3,000 / 4,500 profile points.</li>
           <li><b>The Pin Rats</b> set the rack from their manhole and put on a halftime show after frame five. Tap to skip the show.</li>
-          <li><b>Venues and the ladder.</b> The Junkyard plays from the start — the dogs' own place, and the one venue with nobody to chase them out of it. Downtown Dive unlocks at 100 profile points, Neighborhood Lanes at 200, Uptown Bowl at 500, City Club at 8,000, and Park Avenue Alley at 10,000 — and the points keep climbing past them. This is the demo, though — tap any shaded dog or alley and it opens anyway, without touching your points.</li>
+          <li><b>Venues and the ladder.</b> The Junkyard plays from the start — the dogs' own place, and the one venue with nobody to chase them out of it. Downtown Dive unlocks at 100 profile points, Neighborhood Lanes at 200, Uptown Bowl at 500, City Club at 8,000, and Park Avenue Alley at 10,000 — and the points keep climbing past them. This is the demo, though — once the tutorial's done, tap any shaded dog or alley and it opens anyway, without touching your points. Until then every alley but the Junkyard stays locked, demo tap included.</li>
           <li>A mouse works too — tap or drag the dog, then flick up behind the foul line.</li>
         </ul>
       </details>
@@ -4497,11 +4661,14 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
         <span><b>Tap or drag the dog</b>
         <small>Tap arms shot, drag moves dog.</small></span></li>
       <li><span class="num">2</span>
-        <span class="help-pic" aria-hidden="true"><svg viewBox="0 0 78 68"><path d="M46 64 C 58 50, 56 28, 36 12" fill="none" stroke="#ffd98a" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 11"/><polygon points="34,4 47,12 30,20" fill="#ffd98a"/><path d="M6 64 H72" stroke="#d93a3a" stroke-width="3" stroke-linecap="round"/></svg><img class="pic-cat" src="assets/pocket.png" alt=""></span>
+        <span class="help-pic" aria-hidden="true"><svg viewBox="0 0 78 68"><path d="M6 15 H72" stroke="#d93a3a" stroke-width="3.5" stroke-linecap="round"/><path d="M58 65 L58 21" fill="none" stroke="#ffd98a" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="0.1 8.5"/><polygon points="58,14 49,27 67,27" fill="#ffd98a"/></svg><img class="pic-cat" src="assets/pocket.png" alt=""></span>
         <span><b>Flick up behind the foul line</b>
         <small>Flick points, cat goes.</small></span></li>
+      <li><span class="num">3</span>
+        <span class="help-pic" aria-hidden="true"><svg viewBox="0 0 78 68"><path d="M6 15 H72" stroke="#d93a3a" stroke-width="3.5" stroke-linecap="round"/><path d="M54 65 L54 42 C 54 28, 44 20, 30 17" fill="none" stroke="#3d9790" stroke-width="9" stroke-linecap="round" opacity=".55"/><path d="M54 65 L54 42 C 54 28, 44 20, 30 17" fill="none" stroke="#8fe6d8" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="0.1 8.5"/><polygon points="22,15 33,12 32,24" fill="#8fe6d8"/></svg><img class="pic-cat-hook" src="assets/pocket.png" alt=""></span>
+        <span><b>Curve the end of the flick</b>
+        <small>Bend the finish before the red line and the cat hooks. Straight counts too.</small></span></li>
     </ol>
-    <p class="help-hook">Curve the end of the flick to hook the cat.</p>
     <button class="help-gotit" id="helpClose" type="button">Got it</button>
   </div>
 </div>
@@ -5430,7 +5597,7 @@ var S = {
   setupMode:'solo', setupOpponentId:'pip',   /* the last dog the VS draw produced; nobody picks him */
   scoreHalf:0,   /* 0: frames 1-5 on the board; 1: 6-10, from halftime's end */
   aiFrames:[[],[],[],[],[],[],[],[],[],[]], aiAim:null, aiTimer:0,
-  profile:{ total:0, games:0, wins:0, bandit:false, cuesDone:false, cueStage:1, cueBuild:'' },
+  profile:{ total:0, games:0, wins:0, bandit:false, cuesDone:false, cueStage:1, cueBuild:'', tutorialDone:false },
   cueStageThisGame:1, cueFramesThisGame:3, cuesRetiredThisGame:false, profileCounted:false, venue:'junkyard',   /* the Junkyard is the default venue (Kenneth, 2026-12-19) */
   setupT:0, setupDur:2.05, afterSetupStatus:null, pendingCoach:false,
   halftime:null, halftimeDone:false, afterHalftime:null,
@@ -5874,6 +6041,7 @@ function setVenue(id){
   canvas.setAttribute('aria-label',
     'Down-the-lane view at '+v.name+': a dog about to roll a curled-up cat toward ten glass milk bottles. Tap or drag the dog first, then flick up behind the foul line to bowl. The direction of the flick aims the shot, and curving the end of it hooks the cat.');
   renderVenues();
+  if(typeof updateTimerUI==='function' && document.getElementById('tval')) updateTimerUI();
   return true;
 }
 function renderVenues(){
@@ -5882,7 +6050,18 @@ function renderVenues(){
     if(!grid) return;
     var keepScroll=grid.scrollLeft;
     grid.innerHTML=VENUES.map(function(v){
-      var sel=S.venue===v.id, locked=!venueUnlocked(v);
+      /* The tutorial gate (Kenneth, 2026-12-19): every alley but
+         level one stays locked until the tutorial's done, and the
+         demo tap doesn't walk past the shading while the gate is
+         up. The tutorial is two guided rolls — both rolls of
+         frame one, or frame two's first roll too if frame one
+         opened with a strike — and once the second one's bowled
+         the gate lifts and the cards go back to behaving exactly
+         like the demo always has. A save with points or finished
+         games counts as done from the start (see loadProfile),
+         so nobody who already plays loses an alley. */
+      var gated=v.num>1 && !(window.TUT && window.TUT.done);
+      var sel=S.venue===v.id, locked=gated || !venueUnlocked(v);
       /* a locked alley keeps its name (Kenneth, 2026-12-19:
          "venues lets go with showing their names since we show
          the dogs") — name, padlock, and threshold over the
@@ -5893,22 +6072,32 @@ function renderVenues(){
       return '<button class="venue-card'+(locked?' locked':'')+(sel?' selected':'')
         +'" type="button" data-venue="'+v.id+'"'
         +' aria-pressed="'+sel+'" aria-label="'
-        +(locked?v.name+', level '+v.num+', locked until '+v.unlock.toLocaleString()+' profile points. Demo: tap to play it anyway, without changing your points.'
+        +(gated?v.name+', level '+v.num+', locked until you do the tutorial in the Junkyard.'
+                :locked?v.name+', level '+v.num+', locked until '+v.unlock.toLocaleString()+' profile points. Demo: tap to play it anyway, without changing your points.'
                 :v.name+(sel?', level '+v.num+', bowling here':', level '+v.num)+(demo?', open for the demo':''))+'">'
         +'<img src="'+v.thumb+'" alt="">'
         +'<span class="venue-level" aria-hidden="true">Level '+v.num+'</span>'
-        +(locked?'<span class="demo-shade" aria-hidden="true"><b>DEMO</b>tap to play anyway</span>':'')
+        +(gated?'<span class="demo-shade" aria-hidden="true"><b>LOCKED</b>do the tutorial first</span>'
+               :locked?'<span class="demo-shade" aria-hidden="true"><b>DEMO</b>tap to play anyway</span>':'')
         +(locked?'<span class="padlock venue-lock" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="#e8c37a" stroke-width="3"/><rect x="2.5" y="11" width="19" height="15" rx="3" fill="#c99a3f" stroke="#6e4d14" stroke-width="1.6"/><circle cx="12" cy="17.5" r="2.6" fill="#3a2a10"/><rect x="10.8" y="17.5" width="2.4" height="4.6" fill="#3a2a10"/></svg></span>':'')
         /* the chosen alley drops its name and keeps "Bowling here"
            (Kenneth, 2026-12-19); the empty slot stays so nothing
            resizes, and the aria-label still names the place */
         +'<div class="vname"'+(sel?' aria-hidden="true"':'')+'>'+(sel?'':v.name)+'</div>'
-        +'<div class="vmeta">'+(locked?v.unlock.toLocaleString()+' PTS':(sel?'Bowling here':'Level '+v.num+(demo?' \u00b7 Demo':'')))+'</div>'
+        +'<div class="vmeta">'+(gated?'Tutorial first':locked?v.unlock.toLocaleString()+' PTS':(sel?'Bowling here':'Level '+v.num+(demo?' \u00b7 Demo':'')))+'</div>'
         +'</button>';
     }).join('');
     grid.querySelectorAll('[data-venue]').forEach(function(btn){
       btn.addEventListener('click',function(){
         var v=venueById(btn.getAttribute('data-venue'));
+        if(v.num>1 && !(window.TUT && window.TUT.done)){
+          btn.classList.remove('tut-deny'); void btn.offsetWidth;
+          btn.classList.add('tut-deny');
+          audio(); if(typeof sndPadlock==='function') sndPadlock();
+          if(typeof setStatus==='function')
+            setStatus(v.name+' stays locked for now — the Junkyard tutorial comes first, and it takes two guided rolls.');
+          return;
+        }
         var demoOpened=!venueUnlocked(v);
         if(demoOpened) DEMO.venues[v.id]=true;   /* session only; the save never hears about it */
         audio();
@@ -5992,7 +6181,8 @@ function loadProfile(){
                  games:p.games|0, wins:p.wins|0,
                  venue:(['junkyard','downtown','neighborhood','uptown','city','park'].indexOf(p.venue)>=0?p.venue:'junkyard'),   /* no saved choice means home, the Junkyard; a saved earned choice still stands */
                  bandit:!!p.bandit, cuesDone:!!p.cuesDone,
-                 cueStage:clamp(p.cueStage|0||1,1,4), cueBuild:p.cueBuild||'' };
+                 cueStage:clamp(p.cueStage|0||1,1,4), cueBuild:p.cueBuild||'',
+                 tutorialDone:!!p.tutorialDone };
         /* Bandit went 6,500 to 10,000 to 12,000, and nobody who
            earned him loses him. A save from before this ladder
            carries no ladder stamp, so judge it by the rule it was
@@ -6017,13 +6207,21 @@ function loadProfile(){
           profile.cueBuild=CUE_BUILD_VERSION;
           profile.cueStage=1; profile.cuesDone=false;
         }
+        /* The tutorial flag only adds a field (Kenneth,
+           2026-12-20); it never resets a save. Points or a
+           finished game already mean the tutorial's done, so an
+           existing profile keeps every alley, cue, and saved
+           venue it walked in with. */
+        if(profile.total>0 || profile.games>0) profile.tutorialDone=true;
+        window.TUT.done=!!profile.tutorialDone;
         try{ window.localStorage.setItem(PROFILE_KEY,JSON.stringify(profile)); }catch(e){}
         return profile;
       }
     }
   }catch(e){}
+  window.TUT.done=false;
   return { total:0, games:0, wins:0, venue:'junkyard', bandit:false, ladder:'12000', cuesDone:false,
-           cueStage:1, cueBuild:CUE_BUILD_VERSION };
+           cueStage:1, cueBuild:CUE_BUILD_VERSION, tutorialDone:false };
 }
 function saveProfile(){
   try{ window.localStorage.setItem(PROFILE_KEY,JSON.stringify(S.profile)); }
@@ -17070,9 +17268,15 @@ function drawThumbs(){
 }
 
 /* ---------- timer ---------- */
+/* The clock doesn't run at level one at all (Kenneth, 2026-12-19:
+   "keep clock off level 1 only"). This is the venue's own rule,
+   not the player's Stop Timer preference, so it doesn't ride
+   along to the other alleys. */
+function clockOffVenue(){ return curVenue().num===1; }
 function updateTimerUI(){
   var secs=Math.max(0,Math.ceil(S.timer));
-  document.getElementById('tval').textContent=secs;
+  var clockOff=!!S.timerStopped || clockOffVenue();
+  document.getElementById('tval').textContent=clockOff?'OFF':secs;
   document.getElementById('tfill').style.width=(clamp(S.timer/FRAME_TIME,0,1)*100)+'%';
   var box=document.getElementById('timerbox');
   /* Kenneth, 2026-12-17: at five seconds the WHOLE clock box
@@ -17081,27 +17285,27 @@ function updateTimerUI(){
      pause, Stop Timer, the help cards, the rival's turn, launch,
      and game over all clear it in the same update, so the flash
      never runs on a held clock or outlives the roll. */
-  var clockRunning=S.started&&S.phase==='aim'&&!S.paused&&!S.timerStopped
+  var clockRunning=S.started&&S.phase==='aim'&&!S.paused&&!clockOff
     &&!S.timerPaused&&!S.helpOpen&&!S.helpModal&&!isAiTurn();
   box.classList.toggle('low',clockRunning&&S.timer<=5&&S.timer>0);
-  box.classList.toggle('stopped',!!S.timerStopped);
+  box.classList.toggle('stopped',clockOff);
   box.classList.toggle('paused',!!S.paused&&!S.timerStopped);
   var lab=document.getElementById('tlabel');
-  if(lab) lab.textContent=S.timerStopped?'Frame clock off':(S.paused?'Frame clock · paused':'Frame clock');
+  if(lab) lab.textContent=clockOff?'Frame clock off':(S.paused?'Frame clock · paused':'Frame clock');
   /* the same clock, in the top button row: identical rules
      for the last-five flash, a dash on the rival's turn since
      no clock runs against him */
   var hc=document.getElementById('hudClock');
   if(hc){
-    document.getElementById('hudClockVal').textContent=S.timerStopped?'OFF':(isAiTurn()?'\u2014':secs);
+    document.getElementById('hudClockVal').textContent=clockOff?'OFF':(isAiTurn()?'\u2014':secs);
     document.getElementById('hudClockFill').style.width=
       (clamp(S.timer/FRAME_TIME,0,1)*100)+'%';
     hc.classList.toggle('low',clockRunning&&S.timer<=5&&S.timer>0);
-    hc.classList.toggle('stopped',!!S.timerStopped);
+    hc.classList.toggle('stopped',clockOff);
   }
 }
 function stepTimer(dt){
-  if(S.phase!=='aim'||!S.started||S.paused||S.timerStopped||S.timerPaused||S.helpOpen||S.helpModal||isAiTurn()) return;
+  if(S.phase!=='aim'||!S.started||S.paused||S.timerStopped||clockOffVenue()||S.timerPaused||S.helpOpen||S.helpModal||isAiTurn()) return;
   S.timer-=dt;
   var secs=Math.ceil(S.timer);
   if(secs<=5&&secs>=1&&secs!==S.lastTickSec){ S.lastTickSec=secs; sndTick(); }
@@ -17190,7 +17394,9 @@ function setTimerStopped(v,quiet){
   S.timerStopped=!!v; S.timerPaused=S.timerStopped;
   if(!quiet) setStatus(S.timerStopped
     ? 'Frame clock off — take all the time you need. Pause again any time to turn it back on.'
-    : 'Frame clock on — 25 seconds to line up each frame.');
+    : (typeof clockOffVenue==='function' && clockOffVenue()
+        ? 'Frame clock on everywhere else — the Junkyard keeps its clock off.'
+        : 'Frame clock on — 25 seconds to line up each frame.'));
   syncControlButtons();
 }
 /* New Game goes back to the menu (Kenneth, 2026-12-19): a new
@@ -18079,7 +18285,7 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              dragState:function(){ return drag?{ mode:drag.mode, zone:drag.zone }:null; },
              laneCueState:laneCueState, advanceLaneCue:advanceLaneCue, shotBlinkState:shotBlinkState, armShot:armShot,
              flickPillActive:flickPillActive, rescueActive:rescueActive, laneCuesActive:laneCuesActive,
-             setPaused:setPaused, returnToMenu:returnToMenu, drawMenuTheme:drawMenuTheme,
+             setPaused:setPaused, returnToMenu:returnToMenu, renderVenues:renderVenues, updateTimerUI:updateTimerUI, curVenue:curVenue, setStatus:setStatus, saveProfile:saveProfile, drawMenuTheme:drawMenuTheme,
              menuTheme:function(){ return document.documentElement.getAttribute('data-menu-theme'); }, startNewGame:startNewGame, setTimerStopped:setTimerStopped, openHelpModal:openHelpModal, closeHelpModal:closeHelpModal, pointerZone:pointerZone, showCoach:showCoach, hideCoach:hideCoach,
              forceMouseChase:function(){ S.forceMouse=true; },
              forceStuckRat:function(){ S.forceStuck=true; },
@@ -19800,6 +20006,502 @@ window.BACTitle={
 };
 })();
 
+</script>
+<script>
+/* ================================================================
+   The tutorial, laid over the real game (Kenneth, 2026-12-19).
+
+   Nothing in here draws the lane, moves the dog, reads a flick,
+   or rolls a cat. The game does all of that exactly the way it
+   always has. This layer only watches the game's own state and
+   freezes it at three moments, using the same dt=0 freeze the
+   How to bowl card already uses, so the clock, the cat, and The
+   Pin Rats hold exactly where they were.
+
+   The three moments, in Kenneth's order:
+     1. The roll begins. Window: tap or drag the dog. OK hands
+        the real dog over, and the player does it for real.
+     2. The game's own arming says the dog's been touched.
+        Window: flick up to roll. OK gives normal gameplay
+        back — it does NOT freeze straight into step three.
+     3. The player taps the screen to roll. That touch is caught
+        before the game sees it, so it can't bowl or lose the
+        shot, and only then does the final window appear: curve
+        the end of the flick. OK, and the player takes the real
+        flick. A straight one counts.
+
+   The mandatory tutorial is two guided rolls, not strictly
+   frame one (Kenneth, 2026-12-19). Normally that's both rolls
+   of frame one, and frame two begins by asking whether they
+   want another tutorial. A strike on frame one's first roll —
+   and only that — carries the missing guided roll over, since
+   a lucky straight flick strikes too and doesn't prove the
+   hook landed: frame two's first roll gets all three windows
+   as mandatory, its second roll stays free, and the offer
+   moves to frame three. Six OKs either way. The instruction
+   windows carry OK and nothing else — no skip, no escape hatch.
+   ================================================================ */
+(function(){
+"use strict";
+var BAC=window.BAC; if(!BAC) return;
+var S=BAC.state;
+var card=document.querySelector('.canvas-card');
+var canvas=document.getElementById('game');
+if(!card||!canvas) return;
+function clamp(v,a,b){ return v<a?a:v>b?b:v; }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function ease(t){ t=clamp(t,0,1); return t*t*(3-2*t); }
+
+/* ---------- the window ---------- */
+var blocker=document.createElement('div');
+blocker.className='tut-blocker'; blocker.hidden=true;
+blocker.innerHTML=
+  '<div class="tut-win" role="dialog" aria-modal="true" aria-labelledby="tutTitle">'
+  +'<div class="tut-head"><span class="num" id="tutNum">1</span>'
+  +'<h2 id="tutTitle"></h2><span class="tut-of" id="tutOf"></span></div>'
+  +'<p class="tut-say" id="tutSay"></p>'
+  +'<canvas id="tutDemo" width="400" height="184" aria-hidden="true"></canvas>'
+  +'<button class="tut-ok" id="tutOk" type="button">OK</button>'
+  +'<button class="tut-alt" id="tutAlt" type="button" hidden></button>'
+  +'</div>';
+card.appendChild(blocker);
+function $(id){ return document.getElementById(id); }
+
+/* ================================================================
+   The generic animation. It exists only in here, on this little
+   canvas inside the window: a plain finger on a plain approach,
+   showing the thumb's part of the step and nothing more. The
+   curve in step three finishes before the red line, because
+   that's the only part of the flick the game ever reads.
+   ================================================================ */
+var demo=$('tutDemo'), dg=demo.getContext('2d');
+var dogImg=new Image(); dogImg.src='assets/sprites/buster-stance.webp';
+var catImg=new Image(); catImg.src='assets/sprites/mochi-curl.png';
+var RED=30;                       /* the red line, in window-canvas pixels */
+function halfAt(y){ return 38+(y/92)*58; }
+function drawApproach(g){
+  g.clearRect(0,0,200,92);
+  var sky=g.createLinearGradient(0,0,0,92);
+  sky.addColorStop(0,'#17323b'); sky.addColorStop(.3,'#3a2c1a'); sky.addColorStop(1,'#241708');
+  g.fillStyle=sky; g.fillRect(0,0,200,92);
+  function trap(k){ g.beginPath();
+    g.moveTo(100-halfAt(92)*k,92); g.lineTo(100-halfAt(0)*k,0);
+    g.lineTo(100+halfAt(0)*k,0); g.lineTo(100+halfAt(92)*k,92); g.closePath(); }
+  trap(1.14); g.fillStyle='#3d2c1c'; g.fill();
+  var gr=g.createLinearGradient(0,0,0,92);
+  gr.addColorStop(0,'#8a6238'); gr.addColorStop(.55,'#c99a5e'); gr.addColorStop(1,'#a87a46');
+  trap(1); g.fillStyle=gr; g.fill();
+  g.save(); g.clip();
+  g.strokeStyle='rgba(90,58,28,.5)'; g.lineWidth=1;
+  for(var i=-5;i<=5;i++){ g.beginPath();
+    g.moveTo(100+i/5*halfAt(92),92); g.lineTo(100+i/5*halfAt(0),0); g.stroke(); }
+  g.restore();
+  /* the bottles, far enough away to just read as the target */
+  [[100,21],[91,17],[109,17],[83,13],[100,13],[117,13]].forEach(function(b){
+    var h=12,w=h*.36,x=b[0],y=b[1];
+    g.fillStyle='#dfe9e0'; g.strokeStyle='rgba(40,60,58,.8)'; g.lineWidth=.7;
+    g.beginPath();
+    g.moveTo(x-w/2,y); g.lineTo(x-w/2,y-h*.58);
+    g.quadraticCurveTo(x-w/2,y-h*.78,x-w*.17,y-h*.84);
+    g.lineTo(x-w*.17,y-h); g.lineTo(x+w*.17,y-h); g.lineTo(x+w*.17,y-h*.84);
+    g.quadraticCurveTo(x+w/2,y-h*.78,x+w/2,y-h*.58); g.lineTo(x+w/2,y);
+    g.closePath(); g.fill(); g.stroke();
+    g.fillStyle='#c22727'; g.fillRect(x-w*.19,y-h*.92,w*.38,h*.09);
+  });
+  g.fillStyle='rgba(0,0,0,.45)'; g.fillRect(100-halfAt(RED)*1.14,RED+2,halfAt(RED)*2.28,2);
+  g.fillStyle='#d93a3a'; g.fillRect(100-halfAt(RED)*1.14,RED-1.5,halfAt(RED)*2.28,3.5);
+  g.fillStyle='rgba(255,190,170,.9)'; g.fillRect(100-halfAt(RED)*1.14,RED-1.5,halfAt(RED)*2.28,1.2);
+}
+function drawDog(g,x,feet,h){
+  if(!dogImg.complete||!dogImg.naturalWidth) return;
+  var w=h*dogImg.naturalWidth/dogImg.naturalHeight;
+  g.fillStyle='rgba(20,12,4,.5)';
+  g.beginPath(); g.ellipse(x,feet+1,w*.52,3,0,0,7); g.fill();
+  g.drawImage(dogImg,x-w/2,feet-h,w,h);
+}
+function drawCat(g,x,y,r,spin){
+  if(!catImg.complete||!catImg.naturalWidth) return;
+  g.fillStyle='rgba(20,12,4,.45)';
+  g.beginPath(); g.ellipse(x,y+1,r*.95,r*.3,0,0,7); g.fill();
+  g.save(); g.translate(x,y-r*.82); g.rotate(spin||0);
+  g.drawImage(catImg,-r,-r*.82,r*2,r*1.64); g.restore();
+}
+function drawFinger(g,x,y,press){
+  g.save(); g.translate(x,y); g.scale(.46,.46);
+  g.shadowColor='rgba(0,0,0,.55)'; g.shadowBlur=8; g.shadowOffsetY=5;
+  g.lineJoin='round'; g.lineCap='round';
+  var skin=g.createLinearGradient(0,0,70,110);
+  skin.addColorStop(0,'#f7d3ac'); skin.addColorStop(1,'#e0a876');
+  g.fillStyle=skin; g.strokeStyle='#6e4420'; g.lineWidth=3;
+  g.beginPath();
+  g.moveTo(-9,4);
+  g.quadraticCurveTo(-11,-7,0,-8);
+  g.quadraticCurveTo(11,-7,10,6);
+  g.lineTo(16,44);
+  g.quadraticCurveTo(30,36,38,44);
+  g.quadraticCurveTo(52,38,56,50);
+  g.quadraticCurveTo(70,48,70,66);
+  g.quadraticCurveTo(70,104,52,122);
+  g.lineTo(8,122);
+  g.quadraticCurveTo(-8,104,-4,78);
+  g.quadraticCurveTo(-16,70,-13,56);
+  g.quadraticCurveTo(-10,44,0,46);
+  g.lineTo(-6,20);
+  g.closePath(); g.fill(); g.stroke();
+  g.shadowBlur=0; g.shadowOffsetY=0;
+  g.fillStyle='rgba(255,236,220,.95)'; g.strokeStyle='rgba(110,68,32,.6)'; g.lineWidth=1.6;
+  g.beginPath(); g.ellipse(0,3,6.4,8.4,0,0,7); g.fill(); g.stroke();
+  g.restore();
+  if(press){ g.strokeStyle='rgba(255,217,138,.95)'; g.lineWidth=1.8;
+    g.beginPath(); g.arc(x,y,7,0,7); g.stroke(); }
+}
+function ripple(g,x,y,t){
+  if(t<0||t>1) return;
+  [0,.35].forEach(function(off){
+    var k=t-off; if(k<0||k>1) return;
+    g.strokeStyle='rgba(255,217,138,'+(0.95*(1-k))+')'; g.lineWidth=2-k;
+    g.beginPath(); g.arc(x,y,5+15*k,0,7); g.stroke();
+  });
+}
+function pathPts(fn){ var a=[]; for(var i=0;i<=40;i++) a.push(fn(i/40)); return a; }
+function at(pts,t){
+  t=clamp(t,0,1); var f=t*(pts.length-1), i=Math.floor(f);
+  var a=pts[i], b=pts[Math.min(pts.length-1,i+1)];
+  return { x:lerp(a.x,b.x,f-i), y:lerp(a.y,b.y,f-i) };
+}
+function trail(g,pts,upto,color){
+  var n=Math.max(2,Math.floor(pts.length*clamp(upto,0,1)));
+  g.save(); g.lineCap='round'; g.lineJoin='round';
+  g.strokeStyle='rgba(20,10,3,.6)'; g.lineWidth=5;
+  g.beginPath(); pts.slice(0,n).forEach(function(p,i){ i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y); }); g.stroke();
+  g.strokeStyle=color; g.lineWidth=3.2; g.setLineDash([0.1,6.5]);
+  g.beginPath(); pts.slice(0,n).forEach(function(p,i){ i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y); }); g.stroke();
+  g.restore();
+}
+/* both flicks end at the red line, the way the game reads them */
+var flickStraight=pathPts(function(t){ return { x:140-2*t, y:88-(88-RED)*t }; });
+var flickCurve=pathPts(function(t){
+  var bend=t<.45?0:Math.pow((t-.45)/.55,1.7);
+  return { x:142-2*t-34*bend, y:88-(88-RED)*t };
+});
+var demoStep=1, demoStart=0, demoRAF=0;
+function drawDemo(now){
+  var g=dg; g.setTransform(2,0,0,2,0,0);
+  var T=3200, t=((now-demoStart)%T)/T;
+  drawApproach(g);
+  g.globalAlpha=t>.93?1-(t-.93)/.07:1;
+  if(demoStep===1){
+    var dogX=100;
+    if(t>.30&&t<.86){
+      var k=(t-.30)/.56;
+      dogX=100+(k<.25? -30*ease(k/.25)
+               : k<.65? lerp(-30,28,ease((k-.25)/.4))
+               : lerp(28,0,ease((k-.65)/.35)));
+    }
+    drawDog(g,dogX,92,60);
+    drawCat(g,dogX+29,92,11,0);
+    if(t>.26&&t<.9){
+      g.fillStyle='#ffd98a'; g.strokeStyle='rgba(20,10,3,.8)'; g.lineWidth=1;
+      [[-1,34],[1,166]].forEach(function(a){
+        var x=a[1],y=78,d=a[0];
+        g.beginPath(); g.moveTo(x+d*8,y); g.lineTo(x-d*4,y-6); g.lineTo(x-d*4,y+6);
+        g.closePath(); g.fill(); g.stroke();
+      });
+    }
+    var fx,fy,press=false;
+    if(t<.16){ var k1=ease(t/.16); fx=lerp(185,104,k1); fy=lerp(112,66,k1); }
+    else if(t<.86){ fx=dogX+4; fy=66; press=true; }
+    else { var k2=ease((t-.86)/.14); fx=lerp(dogX+4,190,k2); fy=lerp(66,114,k2); }
+    if(t>=.16&&t<.42) ripple(g,104,66,(t-.16)/.26);
+    drawFinger(g,fx,fy,press);
+  } else {
+    var curved=demoStep===3;
+    var path=curved?flickCurve:flickStraight;
+    drawDog(g,66,92,58);
+    if(t<=.46) drawCat(g,96,91,11,0);
+    if(t>.14) trail(g,path,(t-.14)/.30,curved?'#8fe6d8':'#ffd98a');
+    if(curved&&t>.40){
+      /* the bend itself, picked out before the red line */
+      var bend=path.slice(19);
+      g.save(); g.lineCap='round'; g.strokeStyle='#3d9790'; g.lineWidth=8;
+      g.globalAlpha*=.5;
+      g.beginPath(); bend.forEach(function(p,i){ i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y); }); g.stroke();
+      g.restore();
+    }
+    if(t>.46){
+      var kk=clamp((t-.46)/.40,0,1), y=lerp(88,15,Math.pow(kk,.85));
+      var x=curved? 96+22*Math.sin(kk*Math.PI*.82)-4*kk : 96+4*kk;
+      drawCat(g,x,y,lerp(11,5,kk),kk*11);
+    }
+    var fp=null;
+    if(t<.14){ var a=ease(t/.14); fp={ x:lerp(195,path[0].x,a), y:lerp(116,path[0].y,a) }; }
+    else if(t<.44){ var q=(t-.14)/.30; fp=at(path,ease(q)*.25+q*.75); }
+    else if(t<.60){ var b=ease((t-.44)/.16), e=path[path.length-1];
+      fp={ x:lerp(e.x,e.x+34,b), y:lerp(e.y,e.y+52,b) }; }
+    if(fp) drawFinger(g,fp.x,fp.y,t>=.14&&t<.44);
+  }
+  g.globalAlpha=1;
+  demoRAF=requestAnimationFrame(drawDemo);
+}
+function startDemo(step){ demoStep=step; demoStart=performance.now();
+  cancelAnimationFrame(demoRAF); demoRAF=requestAnimationFrame(drawDemo); }
+function stopDemo(){ cancelAnimationFrame(demoRAF); }
+
+/* ---------- showing and hiding, with the game's own freeze ---------- */
+var winOpen=false;
+function showWin(o){
+  $('tutNum').textContent=o.num;
+  $('tutNum').style.display=o.num?'flex':'none';
+  $('tutTitle').textContent=o.title;
+  $('tutOf').textContent=o.of||'';
+  $('tutSay').innerHTML=o.say;
+  demo.style.display=o.step?'block':'none';
+  var ok=$('tutOk'), alt=$('tutAlt');
+  ok.textContent=o.ok||'OK'; ok.onclick=o.onOk;
+  if(o.alt){ alt.hidden=false; alt.textContent=o.alt; alt.onclick=o.onAlt; }
+  else { alt.hidden=true; alt.textContent=''; alt.onclick=null; }
+  /* the freeze: the same flag How to bowl sets, so the loop runs
+     at dt=0 and everything holds exactly where it was. Any drag
+     already in flight is cancelled through the canvas's own
+     handler, so a thumb still moving can't bowl behind the
+     window or after it. */
+  S.helpModal=true; winOpen=true;
+  try{ canvas.dispatchEvent(new PointerEvent('pointercancel')); }catch(e){}
+  blocker.hidden=false;
+  if(o.step) startDemo(o.step); else stopDemo();
+  if(BAC.updateTimerUI) BAC.updateTimerUI();
+  try{ ok.focus({preventScroll:true}); }catch(e){}
+}
+function hideWin(){
+  blocker.hidden=true; stopDemo();
+  S.helpModal=false; winOpen=false;
+  if(BAC.armInputSoon) BAC.armInputSoon(120);
+  if(BAC.updateTimerUI) BAC.updateTimerUI();
+}
+/* while the window's up, the keyboard can't bowl behind it */
+document.addEventListener('keydown',function(e){
+  if(!winOpen) return;
+  if(blocker.contains(e.target) && (e.key==='Enter'||e.key===' ')) return;
+  e.stopPropagation(); e.preventDefault();
+},true);
+
+/* ---------- the flow ---------- */
+var STEPS={
+  1:{ title:'Tap or drag the dog',
+      say:'<b>Tap arms shot.</b> Drag moves dog left or right first.' },
+  2:{ title:'Flick up to roll',
+      say:'Start <b>behind the red line</b>. Flick points, cat goes.' },
+  3:{ title:'Curve the end of it',
+      say:'<b>Bend the finish</b> before the red line and the cat hooks. Straight counts too.' }
+};
+var cur=null;          /* {key, stage, carry} for the roll being taught */
+var asked=false;       /* the offer's been made, in whichever frame it landed */
+var repeat=false;      /* the player took it */
+var repeatFrame=-1;    /* the frame they took it for — two normally, three after a carry */
+var carry=false;       /* frame one opened with a strike, so the second guided
+                          roll lives in frame two and the offer waits for frame three */
+var offerDue=false;    /* the tutorial finished in THIS game, so its offer
+                          is still owed. The preview only ever ran one game;
+                          in the real one this is what stops the offer — and
+                          a taken repeat — from turning up again next game,
+                          and why a save that already counted as done is
+                          never asked at all. */
+function offerFrame(){ return carry?2:1; }
+function rollKey(){ return S.frame+':'+(S.frames[S.frame]?S.frames[S.frame].length:0); }
+function playerAim(){ return S.started && S.phase==='aim' && S.turn==='player'; }
+
+function showStep(n){
+  cur.stage='win'+n;
+  /* the carried roll says why it's here, inside step one itself —
+     a separate explanation would be a seventh OK, and the whole
+     point is that everybody gets six */
+  var say=(n===1&&cur.carry?'<b>Strike — nice.</b> One guided roll still to go. ':'')+STEPS[n].say;
+  showWin({ num:n, step:n, of:n+' of 3', title:STEPS[n].title, say:say,
+    ok:'OK',
+    onOk:function(){
+      hideWin();
+      /* 1: the real dog. 2: normal gameplay, and step three
+         waits for the tap that starts the roll. 3: the real
+         flick. */
+      cur.stage=n===1?'doDog':n===2?'waitRollTouch':'doRoll';
+    } });
+}
+function beginRoll(carried){
+  cur={ key:rollKey(), stage:'win1', carry:!!carried };
+  showStep(1);
+}
+function showAsk(){
+  cur={ key:rollKey(), stage:'ask' };
+  showWin({ num:'', step:0, of:'Frame '+(S.frame+1), title:'Another tutorial?',
+    say:carry
+      ? 'That frame-one strike moved your second guided roll into frame two. <b>Every alley\'s open to you now</b> — want the tutorial once more this frame?'
+      : 'That\'s frame one done, and <b>every alley\'s open to you now</b>. Want the tutorial once more this frame?',
+    ok:'Yes, show me again', alt:'No thanks',
+    onOk:function(){ repeat=true; repeatFrame=S.frame; hideWin(); beginRoll(); },
+    onAlt:function(){ repeat=false; repeatFrame=-1; cur=null; hideWin(); } });
+}
+
+/* Step three's trigger, and only step three's: the tap that
+   starts the roll. It's caught in the capture phase, before the
+   canvas ever sees it, so the touch that summoned the window
+   can't bowl a cat or cost the player the shot. The sound
+   button isn't the lane, so it keeps working. */
+card.addEventListener('pointerdown',function(e){
+  if(!cur||cur.stage!=='waitRollTouch'||!playerAim()||S.paused) return;
+  if(e.target.closest && e.target.closest('.sound-btn')) return;
+  e.stopPropagation(); e.preventDefault();
+  showStep(3);
+},true);
+document.addEventListener('keydown',function(e){
+  if(!cur||cur.stage!=='waitRollTouch'||!playerAim()) return;
+  if(e.key!==' ') return;
+  e.stopPropagation(); e.preventDefault();
+  showStep(3);
+},true);
+
+function tick(){
+  if(!S.started||S.phase==='menu'){
+    if(cur){ cur=null; if(winOpen) hideWin(); }
+    asked=false; repeat=false; repeatFrame=-1; carry=false; offerDue=false;
+    return;
+  }
+  /* A fresh game can start without a menu phase in between (the
+     game-over collapse), so an empty frame one clears last game's
+     offer and repeat too. The mandatory tutorial itself doesn't
+     mind: at an empty frame one none of these has anything in it. */
+  if(S.frame===0 && !(S.frames[0]||[]).length && !(cur&&cur.stage==='ask')){
+    if(repeat||offerDue||asked){ asked=false; repeat=false; repeatFrame=-1; offerDue=false; }
+    if(window.TUT.done) carry=false;
+  }
+  /* Two guided rolls bowled, and the alleys open. That's both
+     rolls of frame one normally. A strike on frame one's first
+     roll doesn't finish anything by itself — it latches the
+     carry, and the tutorial's done once frame two's first roll
+     is bowled under guidance. The latch reads the game's own
+     score, so leaving for the menu and coming back to the same
+     game lands in the same place. */
+  if(!window.TUT.done){
+    var f0=S.frames[0]||[], f1=S.frames[1]||[];
+    if(f0[0]===10) carry=true;
+    if(f0.length>=2||(carry&&f1.length>=1)){
+      window.TUT.done=true; offerDue=true;
+      /* one new field on the real save, and nothing else touched */
+      if(S.profile && !S.profile.tutorialDone){
+        S.profile.tutorialDone=true;
+        if(BAC.saveProfile) BAC.saveProfile();
+      }
+      if(BAC.renderVenues) BAC.renderVenues();
+    }
+  }
+  if(cur){
+    if(cur.stage==='doDog'){
+      if(!playerAim()){ cur=null; return; }
+      /* the game's own arming is the signal, but a stance drag
+         arms the shot the moment it reads as one — freezing
+         there would stop the dog almost where it stood. So the
+         window waits for the thumb to lift, and the move
+         listener below is what catches a drag that turns up
+         the lane instead of letting go. */
+      if(S.shotArmed && !pointerDown) showStep(2);
+    } else if(cur.stage==='doRoll'||cur.stage==='waitRollTouch'){
+      if(S.phase!=='aim') cur=null;   /* the real roll is away */
+    }
+    return;
+  }
+  if(!playerAim()||S.paused||S.helpModal) return;
+  if(!window.TUT.done && S.frame===0) beginRoll();
+  /* the carried roll, and only that roll: frame two's first.
+     Once it's bowled the tutorial's done, so this branch can't
+     reach frame two's second roll, which stays completely free */
+  else if(!window.TUT.done && carry && S.frame===1 && (S.frames[1]||[]).length===0)
+    beginRoll(true);
+  /* the offer waits for the frame after the tutorial actually
+     ended — frame two normally, frame three after a carry, so
+     a frame-one strike never gets asked at frame two's start */
+  else if(offerDue && window.TUT.done && S.frame===offerFrame()
+      && (S.frames[S.frame]||[]).length===0 && !asked){
+    asked=true; offerDue=false; showAsk();
+  }
+  else if(repeat && S.frame===repeatFrame) beginRoll();
+}
+/* A drag that becomes a delivery without lifting: the game's
+   own drag state says "swipe" well before the foul line releases
+   it, and that's the moment step two freezes play, cancelling
+   the touch so it can't bowl behind the window. */
+var pointerDown=false;
+card.addEventListener('pointerdown',function(){ pointerDown=true; },true);
+window.addEventListener('pointerup',function(){ pointerDown=false; },true);
+window.addEventListener('pointercancel',function(e){ if(e.isTrusted) pointerDown=false; },true);
+document.addEventListener('pointermove',function(){
+  if(!cur||cur.stage!=='doDog'||!S.shotArmed) return;
+  var d=BAC.dragState&&BAC.dragState();
+  if(d&&d.mode==='swipe') showStep(2);
+});
+setInterval(tick,30);
+
+/* ================================================================
+   The clock's escalation. This only reads the game's timer and
+   paints the game's own clock box; the timing, the tick sounds,
+   and what happens at zero all stay the game's.
+   ================================================================ */
+var rays=document.createElement('div');
+rays.id='tutRays'; rays.setAttribute('aria-hidden','true');
+document.body.appendChild(rays);
+var raysKey='';
+function buildRays(box){
+  var r=box.getBoundingClientRect();
+  var ox=r.left+r.width/2, oy=r.top+r.height/2;
+  var W=window.innerWidth, H=window.innerHeight;
+  var key=Math.round(ox)+':'+Math.round(oy)+':'+W+':'+H;
+  if(key===raysKey) return; raysKey=key;
+  var reds=['#ff2015','#c40e06','#ff5a3c','#8f0a04','#e83a2a','#ff7a5c',
+            '#a81208','#ff3b26','#7a0703','#ff2015','#d92a18','#ff6a4d'];
+  var L=Math.max(W,H)*1.7;
+  var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">';
+  for(var i=0;i<reds.length;i++){
+    /* a fan thrown down the screen from the box, wide enough
+       that the edges still reach the far corners */
+    var a=Math.PI*(0.06+(i/(reds.length-1))*0.88);
+    var w=0.030+(i%3)*0.013;
+    var x1=ox+Math.cos(a-w)*L, y1=oy+Math.abs(Math.sin(a-w))*L;
+    var x2=ox+Math.cos(a+w)*L, y2=oy+Math.abs(Math.sin(a+w))*L;
+    s+='<polygon points="'+ox+','+oy+' '+x1.toFixed(0)+','+y1.toFixed(0)+' '
+      +x2.toFixed(0)+','+y2.toFixed(0)+'" fill="'+reds[i]+'" opacity="'
+      +(0.28+(i%4)*0.09).toFixed(2)+'"/>';
+  }
+  s+='<circle cx="'+ox+'" cy="'+oy+'" r="130" fill="#ff2015" opacity="0.26"/>';
+  s+='<circle cx="'+ox+'" cy="'+oy+'" r="68" fill="#ff6a4d" opacity="0.38"/></svg>';
+  rays.innerHTML=s;
+}
+function clockTick(){
+  var boxes=[$('hudClock'),$('timerbox')].filter(Boolean);
+  var running=S.started&&S.phase==='aim'&&!S.paused&&!S.timerStopped
+    &&!S.timerPaused&&!S.helpModal&&S.turn==='player'
+    &&BAC.curVenue&&BAC.curVenue().num>1;
+  var lvl=!running||S.timer<=0?0:S.timer<=5.05?5:S.timer<=10.05?10:S.timer<=15.05?15:0;
+  boxes.forEach(function(b){
+    [15,10,5].forEach(function(n){ b.classList.toggle('tut-warn'+n,lvl===n); });
+  });
+  if(lvl===5){
+    var box=boxes.filter(function(b){ return b.offsetParent!==null||b.getBoundingClientRect().width; })[0]||boxes[0];
+    if(box) buildRays(box);
+    rays.className='on';
+  } else rays.className='';
+}
+setInterval(clockTick,60);
+
+/* a small handle so the tutorial can be driven and checked */
+window.Tutorial={
+  state:function(){ return { done:window.TUT.done, asked:asked, repeat:repeat,
+    carry:carry, offerDue:offerDue, offerFrame:offerFrame()+1, repeatFrame:repeatFrame,
+    cur:cur?{key:cur.key,stage:cur.stage,carry:!!cur.carry}:null, winOpen:winOpen,
+    title:winOpen?$('tutTitle').textContent:null }; },
+  /* jump the real clock to a mark, for judging the escalation
+     without waiting a real 25 seconds. Level one still won't
+     run it, because its clock is off. */
+  setClock:function(sec){ S.timer=sec; if(BAC.updateTimerUI) BAC.updateTimerUI(); clockTick(); }
+};
+})();
 </script>
 </body>
 </html>
