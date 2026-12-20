@@ -3590,9 +3590,13 @@ window.TUT={ done:false };
      of that, which is the same courtesy the locked dogs already
      get, and the card still speaks in levels with no point number
      anywhere. Under the name, the asset is back: what that ball
-     is actually good at, in the plate, two lines reserved so all
-     four plates land at the same height. Bandit carries both, so
-     he isn't the odd one out once he's earned. */
+     is actually good at, in the plate. Kenneth trimmed it the
+     same day — "Make cat descriptions only one or two words long
+     and only 1 line" — so it's two words on a single line that
+     can't wrap (Soft roll, Clean hook, Plows through, Wild
+     hook), and the line it gave back goes to the painting above
+     it rather than to bigger type. Bandit carries both, so he
+     isn't the odd one out once he's earned. */
   .cat-card{ --cat-banner:0px; }
   .cat-card.has-banner{ --cat-banner:30px; }
   .cat-card .card-art{
@@ -3640,7 +3644,7 @@ window.TUT={ done:false };
   }
   .cat-card.sel-card .cdesc, .overlay .cat-card.sel-card .cdesc{
     display:flex; align-items:center; justify-content:center;
-    min-height:21px; margin-top:1px; padding:0 1px;
+    min-height:11px; margin-top:1px; padding:0 1px; white-space:nowrap;
     font-size:9px; font-weight:800; line-height:1.16;
     letter-spacing:.01em; color:#e8bd7c; text-align:center;
   }
@@ -3656,10 +3660,17 @@ window.TUT={ done:false };
   .panel .cat-card .cat-weight{ font-size:8.5px; letter-spacing:.04em; padding:1px 6px 2px; top:calc(var(--cat-banner) + 3px); }
   .panel .cat-card .card-plate{ display:block; }
   .panel .cat-card .cdesc{
-    display:flex; min-height:19px; margin-top:0; padding:0 1px;
+    display:flex; min-height:10px; margin-top:0; padding:0 1px;
     font-size:8.5px; line-height:1.14; color:#e8bd7c;
   }
   .panel .cat-card .demo-shade{ top:66%; }
+  /* the side panel isn't a carousel, so four cards in its one
+     row left each plate too narrow for even two words on a line.
+     Once Bandit's earned the panel goes two by two instead; the
+     overlay row still just slides a little farther. */
+  .panel .cat-select.has-bandit{
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  }
   html[data-menu-theme] .overlay .cat-card .card-art{
     background:linear-gradient(180deg,var(--mt-frame1),var(--mt-frame2) 38%);
   }
@@ -3677,7 +3688,7 @@ window.TUT={ done:false };
     .cat-card.has-banner{ --cat-banner:27px; }
     .cat-card .pts-banner{ height:27px; font-size:9px; }
     .cat-card .cat-weight{ font-size:10.5px; }
-    .cat-card.sel-card .cdesc, .overlay .cat-card.sel-card .cdesc{ min-height:19px; font-size:8.5px; }
+    .cat-card.sel-card .cdesc, .overlay .cat-card.sel-card .cdesc{ min-height:10px; font-size:8.5px; }
     .overlay .cat-card .padlock{ bottom:50px; }
     /* a short phone has no room for the whole DEMO sign between
        the weight tag and the plate, so the sign keeps its big
@@ -4547,15 +4558,15 @@ window.TUT={ done:false };
              ball (Kenneth, 2026-12-19). -->
         <button class="cat-card sel-card" type="button" data-cat="mochi" aria-pressed="false" aria-label="Mochi, 12 pounds. Soft fluffy roll, deflects most.">
           <span class="card-art"><img src="assets/select/mochi.webp" alt="" draggable="false"><span class="cat-weight">12 LB</span></span>
-          <span class="card-plate"><span class="cname">Mochi</span><span class="cdesc">Soft, fluffy roll</span></span>
+          <span class="card-plate"><span class="cname">Mochi</span><span class="cdesc">Soft roll</span></span>
         </button>
         <button class="cat-card sel-card" type="button" data-cat="pocket" aria-pressed="true" aria-label="Pocket, 14 pounds. Sleek tuxedo, strongest clean hook.">
           <span class="card-art"><img src="assets/select/pocket.webp" alt="" draggable="false"><span class="cat-weight">14 LB</span></span>
-          <span class="card-plate"><span class="cname">Pocket</span><span class="cdesc">Strongest clean hook</span></span>
+          <span class="card-plate"><span class="cname">Pocket</span><span class="cdesc">Clean hook</span></span>
         </button>
         <button class="cat-card sel-card" type="button" data-cat="cheddar" aria-pressed="false" aria-label="Cheddar, 16 pounds. Heavy spherical mass, plows through.">
           <span class="card-art"><img src="assets/select/cheddar.webp" alt="" draggable="false"><span class="cat-weight">16 LB</span></span>
-          <span class="card-plate"><span class="cname">Cheddar</span><span class="cdesc">Plows through the rack</span></span>
+          <span class="card-plate"><span class="cname">Cheddar</span><span class="cdesc">Plows through</span></span>
         </button>
       </div>
             <button class="slide-arrow next" type="button" aria-label="More cats, slide forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5 16 12l-7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -4707,15 +4718,15 @@ window.TUT={ done:false };
       <div class="cat-select" role="group" aria-label="Ball select" data-cat-grid>
         <button class="cat-card sel-card" type="button" data-cat="mochi" aria-pressed="false" aria-label="Mochi, 12 pounds. Soft fluffy roll, deflects most.">
           <span class="card-art"><img src="assets/select/mochi.webp" alt="" draggable="false"><span class="cat-weight">12 LB</span></span>
-          <span class="card-plate"><span class="cname">Mochi</span><span class="cdesc">Soft, fluffy roll</span></span>
+          <span class="card-plate"><span class="cname">Mochi</span><span class="cdesc">Soft roll</span></span>
         </button>
         <button class="cat-card sel-card" type="button" data-cat="pocket" aria-pressed="true" aria-label="Pocket, 14 pounds. Sleek tuxedo, strongest clean hook.">
           <span class="card-art"><img src="assets/select/pocket.webp" alt="" draggable="false"><span class="cat-weight">14 LB</span></span>
-          <span class="card-plate"><span class="cname">Pocket</span><span class="cdesc">Strongest clean hook</span></span>
+          <span class="card-plate"><span class="cname">Pocket</span><span class="cdesc">Clean hook</span></span>
         </button>
         <button class="cat-card sel-card" type="button" data-cat="cheddar" aria-pressed="false" aria-label="Cheddar, 16 pounds. Heavy spherical mass, plows through.">
           <span class="card-art"><img src="assets/select/cheddar.webp" alt="" draggable="false"><span class="cat-weight">16 LB</span></span>
-          <span class="card-plate"><span class="cname">Cheddar</span><span class="cdesc">Plows through the rack</span></span>
+          <span class="card-plate"><span class="cname">Cheddar</span><span class="cdesc">Plows through</span></span>
         </button>
       </div>
       </aside>
@@ -4767,7 +4778,7 @@ window.TUT={ done:false };
           <li><b>Dog howl:</b> a real dog, not a synth — &ldquo;Dog single howl&rdquo; by <a href="https://freesound.org/people/Jace/sounds/155322/">Jace on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed to 1.7s and normalized for the game).</li>
           <li><b>Pin crash:</b> real bowling pins, not glass — &ldquo;Bowling Strike&rdquo; by <a href="https://freesound.org/people/SieuAmThanh/sounds/514385/">SieuAmThanh on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed and normalized for the game).</li>
           <li><b>Barks:</b> a real dog at the core of every one — &ldquo;Dog bark 2&rdquo; by <a href="https://freesound.org/people/Sadiquecat/sounds/850823/">Sadiquecat on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; twice per strike, pitched by bowler size). The runaway voices shape that recording differently for each dog — cadence, length, filtering, and a little synthesized chest, breath, or bay underneath — so you can tell who's bolting without looking.</li>
-          <li><b>The menu cast:</b> real animals, every one of them, all <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> recordings from Freesound, trimmed and leveled for the cards. Buster is Otto in JoMungus's <a href="https://freesound.org/people/JoMungus/sounds/719810/">&ldquo;Large dog barking&rdquo;</a>; Pip is Jofae's <a href="https://freesound.org/people/Jofae/sounds/361544/">&ldquo;Small Dog Barking&rdquo;</a>; Duke is a Treeing Walker Coonhound in hawkradio's <a href="https://freesound.org/people/hawkradio/sounds/750459/">&ldquo;Dog Bark&rdquo;</a>; Shorty is Sheyvan's <a href="https://freesound.org/people/Sheyvan/sounds/522921/">&ldquo;Large Dog Barking,&rdquo;</a> pitched down, because a Dachshund's bark really is much deeper than the dog looks; Sarge is Leo in kennydoug's <a href="https://freesound.org/people/kennydoug/sounds/485991/">&ldquo;DOG - Leo barking close&rdquo;</a>; and Madame Fifi is fabiopx's <a href="https://freesound.org/people/fabiopx/sounds/170015/">&ldquo;one bark of a poodle dog,&rdquo;</a> which is all she was ever going to give you. Mochi is the small kitten in nathan-osman's <a href="https://freesound.org/people/nathan-osman/sounds/686775/">&ldquo;meow-1&rdquo;</a>; Pocket is Pearl in Sadiquecat's <a href="https://freesound.org/people/Sadiquecat/sounds/759416/">&ldquo;Cat - Pearl - Meow for pets 2&rdquo;</a>; Cheddar is Countrygirls13's <a href="https://freesound.org/people/Countrygirls13/sounds/763906/">&ldquo;Cat_Meow,&rdquo;</a> eased down a little and left long; and Bandit is a real raccoon geckering under an apartment building in h_sylvan's <a href="https://freesound.org/people/h_sylvan/sounds/637445/">&ldquo;racoon gecker.&rdquo;</a></li>
+          <li><b>The announcer:</b> &ldquo;Great choice!&rdquo; when you pick an alley and &ldquo;Let&rsquo;s bowl!&rdquo; at Start, performed for the game &mdash; one excitable sportscaster, an original voice in that register rather than a clone of anybody. The menu&rsquo;s selection click and its padlock rattle are synthesized in the browser.</li>
           <li><b>Physics:</b> <a href="https://github.com/pmndrs/cannon-es">cannon-es</a> v0.20.0, vendored into this page (no CDN). Game logic (10-frame scoring, swipe controls) is original code modeled on MIT-licensed bowling games.</li>
           <li><b>cannon-es license (MIT):</b> Copyright (c) 2015 cannon.js Authors. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</li>
         </ul>
@@ -7377,14 +7388,7 @@ var audioLog=[];
 var SND_FILES={ pin:'assets/pin-crash.mp3', howl:'assets/dog-howl.mp3',
                 bark:'assets/dog-bark.mp3',
                 greatChoice:'assets/great-choice.mp3',
-                letsBowl:'assets/lets-bowl.mp3',
-                /* the menu cast, real animals (2026-12-20, see sndMenuAnimal) */
-                menuBuster:'assets/menu-buster.mp3', menuPip:'assets/menu-pip.mp3',
-                menuDuke:'assets/menu-duke.mp3', menuShorty:'assets/menu-shorty.mp3',
-                menuSarge:'assets/menu-sarge.mp3', menuFifi:'assets/menu-fifi.mp3',
-                menuMochi:'assets/menu-mochi.mp3', menuPocket:'assets/menu-pocket.mp3',
-                menuCheddar:'assets/menu-cheddar.mp3',
-                menuBandit:'assets/menu-bandit.mp3' };   /* roll is synthesized, see above */
+                letsBowl:'assets/lets-bowl.mp3' };   /* roll is synthesized, see above */
 var sndBufs={}, sndLoading={}, sndEls={};
 Object.keys(SND_FILES).forEach(function(k){
   try{ sndEls[k]=new Audio(SND_FILES[k]); sndEls[k].preload='auto'; }catch(e){}
@@ -7771,46 +7775,42 @@ function sndBarks(){
   }
 }
 
-/* ---------- the menu makes the cast audible (Kenneth, 2026-12-19) ----------
-   "Not noticing the ball is a cat is really common. I mean it
-   select cat and they're standing like cats. Ok when you choose
-   the dog they'll bark their specific bark, then cat select cat
-   will meow, and choose venue you'll hear great choice and
-   hitting start you'll hear let's bowl!"
+/* ---------- the menu's sounds, minus the animals ----------
+   Kenneth asked for the cast in the menu on 2026-12-19 — "when
+   you choose the dog they'll bark their specific bark, then cat
+   select cat will meow, and choose venue you'll hear great
+   choice and hitting start you'll hear let's bowl!" — and three
+   sets of animal voices failed his ears in a row. The synth set
+   wasn't a bark or a meow, the real field recordings sounded
+   like a nature documentary wandering into a painted cartoon
+   ("even worse lol"), and the performed cartoon voices got
+   "Awww yeah let's get rid of the animal sounds" on 2026-12-20.
+   So the dog, cat, and Bandit selection voices are out for good,
+   files and all, and a card tap answers with a short clean
+   interface click in the mode button's own family instead (see
+   sndMenuSelect below). Nothing in the game itself changed: the
+   chase barks, the title meows, the tap meow, and the gutter
+   howl are exactly as they were, because he never rejected any
+   of those.
 
-   The card says "Select your ball" and keeps saying it — the
-   sound does the noticing work instead. The first version
-   answered with the chase machinery and the title meow's
-   recipe, and Kenneth's ears killed it on 2026-12-20: "Bro IDK
-   what sounds those cats and dogs in the menu but that's not a
-   bark or meow." He was right, and it wasn't a volume problem.
-   The chase barks are 55-260 ms slices of one recording with
-   the attack trimmed off, the decay faded out, and sawtooth
-   chest, squeak, or bay layers on top — fine as texture under
-   a chase, unrecognizable standing alone in a quiet menu. The
-   cats were pure oscillators. So the menu cast is recorded
-   animals now, one real animal per card, in the grouping that
-   names each of them: Pip's triple, Shorty's emphatic pair,
-   Duke's one long bay, Sarge's two even barks, one labored
-   Buster, one offended Fifi, the cats by weight, and Bandit
-   chittering, because he isn't a cat. sndMenuAnimal below
-   carries the casting. The two spoken lines are the first actual voice
-   in the game (the strike phrases are banners, never spoken),
-   one excitable sportscaster, recorded as small mp3s beside
-   the bark. (Kenneth heard a warm announcer first, asked
-   "can we sound more like Dickie V?", then picked the takes
-   himself: plain big for the venue, since that one can fire
-   while somebody's still browsing, and the held-out bigger
-   one for Start, since the send-off only happens once a
-   game. Original voice in that register, not a clone.)
+   What survives from the original ask is the announcer. The two
+   spoken lines are the first actual voice in the game (the
+   strike phrases are banners, never spoken), one excitable
+   sportscaster, recorded as small mp3s beside the bark.
+   (Kenneth heard a warm announcer first, asked "can we sound
+   more like Dickie V?", then picked the takes himself: plain
+   big for the venue, since that one can fire while somebody's
+   still browsing, and the held-out bigger one for Start, since
+   the send-off only happens once a game. Original voice in that
+   register, not a clone.)
 
    Selection only, never browsing: sliding a row is looking (see
    the sliding-row comment), and these fire from the card and
    button clicks themselves. A locked card's demo tap really does
-   select, so the animal still answers — but a padlock rattle
-   lands first, so you can hear the difference between earned
-   and borrowed. Voices hand off instead of stacking: picking
-   three alleys fast doesn't get you three announcers. */
+   select, so the tap still answers — but a padlock rattle lands
+   first, so you can hear the difference between earned and
+   borrowed. Voices hand off instead of stacking: picking three
+   alleys fast doesn't get you three announcers. */
 var menuVoiceSrc=null;
 function sndMenuVoice(key,delay){
   audioLog.push('menu-voice:'+key);
@@ -7842,105 +7842,18 @@ function sndPadlock(){
   noiseBurst(0.04,2600,0.07,0.07);
   tone(1568,1480,0.14,'sine',0.06,0.07);
 }
-/* ---------- the menu cast is real animals (Kenneth, 2026-12-20) ----------
-   Ten small clips in assets/, every one a CC0 field recording
-   trimmed, leveled, and — only where the joke needs it — eased
-   in pitch. Nothing here is synthesized, and no two cards share
-   an animal, because six pitches of one sample is exactly what
-   didn't work. The full credits live in Credits & licenses.
-
-   Buster  — Otto, a deep large dog who was barking at a lawn
-             mower in January. One woof, eased down 5%.
-   Pip     — three different yaps from the same small dog,
-             tightened into the triple he always had. Brightest
-             voice in the row by a mile.
-   Duke    — a Treeing Walker Coonhound's opening bawl, with the
-             resonant tail left on it. The longest sound here,
-             because a bay isn't a bark.
-   Shorty  — two barks from one large dog, dropped 20%. No CC0
-             dachshund bark exists, so the true joke gets made
-             honestly instead: his measured pitch is the lowest
-             in the alley, well under Buster's.
-   Sarge   — Leo, a shepherd mix, and his own even pair. The
-             spacing is Leo's; nobody quantized him.
-   Fifi    — "one bark of a poodle dog," per the recordist. One.
-             She isn't going to repeat herself.
-   Mochi   — a small kitten on a Zoom H4n, lightest and highest.
-   Pocket  — Pearl, a middle-aged cat meowing for pets, right in
-             the middle where Pocket sits.
-   Cheddar — a slow, low swell of a meow, eased down 7% and left
-             long, so he's the heaviest and the laziest.
-   Bandit  — an actual raccoon geckering under an apartment
-             building, two bursts, brightened a little because
-             the floor was in the way. Geckering is the trilling
-             chitter raccoons really make.
-
-   Clips were leveled by their active loudness rather than their
-   peaks, so they sit together and under the strike barks, and
-   the longest of them doesn't reach a second. One animal talks
-   at a time: a new tap fades whatever was speaking out in 30 ms
-   and cancels anything still waiting behind a padlock rattle,
-   so tapping down a carousel sounds like a row of animals
-   answering in turn instead of a pile-up. */
-var MENU_ANIMALS={ buster:'menuBuster', pip:'menuPip', duke:'menuDuke',
-                   shorty:'menuShorty', sarge:'menuSarge', fifi:'menuFifi',
-                   mochi:'menuMochi', pocket:'menuPocket',
-                   cheddar:'menuCheddar', raccoon:'menuBandit' };
-var menuAnimalSrc=null, menuAnimalGain=null, menuAnimalEl=null, menuAnimalTimer=null;
-function stopMenuAnimal(){
-  if(menuAnimalTimer){ clearTimeout(menuAnimalTimer); menuAnimalTimer=null; }
-  if(menuAnimalSrc){
-    var src=menuAnimalSrc, g=menuAnimalGain;
-    menuAnimalSrc=null; menuAnimalGain=null;
-    try{
-      var t=AC?AC.currentTime:0;
-      if(g&&AC){
-        g.gain.cancelScheduledValues(t);
-        g.gain.setValueAtTime(Math.max(0.0001,g.gain.value),t);
-        g.gain.exponentialRampToValueAtTime(0.0001,t+0.03);
-      }
-      src.stop(t+0.05);   /* also kills a clip still waiting out its delay */
-    }catch(e){ try{src.stop();}catch(e2){} }
-  }
-  if(menuAnimalEl){
-    try{ menuAnimalEl.pause(); menuAnimalEl.currentTime=0; }catch(e){}
-    menuAnimalEl=null;
-  }
-}
-function sndMenuAnimal(id,delay){
-  var key=MENU_ANIMALS[id];
-  if(!key||!S.sound) return;
-  var ac=audio();
-  stopMenuAnimal();
-  if(ac&&sndBufs[key]){
-    var src=ac.createBufferSource(); src.buffer=sndBufs[key];
-    var g=ac.createGain(); g.gain.value=1;
-    src.connect(g).connect(ac.destination);
-    src.start(ac.currentTime+(delay||0));
-    menuAnimalSrc=src; menuAnimalGain=g;
-    src.onended=function(){ if(menuAnimalSrc===src){ menuAnimalSrc=null; menuAnimalGain=null; } };
-  } else if(sndEls[key]){
-    /* the buffer hasn't landed yet — the same clip through a
-       plain element, with the same hand-off rule */
-    menuAnimalTimer=setTimeout(function(){
-      menuAnimalTimer=null;
-      if(!S.sound) return;
-      try{
-        var el=sndEls[key];
-        el.pause(); el.currentTime=0; el.volume=1;
-        menuAnimalEl=el;
-        var pr=el.play(); if(pr&&pr.catch) pr.catch(function(){});
-      }catch(e){}
-    },(delay||0)*1000);
-  }
-}
-function sndMenuBark(dogId,delay){
-  audioLog.push('menu-bark:'+dogId);
-  sndMenuAnimal(dogId,delay);
-}
-function sndMenuMeow(catId,delay){
-  audioLog.push('menu-meow:'+catId);
-  sndMenuAnimal(catId,delay);
+/* The card tap, after the animals (Kenneth, 2026-12-20). One
+   short triangle blip rising the same way the mode button's
+   does, a touch shorter and quieter, so picking a dog or a ball
+   feels like the menu heard you without pretending anything
+   barked. It's the same click for every card on purpose — the
+   character is in the painting, and three failed sets of voices
+   settled that the menu isn't where they talk. A demo tap keeps
+   its padlock rattle first and this lands just after it. */
+function sndMenuSelect(delay){
+  audioLog.push('menu-select');
+  if(!S.sound||!audio()) return;
+  tone(460,690,0.11,'triangle',0.09,delay||0);
 }
 function sndThud(volScale){ var v=volScale||1;
   tone(120,55,0.18,'sine',0.28*v); noiseBurst(0.12,300,0.16*v); }
@@ -8033,7 +7946,6 @@ function stopAllSounds(){
   stopHalftimeRimshots();
   stopPowerDownSounds();
   if(menuVoiceSrc){ try{menuVoiceSrc.stop();}catch(e){} menuVoiceSrc=null; }
-  stopMenuAnimal();
   ['pin','howl','bark','greatChoice','letsBowl'].forEach(function(k){
     if(sndEls[k]){ try{sndEls[k].pause();}catch(e){} }
   });
@@ -19369,7 +19281,7 @@ document.addEventListener('click',function(e){
           ? ' Line it up, Boss.'
           : (S.started && overlayEl.hidden) ? ' That dog bowls your next roll.' : '')+demoNote);
   if(demoOpened) sndPadlock();
-  sndMenuBark(id,demoOpened?0.16:0);
+  sndMenuSelect(demoOpened?0.16:0);
 });
 /* Ball select, integrated: selectBall() is the one place selection
    state changes, clicks are delegated over the flex cat row, and
@@ -19391,7 +19303,7 @@ function selectBall(id,quiet,demoOpened){
       (S.phase==='aim'?'Line it up, Boss.':'In the paws next roll.')
       +(!catEarned(id)?' Open for the demo — your points didn\'t move, and the shading comes back next visit.':''));
   if(demoOpened) sndPadlock();
-  sndMenuMeow(id,demoOpened?0.16:0);
+  sndMenuSelect(demoOpened?0.16:0);
 }
 function renderBallCards(){
   /* Three cats, and that's the whole row until Bandit is
@@ -19454,6 +19366,7 @@ function renderBallCards(){
   document.querySelectorAll('[data-cat-grid]').forEach(function(grid){
     var old=grid.querySelector('[data-cat="raccoon"]');
     if(old) old.remove();
+    grid.classList.toggle('has-bandit',raccoonUnlocked());
     if(raccoonUnlocked()){
       var card=document.createElement('button');
       card.className='cat-card sel-card raccoon-card'; card.type='button';
@@ -19462,7 +19375,7 @@ function renderBallCards(){
       card.setAttribute('aria-label','Bandit the raccoon, bonus ball, 15 pounds, wild hook');
       card.innerHTML='<span class="card-art raccoon-art"><img src="assets/sprites/raccoon-stand.webp" alt="" draggable="false"><span class="cat-weight">15 LB</span></span>'
         +'<span class="card-plate"><span class="cname">Bandit</span>'
-        +'<span class="cdesc">Wildest hook in the alley</span></span>';
+        +'<span class="cdesc">Wild hook</span></span>';
       grid.appendChild(card);
     }
   });
