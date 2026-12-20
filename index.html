@@ -9693,83 +9693,134 @@ function drawnLaneHalfAtY(y){
   var bot=laneRatioPt(1,LANE_EDGE_BOT_Y)[0]-CX;
   return lerp(top,bot,(y-LANE_EDGE_TOP_Y)/(LANE_EDGE_BOT_Y-LANE_EDGE_TOP_Y));
 }
+/* Recessed gutters, all six venues (Kenneth, 2026-12-19: Park
+   Avenue and the Junkyard "look like they're walls," then "check
+   the other venues for their gutters too"). He was right about
+   all of them, because they all ran this same code: the actual
+   channel was a thin dark strip hugging the lane, and most of
+   the width went to a bright rounded lip, a groove behind it,
+   and a wide wooden cap with screw heads — plus, in every venue
+   but Downtown, a second brown rail and slab shadow the lane
+   overlay drew underneath. That's the recipe for a raised
+   bumper, and the projected gutter cat even rode on top of the
+   cap for most of the lane, which sold the wall reading. Now
+   the channel takes nearly the whole footprint: a hard shadow
+   where the lane edge drops in, a foreshortened inner wall, a
+   broad flat floor with the sheen down the line the cat
+   actually rides, a lit outer wall climbing back to ground
+   level, and only a thin flush cap in the venue's own ground
+   tone. Cross seams at depths that spread toward the camera
+   and haze at the far end put the whole thing in the ground
+   plane, parallel to the lane, instead of standing on it.
+   Every point comes from drawnLaneHalfAtY, so the channel
+   shares the lane's exact perspective at every depth and the
+   venues can't drift apart again — only the cap tone changes.
+   Visual only; lane, physics, and projection are untouched. */
 function drawGutters(){
   var topY=LANE_EDGE_TOP_Y, botY=LANE_EDGE_BOT_Y;
+  function gp(ratio,y){ return [CX+ratio*drawnLaneHalfAtY(y),y]; }
+  /* the thin flush cap wears the venue's ground: pale stone and
+     brass at Park Avenue, packed dirt at the Junkyard, concrete
+     and pavement everywhere else */
+  var caps={ park:['#cbbfa8','rgba(212,175,90,0.95)'],
+             junkyard:['#71573a','rgba(220,185,140,0.5)'],
+             neighborhood:['#9a8d7c','rgba(235,225,205,0.55)'],
+             downtown:['#8d7c68','rgba(235,220,195,0.5)'],
+             uptown:['#6d5f56','rgba(255,205,160,0.45)'],
+             city:['#5c504e','rgba(255,195,170,0.4)'] };
+  var cap=caps[S.venue]||caps.downtown;
   /* [inner ratio, outer ratio, colour] across one channel,
-     lane edge (1.00) to the outside of the cap (1.50) */
+     lane edge (1.00) to the outside of the flush cap (1.68) */
   var bands=[
-    [1.000,1.028,'#17110b'],   /* shadow the lane edge throws in */
-    [1.028,1.062,'#2b2118'],   /* steep inner wall */
-    [1.062,1.098,'#453627'],   /* wall curving under */
-    [1.098,1.132,'#5d4a34'],
-    [1.132,1.168,'#77603f'],   /* bottom of the U, catching light */
-    [1.168,1.200,'#66523a'],
-    [1.200,1.238,'#4e3e2c'],   /* far wall climbing out */
-    [1.238,1.282,'#6a563c'],
-    [1.282,1.320,'#8a704c'],   /* rounded outer lip, lit */
-    [1.320,1.348,'#a8895c'],
-    [1.348,1.380,'#5c4630'],   /* groove behind the lip */
-    [1.380,1.500,'#7c5c38']    /* wooden cap */
+    [1.000,1.025,'#1a120a'],   /* shadow the lane edge throws in */
+    [1.025,1.090,'#33241a'],   /* inner wall, foreshortened */
+    [1.090,1.180,'#473522'],   /* wall curving into the floor */
+    [1.180,1.300,'#57432e'],
+    [1.300,1.440,'#635034'],   /* broad flat floor, where the cat rides */
+    [1.440,1.510,'#55432c'],
+    [1.510,1.570,'#7d6a4e'],   /* outer wall, facing the light */
+    [1.570,1.590,'#33261a'],   /* the seam where channel meets ground */
+    [1.590,1.680,cap[0]]       /* thin cap, flush with the ground */
   ];
   [-1,1].forEach(function(side){
-    poly([laneRatioPt(side*0.995,botY),laneRatioPt(side*1.53,botY),
-          laneRatioPt(side*1.53,topY),laneRatioPt(side*0.995,topY)],
-         'rgba(24,16,8,0.35)');
+    /* a soft contact shadow on the ground, not a slab */
+    poly([gp(side*1.68,botY),gp(side*1.77,botY),
+          gp(side*1.77,topY),gp(side*1.68,topY)],'rgba(30,20,10,0.22)');
     bands.forEach(function(b){
-      poly([laneRatioPt(side*b[0],botY),laneRatioPt(side*b[1],botY),
-            laneRatioPt(side*b[1],topY),laneRatioPt(side*b[0],topY)],b[2]);
+      poly([gp(side*b[0],botY),gp(side*b[1],botY),
+            gp(side*b[1],topY),gp(side*b[0],topY)],b[2]);
     });
-    /* glossy sheen down the bottom of the channel */
+    /* sheen down the floor, and the air itself: haze lightens
+       the far end the way it lightens the boards, while the
+       near end deepens — flat stripes at one tone the whole
+       length were half of why the old gutters stood up */
     ctx.save();
     ctx.beginPath();
-    var s0=laneRatioPt(side*1.138,botY), s1=laneRatioPt(side*1.176,botY),
-        s2=laneRatioPt(side*1.176,topY), s3=laneRatioPt(side*1.138,topY);
-    ctx.moveTo(s0[0],s0[1]); ctx.lineTo(s1[0],s1[1]);
-    ctx.lineTo(s2[0],s2[1]); ctx.lineTo(s3[0],s3[1]); ctx.closePath();
+    var c0=gp(side*1.0,botY), c1=gp(side*1.68,botY),
+        c2=gp(side*1.68,topY), c3=gp(side*1.0,topY);
+    ctx.moveTo(c0[0],c0[1]); ctx.lineTo(c1[0],c1[1]);
+    ctx.lineTo(c2[0],c2[1]); ctx.lineTo(c3[0],c3[1]); ctx.closePath();
     ctx.clip();
+    var s0=gp(side*1.335,botY), s1=gp(side*1.425,botY),
+        s2=gp(side*1.425,topY), s3=gp(side*1.335,topY);
     var sg=ctx.createLinearGradient(0,topY,0,botY);
-    sg.addColorStop(0,'rgba(255,226,180,0.10)');
-    sg.addColorStop(0.55,'rgba(255,226,180,0.30)');
-    sg.addColorStop(1,'rgba(255,236,200,0.48)');
-    ctx.fillStyle=sg; ctx.fillRect(0,topY,W,botY-topY);
+    sg.addColorStop(0,'rgba(255,226,180,0.08)');
+    sg.addColorStop(0.55,'rgba(255,226,180,0.20)');
+    sg.addColorStop(1,'rgba(255,236,200,0.30)');
+    poly([s0,s1,s2,s3],sg);
+    var ag=ctx.createLinearGradient(0,topY,0,botY);
+    if(S.venue==='uptown'||S.venue==='city'){
+      ag.addColorStop(0,'rgba(38,26,66,0.42)');
+      ag.addColorStop(0.5,'rgba(66,34,52,0.24)');
+      ag.addColorStop(1,'rgba(60,30,20,0.14)');
+    } else {
+      ag.addColorStop(0,'rgba(255,232,205,0.20)');
+      ag.addColorStop(0.42,'rgba(255,232,205,0)');
+      ag.addColorStop(1,'rgba(46,26,10,0.13)');
+    }
+    ctx.fillStyle=ag; ctx.fillRect(0,topY,W,botY-topY);
     ctx.restore();
-    /* scuffs and dust settled in the bottom, seeded still */
+    /* scuffs and dust settled on the floor, seeded still */
     var rnd=seeded(side<0?4242:7777);
     ctx.save(); ctx.lineCap='round';
-    for(var i=0;i<26;i++){
+    for(var i=0;i<30;i++){
       var y=topY+30+rnd()*(botY-topY-60);
-      var r=1.10+rnd()*0.13;
-      var a=laneRatioPt(side*r,y), b2=laneRatioPt(side*(r+0.012),y+8+rnd()*36);
-      ctx.strokeStyle=rnd()>0.5?'rgba(30,22,14,0.35)':'rgba(230,205,165,0.22)';
+      var r=1.14+rnd()*0.36;
+      var a=gp(side*r,y), b2=gp(side*(r+0.012),y+8+rnd()*36);
+      ctx.strokeStyle=rnd()>0.5?'rgba(30,22,14,0.32)':'rgba(230,205,165,0.18)';
       ctx.lineWidth=1+rnd()*2.2;
       ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b2[0],b2[1]); ctx.stroke();
     }
-    ctx.restore();
-    /* cap boards: seams and screws along the wooden rail */
-    ctx.save();
-    ctx.strokeStyle='rgba(58,40,20,0.65)'; ctx.lineWidth=1.8;
-    [1.415,1.465].forEach(function(r){
-      var a=laneRatioPt(side*r,botY), b3=laneRatioPt(side*r,topY);
-      ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b3[0],b3[1]); ctx.stroke();
+    /* cross seams: channel sections and cap joints at the same
+       depths, spacing growing toward the camera. Lines across
+       the ground are what a wall can't have. */
+    [500,560,635,725,845,1000].forEach(function(y){
+      var wdt=1+Math.max(0,(y-440)/220);
+      var a=gp(side*1.04,y), b=gp(side*1.57,y);
+      ctx.strokeStyle='rgba(18,12,6,0.30)'; ctx.lineWidth=wdt;
+      ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+      var a2=gp(side*1.04,y+wdt+1.5), b3=gp(side*1.57,y+wdt+1.5);
+      ctx.strokeStyle='rgba(255,230,190,0.13)';
+      ctx.beginPath(); ctx.moveTo(a2[0],a2[1]); ctx.lineTo(b3[0],b3[1]); ctx.stroke();
+      var a3=gp(side*1.59,y), b4=gp(side*1.68,y);
+      ctx.strokeStyle='rgba(18,12,6,0.5)'; ctx.lineWidth=wdt;
+      ctx.beginPath(); ctx.moveTo(a3[0],a3[1]); ctx.lineTo(b4[0],b4[1]); ctx.stroke();
     });
-    for(var j=0;j<9;j++){
-      var y2=500+j*78, p=laneRatioPt(side*1.44,y2);
-      var rr2=1.2+(y2-450)/680*2.6;
-      ellipse(p[0],p[1],rr2,rr2*0.7,'rgba(40,28,16,0.8)');
-      ellipse(p[0]-rr2*0.3,p[1]-rr2*0.25,rr2*0.4,rr2*0.28,'rgba(240,220,180,0.7)');
-    }
-    /* the lane edge itself: a bright rounded arris, then the drop */
-    var e0=laneRatioPt(side*1.0,botY), e1=laneRatioPt(side*1.0,topY);
-    ctx.strokeStyle='rgba(255,232,190,0.85)'; ctx.lineWidth=3;
+    /* the lane edge gets ink, not a bright arris — a cream line
+       along the top was the other half of the wall reading. The
+       only lit line left is the thin one where the cap meets
+       the channel, at ground level. */
+    var e0=gp(side*1.0,botY), e1=gp(side*1.0,topY);
+    ctx.strokeStyle='rgba(60,38,18,0.85)'; ctx.lineWidth=2.6;
     ctx.beginPath(); ctx.moveTo(e0[0],e0[1]); ctx.lineTo(e1[0],e1[1]); ctx.stroke();
-    var l0=laneRatioPt(side*1.334,botY), l1=laneRatioPt(side*1.334,topY);
-    ctx.strokeStyle='rgba(255,228,180,0.55)'; ctx.lineWidth=2.4;
+    var l0=gp(side*1.59,botY), l1=gp(side*1.59,topY);
+    ctx.strokeStyle=cap[1]; ctx.lineWidth=2;
     ctx.beginPath(); ctx.moveTo(l0[0],l0[1]); ctx.lineTo(l1[0],l1[1]); ctx.stroke();
     ctx.restore();
     /* the channel runs out under the pit, dark at the end */
-    var end=laneRatioPt(side*1.17,topY+6);
+    var end=gp(side*1.30,topY+6);
     ellipse(end[0],end[1],
-      Math.abs(laneRatioPt(side*1.33,topY)[0]-laneRatioPt(side*1.0,topY)[0])*0.52,
+      Math.abs(gp(side*1.57,topY)[0]-gp(side*1.0,topY)[0])*0.5,
       7,'rgba(12,9,6,0.85)');
   });
 }
@@ -9800,19 +9851,12 @@ function drawLaneOverlay(){
     ctx.closePath(); ctx.fillStyle=fill; ctx.fill();
   }
   var topY=452, botY=H+4;
-  /* soft shadow the lane slab casts on the pavement */
-  polyPts([pt(-1.72,botY),pt(1.72,botY),pt(1.72,topY),pt(-1.72,topY)],
-          'rgba(46,32,14,0.28)');
-  /* gutter caps (wood rails) then dark channels */
-  [-1,1].forEach(function(side){
-    polyPts([pt(side*1.62,botY),pt(side*1.44,botY),pt(side*1.44,topY),pt(side*1.62,topY)],
-            '#8a5a33');
-    var g=ctx.createLinearGradient(CX+side*halfAtY(FOUL_Y),0,
-                                   CX+side*1.45*halfAtY(FOUL_Y),0);
-    g.addColorStop(0,'#4c4238'); g.addColorStop(0.5,'#241d16');
-    g.addColorStop(1,'#57493a');
-    polyPts([pt(side*1.44,botY),pt(side*1.0,botY),pt(side*1.0,topY),pt(side*1.44,topY)],g);
-  });
+  /* No rails or slab shadow here anymore (Kenneth, 2026-12-19:
+     the gutters looked like walls). This overlay used to draw a
+     wide brown rail and a dark channel under drawGutters, and
+     the rail stuck out past the cap as a second raised edge.
+     drawGutters owns everything outside the boards now, in
+     every venue, so the overlay only paints the boards. */
   /* boards */
   var bg=ctx.createLinearGradient(0,topY,0,botY);
   bg.addColorStop(0,'#f6cf8d'); bg.addColorStop(0.35,'#f0b96e');
@@ -10633,20 +10677,40 @@ function drawJunkyardHome(){
   ctx.quadraticCurveTo(hx-24,hy-92,hx+14,hy-90); ctx.stroke();
   ellipse(hx+30,hy-78,16,6,'rgba(90,44,22,0.6)');
   ellipse(hx-38,hy-70,10,4,'rgba(90,44,22,0.5)');
-  /* the crooked sign, paw print and all */
-  ctx.save(); ctx.translate(hx+2,hy-104); ctx.rotate(-0.07);
-  ctx.fillStyle='#4a3519'; ctx.fillRect(-3,4,6,16);
-  rr(-52,-16,104,26,4);
-  var sg=ctx.createLinearGradient(0,-16,0,10);
-  sg.addColorStop(0,'#a87c4a'); sg.addColorStop(1,'#7c5a30');
-  ctx.fillStyle=sg; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2.2; ctx.stroke();
-  ctx.strokeStyle='rgba(70,47,20,0.7)'; ctx.lineWidth=1.4;
-  ctx.beginPath(); ctx.moveTo(-52,-3); ctx.lineTo(52,-5); ctx.stroke();
-  ctx.fillStyle='#2e1e0e'; ctx.font='800 15px Fredoka, sans-serif'; ctx.textAlign='center';
-  ctx.fillText('DOGS ONLY',10,3);
-  ctx.fillStyle='rgba(46,30,14,0.9)';
-  ellipse(-40,1,5.4,4.4,'rgba(46,30,14,0.9)');
-  [[-47,-6],[-41,-9],[-34,-8]].forEach(function(p){ ellipse(p[0],p[1],2.4,3,'rgba(46,30,14,0.9)'); });
+  /* The crooked sign (Kenneth, 2026-12-19: it said DOGS ONLY,
+     and it "needs to say no cats allowed instead" — in the
+     dogs' own home, where they're bowling cats anyway). Two
+     hand-painted lines on a bigger board, because one line of
+     NO CATS ALLOWED at this size wouldn't read on a phone, and
+     a joke nobody can read isn't a joke. The board stays
+     inside the tightest phone crop, crooked as ever, with a
+     paw print signed in the corner like a signature. */
+  ctx.save(); ctx.translate(hx+4,hy-112); ctx.rotate(-0.07);
+  ctx.fillStyle='#4a3519'; ctx.fillRect(-3,18,6,18);
+  rr(-60,-26,120,50,4);
+  var sg=ctx.createLinearGradient(0,-26,0,24);
+  sg.addColorStop(0,'#bd9058'); sg.addColorStop(1,'#8a683c');
+  ctx.fillStyle=sg; ctx.fill(); ctx.strokeStyle=ink; ctx.lineWidth=2.4; ctx.stroke();
+  ctx.strokeStyle='rgba(70,47,20,0.65)'; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.moveTo(-60,-1); ctx.lineTo(60,-3); ctx.stroke();
+  /* nails, one of them not doing its job */
+  [[-53,-19],[53,-19],[-53,17]].forEach(function(p){
+    ellipse(p[0],p[1],2.2,2.2,'rgba(40,28,16,0.9)');
+    ellipse(p[0]-0.7,p[1]-0.7,0.9,0.9,'rgba(240,220,180,0.8)');
+  });
+  ctx.font='800 19px Fredoka, sans-serif'; ctx.textAlign='center';
+  ctx.lineJoin='round';
+  /* paint laid on thick: a pale offset under near-black letters
+     keeps the words legible against the wood at phone size */
+  ctx.fillStyle='rgba(246,230,200,0.55)';
+  ctx.fillText('NO CATS',0,-3);
+  ctx.fillText('ALLOWED',0,19);
+  ctx.fillStyle='#241606';
+  ctx.fillText('NO CATS',0,-4.5);
+  ctx.fillText('ALLOWED',0,17.5);
+  /* the paw print signature, stamped on the post below */
+  ellipse(10,30,4.2,3.4,'rgba(36,22,6,0.8)');
+  [[4,24],[10,22],[16,24]].forEach(function(p){ ellipse(p[0],p[1],1.8,2.3,'rgba(36,22,6,0.8)'); });
   ctx.restore();
   /* the rug by the car seat, faded and loved flat */
   ctx.save(); ctx.translate(712,760); ctx.rotate(0.06); ctx.scale(1,0.30);
