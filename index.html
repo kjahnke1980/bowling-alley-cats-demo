@@ -9747,10 +9747,9 @@ function drawScene(){
   drawMouse();
   if(!ballDeep) drawCatBall();   /* cat opaque, on top of the dog */
   drawParticles();
-  /* strings, letters, and the grab cue in front of him: half the
-     strings live where his shirt is, and furniture a faded dog can
-     swallow isn't instruction. The rival gets none of it — no
-     arrow, no labels, no turn. */
+  /* letters and the grab cue in front of him: furniture a faded
+     dog can swallow isn't instruction. The rival gets none of
+     it — no arrow, no labels, no turn. */
   if(M.placed && S.phase==='aim' && !isAiTurn()) drawBendFurniture();
 }
 /* Bowlers are faded until ball release (Kenneth, 2026-12-20:
@@ -11471,8 +11470,7 @@ function drawSleepingCats(){
 
    The instruction fade-out runs on real frames and real levels,
    where the mock needed a stage picker. Levels are the six venues
-   in ladder order, and the schedule is Kenneth's, with the notch
-   strings standing where the hook arrows used to (see FADE_STAGES
+   in ladder order, and the schedule is Kenneth's (see FADE_STAGES
    below, which says plainly what each level shows and hides). No
    giant pop-up windows anywhere, since level 1 itself teaches.
 
@@ -11516,24 +11514,28 @@ function drawSleepingCats(){
 var HOOK_STEP=0.125, ANGLE_STEP=0.7/4.5, HOOK_MAX=4;
 var M={ placed:false, hookStep:0, hookShown:0,
         drag:null, slide:null, arrowBorn:-9, flashTop:-9,
-        moved:false, lettersBorn:-9, bendFlash:{step:0,at:-9} };
-/* There are no hook arrows anymore, so the retirements read like
-   this, plainly. The notch strings — faint lines parallel to the
-   pull, one for every notch a side — are the furniture that took
-   the arrows' place, and they retire on Kenneth's same schedule:
-   frames 1-5 of the Junkyard show them before the thumb ever lands,
-   frame 6 through level 3 only brings them up while the pull is
-   actually happening, and levels 4-5 retire them, leaving the bend
-   in the shaft and the dog's turn to carry the hook together. Level
-   6 takes the preview and the outline too, so bent color appears
-   behind the finger and nothing shows ahead of it. The words, the
-   head blink, and the line keep exactly the schedule they had. */
+        moved:false, lettersBorn:-9 };
+/* There are no hook arrows anymore, and as of 2026-12-21 there
+   are no notch strings either. Kenneth bowled the pushed bend
+   build and didn't like the white lines down the lane ("I don't
+   like the white lines down the lane... The notch strings while
+   I pull"), so they're out of every level and every stage,
+   including the Junkyard teaching frames where they came up
+   before the thumb landed. Nothing replaces them. What reads
+   the hook now is what was already carrying it at levels 4-5:
+   the bend in the shaft, the dog turning head to shoes, the tick
+   and buzz at each notch crossing, and the original line in
+   level 1. Level 6 still takes the preview and the outline too,
+   so bent color appears behind the finger and nothing shows
+   ahead of it. The words, the head blink, and the line keep
+   exactly the schedule they had, and notch spacing and power
+   didn't move a pixel. */
 var FADE_STAGES={
-  words:{ id:'l1-early', words:true,  red:true,  strings:'ghost', arrowPreview:true,  blink:false },
-  l1late:{ id:'l1-late', words:false, red:true,  strings:'pull',  arrowPreview:true,  blink:true },
-  l23:  { id:'l2-3',     words:false, red:false, strings:'pull',  arrowPreview:true,  blink:true },
-  l45:  { id:'l4-5',     words:false, red:false, strings:false,   arrowPreview:true,  blink:true },
-  l6:   { id:'l6',       words:false, red:false, strings:false,   arrowPreview:false, blink:true }
+  words:{ id:'l1-early', words:true,  red:true,  arrowPreview:true,  blink:false },
+  l1late:{ id:'l1-late', words:false, red:true,  arrowPreview:true,  blink:true },
+  l23:  { id:'l2-3',     words:false, red:false, arrowPreview:true,  blink:true },
+  l45:  { id:'l4-5',     words:false, red:false, arrowPreview:true,  blink:true },
+  l6:   { id:'l6',       words:false, red:false, arrowPreview:false, blink:true }
 };
 function fadeStage(){
   var n=curVenue().num;
@@ -11828,8 +11830,8 @@ function drawHeadCue(){
    The shaft paints behind the dog and the furniture in front of
    him. The cat sits solid on top of the arrow's top end, which is
    what makes her read as the thing you grab rather than a cat who
-   happens to be near a control. The strings, letters, and grab cue
-   come after him, because instruction furniture a faded dog can
+   happens to be near a control. The letters and grab cue come
+   after him, because instruction furniture a faded dog can
    swallow isn't instruction. */
 var PULL_ARROW={ tipY:1088, shaftTop:29, shaftBot:37, head:63, headT:0.74 };
 function pullCat(){
@@ -11949,7 +11951,7 @@ function bendElastic(d){
   return a<=BEND_FULL ? d : (d<0?-1:1)*(BEND_FULL+(a-BEND_FULL)*0.30);
 }
 function bendTick(step){
-  /* a short pluck, higher the further out the string is, so the
+  /* a short pluck, higher the further out the notch is, so the
      ear can count notches the thumb is covering. It runs through
      the game's own audio() rather than the mock's private context,
      so the sound toggle actually turns it off. */
@@ -11976,7 +11978,6 @@ function updateBend(p){
   var step=Math.round(sl.bendCont);
   if(step!==M.hookStep){
     M.hookStep=step;
-    M.bendFlash={step:step,at:S.time};
     if(navigator.vibrate) navigator.vibrate(8);
     bendTick(step);
   }
@@ -12039,52 +12040,6 @@ function bendArrowPath(g){
   ctx.beginPath();
   pts.forEach(function(r,i){ i?ctx.lineTo(r[0],r[1]):ctx.moveTo(r[0],r[1]); });
   ctx.closePath();
-}
-/* The notch strings. Hook is how far off the line the thumb is,
-   whatever the power, so the honest guide runs parallel to the
-   pull rather than fanning out from Pocket — a fan would lie
-   about soft balls, which are exactly the shots this control
-   is proudest of. The string you're on lights gold, and the
-   one you just crossed flares for a moment, out past the thumb
-   on both ends where you can see it. */
-function drawBendStrings(g){
-  var st=fadeStage();
-  if(!st.arrowPreview || !st.strings) return;
-  if(st.strings!=='ghost' && !M.slide) return;
-  var origin=M.slide?(M.slide.grabRight||0):0;
-  ctx.save();
-  ctx.lineCap='round';
-  for(var i=-HOOK_MAX;i<=HOOK_MAX;i++){
-    if(!i) continue;   /* the shaft itself is the center string */
-    var off=-(origin+bendNotchD(i));
-    var a=arrowPt(g,0.035,off), b=arrowPt(g,0.985,off);
-    var active=!!M.slide && i===M.hookStep;
-    var flash=(M.bendFlash.step===i)?clamp(1-(S.time-M.bendFlash.at)/0.45,0,1):0;
-    if(active || flash>0){
-      ctx.setLineDash([]);
-      ctx.strokeStyle='rgba(28,14,3,'+(0.55+0.35*flash)+')';
-      ctx.lineWidth=7+5*flash;
-      ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
-      ctx.strokeStyle='rgba(255,214,92,'+(0.75+0.25*flash)+')';
-      ctx.lineWidth=3+2.5*flash;
-      ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
-    } else {
-      ctx.setLineDash([2.5,10]);
-      ctx.strokeStyle='rgba(28,14,3,0.38)'; ctx.lineWidth=5;
-      ctx.beginPath(); ctx.moveTo(a[0],a[1]+2); ctx.lineTo(b[0],b[1]+2); ctx.stroke();
-      ctx.strokeStyle='rgba(255,247,230,'+(M.slide?0.62:0.48)+')'; ctx.lineWidth=2.6;
-      ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
-    }
-    /* a bead at each end, so a string reads as a thing with ends
-       and not as a board line the lane came with */
-    ctx.setLineDash([]);
-    [a,b].forEach(function(q){
-      ctx.beginPath(); ctx.arc(q[0],q[1],active?6:4.5,0,6.283);
-      ctx.fillStyle=active?'#ffd65c':'rgba(255,247,230,0.75)'; ctx.fill();
-      ctx.lineWidth=2; ctx.strokeStyle='rgba(28,14,3,0.7)'; ctx.stroke();
-    });
-  }
-  ctx.restore();
 }
 function drawBendArrow(){
   var g=pullArrowGeom();
@@ -12177,10 +12132,8 @@ function drawBendLetters(g){
 function drawBendFurniture(){
   if(!fadeStage().arrowPreview) return;
   var g=pullArrowGeom(), c=g.cat;
-  /* strings in front of him, on purpose: half of them
-     live where his shirt is, and furniture a faded dog can
-     swallow isn't instruction */
-  drawBendStrings(g);
+  /* letters and the grab cue in front of him, on purpose:
+     furniture a faded dog can swallow isn't instruction */
   if(fadeStage().words) drawBendLetters(g);
   if(M.slide) return;
   var flash=clamp(1-(S.time-M.flashTop)/0.6,0,1);
@@ -12194,9 +12147,10 @@ function drawBendFurniture(){
     ctx.lineWidth=7; ctx.strokeStyle='rgba(28,14,3,0.88)';
     ctx.strokeText(grabWords(),cx,cy-24);
     ctx.fillStyle='#fff7e6'; ctx.fillText(grabWords(),cx,cy-24);
-    /* two little chevrons breathing out from the shaft, because
-       the strings alone could read as decoration. Off-center is
-       allowed here — that's the whole lesson of frames 1-5. */
+    /* two little chevrons breathing out from the shaft.
+       Off-center is allowed here — that's the whole lesson of
+       frames 1-5, and with the strings gone this cue and the
+       letters are what say it before the thumb lands. */
     var breathe=cueReducedMotion()?0.5:0.5+0.5*Math.sin(S.time*3.2);
     var mid=bendSpine(g,0.46);
     [-1,1].forEach(function(dir){
