@@ -4038,7 +4038,7 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
      furniture, because the one number a player still wants after
      a game was never only in there. The menu already carries it,
      right under the alleys where it always sat: "Final: 214 --
-     Duke and Mochi did that," or who won and by how much in VS,
+     Cash and Mochi did that," or who won and by how much in VS,
      with anything newly unlocked on the same line. So the strip
      goes whole and the result stays.
 
@@ -4464,7 +4464,7 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
       <details class="how">
         <summary>Credits &amp; licenses</summary>
         <ul>
-          <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Duke, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet, with their purple-and-gold dance squad uniforms painted onto those same poses, and painterly chase sprites for the power-down grades, the dog catcher, and every bowler down on all fours, painted from his power-down concept sheet, the Fish Market alley and its fishmonger swinging a whole fish by its tail, and the Theater stage-door alley and its silent usher, flashlight first, both carried in from their power-up mocks.</li>
+          <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Cash, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet, with their purple-and-gold dance squad uniforms painted onto those same poses, and painterly chase sprites for the power-down grades, the dog catcher, and every bowler down on all fours, painted from his power-down concept sheet, the Fish Market alley and its fishmonger swinging a whole fish by its tail, and the Theater stage-door alley and its silent usher, flashlight first, both carried in from their power-up mocks.</li>
           <li><b>The Pin Rats:</b> their pitter-patter feet while they're getting pins, and their singing — the barbershop quartet, the punk band, and Patch's stadium number — are synthesized in the browser, note by note, one voice per rat, and so are the drum rolls and rim shots under seven of the shows. No rats were recorded.</li>
           <li><b>Ball rolling:</b> a synthesized rumble generated in the browser — filtered noise, no recording, so it can never clack or chug like a train.</li>
           <li><b>Dog howl:</b> a real dog, not a synth — &ldquo;Dog single howl&rdquo; by <a href="https://freesound.org/people/Jace/sounds/155322/">Jace on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed to 1.7s and normalized for the game).</li>
@@ -5619,7 +5619,7 @@ var CATS = {
    the ladder so there's not such a gap?"). The old jump from
    Uptown at 500 to City Club at 8,000 is gone. Whole ladder
    now, cumulative profile points throughout, every unlockable
-   on it: Junkyard, Buster, Pip, Duke, and Mochi open;
+   on it: Junkyard, Buster, Pip, Cash, and Mochi open;
    Downtown Dive and Pocket at 100; Neighborhood Lanes and
    Cheddar at 200; Uptown Bowl and Shorty at 500; Fish Market
    at 1,000; Theater and Sarge at 2,000; City Club at 3,500;
@@ -5719,7 +5719,7 @@ var DOGS = {
            powerAdd:0.06, hookMul:0.95, angleMul:1.00, hMul:1.00, width:1.00, control:1.00 },
   pip:   { name:'Pip', breed:'Wire Fox Terrier', trait:'Revs',
            powerAdd:-0.02, hookMul:1.30, angleMul:1.00, hMul:0.94, width:0.78, control:1.12 },
-  duke:  { name:'Duke', breed:'Hound', trait:'Control',
+  cash:  { name:'Cash', breed:'Hound', trait:'Control',
            powerAdd:0.00, hookMul:1.00, angleMul:0.82, hMul:1.08, width:0.74, control:0.85 },
   /* Kenneth's concept dogs (2026-12-16), locked at first and
      playable on either side once unlocked (2026-12-19), so they
@@ -5776,7 +5776,7 @@ function shotFromAim(override,dogId,catId,stanceOverride){
 /* ---------- VS mode (Kenneth, 2026-12-16; roster opened up
    2026-12-19) ----------
    Every dog has an AI game in him, so every dog can be the
-   opponent — Buster, Pip, and Duke from the first launch, and
+   opponent — Buster, Pip, and Cash from the first launch, and
    Shorty / Sarge / Madame Fifi once the cumulative profile total
    (the sum of final game scores, solo or VS, persisted in
    localStorage on this device) reaches 500 / 2,000 / 5,500.
@@ -5787,12 +5787,12 @@ function shotFromAim(override,dogId,catId,stanceOverride){
    Cats follow Kenneth's concept sheets where he painted them
    (Shorty+Cheddar, Sarge+Pocket, Madame Fifi+Mochi); the home
    three got theirs by character — Buster hauls Cheddar, Pip revs
-   Pocket, Duke rolls Mochi soft and straight. baseAim is centered
+   Pocket, Cash rolls Mochi soft and straight. baseAim is centered
    per dog+cat so the error-free line strikes the pocket (checked
    through the real physics), and the home three's skill spread
    was set by simulating full AI games: Pip jumpy and gutter-prone
    (~90-135, avg ~106), Buster a heavy hitter (~125-175, avg
-   ~154), Duke steady but not the pro (~145-200, avg ~174).
+   ~154), Cash steady but not the pro (~145-200, avg ~174).
    Madame Fifi stays the top of the ladder. Order matters here:
    unlocks run 0,0,0,500,2000,5500 so nextUnlock reads it straight. */
 var OPPONENTS=[
@@ -5806,8 +5806,8 @@ var OPPONENTS=[
     baseAim:{ stance:-0.30, angle:0.80, hook:-0.24, power:0.90 },
     skill:{ stanceErr:0.19, angleErr:0.38, hookErr:0.34,
             power:0.90, powerErr:0.11 } },
-  { id:'duke', name:'Duke', shortName:'Duke', title:'Steady Control', unlock:0,
-    dogId:'duke', catId:'mochi', range:'~145–200',
+  { id:'cash', name:'Cash', shortName:'Cash', title:'Steady Control', unlock:0,
+    dogId:'cash', catId:'mochi', range:'~145–200',
     baseAim:{ stance:-0.13, angle:0.84, hook:-0.52, power:0.89 },   /* recentered 2026-12-19: Mochi needs real curve to reach the pocket on the regulation rack */
     skill:{ stanceErr:0.135, angleErr:0.27, hookErr:0.26,
             power:0.89, powerErr:0.08 } },
@@ -5823,20 +5823,20 @@ var OPPONENTS=[
             power:0.89, powerErr:0.09 } },
   { id:'fifi', name:'Madame Fifi', shortName:'Fifi', title:'Intimidating Pro Champion', unlock:5500,
     dogId:'fifi', catId:'mochi', range:'~170–220',
-    baseAim:{ stance:-0.13, angle:0.84, hook:-0.52, power:0.91 },   /* recentered with Duke, same reason; her edge stays her tiny skill error */
+    baseAim:{ stance:-0.13, angle:0.84, hook:-0.52, power:0.91 },   /* recentered with Cash, same reason; her edge stays her tiny skill error */
     skill:{ stanceErr:0.045, angleErr:0.08, hookErr:0.085,
             power:0.91, powerErr:0.035 } }
 ];
 /* the roster, in select-screen order, with the words each card
    carries when the dog is on your side of the lane */
-var ROSTER=['buster','pip','duke','shorty','sarge','fifi'];
+var ROSTER=['buster','pip','cash','shorty','sarge','fifi'];
 var DOG_CARD={
   buster:{ meta:'Bulldog · Power', desc:'Extra ball speed, a touch less finesse',
            blurb:'Buster it is — extra speed on the cat, mind the finesse.' },
   pip:   { meta:'Terrier · Revs', desc:'Stronger hook response, jumpy delivery',
            blurb:'Pip it is — big revs, big hook. Hang on to the curve.' },
-  duke:  { meta:'Hound · Control', desc:'Steadier aim, smoother delivery',
-           blurb:'Duke it is — steady aim, smooth as you like.' },
+  cash:  { meta:'Hound · Control', desc:'Steadier aim, smoother delivery',
+           blurb:'Cash it is — steady aim, smooth as you like.' },
   shorty:{ meta:'Dachshund · Heart', desc:'Small dog, big lane — light speed, lively hook',
            blurb:'Shorty it is — small dog, big lane. The hook is lively, so go easy.' },
   sarge: { meta:'Shepherd · Steady', desc:'Left-pawed and steady — repeats his line',
@@ -6707,7 +6707,7 @@ loadArt('alley7','assets/theater-alley.jpg');
 ['scruffy','bronzo','patch','tiny','inky'].forEach(function(id){
   loadArt('rat:'+id,'assets/sprites/rat-'+id+'.webp');
 });
-['buster','pip','duke','shorty','sarge','fifi'].forEach(function(id){
+['buster','pip','cash','shorty','sarge','fifi'].forEach(function(id){
   loadArt(id+'Front','assets/'+id+'-front.png');   /* select/rival cards; in game the bowler is a pose rig */
 });
 ['cheddar','pocket','mochi','raccoon'].forEach(function(id){
@@ -6763,7 +6763,7 @@ var POSE_NAMES=['stance','stanceR','push','stepA','stepB','backswing',
    (stance/walk/release/celebration; the baked-in cat is erased so
    Mochi sits in her paw), with a painted howl sheet for the
    gutter howl and arms-down wag. */
-['buster','pip','duke','shorty','sarge','fifi'].forEach(function(id){
+['buster','pip','cash','shorty','sarge','fifi'].forEach(function(id){
   POSE_NAMES.forEach(function(p){
     loadArt('sprite:'+id+':'+p,'assets/sprites/'+id+'-'+p+'.webp');
   });
@@ -6879,7 +6879,7 @@ function powerDownGrade(){
    every dog down on all fours in his own shirt with the worry
    all over his face. */
 ['pd-cook','pd-neighbor','pd-cafe','pd-catcher',
- 'buster','pip','duke','shorty','sarge','fifi'].forEach(function(id){
+ 'buster','pip','cash','shorty','sarge','fifi'].forEach(function(id){
   [0,1].forEach(function(i){
     loadArt('chase:'+id+':'+i,'assets/sprites/'+id+'-chase'+i+'.webp');
   });
@@ -6895,7 +6895,7 @@ function powerDownGrade(){
    two old sprint frames were nearly the same drawing and the
    code bobbed and tilted the whole cutout to fake a run; each
    man now has a four-frame cycle with real leg positions. */
-['buster','pip','duke','shorty','sarge','fifi'].forEach(function(id){
+['buster','pip','cash','shorty','sarge','fifi'].forEach(function(id){
   [0,1,2,3].forEach(function(i){
     loadArt('down:'+id+':'+i,'assets/sprites/'+id+'-down'+i+'.webp');
   });
@@ -7155,7 +7155,7 @@ function inputArmed(){ return performance.now()>=(S.inputArmedAt||0); }
    at x895, just past the E of S-L-I-D-E. That's 795 canvas
    pixels instead of 835, and the left number isn't a taste
    call: x100 is where every dog's head center stays on the
-   glass at far-left stance, Duke included, while the arrow, its
+   glass at far-left stance, Cash included, while the arrow, its
    letters, both gutters where the cat can be, and the rack all
    fit at once. A far-left bowler is still cut by the edge the
    way the pull cut him, and the shoulder arrows ride in as a
@@ -7768,12 +7768,12 @@ function sndHowl(){
 /* Two quick barks on a strike (Kenneth, 2026-12-16): a real
    CC0 single bark ("Dog bark 2" by Sadiquecat, 0.545 s — see
    Credits) played twice ~0.28 s apart at the GOOD BOY moment,
-   pitched by dog size — Sarge lowest, Buster low, Duke mid,
+   pitched by dog size — Sarge lowest, Buster low, Cash mid,
    Madame Fifi bright, Pip high, Shorty highest. The mute
    toggle controls it like every other sound. */
 var barkSrcs=[];
 function sndBarks(){
-  var rate={ sarge:0.78, buster:0.82, duke:1.0, fifi:1.14,
+  var rate={ sarge:0.78, buster:0.82, cash:1.0, fifi:1.14,
              pip:1.22, shorty:1.30 }[displayDogId()]||1.0;
   audioLog.push('bark@'+rate,'bark@'+rate);
   if(!S.sound) return;
@@ -8290,7 +8290,7 @@ var TURKEY_DUR=1.9;
 var DOG_LINES={
   buster:{ strike:"THAT'S THE KING!", spare:'Cleaned it up.' },
   pip:   { strike:'LUCKY? PLEASE.', spare:'Meant to do that.' },
-  duke:  { strike:'Alley rules.', spare:'Quiet money.' },
+  cash:  { strike:'Alley rules.', spare:'Quiet money.' },
   shorty:{ strike:'SMALL DOG, BIG LANE!', spare:'I did it? I DID IT!' },
   sarge: { strike:'Objective complete.', spare:'Mop-up done.' },
   fifi:  { strike:'Naturally.', spare:'You may applaud.' }
@@ -8332,7 +8332,7 @@ function finishRoll(){
      only the exact hundred counts, judged by the same
      percentage the player reads. */
   if(!isAiTurn() && S.shot && powerPct(S.shot.power)===100
-     && dogEarned('buster') && dogEarned('pip') && dogEarned('duke')){
+     && dogEarned('buster') && dogEarned('pip') && dogEarned('cash')){
     var bonusByLevel=[0,1,5,10,15,20,25,30,35];
     S.powerBonus=(S.powerBonus||0)+(bonusByLevel[curVenue().num]||0);
   }
@@ -9019,7 +9019,7 @@ function garbledYell(grade,pan,vol){
      high, bright, and barely there before the next one lands.
      Each triple climbs a step at a time. No chest at all;
      there's nothing under a terrier.
-   Duke (hound) — he doesn't bark, he bays. Three long bawls
+   Cash (hound) — he doesn't bark, he bays. Three long bawls
      with a nasal, resonant tail that falls away under him,
      the sound a hound makes when the whole county needs to
      know. Longest voice here, and the sparsest after Fifi's.
@@ -9066,7 +9066,7 @@ var RUNAWAY_BARKS={
     steps:[1,1.055,1.11], accents:[0.94,1,1.06],
     squeak:{ hz:1350, vol:0.038, dur:0.075 },
     breath:{ at:0.055, dur:0.05, hz:2300, q:0.8, vol:0.028 } },
-  duke:{
+  cash:{
     gaps:[0.56,0.50,0.58], jitter:0.035, catcherGap:0.86,
     rate:0.92, glide:0.86, pitchJitter:0.012,
     offset:0.025, slice:0.20, attack:0.011, hold:0.55, vol:0.44,
@@ -9152,7 +9152,7 @@ function runawayBark(pd,pan,delay,index){
     var src=ac.createBufferSource(); src.buffer=sndBufs.bark;
     var realDur=v.slice/(rate*(1+v.glide)/2);
     src.playbackRate.setValueAtTime(rate,t);
-    /* the sag, or the lack of one: Buster and Duke fall a long
+    /* the sag, or the lack of one: Buster and Cash fall a long
        way inside the bark, Sarge barely moves */
     src.playbackRate.exponentialRampToValueAtTime(
       Math.max(0.2,rate*v.glide),t+realDur);
@@ -9206,7 +9206,7 @@ function runawayBark(pd,pan,delay,index){
       lfo.start(t); lfo.stop(t+v.bodyDur+0.05); live.srcs.push(lfo);
     }
   }
-  /* Duke's bay: the bark is only the front of it, and this is
+  /* Cash's bay: the bark is only the front of it, and this is
      the long nasal tail falling away behind him */
   if(v.bay){
     var bt=t+0.05, bd=v.bay.dur*(pd.catcher?0.92:1);
@@ -9640,7 +9640,7 @@ function drawPowerDown(){
      low, and worried, upright in normal play and properly on
      all fours here. The worry was already on every face and
      stays. */
-  var dogH={ buster:218,pip:196,duke:228,shorty:174,sarge:232,fifi:232 }[pd.dogId]||218;
+  var dogH={ buster:218,pip:196,cash:228,shorty:174,sarge:232,fifi:232 }[pd.dogId]||218;
   var chaseImg=ART['chase:'+pd.dogId+':0'];
   var dogW=chaseImg?dogH*chaseImg.width/chaseImg.height:400;
   function upright(alpha,crouch,lean,shake){
@@ -9667,7 +9667,7 @@ function drawPowerDown(){
        frame waits on all fours, trembling, before anyone bursts
        in. Canvas heights are set per dog so the crouch lands a
        little taller than the stretched gallop it launches into. */
-    var downH={ buster:398,pip:376,duke:438,shorty:304,sarge:380,fifi:382 }[pd.dogId]||392;
+    var downH={ buster:398,pip:376,cash:438,shorty:304,sarge:380,fifi:382 }[pd.dogId]||392;
     var fi=t<T.down+0.18?0:t<T.down+0.38?1:t<T.fours?2:3;
     var dimg=ART['down:'+pd.dogId+':'+fi];
     if(dimg){
@@ -12311,7 +12311,7 @@ function arrowPower(u){
 /* The shot the arrows describe, through the same shotFromAim
    everybody else uses — dog and cat multipliers, masses, and
    all — so a notch of Pip with Bandit bends like Pip with Bandit
-   and a notch of Duke with Mochi barely bends at all. */
+   and a notch of Cash with Mochi barely bends at all. */
 function arrowShot(power){
   return shotFromAim({ stance:aim.stance, angle:-M.hookStep*ANGLE_STEP,
                        hook:M.hookStep*HOOK_STEP, power:power });
@@ -12364,12 +12364,12 @@ function bowlSlide(u){
    hasn't arrived, and a probe handle for verification. */
 /* One head per dog, read off each stance painting rather than
    scaled from Buster's. Sarge's skull sits low between tall
-   ears, Duke's is small and high, Shorty's is enormous for his
+   ears, Cash's is small and high, Shorty's is enormous for his
    height, and Madame Fifi's is a pom-pom. */
 var DOG_HEAD={
   buster:{ dx:0.011, up:0.862, rx:0.175, ry:0.148, sl:-0.20, sr:0.19, sup:0.70 },
   pip:   { dx:0.011, up:0.870, rx:0.165, ry:0.142, sl:-0.16, sr:0.15, sup:0.72 },
-  duke:  { dx:0.020, up:0.895, rx:0.135, ry:0.125, sl:-0.13, sr:0.13, sup:0.73 },
+  cash:  { dx:0.020, up:0.895, rx:0.135, ry:0.125, sl:-0.13, sr:0.13, sup:0.73 },
   shorty:{ dx:0.000, up:0.865, rx:0.200, ry:0.155, sl:-0.18, sr:0.17, sup:0.70 },
   sarge: { dx:0.028, up:0.860, rx:0.125, ry:0.155, sl:-0.14, sr:0.17, sup:0.70 },
   fifi:  { dx:0.000, up:0.880, rx:0.135, ry:0.135, sl:-0.10, sr:0.09, sup:0.73 }
@@ -12618,15 +12618,43 @@ function grabWords(){
    under the painting put numbers on it.
 
    Hook settles on the same four notches a side, because a line
-   you found once should be a line you can set again. The first
-   stretch off-center is free — about a thumb's natural wander
-   — so a straight pull doesn't have to be a careful one, and
-   after that each notch is the same step as the last. Crossing
+   you found once should be a line you can set again. Crossing
    one ticks and buzzes. Buster and the shaft follow the thumb
    continuously between the notches, head to shoes, and since
    Kenneth took the blue line out on 2026-12-21 that's the whole
    readout in the Junkyard too — the bend, the turn, and the tick
    under your thumb, with clean boards ahead of him.
+
+   The straight lane down the middle (Debbie, 2026-12-21, by way
+   of Kenneth's "Fix it"): she bowled the bend and the cat kept
+   curving away from her aim, because her pull drifted off-center
+   and the bend read drift as hook she never asked for. She was
+   right about the numbers. The old free stretch was 12 canvas
+   pixels and the first notch bit at 24 — about 6 and 12 pixels
+   on a 390-wide phone, inside one thumb's natural wander on a
+   long pull. Now the middle is a real lane: 28 canvas pixels
+   either side of the grab line (about 14 phone pixels each way,
+   a 28-pixel-wide straight lane on the glass) where drift bowls
+   dead straight and the dog doesn't turn at all, and past it
+   the bend eases in on a soft curve instead of a ruler, so the
+   first notch doesn't bite until 48 canvas pixels out — about
+   24 phone pixels, double the old travel, a sideways move a
+   thumb has to mean. That soft start is also the answer to
+   Kenneth's filed note that the arrow felt too wide and a
+   little stiff: early on, the dog's turn and the shaft's belly
+   now follow the eased curve, not the raw thumb, so the whole
+   thing gives gradually instead of snapping to attention.
+
+   What didn't move is the deliberate end. Four notches a side,
+   the same tick and buzz per crossing, the same max hook, and
+   full bend is still 108 canvas pixels off the line bowling
+   the identical shot it bowled before — the curve is pinned
+   at both ends, dead at the middle and full at the same place,
+   so everything it changed lives in between: straight is
+   forgiving, the first notch costs real travel, and the
+   notches after it sit a little closer together (crossings at
+   about 48 / 70 / 87 / 101 canvas pixels) because the road
+   they share got its first stretch back.
 
    Hook is measured from where the grab started, not from the
    painted line. Pocket's a big cat and a thumb can honestly
@@ -12643,13 +12671,20 @@ function grabWords(){
    the part your finger is covering. Past full hook the shaft
    resists: it still gives a little, the way something elastic
    at its limit does, but the notches stop at four. */
-var BEND_DEAD=12, BEND_NOTCH_PX=24;
-var BEND_FULL=BEND_DEAD+BEND_NOTCH_PX*HOOK_MAX;   /* 108 canvas pixels off the line */
+var BEND_DEAD=28;        /* the straight lane: drift this far either way still bowls straight */
+var BEND_FULL=108;       /* full bend, the same 108 canvas pixels off the line it always was */
+var BEND_EASE=1.5;       /* the soft start: first notch bites at 48, not 24 */
 function bendCont(d){
   var a=Math.abs(d);
-  return (d<0?-1:1)*clamp((a-BEND_DEAD)/BEND_NOTCH_PX,0,HOOK_MAX);
+  if(a<=BEND_DEAD) return 0;
+  var x=clamp((a-BEND_DEAD)/(BEND_FULL-BEND_DEAD),0,1);
+  return (d<0?-1:1)*HOOK_MAX*Math.pow(x,BEND_EASE);
 }
-function bendNotchD(i){ return i? (i<0?-1:1)*(BEND_DEAD+BEND_NOTCH_PX*Math.abs(i)) : 0; }
+function bendNotchD(i){
+  if(!i) return 0;
+  var x=Math.pow(Math.abs(i)/HOOK_MAX,1/BEND_EASE);
+  return (i<0?-1:1)*(BEND_DEAD+(BEND_FULL-BEND_DEAD)*x);
+}
 function bendElastic(d){
   var a=Math.abs(d);
   return a<=BEND_FULL ? d : (d<0?-1:1)*(BEND_FULL+(a-BEND_FULL)*0.30);
@@ -12704,8 +12739,17 @@ function bendSpine(g,t){
     var f=t/u;
     /* a short pull hasn't got the length to bow much, and a
        shaft that tried would loop out past Pocket instead of
-       bending. The belly grows with the pull that carries it. */
-    off=D*f*f - bend*0.55*clamp(u/0.5,0.22,1)*Math.sin(Math.PI*f);
+       bending. The belly grows with the pull that carries it.
+       It also follows the eased bend, not the raw thumb: inside
+       the straight lane the belly doesn't bow at all, and early
+       past it the bow is a fraction of the drift, so the shaft
+       gives gradually instead of stiffening the moment a thumb
+       wanders. The grip itself still meets the thumb — D is the
+       raw position — and at full bend the eased and raw bends
+       are the same number, so the full-bend shaft is the shaft
+       it always was. */
+    var belly=bendCont(sl.bendD||0)/HOOK_MAX*BEND_FULL;
+    off=D*f*f - belly*0.55*clamp(u/0.5,0.22,1)*Math.sin(Math.PI*f);
   } else {
     /* the tail gives some of the bend back toward the tip, more
        of it on a soft pull, where a fully displaced tail would
@@ -17600,7 +17644,7 @@ var DOG_STYLE={
   pip:{ fur:'#e8dcc4', furDark:'#c9b48c', patch:null, ear:'#a5662f',
         shirt:'#d94f3d', shirtDark:'#b32727', yoke:null, stripes:'#f5b53f',
         text:'LUCKY ROLLERS', tailLen:0.21, tailW:0.045, shoeL:'#c23b2e', shoeR:'#c23b2e', brace:false },
-  duke:{ fur:'#b3814a', furDark:'#8f6132', patch:null, ear:'#8f6132',
+  cash:{ fur:'#b3814a', furDark:'#8f6132', patch:null, ear:'#8f6132',
          shirt:'#6fb8b2', shirtDark:'#4a918c', yoke:'#f3e6cf', text:'ALLEY MUTTS',
          tailLen:0.36, tailW:0.038, shoeL:'#7a7f85', shoeR:'#c23b2e', brace:false },
   shorty:{ fur:'#9a5a28', furDark:'#6e3d16', patch:null, ear:'#6e3d16',
@@ -17679,7 +17723,7 @@ var SPRITE_META={
     slide:{ax:0.50,paw:[0.92,0.66]}, follow:{ax:0.48},
     wag:{ax:0.52}, wagR:{ax:0.52}, jump:{ax:0.55}, jumpR:{ax:0.55},
     howl:{ax:0.50}, howlMid:{ax:0.50} } },
-  duke:{ stanceH:561, poses:{
+  cash:{ stanceH:561, poses:{
     stance:{ax:0.42,paw:[0.92,0.28]}, stanceR:{ax:0.42,paw:[0.92,0.28]},
     push:{ax:0.44,paw:[0.93,0.32]}, stepA:{ax:0.52,paw:[0.93,0.39]},
     stepB:{ax:0.52,paw:[0.93,0.39]}, backswing:{ax:0.55,paw:[0.97,0.12]},
@@ -17719,7 +17763,7 @@ var SPRITE_META={
      and the howl hangs it behind his legs. No pants were added
      to anybody; Sarge wears what Sarge wears.
      Checking the other five celebrations found
-     the same class of bug in Duke (two tails in jumpR, a floating
+     the same class of bug in Cash (two tails in jumpR, a floating
      paw fragment in wagR), Pip (two tails in jumpR, rebuilt from
      the jump), and Buster (a thigh spike in jumpR). Shorty and
      Madame Fifi were clean and weren't touched. The 2026-12-20
@@ -17782,7 +17826,7 @@ function spriteImg(dogId,name){ return ART['sprite:'+dogId+':'+name]; }
 var HELD_CAT={
   buster:{ contact:[0.91,0.25], arm:[0.83,0.23,1.00,0.53] },
   pip:   { contact:[0.90,0.26], arm:[0.85,0.25,1.00,0.48] },
-  duke:  { contact:[0.89,0.24], arm:[0.80,0.20,1.00,0.45] },
+  cash:  { contact:[0.89,0.24], arm:[0.80,0.20,1.00,0.45] },
   shorty:{ contact:[0.92,0.31], arm:[0.82,0.29,1.00,0.47] },
   sarge: { contact:[0.09,0.31], arm:[0.00,0.29,0.15,0.47] },
   fifi:  { contact:[0.86,0.39], arm:[0.615,0.34,1.00,0.47] }
@@ -17866,7 +17910,7 @@ function drawTurkeySpin(pose){
   var th=turn*Math.PI*2;
   var cx=pose.x+Math.sin(th)*pose.h*0.10;
   var baseY=pose.baseY+(1-Math.cos(th))*pose.h*0.018-pose.hop;
-  var sideAx={buster:0.52,pip:0.48,duke:0.63,shorty:0.48,sarge:0.58,fifi:0.56};
+  var sideAx={buster:0.52,pip:0.48,cash:0.63,shorty:0.48,sarge:0.58,fifi:0.56};
   /* Every dog forced through this spin, locked ones included
      (Kenneth, 2026-12-19: "make sure all dogs spin and run away
      is correct even locked out dogs"), and the locked three were
@@ -17874,10 +17918,10 @@ function drawTurkeySpin(pose){
      old concept sheet, so Shorty, Sarge, and Madame Fifi each
      produced a cat in their arms for the front beat and then
      spun it away again, Madame Fifi lost her pants to a pale
-     leotard with a tiny head, and Duke and Sarge showed the
+     leotard with a tiny head, and Cash and Sarge showed the
      blank faces their select cards had already retired. The
      four fronts are repainted now — empty paws, the faces from
-     the new cards (Duke's sideways smirk, Sarge's approved
+     the new cards (Cash's sideways smirk, Sarge's approved
      deadpan even mid-celebration, Madame Fifi haughty in her
      pants, Shorty upright and delighted), and the shirts the
      back and side paintings already wear, so nobody changes
@@ -17889,7 +17933,7 @@ function drawTurkeySpin(pose){
      draw at its sheet ratio while the side and front got 3-4%
      on top of the pose, which meant Buster and Sarge grew
      visibly as they turned and shrank again coming home. */
-  var frontAx={buster:0.50,pip:0.50,duke:0.40,shorty:0.52,sarge:0.57,fifi:0.57};
+  var frontAx={buster:0.50,pip:0.50,cash:0.40,shorty:0.52,sarge:0.57,fifi:0.57};
   var back=spriteImg(pose.dogId,'wag');
   var backMeta=SPRITE_META[pose.dogId].poses.wag;
   var spinH=pose.h*0.99;
@@ -17947,9 +17991,9 @@ function drawTurkeySpin(pose){
    go see-through for aiming, but the boards still know he's
    standing on them. A hop still shrinks and lightens it. */
 function spriteGroundDrop(dogId,name,img,dispH){
-  var pad={ buster:6,pip:6,duke:6,shorty:3,sarge:3,fifi:1.5 }[dogId]||0;
+  var pad={ buster:6,pip:6,cash:6,shorty:3,sarge:3,fifi:1.5 }[dogId]||0;
   if((name==='howl'||name==='howlMid')
-     && (dogId==='buster'||dogId==='pip'||dogId==='duke')) pad=1;
+     && (dogId==='buster'||dogId==='pip'||dogId==='cash')) pad=1;
   return pad*dispH/img.height;
 }
 function drawGroundShadow(x,baseY,rx,h,hop,feet){
@@ -18059,14 +18103,14 @@ var TURN_HALFW=[[0,0.145],[0.10,0.150],[0.16,0.200],[0.22,0.240],
 var TURN_DEPTH=[[0,0.62],[0.16,0.55],[0.25,0.50],[0.55,0.52],[1,0.55]];
 /* The mock only ever turned Buster. Every dog turns now, and
    each painting gets its own body width, read off its stance
-   sprite — Buster and Shorty are barrels, Duke is a hound, and
+   sprite — Buster and Shorty are barrels, Cash is a hound, and
    Madame Fifi is mostly pom-poms over a narrow suit, so one
    shared ellipse would have made her turn like a barrel too.
    The forward arm flips for Sarge, because he's the lefty: his
    cat hangs off his left side, and the paw that swings toward
    the camera when he opens has to be the one holding her. */
 var DOG_TURN={ buster:{w:1.00,arm:1}, pip:{w:0.82,arm:1},
-               duke:{w:0.70,arm:1}, shorty:{w:0.95,arm:1},
+               cash:{w:0.70,arm:1}, shorty:{w:0.95,arm:1},
                sarge:{w:0.78,arm:-1}, fifi:{w:0.58,arm:1} };
 function dogTurnNotches(){
   if(isAiTurn()) return 0;   /* the rival's hook is his business */
@@ -18224,7 +18268,7 @@ function drawDog(){
        used to be h*0.082, and h carries each dog's height
        multiplier, so Shorty's cat shrank with Shorty and popped
        about 95% bigger at release — and every other dog popped
-       too, Buster about 44%, Duke and Madame Fifi a little less.
+       too, Buster about 44%, Cash and Madame Fifi a little less.
        Now the cat reads the same depth scale drawCatBall uses:
        the approach boards' half-width where the dog is standing.
        Stance to slide to first roll is one continuous size, and a
@@ -18463,8 +18507,8 @@ function drawDogRig(){
   ctx.lineTo(0,hemY-h*0.085); ctx.closePath(); ctx.fill();
   var tailBase={x:0,y:hemY-h*0.010};
   var tailTip={x:Math.sin(wagA)*st.tailLen*h*1.6,
-               y:hemY+st.tailLen*h*(pose.dogId==='duke'?0.55:0.85)};
-  var tailMid={x:tailTip.x*0.30+(pose.dogId==='duke'?h*0.06:0),
+               y:hemY+st.tailLen*h*(pose.dogId==='cash'?0.55:0.85)};
+  var tailMid={x:tailTip.x*0.30+(pose.dogId==='cash'?h*0.06:0),
                y:(tailBase.y+tailTip.y)/2};
   limb(tailBase.x,tailBase.y,tailMid.x,tailMid.y,tailTip.x,tailTip.y,
        st.tailW*h,st.fur,'rgba(58,36,20,0.9)');
@@ -18528,7 +18572,7 @@ function drawDogRig(){
     ctx.save();
     if(st.pom){
       /* ears are the poms above */
-    } else if(pose.dogId==='duke'){
+    } else if(pose.dogId==='cash'){
       ctx.translate(side*headW*0.44,headCY-headH*0.22);
       ctx.rotate(side*0.13+earFlop*side*2);
       ellipse(0,h*0.085,h*0.046,h*0.125,st.ear);
@@ -19992,7 +20036,7 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
     S.frames=[[10],[9,1],[10],[8,2],[10],[9,0],[10],[7,3],[10],[10,9,1]];
     overlayEl.hidden=false;
     var fl=document.getElementById('finalLine');
-    if(fl){ fl.hidden=false; fl.innerHTML='Final: <b>214</b> — Duke and Mochi did that.'; }
+    if(fl){ fl.hidden=false; fl.innerHTML='Final: <b>214</b> — Cash and Mochi did that.'; }
     document.body.classList.add('over-collapsed');
   }
   if(q.has('storespeech')){ var sp=document.getElementById('storeSpeech');
