@@ -3758,6 +3758,59 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     .vs-reveal.show{ transform:translate(-50%,0); }
   }
 
+  /* ---- the one teaching popup (Kenneth, 2026-12-21) ----
+     "Just have the bowler blink and words instruct popup on screen
+     that disappears when you tap the bowler level 1 frames 1-3
+     only." His own call, and it overrides the earlier no-popups
+     rule for this one spot and nowhere else. It hangs in the sky
+     in the same wood as the VS card, takes no taps at all
+     (pointer-events:none, so a thumb headed for the dog can't
+     ever land on it), and carries no dismiss button, because
+     tapping the bowler is the dismissal. It lives in the DOM
+     rather than on the canvas for a plain reason: the phone
+     presentation stretches the sky about twice as tall as the
+     boards, and canvas words up there would come out stretched
+     with it. */
+  .teach-pop{
+    position:absolute; left:50%; top:54px; z-index:9;
+    width:min(84%,352px); line-height:1.25; pointer-events:none;
+    transform:translateX(-50%) rotate(-.6deg);
+    font-family:"Nunito",sans-serif; color:#f3ddb2;
+    padding:11px 14px 10px; border:2.5px solid #241207; border-radius:13px;
+    background:
+      repeating-linear-gradient(91deg, rgba(0,0,0,.15) 0 2px, transparent 2px 34px),
+      repeating-linear-gradient(0deg, transparent 0 15px, rgba(0,0,0,.26) 15px 17px),
+      linear-gradient(180deg,rgba(90,58,32,.98),rgba(65,40,18,.98) 60%,rgba(51,32,14,.98));
+    box-shadow:inset 0 1px 0 rgba(255,214,150,.35), 0 14px 34px rgba(0,0,0,.6);
+    text-shadow:0 1.5px 0 rgba(20,10,3,.9);
+    animation:teachPopIn .3s cubic-bezier(.2,1.2,.4,1);
+  }
+  .teach-pop[hidden]{ display:none; }
+  @keyframes teachPopIn{
+    from{ opacity:0; transform:translateX(-50%) translateY(-12px) rotate(-.6deg); }
+    to{ opacity:1; transform:translateX(-50%) rotate(-.6deg); }
+  }
+  .teach-pop .tp-row{
+    display:flex; align-items:center; gap:10px;
+    font-size:15.5px; font-weight:800;
+  }
+  .teach-pop .tp-row + .tp-row{ margin-top:7px; }
+  .teach-pop .tp-row i{
+    flex:0 0 auto; width:26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-style:normal; font-family:"Fredoka",sans-serif; font-weight:700;
+    font-size:15px; color:#ffe9c4; border:2px solid #5c2412;
+    background:radial-gradient(circle at 35% 30%,#e88a5c,#b34a26 72%);
+    box-shadow:0 2px 6px rgba(0,0,0,.5);
+  }
+  .teach-pop b{ color:#f0c26a; }
+  .teach-pop .tp-foot{
+    display:block; text-align:center; margin-top:8px;
+    font-family:"Fredoka",sans-serif; font-weight:700; font-size:14px;
+    letter-spacing:.08em; text-transform:uppercase; color:#f0b84a;
+  }
+  @media (prefers-reduced-motion: reduce){ .teach-pop{ animation:none; } }
+
   /* ================================================================
      The clock getting angry (Kenneth, 2026-12-19): "at 15
      seconds box blinking and flashing, 10 seconds more
@@ -4031,6 +4084,9 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     }
     body.playing .score-pop{ top:calc(68px + env(safe-area-inset-top,0px)); }
     body.playing .vs-reveal{ top:calc(68px + env(safe-area-inset-top,0px)); }
+    /* the teaching popup steps below the speaker too, so the two
+       never share the same patch of sky on a narrow phone */
+    body.playing .teach-pop{ top:calc(114px + env(safe-area-inset-top,0px)); }
     /* the strike banner used to sit at 11%, which is under the
        floating bar now; 19% is open sky on every phone shape,
        still nowhere near the rack */
@@ -4118,6 +4174,11 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
         aria-label="Down-the-lane view: a dog in a brick alley behind the Downtown Dive, about to roll a curled-up cat toward ten glass milk bottles."></canvas>
       <div class="banner" id="banner" aria-hidden="true"></div>
       <div class="score-pop" id="scorePop" hidden></div>
+      <div class="teach-pop" id="teachPop" role="status" hidden>
+        <span class="tp-row"><i>1</i><span>Press and hold the <b>bowler</b> to move him.</span></span>
+        <span class="tp-row"><i>2</i><span>Grab the <b>cat</b>, pull back, and bend for hook.</span></span>
+        <span class="tp-foot">Let go to bowl</span>
+      </div>
       <div class="vs-reveal" id="vsReveal" role="status" hidden></div>
       <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound on. Tap to mute." title="Sound">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp-body" d="M3.5 9.2v5.6h3.7L12.4 19V5L7.2 9.2z"/><path class="sp-wave" d="M15.2 9.4a3.7 3.7 0 0 1 0 5.2" fill="none"/><path class="sp-wave" d="M17.8 7a7 7 0 0 1 0 10" fill="none"/><path class="sp-slash" d="M15.4 9.6l5.2 5.2M20.6 9.6l-5.2 5.2" fill="none"/></svg>
@@ -7679,6 +7740,7 @@ function newGame(mode,opponentId){
   S.frames=[[],[],[],[],[],[],[],[],[],[]];
   S.aiFrames=[[],[],[],[],[],[],[],[],[],[]];
   S.frame=0; S.turn='player'; S.aiAim=null; S.aiTimer=0;
+  M.teachFrame=-1;   /* a new game in the Junkyard teaches frames 1-3 again */
   S.profileCounted=false;
   S.paused=false;
   /* the frame-clock toggle is a preference now, not a per-game
@@ -8382,7 +8444,7 @@ function finishRatSetup(){
     return;
   }
   if(S.timer<5) S.timer=5;   /* never expire in the reset beat */
-  resetArrowRoll();   /* every roll starts at the head */
+  resetArrowRoll();   /* every roll starts at the bowler */
   setStatus(S.afterSetupStatus||
     'Frame '+(S.frame+1)+'.');
   S.afterSetupStatus=null;
@@ -9732,18 +9794,17 @@ function drawScene(){
   drawRats();
   drawManholeFront();
   /* the bend lies on the approach, so it paints with the approach:
-     behind the dog, with the cat solid on top of its top end, and
-     before the shot line, because the two share the boards between
-     the foul line and the cat and a shaft that swallowed the start
-     of the line would hide exactly where the shot begins */
+     behind the dog, with the cat solid on top of its top end. The
+     boards ahead of him stay clean — there's no shot line anymore,
+     in any venue, so the shaft's bend and the dog's turn are the
+     whole readout (see the fade schedule below). */
   if(M.placed && S.phase==='aim' && !isAiTurn()) drawBendArrow();
-  drawRedLine();  /* the original's place in the painting: on the boards,
-                     behind the bowler, never over the cat */
   /* no canvas rotation anywhere near the dog: the turn lives in
      the painting itself (see turnedSprite), and his vertical
-     axis stays vertical because nothing here can slope it */
+     axis stays vertical because nothing here can slope it. The
+     bowler's blink rides inside drawDog now, because the whole
+     dog blinks, not just his head. */
   drawDog();
-  drawHeadCue();
   drawMouse();
   if(!ballDeep) drawCatBall();   /* cat opaque, on top of the dog */
   drawParticles();
@@ -9762,7 +9823,7 @@ function drawScene(){
    with it: the cat stays solid the whole time because the cat is
    the thing the player needs to see, and at release she's already
    past him. The fade stops at a little over half on purpose. The
-   head blink, the words, and especially his turn have to read
+   bowler's blink and especially his turn have to read
    through it, since at levels 4-6 that turn is the only readout
    of the hook. His shadow doesn't fade at all, so the boards
    still know where he's standing. The rival fades too — he's a
@@ -11438,14 +11499,17 @@ function drawSleepingCats(){
    are archived outside the build at
    ~/workspace/bowling-alley-cats/archive/, the way the flick and
    the pull-back were — not a flag, not a hidden mode. What they
-   introduced stayed, because the bend uses all of it: the head
-   grab, the bowler who turns around his own axis, the original
-   preview line, and Kenneth's instruction fade-out.
+   introduced stayed, because the bend uses most of it: the
+   bowler who turns around his own axis and Kenneth's instruction
+   fade-out. Two pieces didn't survive Kenneth bowling the bend
+   on his phone on 2026-12-21, and both went the same day: the
+   head-only grab ("Oh and entire bowler can be used to move not
+   only head") and the original preview line down the lane ("Lose
+   blue line"). The fade schedule below says what replaced each.
 
    The sequence:
-   1. Press and hold the back of the dog's head — the only grab
-      area that moves him — and glide him left or right. His shirt
-      and his legs don't move him at all, and the stance carries
+   1. Press and hold the bowler — any of him, head, shirt, or
+      legs — and glide him left or right. The stance carries
       roll to roll, so a line you found is still standing there.
    2. Let go and the arrow appears from the cat in his paw, back
       toward the player. Grab her.
@@ -11471,13 +11535,17 @@ function drawSleepingCats(){
    The instruction fade-out runs on real frames and real levels,
    where the mock needed a stage picker. Levels are the six venues
    in ladder order, and the schedule is Kenneth's (see FADE_STAGES
-   below, which says plainly what each level shows and hides). No
-   giant pop-up windows anywhere, since level 1 itself teaches.
+   below, which says plainly what each level shows and hides).
+   Level 1 itself still teaches, with one exception Kenneth
+   called himself on 2026-12-21: a short words popup in frames
+   1-3 that leaves the moment you tap the bowler. That's the
+   only popup the bend has, and it replaced the words that used
+   to sit on his head rather than joining them.
 
    Calls the mock didn't have to make, made here for Kenneth to
-   overrule. Every player roll starts at the head, because the
-   blink and the words mean nothing if the arrow never leaves; a
-   plain tap on the head places him where he already stands, so
+   overrule. Every player roll starts at the bowler, because the
+   blink means nothing if the arrow never leaves; a
+   plain tap on him places him where he already stands, so
    repeating a shot costs one tap and a pull. A returning player
    replaying the Junkyard sees the words again in frames 1-5 — the
    simplest rule there is, no save flag, and the Junkyard is where
@@ -11514,7 +11582,7 @@ function drawSleepingCats(){
 var HOOK_STEP=0.125, ANGLE_STEP=0.7/4.5, HOOK_MAX=4;
 var M={ placed:false, hookStep:0, hookShown:0,
         drag:null, slide:null, arrowBorn:-9, flashTop:-9,
-        moved:false, lettersBorn:-9 };
+        moved:false, lettersBorn:-9, teachFrame:-1 };
 /* There are no hook arrows anymore, and as of 2026-12-21 there
    are no notch strings either. Kenneth bowled the pushed bend
    build and didn't like the white lines down the lane ("I don't
@@ -11523,19 +11591,41 @@ var M={ placed:false, hookStep:0, hookShown:0,
    including the Junkyard teaching frames where they came up
    before the thumb landed. Nothing replaces them. What reads
    the hook now is what was already carrying it at levels 4-5:
-   the bend in the shaft, the dog turning head to shoes, the tick
-   and buzz at each notch crossing, and the original line in
-   level 1. Level 6 still takes the preview and the outline too,
-   so bent color appears behind the finger and nothing shows
-   ahead of it. The words, the head blink, and the line keep
-   exactly the schedule they had, and notch spacing and power
-   didn't move a pixel. */
+   the bend in the shaft, the dog turning head to shoes, and the
+   tick and buzz at each notch crossing.
+
+   Later the same day the blue line followed the strings out
+   (Kenneth, from his phone: "Lose blue line and put B-E-N-D
+   inside the pull arrow"). The teal-over-cream preview path is
+   gone from every level and every frame, including the Junkyard
+   teaching frames where it used to bend live through the pull —
+   no replacement, no faint version, no recolor, and the schedule
+   below doesn't carry a field for it anymore. The player reads
+   the shot from the shaft's bend, the dog's turn, and the tick
+   and buzz, the same way the strings came out. previewPath
+   itself stays, because the rival's spare targeting still runs
+   the real physics through it; nothing paints it.
+
+   The head lost its special job in the same sitting ("Oh and
+   entire bowler can be used to move not only head," then "Just
+   have the bowler blink and words instruct popup on screen that
+   disappears when you tap the bowler level 1 frames 1-3 only").
+   So the whole painted dog is the placement grab and the whole
+   dog blinks until he's placed, in every stage; the stacked
+   Press / & / Hold came off his skull, and a short popup does
+   the teaching in level 1 frames 1-3 only (see syncTeachPop).
+   From frame 4 the blinking bowler carries placement alone.
+   What didn't move: B-E-N-D and the grab cue keep their frames
+   1-5 schedule, levels 2-5 keep the arrow preview, level 6 is
+   still from memory — bent color behind the finger, nothing
+   ahead of it — and notch spacing and power didn't move a
+   pixel through any of it. */
 var FADE_STAGES={
-  words:{ id:'l1-early', words:true,  red:true,  arrowPreview:true,  blink:false },
-  l1late:{ id:'l1-late', words:false, red:true,  arrowPreview:true,  blink:true },
-  l23:  { id:'l2-3',     words:false, red:false, arrowPreview:true,  blink:true },
-  l45:  { id:'l4-5',     words:false, red:false, arrowPreview:true,  blink:true },
-  l6:   { id:'l6',       words:false, red:false, arrowPreview:false, blink:true }
+  words:{ id:'l1-early', words:true,  arrowPreview:true,  blink:true },
+  l1late:{ id:'l1-late', words:false, arrowPreview:true,  blink:true },
+  l23:  { id:'l2-3',     words:false, arrowPreview:true,  blink:true },
+  l45:  { id:'l4-5',     words:false, arrowPreview:true,  blink:true },
+  l6:   { id:'l6',       words:false, arrowPreview:false, blink:true }
 };
 function fadeStage(){
   var n=curVenue().num;
@@ -11544,7 +11634,7 @@ function fadeStage(){
   if(n<=5) return FADE_STAGES.l45;
   return FADE_STAGES.l6;
 }
-/* A fresh roll starts at the head. The stance carries over
+/* A fresh roll starts at the bowler. The stance carries over
    untouched, the way it always has, so a line you found is still
    standing there — but the hook doesn't, because in the bend the
    hook isn't set state, it's where your thumb is. Each pull says
@@ -11586,83 +11676,50 @@ function bowlSlide(u){
   launch({ kind:'arrow' });
 }
 
-/* ---------- the line, level 1 only ----------
-   This is the same line the game already had (Kenneth,
-   2026-12-20: "the red line is supposed to [be] the same red
-   line from before"), carried over from Mock Level 1's
-   drawPullPreview rather than invented for the arrows. It runs
-   the real preview physics — the cat alone on this venue's oil
-   at the game's full 240 Hz, stopping at the head bottle or the
-   moment she leaves the boards — and paints that path from the
-   foul line to just short of the rack. It's up before the thumb
-   ever lands and it follows the stance while the dog glides,
-   because difficulty never comes from lying about the line. The
-   paint is solid: a cream under-stroke with a teal line on top,
-   both tapering with the boards. Kenneth calls it the red line
-   and the code says teal over cream; the code's colors stay,
-   since "the same line from before" is the instruction. It
-   paints after the bottles and before the dog, so it never
-   crosses the cat, and the faded bowler is what lets you still
-   read it through him. The preview is throttled and cached
-   exactly as the original throttled it.
+/* ---------- the whole bowler, not only his head ----------
+   The head-only grab was Kenneth's rule on 2026-12-20 and he
+   replaced it himself on 2026-12-21, bowling the bend on his
+   phone: "Oh and entire bowler can be used to move not only
+   head." Then, settling what the cue should be once the whole
+   body works: "Just have the bowler blink and words instruct
+   popup on screen that disappears when you tap the bowler level
+   1 frames 1-3 only." So this section is all three pieces — the
+   grab, the blink, and the popup — and the stacked Press / & /
+   Hold that used to sit on his skull is gone with the rule that
+   put it there. Words on the head would have said "only the
+   head works" about a dog who moves from his shoes up.
 
-   Before the pull it previews an ordinary straight ball from the
-   stance, because the pull hasn't said anything yet. The moment
-   the thumb starts, the line bends live through the whole gesture,
-   and it shows the notch you'll actually bowl rather than the bend
-   between notches — the cat should follow the line she was shown,
-   not a smoother one the thumb was passing through. There's no
-   separate angle control, so there's none in the line either: the
-   notch carries the angle and the hook together (see HOOK_STEP). The line retires
-   after level 1, chalk dots and all —
-   nothing previews the shot from Downtown Dive on. */
-function drawRedLine(){
-  if(!fadeStage().red || S.phase!=='aim' || isAiTurn()) return;
-  var power=M.slide ? arrowPower(M.slide.u) : 0.82;
-  var key=[aim.stance.toFixed(3),M.hookStep,power.toFixed(3),
-           S.dogId,S.catId,S.venue].join('|');
-  var nowMs=performance.now();
-  if(!S.previewCache || (S.previewCache.key!==key
-      && nowMs-(S.previewCache.at||0)>80)){
-    S.previewCache={ key:key, at:nowMs,
-                     pts:previewPath(arrowShot(power)) };
-  }
-  var pts=[{x:aim.stance*PHYS.LANE_HALF,z:0}].concat(S.previewCache.pts);
-  ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
-  for(var pass=0;pass<2;pass++){
-    for(var i=1;i<pts.length;i++){
-      if(pts[i-1].z>PHYS.HEAD_Z-0.12) break;
-      var z2=Math.min(pts[i].z,PHYS.HEAD_Z-0.12);
-      var a=lanePoint(pts[i-1].x,pts[i-1].z), b=lanePoint(pts[i].x,z2);
-      ctx.strokeStyle=pass?'rgba(29,122,114,0.92)':'rgba(255,243,214,0.92)';
-      ctx.lineWidth=Math.max(pass?3:6,(pass?7:12)*b.scale+ (pass?2:4));
-      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
-    }
-  }
-  ctx.restore();
-}
+   The grab is the painting itself. onBowler samples the alpha
+   of the exact sprite on the canvas — stance or stanceR,
+   through the same turn transform the painting went through —
+   with a thumb's worth of breathing room around the silhouette,
+   so head, shirt, arms, legs, shoes, and tail all glide him and
+   the empty boards beside him don't. A bounding box would have
+   been easier and wrong: it would swallow the arrow shaft
+   standing next to him, the gutters, and half the approach,
+   and a thumb that honestly missed the dog would move him
+   anyway. The turn matters here too, even though placement
+   usually happens straight on — a keyboard player can step the
+   notch first, and the dog you can grab should stay the dog you
+   can see.
 
-/* ---------- the head, the only grab area ----------
-   "press and hold will appear back of dogs head because that
-   area is only area that can move bowler along that left and
-   right axis." So the grab area really is the head now, in
-   every stage — pressing his shirt, his legs, or the cat does
-   nothing, which is what makes the label honest and the later
-   blink worth anything. The ellipse is generous for a thumb
-   (the painted head plus its ears, a little breathing room)
-   and the turn doesn't move it, because a body rotating around
-   its vertical axis keeps its head's silhouette centered on that
-   axis — the head you see is the head you can grab even at four
-   notches, and the grab area doesn't shrink with the painting,
-   since a thumb doesn't get narrower when a dog turns. */
+   The cat isn't the bowler. Her circle is cut out of the grab,
+   because she's painted solid over his paw and a thumb that
+   lands on her didn't land on him. Before he's placed that
+   touch just gets a "Mrrp." and the popup stays up saying to
+   press the bowler; once he's placed, she takes the pull first
+   and the dog only gets what's left (see the pointer handler,
+   where the order does the real work).
+
+   The head ellipses below stay, but they've been demoted. They
+   no longer decide anything while sprites are loaded — they're
+   the head half of the geometric fallback for the brief window
+   where the vector rig is standing in for a painting that
+   hasn't arrived, and a probe handle for verification. */
 /* One head per dog, read off each stance painting rather than
    scaled from Buster's. Sarge's skull sits low between tall
    ears, Duke's is small and high, Shorty's is enormous for his
-   height, and Madame Fifi's is a pom-pom. The ellipse stays
-   generous for a thumb on all of them — head plus ears, a little
-   breathing room — because a small head shouldn't mean a small
-   target. Shoulders come from the same paintings, so the arrows
-   sit on each dog's own shoulders instead of Buster's. */
+   height, and Madame Fifi's is a pom-pom. */
 var DOG_HEAD={
   buster:{ dx:0.011, up:0.862, rx:0.175, ry:0.148, sl:-0.20, sr:0.19, sup:0.70 },
   pip:   { dx:0.011, up:0.870, rx:0.165, ry:0.142, sl:-0.16, sr:0.15, sup:0.72 },
@@ -11684,116 +11741,110 @@ function onHead(p){
   var dx=(p.x-h.x)/h.rx, dy=(p.y-h.y)/h.ry;
   return dx*dx+dy*dy<=1;
 }
-/* The words sit on the back of the painted head, so they take
-   the head's own shift through the turn. Frames 1-5 get the
-   words; from frame 6 of level 1 onward the head itself blinks
-   until he's moved. Once he's placed, both cues are done.
-
-   No shaded circle around the head in any stage (Kenneth,
-   2026-12-20: "No shaded circle around bowlers head. Letter
-   coloring will change to contrast dogs head when necessary").
-   The dark disc behind the words and the soft ring around the
-   blink are both gone. The blink is the painted head itself
-   brightening and settling, and nothing else does that job for
-   it. The words are plain letters on the fur, and their color
-   comes from the head they're sitting on: the code samples the
-   actual sprite pixels under the text, so a light head gets
-   dark letters and a dark or patterned one gets cream, with a
-   thin opposite outline on the letters themselves for the
-   boundary cases. Buster's head is pale tan and cream, faded
-   over pale boards, so he gets deep brown letters, and Sarge's
-   dark saddle gets cream. */
-function headBlinkAmount(){
-  if(cueReducedMotion()) return 0.55;
-  return Math.pow(0.5+0.5*Math.sin(S.time*6.283/1.1),1.6);
+var BOWLER_GRAB_PAD=20;   /* scene pixels of thumb room around the paint */
+var BOWLER_HIT={}, BOWLER_HIT_KEYS=[];
+function bowlerHitContext(drawn,sprite,turn){
+  var key=drawn.dogId+':'+drawn.sp.name+'|'+(Math.round(turn*10)/10);
+  if(BOWLER_HIT[key]) return BOWLER_HIT[key];
+  var c=document.createElement('canvas');
+  c.width=sprite.width; c.height=sprite.height;
+  var g=c.getContext('2d',{willReadFrequently:true});
+  g.drawImage(sprite,0,0);
+  BOWLER_HIT[key]=g; BOWLER_HIT_KEYS.push(key);
+  if(BOWLER_HIT_KEYS.length>24) delete BOWLER_HIT[BOWLER_HIT_KEYS.shift()];
+  return g;
 }
-
-var headColorCache={};
-function headLetterColors(drawn,lx,h){
-  if(!drawn) return { fill:'#2a1602', line:'rgba(255,243,214,0.92)' };
-  var key=drawn.dogId+':'+drawn.sp.name+'|'+dogTurnNotches();
-  if(headColorCache[key]) return headColorCache[key];
-  var colors=null;
+function onBowlerShape(p,pose){
+  /* sprites not in yet: head, torso, and two legs as plain
+     ellipses, which is still the whole dog and still not the
+     boards beside him */
+  function ell(x,y,rx,ry){
+    var dx=(p.x-x)/rx, dy=(p.y-y)/ry; return dx*dx+dy*dy<=1;
+  }
+  var h=pose.h, hd=headGeom(pose);
+  return ell(hd.x,hd.y,hd.rx,hd.ry)
+      || ell(pose.x,pose.baseY-pose.hop-h*0.48,h*0.25,h*0.27)
+      || ell(pose.x-h*0.13,pose.baseY-pose.hop-h*0.14,h*0.11,h*0.17)
+      || ell(pose.x+h*0.13,pose.baseY-pose.hop-h*0.14,h*0.11,h*0.17);
+}
+function onBowler(p){
+  var c=pullCat();
+  if(Math.hypot(p.x-c.x,p.y-c.y)<=c.r) return false;   /* she's the pull, not the bowler */
+  var pose=dogPose(), drawn=dogSpriteDraw(pose);
+  if(!drawn || !drawn.img.width) return onBowlerShape(p,pose);
   try{
-    var img=turnedSprite(drawn.dogId,drawn.sp.name,drawn.img,drawn.meta.ax,dogTurnNotches());
-    var c=document.createElement('canvas');
-    c.width=66; c.height=42;
-    var g=c.getContext('2d');
-    /* the text box on the canvas, mapped back into the sprite */
-    var sx=(lx-66-drawn.x)/drawn.dispW*img.width,
-        sy=(h.y-34-drawn.y)/drawn.dispH*img.height,
-        sw=132/drawn.dispW*img.width, sh=68/drawn.dispH*img.height;
-    g.drawImage(img,sx,sy,sw,sh,0,0,66,42);
-    var d=g.getImageData(0,0,66,42).data, lum=0, n=0;
-    for(var i=0;i<d.length;i+=4){
-      if(d[i+3]<120) continue;   /* fur only, not the boards behind him */
-      lum+=(0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2])/255; n++;
+    var turn=dogTurnNotches();
+    var sprite=turnedSprite(drawn.dogId,drawn.sp.name,drawn.img,drawn.meta.ax,turn);
+    if(!sprite.width) return onBowlerShape(p,pose);
+    var g=bowlerHitContext(drawn,sprite,turn);
+    var kx=sprite.width/drawn.dispW, ky=sprite.height/drawn.dispH;
+    var sx=(p.x-drawn.x)*kx, sy=(p.y-drawn.y)*ky;
+    var x0=Math.max(0,Math.floor(sx-BOWLER_GRAB_PAD*kx)),
+        x1=Math.min(sprite.width,Math.ceil(sx+BOWLER_GRAB_PAD*kx)),
+        y0=Math.max(0,Math.floor(sy-BOWLER_GRAB_PAD*ky)),
+        y1=Math.min(sprite.height,Math.ceil(sy+BOWLER_GRAB_PAD*ky));
+    if(x1<=x0 || y1<=y0) return false;
+    var d=g.getImageData(x0,y0,x1-x0,y1-y0).data, w=x1-x0;
+    for(var j=0;j<y1-y0;j++){
+      var dy=((y0+j)-sy)/ky;
+      for(var i=0;i<w;i++){
+        if(d[(j*w+i)*4+3]<=24) continue;
+        var dx=((x0+i)-sx)/kx;
+        if(dx*dx+dy*dy<=BOWLER_GRAB_PAD*BOWLER_GRAB_PAD) return true;
+      }
     }
-    var mean=n?lum/n:0.7;
-    colors = mean>0.48
-      ? { fill:'#2a1602', line:'rgba(255,243,214,0.92)', lum:mean }
-      : { fill:'#fff3d6', line:'rgba(28,14,3,0.92)', lum:mean };
+    return false;
   }catch(_){
-    colors={ fill:'#2a1602', line:'rgba(255,243,214,0.92)' };
+    return onBowlerShape(p,pose);
   }
-  headColorCache[key]=colors;
-  return colors;
 }
-function drawHeadCue(){
-  if(S.phase!=='aim' || isAiTurn() || M.drag || M.slide || M.placed) return;
-  var pose=dogPose(), h=headGeom(pose);
-  var drawn0=dogSpriteDraw(pose);
-  if(fadeStage().words){
-    var lx=h.x+turnCanvasPoint({x:h.x,y:h.y},drawn0,dogTurnNotches()).dx*0.85;
-    var lc=headLetterColors(drawn0,lx,h);
-    /* Kenneth typed the layout himself (2026-12-20):
-         Press
-             &
-           Hold
-       "Press" widest on top, the "&" tucked in under the
-       middle-right of it, "Hold" inset a little from the left
-       edge below. So the three lines hang off Press's own
-       measured width, not off a shared center — a centered
-       stack would put the "&" in the middle and lose the shape
-       he asked for. The size comes from the dog's height, which
-       keeps all three lines on the skull itself: Shorty's head
-       is big for Shorty but small on the phone, and his letters
-       know it. */
-    var fs=clamp(Math.min(pose.h*0.050,h.rx*0.34),17,29);   /* a narrow skull gets smaller letters, not a spill */
-    ctx.save();
-    ctx.font='700 '+fs.toFixed(1)+'px Fredoka, sans-serif';
-    ctx.textAlign='left'; ctx.textBaseline='middle';
-    ctx.lineJoin='round'; ctx.lineWidth=Math.max(3.5,fs*0.17);
-    ctx.strokeStyle=lc.line; ctx.fillStyle=lc.fill;
-    var pw=ctx.measureText('Press').width;
-    var x0=lx-pw/2, step=fs*1.16;   /* lines that breathe: the mock cramped them and Kenneth caught it */
-    var lines=[['Press',x0,h.y-step],
-               ['&',x0+pw*0.74,h.y],
-               ['Hold',x0+pw*0.20,h.y+step]];
-    lines.forEach(function(L){
-      ctx.strokeText(L[0],L[1],L[2]); ctx.fillText(L[0],L[1],L[2]);
-    });
-    ctx.restore();
-    return;
-  }
-  if(!fadeStage().blink || M.moved) return;
-  var k=headBlinkAmount();
-  var drawn=drawn0;
-  ctx.save();
-  if(drawn && k>0.02){
-    ctx.save();
-    ctx.beginPath(); ctx.ellipse(h.x,h.y,h.rx*0.92,h.ry*0.98,0,0,6.283); ctx.clip();
-    ctx.globalAlpha=k*0.95;
-    try{ ctx.filter='brightness(1.45) saturate(1.10)'; }catch(_){}
-    /* the blink repaints the turned head at close to full
-       strength over the faded dog, which is exactly why it
-       notices — it's the one solid thing on him before release */
-    ctx.drawImage(turnedSprite(drawn.dogId,drawn.sp.name,drawn.img,drawn.meta.ax,dogTurnNotches()),
-                  drawn.x,drawn.y,drawn.dispW,drawn.dispH);
-    ctx.filter='none';
-    ctx.restore();
-  }
-  ctx.restore();   /* no ring: the head blinking is the whole cue */
+/* The whole dog blinks until he's placed. The old cue repainted
+   just the head at close to full strength, which was honest when
+   the head was the only grab and would be a lie now, so drawDog
+   repaints the entire sprite — paw slice over the cat included
+   — a little brighter and a good deal more solid than his faded
+   aim self, on a slow pulse. A second and a half a breath, not
+   a strobe: the trough is the faded dog he always was and the
+   peak is plainly a dog asking to be grabbed. It stops the
+   moment a thumb lands on him and it doesn't come back once
+   he's placed, because by then the arrow is the instruction.
+   The rival never blinks; nobody's invited to grab him.
+   Reduced motion gets a steady lift instead of a pulse, the
+   same bargain the head blink made. */
+function bowlerBlinkAmount(){
+  if(S.phase!=='aim' || isAiTurn() || M.placed || M.drag || M.slide) return 0;
+  if(!fadeStage().blink) return 0;
+  if(cueReducedMotion()) return 0.38;
+  return Math.pow(0.5+0.5*Math.sin(S.time*6.283/1.6),1.5);
+}
+/* The one popup, level 1 frames 1-3 only. It says the whole
+   sequence in two short lines, it never blocks a tap (the DOM
+   node takes no pointer events at all), and it leaves the
+   moment the player taps the bowler — M.teachFrame remembers
+   which frame spent it, so the second ball of that frame
+   doesn't get it back and the next frame honestly does, through
+   frame 3. From frame 4 the blinking bowler carries placement
+   alone, and levels 2-6 never see it. Nothing times it out: a
+   player who never touches the dog keeps the words for that
+   roll, which is the player who needs them most. The Junkyard's
+   clock is off, so staying costs them nothing either.
+
+   The wording is the builder's, flagged for Kenneth in the
+   report — he called for the popup, not for these sentences:
+   "1. Press and hold the bowler to move him. 2. Grab the cat,
+   pull back, and bend for hook. Let go to bowl." */
+function teachPopWanted(){
+  return !!(S.started && S.phase==='aim' && !S.paused && !isAiTurn()
+    && curVenue().num===1 && S.frame<3 && M.teachFrame!==S.frame
+    && !M.placed && !M.drag && !M.slide);
+}
+var teachPopShown=null;
+function syncTeachPop(){
+  var want=teachPopWanted();
+  if(want===teachPopShown) return;
+  teachPopShown=want;
+  var el=document.getElementById('teachPop');
+  if(el) el.hidden=!want;
 }
 
 /* ---------- the bend, from the cat in his paw ----------
@@ -11873,7 +11924,14 @@ function arrowGradient(g,alpha){
   gr.addColorStop(1,'rgba(226,48,38,'+alpha+')');
   return gr;
 }
-var PULL_T=[0.13,0.35,0.57,0.82];
+/* Where B-E-N-D sits along the shaft, now that the letters live
+   inside it. The old side letters could start at 0.13 because
+   they stood beside the cat; inside, that spot is underneath
+   her, and on Shorty's short arrow she's worth better than a
+   sixth of its whole length. 0.23 clears her on every dog, the
+   middle two keep an even step, and the D lands in the head
+   with paint to spare on both sides of it. */
+var PULL_T=[0.23,0.42,0.62,0.83];
 /* Pocket and Mochi are hers, Cheddar and Bandit are his, and the
    cue over the ears should know which animal it's pointing at */
 function grabWords(){
@@ -11919,10 +11977,10 @@ function grabWords(){
    — so a straight pull doesn't have to be a careful one, and
    after that each notch is the same step as the last. Crossing
    one ticks and buzzes. Buster and the shaft follow the thumb
-   continuously between the notches, head to shoes, while the
-   level-1 line shows the notch you'll actually bowl, bending
-   live through the whole pull. The line never shows a shot the
-   cat isn't going to bowl.
+   continuously between the notches, head to shoes, and since
+   Kenneth took the blue line out on 2026-12-21 that's the whole
+   readout in the Junkyard too — the bend, the turn, and the tick
+   under your thumb, with clean boards ahead of him.
 
    Hook is measured from where the grab started, not from the
    painted line. Pocket's a big cat and a thumb can honestly
@@ -12097,35 +12155,58 @@ function drawBendArrow(){
   ctx.strokeStyle='rgba(255,251,240,0.96)'; ctx.lineWidth=4; ctx.stroke();
   ctx.restore();
 }
-/* B-E-N-D down each side of the shaft, and the letters ride the
-   bend, so the word itself flexes while you pull. The word is
-   my choice, not Kenneth's — he named S-L-I-D-E for the gutter
-   and P-U-L-L was already my pick for the other pull — and it's
-   flagged plainly in the notes. Pulling is what the thumb does
-   first, but bending is the thing this scheme adds, and the
-   letters are there to teach the new part. One string if he'd
-   rather have P-U-L-L on both cat schemes. */
+/* B-E-N-D inside the shaft (Kenneth, 2026-12-21: "put B-E-N-D
+   inside the pull arrow"). The letters used to stand in two
+   columns beside the arrow, which put four letters on the boards
+   twice over about a control that was already right there. Now
+   there's one column, one letter under the next down the shaft's
+   own length, and they're clipped to the arrow's path so
+   "inside" isn't a promise the arithmetic has to keep on its
+   own — a glyph can't spill onto the approach even at the kink.
+
+   Each letter sits on bendSpine and takes the shaft's tangent
+   there, so the word doesn't just travel with the bend, it
+   flexes with it: pull off-center and the letters lean the way
+   the shaft under them is leaning, the belly's letters against
+   the pull and the tail's with it. The lean is clamped well
+   short of sideways, because a letter at the grip's kink still
+   has a job to do. They paint after the arrow, so the power
+   colors slide under them rather than over them, and cream with
+   a heavy dark outline reads on every stop of that gradient —
+   the pale preview over boards, the lit green, the yellow where
+   cream alone would vanish, and the red in the head. The outline
+   is doing the work there, the same way "grab her" survives
+   whatever's behind it.
+
+   The word is still my choice, not Kenneth's — he named
+   S-L-I-D-E for the gutter and P-U-L-L was already my pick for
+   the other pull — and moving it inside doesn't change whose
+   word it is. One string if he'd rather have P-U-L-L. The
+   fade-out didn't move either: frames 1-5 of the Junkyard show
+   the letters, and they retire with the grab cue. */
 function drawBendLetters(g){
   var letters='BEND';
   ctx.save();
+  bendArrowPath(g); ctx.clip();   /* inside the arrow, literally */
   ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
   for(var i=0;i<4;i++){
     var born=clamp((S.time-M.lettersBorn-0.18-i*0.30)/0.18,0,1);
     if(born<=0) continue;
     var ease=1-Math.pow(1-born,3);
-    var t=PULL_T[i], c=bendSpine(g,t), q={x:g.px,y:g.py};
-    [-1,1].forEach(function(side){
-      var d=side*(pullHalf(t)+31);
-      ctx.save();
-      ctx.translate(c.x+q.x*d, c.y+q.y*d+(1-ease)*-10);
-      ctx.scale(0.65+0.35*ease,0.65+0.35*ease);
-      ctx.globalAlpha=ease;
-      ctx.font='700 '+(30+6*t).toFixed(1)+'px Fredoka, sans-serif';
-      ctx.lineWidth=7; ctx.strokeStyle='rgba(28,14,3,0.88)';
-      ctx.strokeText(letters[i],0,0);
-      ctx.fillStyle='#fff7e6'; ctx.fillText(letters[i],0,0);
-      ctx.restore();
-    });
+    var t=PULL_T[i], c=bendSpine(g,t), q=bendPerp(g,t);
+    /* the tangent is the perpendicular turned back around; the
+       letter's own down should be the shaft's down at this spot */
+    var lean=clamp(Math.atan2(-q.y,-q.x),-0.52,0.52);
+    ctx.save();
+    ctx.translate(c.x, c.y+(1-ease)*-10);
+    ctx.rotate(lean);
+    ctx.scale(0.65+0.35*ease,0.65+0.35*ease);
+    ctx.globalAlpha=ease;
+    ctx.font='700 '+(37+6*t).toFixed(1)+'px Fredoka, sans-serif';
+    ctx.lineWidth=8.5; ctx.strokeStyle='rgba(28,14,3,0.92)';
+    ctx.strokeText(letters[i],0,0);
+    ctx.fillStyle='#fff7e6'; ctx.fillText(letters[i],0,0);
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -17405,6 +17486,21 @@ function drawDog(){
   var sprite=turnedSprite(pose.dogId,sp.name,img,meta.ax,turn);
   ctx.drawImage(sprite,drawn.x,drawn.y,dispW,dispH);
   ctx.restore();
+  /* the whole bowler blinking (see bowlerBlinkAmount): the same
+     sprite again, brighter and more solid than his faded aim
+     self, because the whole dog is the grab now and a head
+     blinking on its own would point at a rule that doesn't
+     exist anymore. The cat paints after this and stays solid
+     through it — she's not the thing being asked for yet. */
+  var blink=bowlerBlinkAmount();
+  if(blink>0.02){
+    ctx.save();
+    ctx.globalAlpha=blink*0.62;
+    try{ ctx.filter='brightness(1.28) saturate(1.10)'; }catch(_){}
+    ctx.drawImage(sprite,drawn.x,drawn.y,dispW,dispH);
+    ctx.filter='none';
+    ctx.restore();
+  }
   /* Cat in the paw, face showing, regulation size against the
      dog. At stance he rests on the painted paw itself, at every
      stance from gutter to gutter, because the contact point
@@ -17500,12 +17596,21 @@ function drawDog(){
       }
       ctx.save(); ctx.globalAlpha=S.dogAlpha;
       ctx.beginPath(); ctx.arc(catCx,catCy,r*1.07,0,6.283); ctx.clip();
-      ctx.drawImage(sprite,
+      var armArgs=[sprite,
         sx0,a[1]*img.height,
         sx1-sx0,(a[3]-a[1])*img.height,
         pose.x-meta.ax*dispW+sx0/img.width*dispW,
         pose.baseY-pose.hop-dispH+drawn.drop+a[1]*dispH,
-        (sx1-sx0)/img.width*dispW,(a[3]-a[1])*dispH);
+        (sx1-sx0)/img.width*dispW,(a[3]-a[1])*dispH];
+      ctx.drawImage.apply(ctx,armArgs);
+      /* the paw blinks with the rest of him, or the one piece of
+         dog in front of the cat would sit the pulse out */
+      if(blink>0.02){
+        ctx.globalAlpha=blink*0.62;
+        try{ ctx.filter='brightness(1.28) saturate(1.10)'; }catch(_){}
+        ctx.drawImage.apply(ctx,armArgs);
+        ctx.filter='none';
+      }
       ctx.restore();
     }
   }
@@ -18463,6 +18568,7 @@ function loop(ts){
   stepParticles(dt);
   stepCameo(dt);
   stepTimer(dt);
+  syncTeachPop();   /* cheap: it only touches the DOM when the answer changes */
   /* the how-to button lives in the top row now, so the halftime
      marquee and the raccoon reveal never have to dodge it */
   /* The thin strip of old background (Kenneth, 2026-12-20, with
@@ -18758,16 +18864,22 @@ canvas.addEventListener('pointerdown',function(e){
   var p=canvasPos(e);
   try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
   if(M.placed){
-    /* The cat herself is the only start. The grab area is her
-       painted ball with a thumb's worth of breathing room —
-       generous, but still her, because starting on the ball is the
-       scheme Kenneth picked. A thumb that lands on the shaft below
-       her gets the chevron flare above her ears instead of free
-       power. She wins the overlap with the head's grab area too,
-       and she has to: Shorty's head is enormous and his cat sits
-       right beside it, so the two targets genuinely share ground
-       there, and only the empty space between them ever has to pick
-       a side.
+    /* The cat herself is the only start for a pull. The grab area
+       is her painted ball with a thumb's worth of breathing room
+       — generous, but still her, because starting on the ball is
+       the scheme Kenneth picked. She wins every overlap, and she
+       has to, now that the whole dog moves him: his paw is under
+       her, his arm runs beside the shaft, and Shorty's enormous
+       head sits right next to his cat, so the two targets share
+       real ground. The order in this handler is the whole answer
+       — cat first, then the dog, then the bare shaft. A thumb
+       that starts on her pulls and can't move his stance, a thumb
+       anywhere else on the dog glides him and can't start a pull,
+       and a thumb on the shaft where neither of them is standing
+       gets the chevron flare above her ears instead of free
+       power. That last check used to come before the dog, which
+       was fine when the dog was only a head; with the whole body
+       live it would have swallowed his arm and half his shirt.
 
        The cancel line rides with the grab. The cat is big, so a
        thumb can honestly start on her lower half, and a fixed
@@ -18788,17 +18900,22 @@ canvas.addEventListener('pointerdown',function(e){
       if(navigator.vibrate) navigator.vibrate(8);
       return;
     }
-    var pa=arrowU(p);
-    if(Math.abs(pa.off)<=80 && pa.t>0.04 && pa.t<=1.06){ M.flashTop=S.time; return; }
   }
-  /* the head, and only the head, moves him. His shirt and his legs
-     do nothing, and the cat only takes the pull once he's placed,
-     which is what makes the label honest and the later blink worth
-     anything. */
-  if(onHead(p)){
+  /* the whole bowler moves him (Kenneth, 2026-12-21: "entire
+     bowler can be used to move not only head") — head, shirt,
+     legs, shoes, any of the painting. Tapping him is also what
+     puts the teaching popup away, on the pointerdown itself, so
+     the words are gone before he's moved a pixel and they don't
+     come back that frame. */
+  if(onBowler(p)){
     M.drag={ startX:p.x, startStance:aim.stance, id:e.pointerId, moved:false };
     M.placed=false;
+    M.teachFrame=S.frame; syncTeachPop();
     return;
+  }
+  if(M.placed){
+    var pa=arrowU(p);
+    if(Math.abs(pa.off)<=80 && pa.t>0.04 && pa.t<=1.06){ M.flashTop=S.time; return; }
   }
   say('cat','Mrrp.',1.0);
 });
@@ -19163,6 +19280,10 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              gameOver:gameOver, collapseToSelect:collapseToSelect, applyNext:applyNext,
              shotFromAim:shotFromAim, arrowShot:arrowShot, arrowPower:arrowPower,
              arrows:M, fadeStage:fadeStage, headPt:headPt, onHead:onHead,
+             onBowler:onBowler, bowlerBlinkAmount:bowlerBlinkAmount,
+             teachPopWanted:teachPopWanted, syncTeachPop:syncTeachPop,
+             bendSpine:bendSpine, bendPerp:bendPerp, pullHalf:pullHalf, PULL_T:PULL_T,
+             dogSpriteDraw:dogSpriteDraw,
              pullCat:pullCat, pullArrowGeom:pullArrowGeom, arrowU:arrowU,
              updateBend:updateBend, bendCont:bendCont, bendNotchD:bendNotchD, grabWords:grabWords,
              bowlSlide:bowlSlide, resetArrowRoll:resetArrowRoll, setPlaced:setPlaced,
