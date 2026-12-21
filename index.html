@@ -3219,7 +3219,14 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
   body.title-up{ overflow:hidden; }
   #titleOpening{
     position:fixed; inset:0; z-index:200; overflow:hidden;
-    background:#a8dcf2;
+    /* the letterbox above and below the stage on a tall phone is
+       the same sky, graded out to the same deep azure the stage
+       reaches at its edges, so there's no pale band where the
+       poster stops and the phone keeps going */
+    background:
+      repeating-conic-gradient(from -5.7deg at 50% 44%,
+        rgba(255,252,240,.115) 0deg 11.4deg, rgba(30,110,170,.04) 11.4deg 30deg),
+      radial-gradient(circle at 50% 44%, #e9f9ff 0%, #b7e6fb 30%, #79c6ef 58%, #439cd8 84%, #2c7cb6 100%);
     display:flex; align-items:center; justify-content:center;
     font-family:"Title Fredoka", system-ui, sans-serif;
     user-select:none; -webkit-user-select:none;
@@ -3268,7 +3275,7 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
   .tf-panel{
     position:absolute; top:0; bottom:0;
     width:33.3334%;   /* exact: an overlapped pixel would show as a dark seam while the black is still translucent */
-    background:#040607;
+    background:linear-gradient(180deg,#0a1118 0%,#04070a 46%,#070d13 100%);
     backface-visibility:hidden; -webkit-backface-visibility:hidden;
     will-change:transform, opacity;
   }
@@ -3283,23 +3290,29 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
      column instead of a board. The lit top and bottom edges are
      what draw the slant, so they matter as much as the faces */
   .tf-left i{
-    background:linear-gradient(90deg, rgba(158,196,222,.50), rgba(112,154,188,.42) 82%, rgba(10,18,26,.55));
-    box-shadow:inset 2px 0 0 rgba(255,233,192,.90), inset 0 2px 0 rgba(255,233,192,.55), inset 0 -2px 0 rgba(255,233,192,.35);
+    background:
+      linear-gradient(180deg, rgba(255,226,170,.16), rgba(255,226,170,0) 30%, rgba(0,0,0,.28) 100%),
+      linear-gradient(90deg, rgba(190,220,242,.62), rgba(122,168,205,.46) 78%, rgba(8,16,24,.62));
+    box-shadow:inset 2px 0 0 rgba(255,236,196,.95), inset 0 2px 0 rgba(255,236,196,.60), inset 0 -2px 0 rgba(255,236,196,.38);
   }
   .tf-right i{
-    background:linear-gradient(270deg, rgba(158,196,222,.50), rgba(112,154,188,.42) 82%, rgba(10,18,26,.55));
-    box-shadow:inset -2px 0 0 rgba(255,233,192,.90), inset 0 2px 0 rgba(255,233,192,.55), inset 0 -2px 0 rgba(255,233,192,.35);
+    background:
+      linear-gradient(180deg, rgba(255,226,170,.16), rgba(255,226,170,0) 30%, rgba(0,0,0,.28) 100%),
+      linear-gradient(270deg, rgba(190,220,242,.62), rgba(122,168,205,.46) 78%, rgba(8,16,24,.62));
+    box-shadow:inset -2px 0 0 rgba(255,236,196,.95), inset 0 2px 0 rgba(255,236,196,.60), inset 0 -2px 0 rgba(255,236,196,.38);
   }
   .tf-center i{
-    background:linear-gradient(90deg, rgba(0,0,0,.34), rgba(120,165,195,.12) 14%, rgba(120,165,195,.12) 86%, rgba(0,0,0,.34));
-    box-shadow:inset 1px 0 0 rgba(255,233,192,.42), inset -1px 0 0 rgba(255,233,192,.42), inset 0 2px 0 rgba(255,233,192,.30), inset 0 -2px 0 rgba(255,233,192,.20);
+    background:
+      linear-gradient(180deg, rgba(255,226,170,.10), rgba(255,226,170,0) 34%, rgba(0,0,0,.30) 100%),
+      linear-gradient(90deg, rgba(0,0,0,.40), rgba(140,185,215,.16) 14%, rgba(140,185,215,.16) 86%, rgba(0,0,0,.40));
+    box-shadow:inset 1px 0 0 rgba(255,236,196,.50), inset -1px 0 0 rgba(255,236,196,.50), inset 0 2px 0 rgba(255,236,196,.34), inset 0 -2px 0 rgba(255,236,196,.22);
   }
   /* light along the hinges, just before the wings move — the one
      visual cue that the black is a board and not a blank screen */
   .tf-seam{
     position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; z-index:5;
     background:linear-gradient(180deg, rgba(255,224,170,0), rgba(255,224,170,.95) 16%, rgba(255,224,170,.95) 84%, rgba(255,224,170,0));
-    box-shadow:0 0 14px 2px rgba(255,198,105,.55);
+    box-shadow:0 0 20px 3px rgba(255,198,105,.65), 0 0 46px 8px rgba(255,178,84,.28);
     opacity:0;
   }
   /* the stage is the sizing reference for the thank-you: its width
@@ -3327,13 +3340,18 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
      font can never lock anybody out. */
   #titleStage{
     position:relative; flex:none; container-type:inline-size;
-    width:min(100vw,56.25vh); height:min(100vh,177.78vw);
-    width:min(100vw,56.25dvh); height:min(100dvh,177.78vw);
+    /* full height always: on a tall phone the canvas paints its
+       sky into what used to be the letterbox bands, so there's
+       no seam where the poster stops and the phone keeps going.
+       The sequence itself stays centered in its 720x1280 */
+    width:min(100vw,56.25vh); height:100vh;
+    width:min(100vw,56.25dvh); height:100dvh;
     background:
-      linear-gradient(180deg, rgba(255,255,255,0) 68%, rgba(90,160,200,.35) 100%),
+      linear-gradient(180deg, rgba(255,255,255,0) 62%, rgba(23,92,140,.42) 100%),
+      radial-gradient(circle at 50% 38%, rgba(255,240,205,.60) 0%, rgba(255,240,205,0) 46%),
       repeating-conic-gradient(from -5.7deg at 50% 40%,
-        rgba(255,255,255,.10) 0deg 11.4deg, rgba(255,255,255,0) 11.4deg 30deg),
-      radial-gradient(circle at 50% 40%, #cdeefa 0%, #a8dcf2 55%, #7fc3e6 100%);
+        rgba(255,252,240,.14) 0deg 11.4deg, rgba(30,110,170,.05) 11.4deg 30deg),
+      radial-gradient(circle at 50% 40%, #e9f9ff 0%, #b7e6fb 34%, #79c6ef 68%, #439cd8 100%);
   }
   /* only the words wait; the paw and the tap target are live
      from the first frame, so nobody taps a screen that isn't
@@ -3347,13 +3365,27 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     font-family:inherit; padding:0;
   }
   #titleTap:focus-visible{ outline:3px solid #173a4d; outline-offset:-8px; }
-  #titleTap .paw{ width:86px; height:86px; animation:titlePawPulse 1.6s ease-in-out infinite; filter:drop-shadow(0 6px 0 rgba(23,58,77,.18)); }
+  #titleTap .paw{ width:86px; height:86px; animation:titlePawPulse 1.6s ease-in-out infinite;
+    filter:drop-shadow(0 7px 0 rgba(16,48,70,.28)) drop-shadow(0 14px 14px rgba(16,64,98,.30)); }
   #titleTap .big{
-    font-family:"Luckiest Guy", "Title Fredoka", sans-serif; color:#fff7e0; letter-spacing:.02em;
-    font-size:clamp(30px,7.5vmin,46px); line-height:1;
-    text-shadow:0 3px 0 #173a4d, 3px 0 0 #173a4d, -3px 0 0 #173a4d, 0 -3px 0 #173a4d, 0 9px 0 rgba(23,58,77,.25);
+    position:relative;
+    font-family:"Luckiest Guy", "Title Fredoka", sans-serif; letter-spacing:.02em;
+    font-size:clamp(30px,7.5vmin,46px); line-height:1; color:#fff3d6;
+    text-shadow:0 3px 0 #14344a, 3px 0 0 #14344a, -3px 0 0 #14344a, 0 -3px 0 #14344a,
+      2px 2px 0 #14344a, -2px 2px 0 #14344a, 2px -2px 0 #14344a, -2px -2px 0 #14344a,
+      0 10px 0 rgba(16,48,70,.22), 0 16px 22px rgba(16,64,98,.35);
   }
-  @keyframes titlePawPulse{ 0%,100%{transform:scale(1) rotate(-6deg)} 50%{transform:scale(1.12) rotate(6deg)} }
+  /* the same warm cream-to-amber face the poster's Bowling
+     wears, laid over the shadowed base — a clipped gradient on
+     the element itself would sit under its own text-shadow and
+     the navy edge would swallow the face */
+  #titleTap .big::before{
+    content:attr(data-text); position:absolute; inset:0;
+    background:linear-gradient(180deg,#fffdf4 0%,#ffeec9 46%,#ffd98f 78%,#f2b45c 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:none; pointer-events:none;
+  }
+  @keyframes titlePawPulse{ 0%,100%{transform:scale(1) rotate(-6deg) translateY(0)} 50%{transform:scale(1.12) rotate(6deg) translateY(-4px)} }
   /* Demo-only thank-you (Kenneth, 2026-12-19). He'd killed a
      volume-up line here so the paw and "Tap to play" stood
      alone; this is the one thing coming back, and only for
@@ -3373,7 +3405,8 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     font-family:"Caveat", "Segoe Print", cursive; font-weight:700;
     font-size:26px; font-size:clamp(21px,6.7cqw,31px);
     line-height:1.15; text-align:center;
-    color:#6d1e3a; transform:rotate(-1.2deg);
+    color:#7c1d40; transform:rotate(-1.2deg);
+    text-shadow:0 1px 0 rgba(255,252,244,.55), 0 3px 10px rgba(20,70,110,.28);
   }
   /* a little air between the note and the prompt, on top of the
      button's own gap — the bottom half also has to clear the
@@ -3401,10 +3434,10 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
   #titleSkip .skip-pill{
     display:flex; align-items:center; justify-content:center;
     min-width:76px; min-height:44px;
-    background:rgba(23,58,77,.82); color:#fff7e0;
-    border:2px solid rgba(255,247,224,.65); border-radius:999px;
+    background:linear-gradient(180deg, rgba(28,84,110,.92), rgba(15,48,70,.94)); color:#fff7e0;
+    border:2px solid rgba(255,224,170,.75); border-radius:999px;
     padding:9px 20px 10px; font-weight:700; font-size:15px; letter-spacing:.02em;
-    box-shadow:0 6px 16px rgba(23,58,77,.3);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 8px 20px rgba(10,40,62,.42);
     animation:titleSkipBreathe 1.8s ease-in-out infinite;
   }
   @keyframes titleSkipBreathe{ 0%,100%{opacity:.78} 50%{opacity:1} }
@@ -4123,15 +4156,27 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     <button id="titleTap" type="button">
       <span class="demo-thanks top">Thanks for taking the time to play this.</span>
       <svg class="paw" viewBox="0 0 100 100" aria-hidden="true">
-        <g fill="#f2762e" stroke="#173a4d" stroke-width="4">
+        <defs>
+          <radialGradient id="pawPad" cx="38%" cy="30%" r="85%">
+            <stop offset="0%" stop-color="#ffb03a"/>
+            <stop offset="52%" stop-color="#f97b1e"/>
+            <stop offset="100%" stop-color="#e04e12"/>
+          </radialGradient>
+        </defs>
+        <g fill="url(#pawPad)" stroke="#14344a" stroke-width="4">
           <ellipse cx="50" cy="68" rx="24" ry="19"/>
           <ellipse cx="16" cy="46" rx="10" ry="14" transform="rotate(-22 16 46)"/>
           <ellipse cx="36" cy="28" rx="11" ry="15" transform="rotate(-7 36 28)"/>
           <ellipse cx="63" cy="28" rx="11" ry="15" transform="rotate(7 63 28)"/>
           <ellipse cx="84" cy="46" rx="10" ry="14" transform="rotate(22 84 46)"/>
         </g>
+        <g fill="rgba(255,244,214,.65)">
+          <ellipse cx="42" cy="60" rx="10" ry="5.5" transform="rotate(-14 42 60)"/>
+          <ellipse cx="33" cy="22" rx="4" ry="6" transform="rotate(-7 33 22)"/>
+          <ellipse cx="60" cy="22" rx="4" ry="6" transform="rotate(7 60 22)"/>
+        </g>
       </svg>
-      <span class="big">Tap to play</span>
+      <span class="big" data-text="Tap to play">Tap to play</span>
       <span class="demo-thanks bottom">It really does mean a lot.</span>
     </button>
   </div>
@@ -20079,6 +20124,33 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
    real menu underneath. There's no skip before the opening; a Skip
    button appears only after someone taps to play. The preview's
    Replay and Timings card were for judging it and stayed there.
+
+   The visual pass (Kenneth, 2026-12-21: "Redo the color of the
+   opening improve color and graphics and animations etc") changed
+   how this looks and moves and nothing about when. Every timing
+   below is the approved one, the sound chain is untouched joint
+   for joint, and the two named quirks — clink tails ringing under
+   Buster's ruffs, "Cats" bouncing up over "Alley" around the
+   crash — are still exactly where he left them, because fixing
+   either one means retiming and retiming was not the ask. What
+   changed: the sky is graded deeper and warmer so the poster
+   sits in the same painterly light as the venues, the lane is
+   painted once at two and a half times stage size and blitted
+   (richer boards, real light falloff, no flat slices meeting the
+   glass), the title letters are baked at three times size with
+   a soft gloss instead of the hard band that used to cut across
+   them, the painted sprites get a saturation-and-contrast grade
+   on their way in, shadows are warm and layered instead of one
+   flat ellipse, and the canvas itself now paints at up to three
+   device pixels per CSS pixel with high-quality smoothing — the
+   same arithmetic that de-pixelated the game's milk bottles,
+   applied to the screen that introduces them. Secondary motion
+   got weight where it was only sliding: bottles stretch as they
+   fall and squash where they land, the lane trails and settles,
+   Buster grows into his entrance, the cat kicks dust and the
+   strike flashes on its frame. Positions and contact frames
+   never moved; the squash is anchored at the base, so the head
+   pin still touches down in the exact frame the cat arrives.
    ============================================================ */
 var done=false;
 var W = 720, H = 1280;
@@ -20273,29 +20345,54 @@ var T = {
    1.888, which leaves 0.132 seconds before the crash cuts it. */
 T.meow = T.catRoll[0] + Math.pow(1-1/8, 1/CAT_ROLL_EASE) * (T.catRoll[1]-T.catRoll[0]);
 
+var titleOffY=0;   /* sequence units of sky above the 720x1280 on a tall phone */
 function fit(){
   if(done) return;
   var s = Math.min(window.innerWidth/W, window.innerHeight/H);
   var st = document.getElementById('titleStage');
-  st.style.width = (W*s)+'px'; st.style.height = (H*s)+'px';
-  /* Skip sits above the trifold, outside the stage; these keep it
-     in the stage's corner all the same */
+  st.style.width = (W*s)+'px'; st.style.height = window.innerHeight+'px';
+  titleOffY = Math.max(0,(window.innerHeight-H*s)/2)/s;
+  /* Skip sits above the trifold, outside the stage; the stage is
+     full height now, so only the side inset still needs telling */
   var op = document.getElementById('titleOpening');
   if(op){
     op.style.setProperty('--title-inset-x', Math.max(0,(window.innerWidth-W*s)/2)+'px');
-    op.style.setProperty('--title-inset-y', Math.max(0,(window.innerHeight-H*s)/2)+'px');
+    op.style.setProperty('--title-inset-y', '0px');
   }
-  var dpr = Math.min(window.devicePixelRatio||1, 2);
-  cv.width = Math.round(W*s*dpr); cv.height = Math.round(H*s*dpr);
-  ctx.setTransform(s*dpr,0,0,s*dpr,0,0);
+  /* three device pixels where the phone has them, and
+     high-quality smoothing on every copy — the bottle fix's
+     arithmetic (2026-12-21), because a cap of two was leaving
+     the poster's outlines a third softer than the glass */
+  var dpr = Math.min(window.devicePixelRatio||1, 3);
+  cv.width = Math.round(W*s*dpr); cv.height = Math.round(window.innerHeight*dpr);
+  ctx.setTransform(s*dpr,0,0,s*dpr,0,titleOffY*s*dpr);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   draw(currentT);
 }
 window.addEventListener('resize', fit);
 
 var IMG = {}, loaded = 0;
+/* The painterly sprites arrive a little washed next to the
+   venues, so each one is graded on its way in — saturation and
+   contrast up, a breath of brightness — and the opening draws
+   the graded copy. Same pixels, same poses, same sizes; only
+   the color moves. Where ctx.filter isn't supported the copy
+   is ungraded and nothing breaks. */
+function gradeSprite(img){
+  try{
+    var c=document.createElement('canvas');
+    c.width=img.naturalWidth||img.width; c.height=img.naturalHeight||img.height;
+    var g=c.getContext('2d');
+    g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';
+    g.filter='saturate(1.18) contrast(1.07) brightness(1.02)';
+    g.drawImage(img,0,0);
+    return c;
+  }catch(e){ return img; }
+}
 ['buster-lane','buster-turn1','buster-turn2','buster-viewer','catball','bottle'].forEach(function(n){
   var i = new Image();
-  i.onload = function(){ loaded++; draw(currentT); };
+  i.onload = function(){ IMG[n]=gradeSprite(i); loaded++; draw(currentT); };
   i.src = 'assets/title/'+n+'.webp'; IMG[n]=i;
 });
 /* the real crew, straight from the game: Scruffy Grey, Bronzo,
@@ -20304,12 +20401,12 @@ var IMG = {}, loaded = 0;
    title rolls the same animal the game does */
 ['cheddar-head','cheddar-body','cheddar-held'].forEach(function(n){
   var i = new Image();
-  i.onload = function(){ draw(currentT); };
+  i.onload = function(){ IMG[n]=gradeSprite(i); draw(currentT); };
   i.src = 'assets/'+n+'.webp'; IMG[n]=i;
 });
 ['scruffy','bronzo','patch','tiny','inky'].forEach(function(n){
   var i = new Image();
-  i.onload = function(){ draw(currentT); };
+  i.onload = function(){ IMG['rat:'+n]=gradeSprite(i); draw(currentT); };
   i.src = 'assets/sprites/rat-show-'+n+'.webp'; IMG['rat:'+n]=i;
 });
 
@@ -20349,18 +20446,38 @@ function laneBand(s0,s1,u0,u1,fill){
   quad(lanePt(s0,u0), lanePt(s1,u0), lanePt(s1,u1), lanePt(s0,u1), fill);
 }
 
-var BOARDS = ['#e8bd82','#dfb173','#eec68e','#e2b478','#e9c084','#dbab6c','#eec68e','#e3b579','#e8bd82','#dcac6e','#eac287','#e0b071','#eec68e','#e4b67a','#e9c084','#ddae70','#e8bd82'];
+/* honeyed boards with real spread between them — the old set
+   sat within a few points of itself and read as one flat wash */
+var BOARDS = ['#edb26a','#df9c4e','#f3c37e','#e6a65c','#ecb068','#d89244','#f3c37e','#e3a155','#edb26a','#dd964a','#f0ba76','#e09e50','#f3c37e','#e8aa60','#ecb068','#da9446','#edb26a'];
 var GRAIN = [];
-for(var g=0; g<130; g++) GRAIN.push({ s:rng(g+1), u:rng(g+50)*2-1, l:0.03+rng(g+90)*0.10, a:0.05+rng(g+7)*0.10 });
+for(var g=0; g<240; g++) GRAIN.push({ s:rng(g+1), u:rng(g+50)*2-1, l:0.03+rng(g+90)*0.13, a:0.06+rng(g+7)*0.15, w:1.4+rng(g+13)*1.8 });
 
-function drawLane(slideX){
-  ctx.save(); ctx.translate(slideX,0);
+/* The lane is painted once, at two and a half times stage size,
+   and blitted into place each frame. Painting it live meant 442
+   flat board slices meeting the glass at whatever the frame
+   rate allowed; painted once it can afford layered shadow, a
+   warm pool of light down its length, grain, knots, and edge
+   falloff — and the slide can trail ghost copies of itself for
+   free, which is what gives the arrival its weight. The
+   painting itself is the same geometry it always was: one
+   projection for boards, bottles, cat, and shadows. */
+var laneCanvas=null;
+function paintLane(){
+  var SS=2.5;
+  laneCanvas=document.createElement('canvas');
+  laneCanvas.width=W*SS; laneCanvas.height=H*SS;
+  var main=ctx, c=laneCanvas.getContext('2d');
+  c.setTransform(SS,0,0,SS,0,0);
+  c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high';
+  ctx=c;   /* quad/laneBand paint through ctx; hand them the lane's */
 
-  ctx.save();
-  ctx.translate(16, 34);
-  ctx.globalAlpha = 0.20;
-  laneBand(-0.02, 1.03, -1.24, 1.24, '#2a6b8c');
-  ctx.restore();
+  /* the shadow it throws on the sky, layered so it falls off
+     like light instead of ending like a decal */
+  [[30,52,0.10],[20,38,0.13],[11,24,0.16]].forEach(function(sh){
+    ctx.save(); ctx.translate(sh[0],sh[1]); ctx.globalAlpha=sh[2];
+    laneBand(-0.02,1.03,-1.24,1.24,'#0e3d5c');
+    ctx.restore();
+  });
 
   /* side thickness, so it reads as a built thing and not a decal */
   var fL=lanePt(0,-1.2), fR=lanePt(0,1.2), bR=lanePt(1.02,1.2);
@@ -20369,20 +20486,24 @@ function drawLane(slideX){
   ctx.lineTo(bR.x,bR.y+12); ctx.lineTo(fR.x,fR.y+34); ctx.lineTo(fL.x,fL.y+34);
   ctx.closePath();
   var sg=ctx.createLinearGradient(0,720,0,1300);
-  sg.addColorStop(0,'#6d4525'); sg.addColorStop(1,'#4a2c15');
+  sg.addColorStop(0,'#8a5527'); sg.addColorStop(.55,'#633a18'); sg.addColorStop(1,'#40230d');
   ctx.fillStyle=sg; ctx.fill();
-  ctx.strokeStyle='rgba(40,22,8,.55)'; ctx.lineWidth=3; ctx.stroke();
-  ctx.strokeStyle='rgba(30,16,5,.35)'; ctx.lineWidth=2.5;
+  ctx.strokeStyle='rgba(40,22,8,.6)'; ctx.lineWidth=3; ctx.stroke();
+  ctx.strokeStyle='rgba(255,214,150,.5)'; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(fR.x,fR.y+1); ctx.lineTo(bR.x,bR.y+1); ctx.stroke();
+  ctx.strokeStyle='rgba(30,16,5,.4)'; ctx.lineWidth=2.5;
   for(var i=1;i<9;i++){
-    var p=lanePt(i/9*0.9, 1.2), d=lerp(34,13,persp(i/9*0.9));
+    var p=lanePt(i/9*0.9,1.2), d=lerp(34,13,persp(i/9*0.9));
     ctx.beginPath(); ctx.moveTo(p.x,p.y+2); ctx.lineTo(p.x,p.y+d-2); ctx.stroke();
   }
 
+  /* gutters: deep channel, metallic shoulder, lit outer rim */
   [-1,1].forEach(function(side){
-    laneBand(0.0,1.02, side*1.0, side*1.2, '#31424e');
-    laneBand(0.0,1.02, side*1.055, side*1.13, '#1d2a33');
-    laneBand(0.0,1.02, side*1.0, side*1.035, 'rgba(200,230,240,.5)');
-    laneBand(0.0,1.02, side*1.175, side*1.2, '#546b78');
+    laneBand(0.0,1.02, side*1.0, side*1.2, '#22384a');
+    laneBand(0.0,1.02, side*1.055, side*1.13, '#101e2a');
+    laneBand(0.0,1.02, side*1.0, side*1.035, 'rgba(215,240,248,.65)');
+    laneBand(0.0,1.02, side*1.13, side*1.175, 'rgba(120,165,190,.35)');
+    laneBand(0.0,1.02, side*1.175, side*1.2, '#5d7d90');
   });
 
   var NB=BOARDS.length, SL=26;
@@ -20393,51 +20514,128 @@ function drawLane(slideX){
       laneBand(s0,s1,u0,u1,BOARDS[b]);
     }
   }
-  laneBand(0,FOUL,-1,1,'rgba(255,236,200,.38)');
-  laneBand(DECK,1.02,-1,1,'rgba(120,72,30,.30)');
-  ctx.strokeStyle='rgba(120,76,34,.34)'; ctx.lineWidth=1.6;
+  /* light down the length: warm pool where Buster stands,
+     cooling and darkening toward the pit, so the deck the
+     bottles land on has somewhere darker to land against */
+  var lp0=lanePt(0,0), lp1=lanePt(1.02,0);
+  var pool=ctx.createLinearGradient(lp0.x,lp0.y,lp1.x,lp1.y);
+  pool.addColorStop(0,'rgba(255,226,170,.20)');
+  pool.addColorStop(.38,'rgba(255,226,170,.05)');
+  pool.addColorStop(.78,'rgba(120,64,20,.10)');
+  pool.addColorStop(1,'rgba(74,38,12,.34)');
+  laneBand(0,1.02,-1,1,pool);
+  /* the boards fall off toward the gutters */
+  laneBand(0,1.02,-1,-0.78,'rgba(110,58,18,.20)');
+  laneBand(0,1.02,0.78,1,'rgba(110,58,18,.20)');
+  laneBand(0,FOUL,-1,1,'rgba(255,240,205,.34)');
+  laneBand(DECK,1.02,-1,1,'rgba(110,62,24,.30)');
+
+  ctx.strokeStyle='rgba(122,72,28,.42)'; ctx.lineWidth=1.7;
   for(var b2=1;b2<NB;b2++){
     var u=-1+2*b2/NB; ctx.beginPath();
     for(var k=0;k<=20;k++){ var q=lanePt(k/20*1.02,u); k?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y); }
     ctx.stroke();
   }
+  /* plank joints, staggered board to board */
+  ctx.strokeStyle='rgba(122,72,28,.30)'; ctx.lineWidth=2;
+  for(var b3=0;b3<NB;b3++){
+    var ju=-1+2*(b3+0.5)/NB;
+    [0.22+rng(b3+200)*0.2, 0.58+rng(b3+220)*0.22].forEach(function(js){
+      var ja=lanePt(js,ju-1/NB), jb=lanePt(js,ju+1/NB);
+      ctx.beginPath(); ctx.moveTo(ja.x,ja.y); ctx.lineTo(jb.x,jb.y); ctx.stroke();
+    });
+  }
   GRAIN.forEach(function(gr){
     var p1=lanePt(gr.s,gr.u), p2=lanePt(Math.min(1.02,gr.s+gr.l),gr.u);
-    ctx.strokeStyle='rgba(130,82,36,'+gr.a+')'; ctx.lineWidth=2.2;
+    ctx.strokeStyle='rgba(128,74,28,'+gr.a+')'; ctx.lineWidth=gr.w;
     ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
   });
+  /* a few knots, because painted wood has them */
+  for(var kn=0;kn<14;kn++){
+    var kp=lanePt(0.06+rng(kn+300)*0.85, rng(kn+320)*1.7-0.85);
+    var kr=3.5+rng(kn+340)*4.5;
+    ctx.save(); ctx.translate(kp.x,kp.y); ctx.rotate(0.9); ctx.scale(1,0.55);
+    ctx.strokeStyle='rgba(110,60,22,.30)'; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.arc(0,0,kr,0,7); ctx.stroke();
+    ctx.fillStyle='rgba(96,50,18,.34)';
+    ctx.beginPath(); ctx.arc(0,0,kr*0.38,0,7); ctx.fill();
+    ctx.restore();
+  }
+  /* the sheen the approach lights throw, plus a second weaker
+     one off the other side so the boards read as varnished */
   var sh0=lanePt(0.1,-0.55), sh1=lanePt(0.1,0.35);
   var sheen=ctx.createLinearGradient(sh0.x,sh0.y,sh1.x,sh1.y);
   sheen.addColorStop(0,'rgba(255,255,255,0)');
-  sheen.addColorStop(.5,'rgba(255,250,230,.34)');
+  sheen.addColorStop(.5,'rgba(255,250,230,.40)');
   sheen.addColorStop(1,'rgba(255,255,255,0)');
   laneBand(0.05,1.0,-0.55,0.35,sheen);
+  var sh2=lanePt(0.1,0.45), sh3=lanePt(0.1,0.95);
+  var sheen2=ctx.createLinearGradient(sh2.x,sh2.y,sh3.x,sh3.y);
+  sheen2.addColorStop(0,'rgba(255,255,255,0)');
+  sheen2.addColorStop(.55,'rgba(255,244,214,.18)');
+  sheen2.addColorStop(1,'rgba(255,255,255,0)');
+  laneBand(0.05,1.0,0.45,0.95,sheen2);
 
-  laneBand(FOUL-0.006,FOUL+0.006,-1,1,'#27333c');
-  ctx.fillStyle='rgba(70,44,20,.75)';
-  [-0.62,-0.31,0,0.31,0.62].forEach(function(u){
-    var p=lanePt(0.055,u);
-    ctx.beginPath(); ctx.ellipse(p.x,p.y,7,4.4,0.9,0,7); ctx.fill();
+  laneBand(FOUL-0.006,FOUL+0.006,-1,1,'#1d2c38');
+  laneBand(FOUL+0.006,FOUL+0.010,-1,1,'rgba(255,240,205,.5)');
+  ctx.fillStyle='rgba(66,40,16,.8)';
+  [-0.62,-0.31,0,0.31,0.62].forEach(function(u2){
+    var p2=lanePt(0.055,u2);
+    ctx.beginPath(); ctx.ellipse(p2.x,p2.y,7,4.4,0.9,0,7); ctx.fill();
+    ctx.fillStyle='rgba(255,240,205,.35)';
+    ctx.beginPath(); ctx.ellipse(p2.x-1.5,p2.y-1.5,4.5,2.6,0.9,0,7); ctx.fill();
+    ctx.fillStyle='rgba(66,40,16,.8)';
   });
   [[-0.72,0.40],[-0.36,0.355],[0,0.335],[0.36,0.355],[0.72,0.40]].forEach(function(d){
     var tip=lanePt(d[1]+0.075,d[0]), l=lanePt(d[1],d[0]-0.045), r=lanePt(d[1],d[0]+0.045), m=lanePt(d[1]+0.018,d[0]);
     ctx.beginPath(); ctx.moveTo(tip.x,tip.y); ctx.lineTo(l.x,l.y); ctx.lineTo(m.x,m.y); ctx.lineTo(r.x,r.y);
-    ctx.closePath(); ctx.fillStyle='rgba(90,54,22,.8)'; ctx.fill();
+    ctx.closePath(); ctx.fillStyle='rgba(84,48,18,.85)'; ctx.fill();
+    ctx.strokeStyle='rgba(255,226,170,.4)'; ctx.lineWidth=1.6; ctx.stroke();
   });
 
+  /* the cushion: rich teal, a gold pinstripe, shadow at its foot */
   var pL=lanePt(1.02,-1.2), pR=lanePt(1.02,1.2);
+  ctx.save(); ctx.globalAlpha=0.30; ctx.fillStyle='#0e3d5c';
+  ctx.beginPath(); ctx.ellipse((pL.x+pR.x)/2,(pL.y+pR.y)/2+10,150,20,0.35,0,7); ctx.fill();
+  ctx.restore();
   ctx.beginPath();
   ctx.moveTo(pL.x,pL.y+6); ctx.lineTo(pR.x,pR.y+6);
   ctx.lineTo(pR.x,pR.y-58); ctx.quadraticCurveTo((pL.x+pR.x)/2,(pL.y+pR.y)/2-82,pL.x,pL.y-58);
   ctx.closePath();
   var cg=ctx.createLinearGradient(pL.x,pL.y-80,pR.x,pR.y+10);
-  cg.addColorStop(0,'#1e7d84'); cg.addColorStop(.55,'#146069'); cg.addColorStop(1,'#0c454e');
+  cg.addColorStop(0,'#2a9aa2'); cg.addColorStop(.45,'#17707c'); cg.addColorStop(1,'#0a3d49');
   ctx.fillStyle=cg; ctx.fill();
-  ctx.strokeStyle='rgba(10,40,48,.7)'; ctx.lineWidth=3; ctx.stroke();
-  ctx.strokeStyle='rgba(255,255,255,.20)'; ctx.lineWidth=5;
+  ctx.strokeStyle='rgba(8,36,44,.75)'; ctx.lineWidth=3; ctx.stroke();
+  ctx.strokeStyle='rgba(255,214,140,.75)'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(pL.x+6,pL.y-44);
+  ctx.quadraticCurveTo((pL.x+pR.x)/2,(pL.y+pR.y)/2-66,pR.x-6,pR.y-44); ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.28)'; ctx.lineWidth=5;
   ctx.beginPath(); ctx.moveTo(pL.x+8,pL.y-50);
   ctx.quadraticCurveTo((pL.x+pR.x)/2,(pL.y+pR.y)/2-72,pR.x-8,pR.y-50); ctx.stroke();
 
+  ctx=main;
+}
+function drawLane(slideX,lf){
+  if(!laneCanvas) paintLane();
+  /* the trail: while the lane is still travelling fast it leaves
+     two fading copies of itself behind, and as the overshoot
+     settles it dips a hair under its own weight. The slide's
+     timing and resting place are the approved ones — this is
+     only how the travel reads. */
+  var speed=clamp(1-Math.abs(lf-0.42)/0.42,0,1);
+  if(lf<0.9 && speed>0.05){
+    [[-64,0.10],[-32,0.16]].forEach(function(gh){
+      ctx.save(); ctx.globalAlpha=gh[1]*speed;
+      ctx.drawImage(laneCanvas,slideX+gh[0],0,W,H);
+      ctx.restore();
+    });
+  }
+  var over=Math.max(0,backOut(clamp(lf,0,1),0.85)-1);
+  ctx.save();
+  ctx.translate(360,1162);
+  ctx.scale(1,1-over*0.22);
+  ctx.translate(-360,-1162+over*150);
+  ctx.drawImage(laneCanvas,slideX,0,W,H);
   ctx.restore();
 }
 
@@ -20464,13 +20662,21 @@ function drawBottle(x,y,h,rot,squash){
   var im=IMG.bottle; if(!im.width) return;
   var w=h*im.width/im.height;
   ctx.save(); ctx.translate(x,y); ctx.rotate(rot||0);
-  ctx.scale(1, squash||1);
+  var sq=squash||1;
+  ctx.scale(1+(1-sq)*0.62, sq);   /* volume keeps: squash spreads, stretch narrows */
   ctx.drawImage(im,-w/2,-h,w,h);
   ctx.restore();
 }
 function shadowEllipse(x,y,rx,a){
-  ctx.save(); ctx.globalAlpha=a; ctx.fillStyle='#1d4a63';
-  ctx.beginPath(); ctx.ellipse(x,y,rx,rx*0.30,0.35,0,7); ctx.fill(); ctx.restore();
+  /* warm-dark and layered: a wide faint falloff with a tighter
+     contact core, so things sit in the light instead of on a
+     grey sticker */
+  ctx.save(); ctx.fillStyle='#123a56';
+  ctx.globalAlpha=a*0.42;
+  ctx.beginPath(); ctx.ellipse(x+rx*0.10,y+rx*0.05,rx*1.22,rx*0.37,0.35,0,7); ctx.fill();
+  ctx.globalAlpha=a;
+  ctx.beginPath(); ctx.ellipse(x,y,rx,rx*0.30,0.35,0,7); ctx.fill();
+  ctx.restore();
 }
 
 /* When a bottle starts falling: back row first, a tight ripple
@@ -20497,10 +20703,17 @@ function pinState(p,t){
   if(f<=0) return null;
   if(t < T.strike){
     var y = p.home.y - (1-bounceOut(f))*560;
-    var squash = 1;
-    if(f>0.55 && f<0.78) squash = 1 - Math.sin((f-0.55)/0.23*Math.PI)*0.10;
+    /* weight without retiming: the bottle stretches while it's
+       falling fast and squashes where it meets the deck, both
+       anchored at the base, so the contact frame — the head
+       pin's especially — never moves a pixel */
+    var vel=(bounceOut(Math.min(1,f+0.012))-bounceOut(Math.max(0,f-0.012)))/0.024;
+    var squash = 1 + clamp(vel,0,2.2)*0.045;
+    var contact = Math.exp(-Math.pow((f-PIN_CONTACT/PIN_DROP)/0.045,2));
+    squash -= contact*0.13;
+    if(f>0.55 && f<0.78) squash -= Math.sin((f-0.55)/0.23*Math.PI)*0.10;
     return { x:p.home.x, y:y, rot:(1-f)*(p.u*0.25), squash:squash,
-             shadowA:0.28*f, shadowR:lerp(8,26,f) };
+             shadowA:0.08+0.30*f*f, shadowR:lerp(9,28,Math.sqrt(f)) };
   }
   /* the wreckage starts from wherever the drop had each bottle
      at the strike, not from home — the row behind the head pin is
@@ -20595,7 +20808,7 @@ function drawBuster(t){
   var he = t - T.strike - 0.06;
   if(he>0 && he<0.62){
     hop = -Math.sin(clamp(he/0.62,0,1)*Math.PI)*30;
-    squash = 1 + Math.sin(clamp(he/0.62,0,1)*Math.PI*2)*0.035;
+    squash = 1 + Math.sin(clamp(he/0.62,0,1)*Math.PI*2)*0.05;
   }
   var idle = t>T.strike+0.7 ? Math.sin((t-T.strike)*2.1)*3 : 0;
   /* the head arrives with a little overshoot in the shoulders —
@@ -20605,7 +20818,7 @@ function drawBuster(t){
   var settle = (settleE>0 && settleE<0.12)
     ? Math.sin(settleE/0.12*Math.PI) : 0;
 
-  shadowEllipse(BUSTER.x+30, BUSTER.feetY+8, 150, 0.26*f);
+  shadowEllipse(BUSTER.x+30, BUSTER.feetY+8, 150*(0.82+0.18*easeOut(f)), 0.30*f);
 
   /* One dog, always. The twang used to draw two faded motion
      ghosts behind him, which put three copies of each arm on
@@ -20616,7 +20829,11 @@ function drawBuster(t){
   ctx.translate(BUSTER.x+18, BUSTER.feetY);
   ctx.rotate(twangAngle(t));
   var pulse=ruffPulse(t);
-  ctx.scale(1+pulse*0.02+settle*0.012, squash*(1-pulse*0.014-settle*0.010));
+  /* he grows the last few percent into the entrance with a
+     whisper of overshoot, so appearing has weight instead of
+     being a fade with a rise attached */
+  var grow=0.93+0.07*backOut(f,1.3);
+  ctx.scale(grow*(1+pulse*0.02+settle*0.012), grow*squash*(1-pulse*0.014-settle*0.010));
   ctx.translate(-18, hop+rise+idle-settle*5);
   /* spin arcs trailing the head, drawn behind him so they never
      cross his face. They sweep from the lane side around to the
@@ -20674,7 +20891,31 @@ function drawCat(t){
       ctx.fill(); ctx.restore();
     }
   }
-  shadowEllipse(c.x+6, c.y+6, c.r*0.92, 0.30*appear);
+  /* dust kicked off the boards while he rolls, spawned on a
+     fixed clock at where he actually was, and a warm streak
+     behind him at speed — the roll reads fast because the lane
+     answers it, not because he moved */
+  if(t<T.strike){
+    for(var dk=0;dk<16;dk++){
+      var born=T.catRoll[0]+0.10+dk*0.055, dage2=t-born;
+      if(dage2<0||dage2>0.40) continue;
+      var was=catPos(born);
+      ctx.save();
+      ctx.globalAlpha=(1-dage2/0.40)*0.30*appear;
+      ctx.fillStyle='#ffedcb';
+      ctx.beginPath();
+      ctx.arc(was.x-14-dage2*44, was.y+2-dage2*20, 5+dage2*34,0,7);
+      ctx.fill(); ctx.restore();
+    }
+    var streak=ctx.createLinearGradient(c.x-c.r*2.6,c.y-c.r*0.7,c.x,c.y-c.r*0.7);
+    streak.addColorStop(0,'rgba(255,237,203,0)');
+    streak.addColorStop(1,'rgba(255,237,203,'+(0.30*appear*clamp(c.f*3,0,1))+')');
+    ctx.save(); ctx.fillStyle=streak;
+    ctx.beginPath();
+    ctx.ellipse(c.x-c.r*1.25,c.y-c.r*0.72,c.r*1.35,c.r*0.42,-0.32,0,7);
+    ctx.fill(); ctx.restore();
+  }
+  shadowEllipse(c.x+6, c.y+6, c.r*0.92, 0.34*appear);
   /* The game's own cat ball (Kenneth, 2026-12-20): the body takes
      the title's spin, wobble and all, the head refuses to go
      around with it, and the tail trails off the left because this
@@ -20705,6 +20946,27 @@ function drawCat(t){
     ctx.restore();
   }
 
+  /* the strike frame flashes where he meets the head pin —
+     a ring and eight short rays, gone in a quarter second,
+     punctuation on the frame Kenneth timed rather than a
+     new beat after it */
+  var ie=t-T.strike;
+  if(ie>=0 && ie<0.26){
+    var if2=ie/0.26, hx=c.x+c.r*0.55, hy=c.y-c.r*0.95;
+    ctx.save();
+    ctx.globalAlpha=(1-if2)*0.55;
+    ctx.strokeStyle='#fff3c4'; ctx.lineWidth=4*(1-if2)+1.2; ctx.lineCap='round';
+    ctx.beginPath(); ctx.arc(hx,hy,14+if2*64,0,7); ctx.stroke();
+    ctx.strokeStyle='#ffd76e';
+    for(var ri=0;ri<8;ri++){
+      var ra=ri*Math.PI/4+0.4, r0=20+if2*44, r1=r0+16*(1-if2)+5;
+      ctx.beginPath();
+      ctx.moveTo(hx+Math.cos(ra)*r0,hy+Math.sin(ra)*r0);
+      ctx.lineTo(hx+Math.cos(ra)*r1,hy+Math.sin(ra)*r1);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   var se=t-T.strike-0.30;
   if(se>0 && se<2.6){
     for(var k=0;k<3;k++){
@@ -20720,12 +20982,86 @@ function fitFont(text, targetW, family){
   var w = ctx.measureText(text).width || 1;
   return 100*targetW/w;
 }
-/* one painted word: navy outline, gradient face, gloss, drop shadow */
+/* One painted word. Each letter is baked once at three times
+   its stage size — warm rim, cast shadow, navy outline, a
+   five-stop face, a soft diagonal gloss, shade at the foot and
+   light along the top — and blitted with whatever bounce, slide,
+   or rise the sequence asks of it. Baking is what lets the
+   lettering carry that much finish without paying for it every
+   frame, and at three times size it meets the glass sharper
+   than live text did. The old gloss was a hard-edged band that
+   cut across every letter at the same height; this one falls
+   off like light. The cache clears when the fonts land, so a
+   letter baked in a fallback face never survives into the
+   poster. */
+var LETTER_CACHE={};
+function bakeLetter(ch,size,colors){
+  var key=ch+'|'+Math.round(size)+'|'+colors.join(',');
+  if(LETTER_CACHE[key]) return LETTER_CACHE[key];
+  var family='"Luckiest Guy","Title Fredoka",sans-serif';
+  var SS=3, pad=size*0.42;
+  ctx.font=size+'px '+family;
+  var w=ctx.measureText(ch).width;
+  var c=document.createElement('canvas');
+  c.width=Math.ceil((w+pad*2)*SS); c.height=Math.ceil((size*1.34+pad*2)*SS);
+  var g=c.getContext('2d');
+  g.setTransform(SS,0,0,SS,0,0);
+  g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';
+  g.font=size+'px '+family;
+  g.textAlign='center'; g.textBaseline='middle'; g.lineJoin='round';
+  var cx=pad+w/2, cy=pad+size*0.67;
+  /* cast shadow, baked soft */
+  g.save();
+  g.shadowColor='rgba(14,44,66,.42)'; g.shadowBlur=size*0.10;
+  g.shadowOffsetX=size*0.035; g.shadowOffsetY=size*0.085;
+  g.strokeStyle='#14344a'; g.lineWidth=size*0.17;
+  g.strokeText(ch,cx,cy);
+  g.restore();
+  /* warm rim of light just outside the outline */
+  g.strokeStyle='rgba(255,220,150,.55)'; g.lineWidth=size*0.205;
+  g.strokeText(ch,cx,cy);
+  g.strokeStyle='#14344a'; g.lineWidth=size*0.17;
+  g.strokeText(ch,cx,cy);
+  /* the face on its own layer: gradient, gloss, and foot shade
+     clipped to the glyph by source-atop, then laid over the
+     outline so the gloss lights the face and never washes the
+     navy edge or the shadow */
+  var face=document.createElement('canvas');
+  face.width=c.width; face.height=c.height;
+  var fg=face.getContext('2d');
+  fg.setTransform(SS,0,0,SS,0,0);
+  fg.font=size+'px '+family;
+  fg.textAlign='center'; fg.textBaseline='middle'; fg.lineJoin='round';
+  var grad=fg.createLinearGradient(0,cy-size*0.55,0,cy+size*0.52);
+  colors.forEach(function(col,i){
+    grad.addColorStop(colors.length===1?0:i/(colors.length-1),col);
+  });
+  fg.fillStyle=grad; fg.fillText(ch,cx,cy);
+  fg.globalCompositeOperation='source-atop';
+  var gloss=fg.createLinearGradient(cx-w*0.6,cy-size*0.62,cx+w*0.35,cy+size*0.10);
+  gloss.addColorStop(0,'rgba(255,255,255,.55)');
+  gloss.addColorStop(.55,'rgba(255,255,255,.14)');
+  gloss.addColorStop(1,'rgba(255,255,255,0)');
+  fg.fillStyle=gloss; fg.fillRect(0,0,pad*2+w,pad*2+size*1.34);
+  var foot=fg.createLinearGradient(0,cy+size*0.16,0,cy+size*0.58);
+  foot.addColorStop(0,'rgba(90,40,8,0)');
+  foot.addColorStop(1,'rgba(90,40,8,.20)');
+  fg.fillStyle=foot; fg.fillRect(0,0,pad*2+w,pad*2+size*1.34);
+  g.save(); g.setTransform(1,0,0,1,0,0); g.drawImage(face,0,0); g.restore();
+  /* light along the top edge of the face */
+  g.save();
+  g.beginPath(); g.rect(cx-w,cy-size*0.72,w*2,size*0.30); g.clip();
+  g.strokeStyle='rgba(255,255,255,.40)'; g.lineWidth=size*0.028;
+  g.strokeText(ch,cx,cy-size*0.012);
+  g.restore();
+  var baked={ c:c, w:w, pad:pad, h:size*1.34 };
+  LETTER_CACHE[key]=baked;
+  return baked;
+}
 function drawWord(text, cx, cy, targetW, colors, rot, place){
   var family='"Luckiest Guy","Title Fredoka",sans-serif';
   var size=fitFont(text,targetW,family);
   ctx.font=size+'px '+family;
-  ctx.textBaseline='middle'; ctx.textAlign='left';
   var ws=text.split('').map(function(ch){ return ctx.measureText(ch).width; });
   var total=ws.reduce(function(a,b){return a+b;},0);
   ctx.save(); ctx.translate(cx,cy); ctx.rotate(rot||0);
@@ -20733,22 +21069,13 @@ function drawWord(text, cx, cy, targetW, colors, rot, place){
   text.split('').forEach(function(ch,i){
     var p = place ? place(i, text.length) : {x:0,y:0,s:1,a:1,r:0};
     if(p.a<=0){ x+=ws[i]; return; }
+    var baked=bakeLetter(ch,size,colors);
     ctx.save();
     ctx.translate(x+ws[i]/2+(p.x||0), p.y||0);
     ctx.rotate(p.r||0); ctx.scale(1, p.s==null?1:p.s);
     ctx.globalAlpha=p.a;
-    ctx.textAlign='center'; ctx.lineJoin='round';
-    ctx.fillStyle='rgba(23,58,77,.92)';
-    ctx.fillText(ch, size*0.045, size*0.075);
-    ctx.strokeStyle='#173a4d'; ctx.lineWidth=size*0.17;
-    ctx.strokeText(ch,0,0);
-    var g=ctx.createLinearGradient(0,-size*0.52,0,size*0.48);
-    g.addColorStop(0,colors[0]); g.addColorStop(.52,colors[1]); g.addColorStop(1,colors[2]);
-    ctx.fillStyle=g; ctx.fillText(ch,0,0);
-    ctx.save();
-    ctx.beginPath(); ctx.rect(-ws[i],-size*0.62,ws[i]*2,size*0.52); ctx.clip();
-    ctx.fillStyle='rgba(255,255,255,.42)'; ctx.fillText(ch,0,-size*0.012);
-    ctx.restore();
+    ctx.drawImage(baked.c, -baked.w/2-baked.pad, -baked.h/2-baked.pad,
+                  baked.w+baked.pad*2, baked.h+baked.pad*2);
     ctx.restore();
     x+=ws[i];
   });
@@ -20758,7 +21085,7 @@ function drawWord(text, cx, cy, targetW, colors, rot, place){
 
 function drawTitle(t){
   if(t>T.bowling[0]){
-    drawWord('Bowling', 348, 132, 500, ['#fffaf0','#ffe9c4','#f2c98a'], -0.028, function(i){
+    drawWord('Bowling', 348, 132, 500, ['#fffdf4','#ffefc9','#ffd98f','#f0b45e'], -0.028, function(i){
       var f=clamp((t-T.bowling[0]-i*0.028)/0.46,0,1);
       var y=-(1-bounceOut(f))*430;
       var s=1;
@@ -20770,20 +21097,36 @@ function drawTitle(t){
     var f=seg(t,T.alley);
     var x=(1-backOut(f,1.15))*760;
     if(f<0.75){
-      ctx.save(); ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineCap='round';
-      for(var i=0;i<6;i++){
-        var y=224+i*17+rng(i)*7, len=60+rng(i+3)*110*(1-f);
-        ctx.lineWidth=4.5-rng(i+6)*2;
-        ctx.beginPath(); ctx.moveTo(348+x+210,y); ctx.lineTo(348+x+210+len,y); ctx.stroke();
+      ctx.save(); ctx.lineCap='round';
+      for(var i=0;i<7;i++){
+        var y=220+i*16+rng(i)*7, len=70+rng(i+3)*150*(1-f);
+        var lg=ctx.createLinearGradient(348+x+205,y,348+x+205+len,y);
+        lg.addColorStop(0,'rgba(255,255,255,.85)');
+        lg.addColorStop(1,'rgba(255,255,255,0)');
+        ctx.strokeStyle=lg;
+        ctx.lineWidth=5-rng(i+6)*2.4;
+        ctx.beginPath(); ctx.moveTo(348+x+205,y); ctx.lineTo(348+x+205+len,y); ctx.stroke();
       }
       ctx.restore();
     }
-    drawWord('Alley', 348+x, 268, 360, ['#5fe0d8','#17a8b4','#0c6f86'], 0.02, function(i){
+    drawWord('Alley', 348+x, 268, 360, ['#a8fff2','#3fd8cf','#0ea5b7','#076b8c'], 0.02, function(i){
       return { y:Math.sin(clamp(f,0,1)*Math.PI)*(i-2)*3.5, a:1 };
     });
   }
   if(t>T.cats[0]){
-    drawWord('Cats', 332, 432, 436, ['#ffd76e','#ffa02e','#ef6a1d'], -0.018, function(i){
+    /* a warm afterimage under the rise, fading as the letters
+       settle — including through the bounce over "Alley," which
+       stays exactly as Kenneth left it */
+    var cf=clamp((t-T.cats[0])/0.56,0,1);
+    if(cf<1){
+      ctx.save(); ctx.globalAlpha=(1-cf)*0.20;
+      drawWord('Cats', 332, 432+30*(1-cf), 436, ['#ffe9a8','#ffb03a','#f97b1e','#e04e12'], -0.018, function(i){
+        var f=clamp((t-T.cats[0]-i*0.045)/0.50,0,1);
+        return { y:(1-backOut(f,1.55))*880, s:1, a:clamp(f*8,0,1), r:(1-f)*-0.14 };
+      });
+      ctx.restore();
+    }
+    drawWord('Cats', 332, 432, 436, ['#ffe9a8','#ffb03a','#f97b1e','#e04e12'], -0.018, function(i){
       var f=clamp((t-T.cats[0]-i*0.045)/0.50,0,1);
       var y=(1-backOut(f,1.55))*880;
       var s=f>=1?1:0.9+Math.sin(f*Math.PI)*0.14;
@@ -20840,15 +21183,27 @@ function drawStarBeat(t){
   var pf=clamp(e/0.42,0,1);
   var scale=backOut(pf,2.2);
   var wob=Math.sin(clamp(e,0,1.2)*9)*0.05*Math.exp(-e*3);
+  /* the star throws light on the sky around it */
+  var glow=ctx.createRadialGradient(STAR.x,STAR.y,10,STAR.x,STAR.y,STAR.r*2.1);
+  glow.addColorStop(0,'rgba(255,214,110,'+(0.42*clamp(pf*2,0,1))+')');
+  glow.addColorStop(1,'rgba(255,214,110,0)');
+  ctx.fillStyle=glow;
+  ctx.fillRect(STAR.x-STAR.r*2.1,STAR.y-STAR.r*2.1,STAR.r*4.2,STAR.r*4.2);
   ctx.save();
   ctx.translate(STAR.x,STAR.y); ctx.rotate(-0.10+wob); ctx.scale(scale,scale);
-  ctx.translate(6,10);
-  drawStarShape(0,0,STAR.r,0,'rgba(23,58,77,.35)',null,0,1);
-  ctx.translate(-6,-10);
-  var g=ctx.createLinearGradient(0,-STAR.r,0,STAR.r);
-  g.addColorStop(0,'#ffe98a'); g.addColorStop(.5,'#ffc92e'); g.addColorStop(1,'#f09a12');
-  drawStarShape(0,0,STAR.r,0,g,'#173a4d',7,1);
-  drawStarShape(0,2,STAR.r*0.80,0,'rgba(255,255,255,.16)','rgba(146,90,6,.45)',2.5,1);
+  ctx.translate(7,12);
+  drawStarShape(0,0,STAR.r,0,'rgba(14,44,66,.38)',null,0,1);
+  ctx.translate(-7,-12);
+  var g=ctx.createRadialGradient(-STAR.r*0.35,-STAR.r*0.45,10,0,0,STAR.r*1.25);
+  g.addColorStop(0,'#fff3b0'); g.addColorStop(.42,'#ffd23e');
+  g.addColorStop(.78,'#f5a914'); g.addColorStop(1,'#dd7f08');
+  drawStarShape(0,0,STAR.r,0,g,'#14344a',7,1);
+  drawStarShape(0,2,STAR.r*0.80,0,'rgba(255,255,255,.14)','rgba(146,90,6,.5)',2.5,1);
+  /* bevel light along the upper points */
+  ctx.save();
+  ctx.beginPath(); ctx.rect(-STAR.r,-STAR.r,STAR.r*2,STAR.r*0.72); ctx.clip();
+  drawStarShape(0,-2,STAR.r*0.94,0,'rgba(0,0,0,0)','rgba(255,250,220,.75)',3,1);
+  ctx.restore();
 
   if(t>T.pinRats){
     var sf=clamp((t-T.pinRats)/0.30,0,1);
@@ -20862,14 +21217,19 @@ function drawStarBeat(t){
        top point, so the word sits unspaced and a touch lower,
        where there's actually gold behind all three letters. */
     ctx.font='700 23px "Title Fredoka",sans-serif';
-    ctx.fillStyle='#173a4d'; ctx.fillText('THE',0,-40);
+    ctx.fillStyle='#14344a'; ctx.fillText('THE',0,-40);
     var family='"Luckiest Guy","Title Fredoka",sans-serif';
+    var bill=ctx.createLinearGradient(0,-34,0,58);
+    bill.addColorStop(0,'#fffdf4'); bill.addColorStop(.6,'#ffeec9'); bill.addColorStop(1,'#ffd98f');
+    ctx.save();
+    ctx.shadowColor='rgba(14,44,66,.45)'; ctx.shadowBlur=5; ctx.shadowOffsetY=3;
     ctx.font=fitFont('Pin',66,family)+'px '+family;
-    ctx.strokeStyle='#173a4d'; ctx.lineWidth=8; ctx.strokeText('Pin',0,-4);
-    ctx.fillStyle='#fff7e0'; ctx.fillText('Pin',0,-4);
+    ctx.strokeStyle='#14344a'; ctx.lineWidth=8; ctx.strokeText('Pin',0,-4);
+    ctx.fillStyle=bill; ctx.fillText('Pin',0,-4);
     ctx.font=fitFont('Rats',88,family)+'px '+family;
-    ctx.strokeStyle='#173a4d'; ctx.lineWidth=8; ctx.strokeText('Rats',0,36);
-    ctx.fillStyle='#fff7e0'; ctx.fillText('Rats',0,36);
+    ctx.strokeStyle='#14344a'; ctx.lineWidth=8; ctx.strokeText('Rats',0,36);
+    ctx.fillStyle=bill; ctx.fillText('Rats',0,36);
+    ctx.restore();
     ctx.restore();
   }
   ctx.restore();
@@ -20891,7 +21251,9 @@ function drawStarBeat(t){
       ctx.rotate(a2+Math.PI/2);
       ctx.scale(backOut(lf,1.8),backOut(lf,1.8));
       ctx.globalAlpha=clamp(lf*4,0,1);
-      ctx.strokeStyle='#173a4d'; ctx.lineWidth=7; ctx.strokeText(word[i2],0,0);
+      ctx.shadowColor='rgba(14,44,66,.5)'; ctx.shadowBlur=4; ctx.shadowOffsetY=3;
+      ctx.strokeStyle='#14344a'; ctx.lineWidth=7; ctx.strokeText(word[i2],0,0);
+      ctx.shadowColor='rgba(0,0,0,0)'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
       ctx.fillStyle='#fff7e0'; ctx.fillText(word[i2],0,0);
       ctx.restore();
     }
@@ -20911,7 +21273,12 @@ function drawStarBeat(t){
       var aa=rng(s2+140)*Math.PI*2, dd=STAR.r*(0.7+rng(s2+150)*0.6);
       var sx=STAR.x+Math.cos(aa)*dd, sy=STAR.y+Math.sin(aa)*dd;
       var r=Math.sin(ph/0.45*Math.PI)*13;
-      ctx.save(); ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=3.4; ctx.lineCap='round';
+      ctx.save(); ctx.lineCap='round';
+      ctx.strokeStyle='rgba(255,214,110,.55)'; ctx.lineWidth=7;
+      ctx.beginPath();
+      ctx.moveTo(sx-r,sy); ctx.lineTo(sx+r,sy); ctx.moveTo(sx,sy-r); ctx.lineTo(sx,sy+r);
+      ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=3.2;
       ctx.beginPath();
       ctx.moveTo(sx-r,sy); ctx.lineTo(sx+r,sy); ctx.moveTo(sx,sy-r); ctx.lineTo(sx,sy+r);
       ctx.stroke(); ctx.restore();
@@ -20976,7 +21343,7 @@ function ratPose(r,t){
     var e=t-start-r.dur;
     var settle=Math.sin(clamp(e/0.45,0,1)*Math.PI*2.2)*Math.exp(-e*5.5);
     lean=0.07*settle;
-    squash=1-0.05*settle;
+    squash=1-0.075*settle;
     bob=e>0.45 ? Math.sin((t+r.ph)*2.4)*2.2 : -Math.abs(settle)*4;  /* then he just breathes */
   }
   return { x:x, y:r.y+bob, f:f, skid:skid, moving:moving, lean:lean,
@@ -21000,8 +21367,8 @@ function drawRats(t){
         var px=atBirth.x-26-rng(seed)*26-age*(50+rng(seed+1)*70);
         var py=r.y-3-rng(seed+2)*10-age*(14+rng(seed+3)*30);
         ctx.save();
-        ctx.globalAlpha=(1-age/0.42)*(skidPuff?0.55:0.38);
-        ctx.fillStyle='#fff3da';
+        ctx.globalAlpha=(1-age/0.42)*(skidPuff?0.58:0.40);
+        ctx.fillStyle='#ffedcb';
         ctx.beginPath();
         ctx.arc(px,py,4+rng(seed+4)*6+age*(skidPuff?42:26),0,7);
         ctx.fill(); ctx.restore();
@@ -21015,11 +21382,15 @@ function drawRats(t){
     var w=r.h*im.width/im.height;
     shadowEllipse(p.x, r.y+7, w*0.42, 0.26);
     if(p.moving && p.skid<0.6){
-      /* speed lines while he's at full tilt */
-      ctx.save(); ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineCap='round';
+      /* speed lines while he's at full tilt, tapering off behind */
+      ctx.save(); ctx.lineCap='round';
       for(var i=0;i<3;i++){
-        var ly=r.y-r.h*(0.3+i*0.24), len=26+rng(i+r.ph)*30;
-        ctx.lineWidth=3.4-i*0.7;
+        var ly=r.y-r.h*(0.3+i*0.24), len=34+rng(i+r.ph)*42;
+        var lg2=ctx.createLinearGradient(p.x-w*0.42-8,ly,p.x-w*0.42-8-len,ly);
+        lg2.addColorStop(0,'rgba(255,255,255,.8)');
+        lg2.addColorStop(1,'rgba(255,255,255,0)');
+        ctx.strokeStyle=lg2;
+        ctx.lineWidth=3.6-i*0.7;
         ctx.beginPath(); ctx.moveTo(p.x-w*0.42-8,ly); ctx.lineTo(p.x-w*0.42-8-len,ly); ctx.stroke();
       }
       ctx.restore();
@@ -21027,28 +21398,67 @@ function drawRats(t){
     ctx.save();
     ctx.translate(p.x,p.y);
     ctx.rotate(p.lean);
-    ctx.scale(1,p.squash);
+    ctx.scale(1+(1-p.squash)*0.55,p.squash);
     ctx.drawImage(im,-w/2,-r.h,w,r.h);
     ctx.restore();
   });
 }
 
 
+/* The sky, graded like the venues are painted: a warm sun
+   behind the title, azure deepening to the edges, rays that
+   alternate warm light with a breath of deeper blue so they
+   have dimension instead of being white stripes, and a
+   blue-teal falloff at the foot for the lane to sit in. The
+   CSS stage behind the canvas carries the same grade, so the
+   first paint and the first frame are the same picture. */
 function drawBg(t){
-  var g=ctx.createRadialGradient(W/2,H*0.40,80,W/2,H*0.40,900);
-  g.addColorStop(0,'#cdeefa'); g.addColorStop(.55,'#a8dcf2'); g.addColorStop(1,'#7fc3e6');
-  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  var g=ctx.createRadialGradient(W/2,H*0.40,60,W/2,H*0.40,920);
+  g.addColorStop(0,'#e9f9ff'); g.addColorStop(.34,'#b7e6fb');
+  g.addColorStop(.68,'#79c6ef'); g.addColorStop(1,'#439cd8');
+  ctx.fillStyle=g; ctx.fillRect(0,-titleOffY-2,W,H+titleOffY*2+4);
   ctx.save(); ctx.translate(W/2,H*0.40); ctx.rotate(t*0.022);
-  ctx.fillStyle='rgba(255,255,255,.10)';
   for(var i=0;i<12;i++){
     ctx.rotate(Math.PI/6);
+    ctx.fillStyle='rgba(255,252,240,.115)';
     ctx.beginPath(); ctx.moveTo(0,0);
-    ctx.lineTo(950,-95); ctx.lineTo(950,95); ctx.closePath(); ctx.fill();
+    ctx.lineTo(1500,-150); ctx.lineTo(1500,150); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(30,110,170,.04)';
+    ctx.beginPath(); ctx.moveTo(0,0);
+    ctx.lineTo(1500,150); ctx.lineTo(1500,450); ctx.closePath(); ctx.fill();
   }
   ctx.restore();
-  var hg=ctx.createLinearGradient(0,H*0.68,0,H);
-  hg.addColorStop(0,'rgba(255,255,255,0)'); hg.addColorStop(1,'rgba(90,160,200,.35)');
-  ctx.fillStyle=hg; ctx.fillRect(0,H*0.68,W,H*0.32);
+  var sun=ctx.createRadialGradient(W/2,H*0.38,10,W/2,H*0.38,470);
+  sun.addColorStop(0,'rgba(255,240,205,.46)');
+  sun.addColorStop(.55,'rgba(255,240,205,.16)');
+  sun.addColorStop(1,'rgba(255,240,205,0)');
+  ctx.fillStyle=sun; ctx.fillRect(0,-titleOffY-2,W,H*0.82+titleOffY+2);
+  var hg=ctx.createLinearGradient(0,H*0.62,0,H+titleOffY);
+  hg.addColorStop(0,'rgba(255,255,255,0)');
+  hg.addColorStop(1,'rgba(23,92,140,.46)');
+  ctx.fillStyle=hg; ctx.fillRect(0,H*0.62,W,H*0.38+titleOffY+2);
+}
+/* the grade over everything: corners fall off deep blue, the
+   top keeps a little warm light. Painted once, blitted last,
+   under the trifold — the poster is a picture, not a screen */
+var gradeCanvas=null;
+function drawGrade(){
+  if(!gradeCanvas){
+    gradeCanvas=document.createElement('canvas');
+    gradeCanvas.width=W*1.5; gradeCanvas.height=(H+640)*1.5;
+    var g=gradeCanvas.getContext('2d');
+    g.setTransform(1.5,0,0,1.5,0,320*1.5);
+    var v=g.createRadialGradient(W/2,H*0.44,H*0.30,W/2,H*0.44,H*0.82);
+    v.addColorStop(0,'rgba(10,50,90,0)');
+    v.addColorStop(.72,'rgba(10,50,90,.06)');
+    v.addColorStop(1,'rgba(8,42,78,.30)');
+    g.fillStyle=v; g.fillRect(0,-320,W,H+640);
+    var warm=g.createLinearGradient(0,-320,0,H*0.30);
+    warm.addColorStop(0,'rgba(255,226,170,.14)');
+    warm.addColorStop(1,'rgba(255,226,170,0)');
+    g.fillStyle=warm; g.fillRect(0,-320,W,H*0.30+320);
+  }
+  ctx.drawImage(gradeCanvas,0,-320,W,H+640);
 }
 
 var currentT=0;
@@ -21123,14 +21533,29 @@ function applyTitleEnding(t){
 function draw(t){
   currentT=t;
   t=Math.min(t,T.fade[1]);   /* the poster stops at full black; the ending below runs on the real clock */
-  ctx.clearRect(0,0,W,H);
+  ctx.clearRect(0,-titleOffY-2,W,H+titleOffY*2+4);
   drawBg(t);
   var lf=seg(t,T.laneIn);
-  if(lf>0) drawLane((1-backOut(lf,0.85))*-860);
+  if(lf>0) drawLane((1-backOut(lf,0.85))*-860,lf);
   var order=PINS.slice().sort(function(a,b){ return b.row-a.row || a.u-b.u; });
   order.forEach(function(p){
     var st=pinState(p,t); if(!st) return;
     shadowEllipse(st.x, st.floorY||p.home.y+4, st.shadowR, st.shadowA);
+    /* a breath of deck dust where each bottle lands, on the same
+       contact clock the clinks read */
+    var dage=t-(pinDropStart(p)+PIN_CONTACT);
+    if(dage>0 && dage<0.34 && t<T.strike+0.05){
+      for(var di=0;di<4;di++){
+        var da=di*1.7+rng(p.n*7+di)*0.9, dd=10+dage*(46+rng(p.n+di)*38);
+        ctx.save();
+        ctx.globalAlpha=(1-dage/0.34)*0.34;
+        ctx.fillStyle='#ffedcb';
+        ctx.beginPath();
+        ctx.arc(p.home.x+Math.cos(da)*dd, p.home.y+3+Math.sin(da)*dd*0.24-dage*16,
+                5+dage*30,0,7);
+        ctx.fill(); ctx.restore();
+      }
+    }
     drawBottle(st.x, st.y, p.h, st.rot, st.squash);
   });
   drawCat(t);
@@ -21138,6 +21563,7 @@ function draw(t){
   drawTitle(t);
   drawStarBeat(t);
   drawRats(t);
+  drawGrade();
   applyTitleEnding(currentT);
 }
 
@@ -21721,7 +22147,7 @@ var q=new URLSearchParams(location.search);
 document.body.classList.add('title-up');
 setBehindInert(true);
 fit();
-if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if(!done) draw(currentT); });
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ LETTER_CACHE={}; if(!done) draw(currentT); });
 /* The opening belongs to a fresh load, and only to a fresh load.
    It lives in the markup once, the fade removes it, and nothing in
    the game ever puts it back — New Game, the game-over collapse,
