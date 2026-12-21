@@ -4220,9 +4220,9 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
       <div class="banner" id="banner" aria-hidden="true"></div>
       <div class="score-pop" id="scorePop" hidden></div>
       <div class="teach-pop" id="teachPop" role="status" hidden>
-        <span class="tp-row"><i>1</i><span>Press and hold the <b>bowler</b> to move him.</span></span>
-        <span class="tp-row"><i>2</i><span>Grab the <b>cat</b>, pull back, and bend for hook.</span></span>
-        <span class="tp-foot">Let go to bowl</span>
+        <span class="tp-row"><i>1</i><span>Hold the <b>bowler</b> on the foul line — slide him left or right.</span></span>
+        <span class="tp-row"><i>2</i><span>Pull down — he walks back. Bend for hook.</span></span>
+        <span class="tp-foot">Let go to bowl · ease up to cancel</span>
       </div>
       <div class="vs-reveal" id="vsReveal" role="status" hidden></div>
       <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound on. Tap to mute." title="Sound">
@@ -5508,6 +5508,7 @@ var S = {
   sim:null, catId:'pocket', shotCatId:'pocket', dogId:'buster', shotDogId:'buster',
   dogMood:'stance', bubble:null, bubbleT:0,
   approachT:0, followT:0, reactT:0, howlViaFollow:false, howled:false, shot:null, pinsBefore:10,
+  pullU:0, releaseDur:RELEASE_T, approachFromPull:false,
   timer:FRAME_TIME, timerPaused:false, timerStopped:false, paused:false, lastTickSec:99,
   shake:0, time:0, sweepT:0, pendingNext:null, rackSpawnT:9,
   preview:null, previewCache:null,
@@ -8048,10 +8049,13 @@ function launch(exec){
   /* no release spread, no dice: the placement, notches, and
      slide the player set are the shot the dog bowls */
   launchCommon(shotFromAim(),S.dogId,S.catId,
-               'Here comes the walk-up…');
+               'He walks through it…');
 }
 function launchAI(){
   if(S.phase!=='aim' || !isAiTurn()) return;
+  /* the rival never pulled back from the foul line — he starts
+     at his stance and bowls the walk-up he always bowled */
+  S.pullU=1; S.approachFromPull=false; S.releaseDur=RELEASE_T;
   var opp=S.opponent;
   var standing=standingBottles(S.sim).map(function(b){ return b.userData.id; });
   S.aiAim=aiAimFor(opp,standing);
@@ -9909,7 +9913,7 @@ function stepPhysics(dt){
   }
   if(S.phase==='approach'){
     S.approachT+=dt;
-    if(S.approachT>=RELEASE_T) releaseCat();
+    if(S.approachT>=releaseDur()) releaseCat();
     return;
   }
   /* the world keeps living in every other phase: bottles settle;
@@ -9940,7 +9944,13 @@ function stepPhysics(dt){
   if(S.phase==='rolling'){
     if(S.dogMood==='follow'){
       S.followT+=dt;
-      if(S.followT>0.8) setMood('watch');
+      /* etiquette (Kenneth, 2026-12-21): every dog lands and
+         finishes facing away — Fifi in her pants, the boys in
+         none — behind the foul line at the slide depth, and
+         holds the follow-through a full beat before settling
+         to watch. The turkey spin is the one front-facing
+         exception, and it lands back-view like everyone. */
+      if(S.followT>1.05) setMood('watch');
     }
     S.rollT+=dt;
     stepMouse(pdt);
@@ -12118,24 +12128,41 @@ function drawSleepingCats(){
    only head") and the original preview line down the lane ("Lose
    blue line"). The fade schedule below says what replaced each.
 
-   The sequence:
-   1. Press and hold the bowler — any of him, head, shirt, or
-      legs — and glide him left or right. The stance carries
-      roll to roll, so a line you found is still standing there.
-   2. Let go and the arrow appears from the cat in his paw, back
-      toward the player. Grab her.
-   3. One continuous pull says the whole shot. How far back is the
-      power, how far off the line is the hook, and there's no lock
-      and no second gesture, because nothing can drift away from
-      where your thumb actually is. The shaft's belly bows away
-      from the pull — the way she's about to leave — before it
-      sweeps in to the thumb bending it, and the bowler turns live
-      with it, head to shoes, between four notches a side with a
-      tick and a buzz per crossing.
-   4. Letting go bowls wherever your thumb is. Easing completely
-      back onto the cat cancels, and a plain tap bowls nothing.
-   5. He walks up faded and comes back solid when the cat leaves
-      his paw.
+   The sequence, as Kenneth re-cut it on 2026-12-21 ("press and
+   hold dog on foul line... pull down... pulling down will
+   move, walk, bowler back behind foul and the power/aim bar
+   appear"; "pulling back bowler pulls arm with ball back...
+   releasing dog walks releasing in correct form and stance thru
+   whole motion"; easing back up returns him to placement):
+   1. The bowler stands ON the foul line. Press and hold him —
+      any of him, head, shirt, legs, or the cat in his paw —
+      and he only slides left or right along the line, setting
+      the spot. The stance carries roll to roll, so a line you
+      found is still standing there.
+   2. Pulling down past a deliberate gate distance opens the
+      shot. The gate is how the game knows it isn't an
+      accidental touch or a bump: a tap or a short drag bowls
+      nothing and changes nothing. Past the gate the pull walks
+      him backward behind the foul line and the power/aim bar
+      appears.
+   3. One continuous pull still says the whole shot, and now
+      his body says it too: pulling back swings his arm back
+      with the cat in it, the real pre-bowling windup. How far
+      back is the power as a percentage of a good roll, how far
+      off the line is the hook — four notches a side with a
+      tick and a buzz per crossing, the dead zone down the
+      middle standing so drift bowls straight, the bowler
+      turning live head to shoes. No lock, no second gesture.
+   4. Letting go releases, and he walks FORWARD through the
+      release in correct form — approach steps, arm swing
+      through, slide, follow-through, held finish — instead of
+      standing still while the cat flies out of him. Easing
+      back up to the foul line returns him to placement,
+      nothing bowled, exactly the way easing onto the cat used
+      to cancel.
+   5. He walks faded until the cat leaves his paw and comes
+      back solid at release, ears disappearing as the release
+      animation begins, the way they already did.
 
    The stance sets the line and the pull sets everything else.
    There's no separate launch angle hiding in here and no dice
@@ -12154,10 +12181,10 @@ function drawSleepingCats(){
    to sit on his head rather than joining them.
 
    Calls the mock didn't have to make, made here for Kenneth to
-   overrule. Every player roll starts at the bowler, because the
-   blink means nothing if the arrow never leaves; a
-   plain tap on him places him where he already stands, so
-   repeating a shot costs one tap and a pull. A returning player
+   overrule. Every player roll starts with the bowler on the
+   foul line at the stance the last roll left; a plain tap on
+   him changes nothing, and repeating a shot is one hold and
+   one pull. A returning player
    replaying the Junkyard sees the words again in frames 1-5 — the
    simplest rule there is, no save flag, and the Junkyard is where
    a guest gets handed the phone anyway. The second ball of a frame
@@ -12194,6 +12221,54 @@ var HOOK_STEP=0.125, ANGLE_STEP=0.7/4.5, HOOK_MAX=4;
 var M={ placed:false, hookStep:0, hookShown:0,
         drag:null, slide:null, arrowBorn:-9, flashTop:-9,
         moved:false, lettersBorn:-9, teachFrame:-1 };
+/* The gate (Kenneth, 2026-12-21: "pull down for like how
+   sensors know it's not an accidental touch so you're not
+   doing it from a bump... you decide a good spot"). Sixty
+   scene pixels straight down from where the thumb landed —
+   about 36 phone pixels on a 390-wide phone — before the
+   shot opens at all. A bump is a few pixels and a tap is
+   none, so both die in placement; a deliberate pull crosses
+   36 pixels without thinking about it. Past the gate, 236
+   more scene pixels of pull is the whole power range, the
+   same u the arrow always read, so arrowPower, the notches,
+   the dead zone, and the shot family underneath didn't move
+   a hair — only the thumb's road to them changed. Letting go
+   inside the first sliver past the gate (u under COMMIT_U,
+   the old cancel line) still bowls nothing, so even a gate
+   crossed by accident can't spend a roll. And placement
+   itself ignores the first BUMP_DX scene pixels sideways,
+   so a bump-sized drag changes literally nothing — not the
+   stance, not the bar, not the roll. */
+var GATE_DY=60, PULL_FULL_DY=236, BUMP_DX=10, COMMIT_U=0.075;
+/* How far back the pull has walked him, 0 on the foul line
+   to 1 at the old stance. M.slide only exists while the shot
+   is open; M.placed is that same fact for the painters, and
+   the keyboard/debug path parks him at an ordinary pull. */
+function aimPullU(){
+  if(M.slide) return clamp(M.slide.u,0,1);
+  return M.placed ? 0.47 : 0;
+}
+/* The windup timeline the pull walks through: stance, push,
+   two steps back, arm back with the cat in it by three-fifths
+   of the pull, then held back while the rest of the pull is
+   pure power. Shorty, Sarge, and Fifi run the same timeline
+   in their own paintings — Sarge's backswing is his left arm
+   up like he's punching the cat, and it stays that way. */
+function pullSwing(u){
+  return keyLerp(clamp(u,0,1),
+    [[0,0],[0.12,0.10],[0.28,0.26],[0.44,0.44],[0.60,0.60],[1,0.60]]);
+}
+/* The release timeline: from wherever the windup left the
+   arm, through the swing, to the slide. A full windup starts
+   at the backswing and swings through; a soft pull starts
+   earlier and the forward walk completes the form. The rival
+   never pulled, so his timeline is the walk-up he always had. */
+function approachSwing(v){
+  if(!S.approachFromPull) return clamp(v,0,1);
+  var start=pullSwing(S.pullU);
+  return lerp(start,1,Math.pow(clamp(v,0,1),1.12));
+}
+function releaseDur(){ return S.releaseDur||RELEASE_T; }
 /* There are no hook arrows anymore, and as of 2026-12-21 there
    are no notch strings either. Kenneth bowled the pushed bend
    build and didn't like the white lines down the lane ("I don't
@@ -12222,13 +12297,16 @@ var M={ placed:false, hookStep:0, hookShown:0,
    have the bowler blink and words instruct popup on screen that
    disappears when you tap the bowler level 1 frames 1-3 only").
    So the whole painted dog is the placement grab and the whole
-   dog blinks until he's placed, in every stage below Park
-   Avenue (no blinky blinky at the last level); the stacked
-   Press / & / Hold came off his skull, and a short popup does
-   the teaching in level 1 frames 1-3 only (see syncTeachPop).
+   dog blinks on the foul line until a thumb holds him, in
+   every stage below Park Avenue (no blinky blinky at the
+   last level); the stacked Press / & / Hold came off his
+   skull, and a short popup does the teaching in level 1
+   frames 1-3 only (see syncTeachPop).
    From frame 4 the blinking bowler carries placement alone.
-   What didn't move: B-E-N-D and the grab cue keep their frames
-   1-5 schedule, the middle levels keep the arrow preview, the
+   What didn't move: B-E-N-D keeps its frames 1-5 schedule
+   inside the bar once the gate opens it (the old "grab her"
+   cue went with the cat-grab it pointed at), the middle
+   levels keep the arrow preview, the
    last level is still from memory — bent color behind the
    finger, nothing ahead of it — and notch spacing and power
    didn't move a pixel through any of it.
@@ -12237,15 +12315,16 @@ var M={ placed:false, hookStep:0, hookShown:0,
    stretches honestly, in one place only: the middle got
    longer. Plainly, level by level:
    - Level 1, the Junkyard, frames 1-3: the words popup until
-     the bowler is tapped, B-E-N-D inside the shaft, the grab
-     cue and chevrons, the arrow preview, the blinking bowler.
-   - Level 1, frames 4-5: popup gone, letters and grab cue
-     still teaching, arrow preview, blinking bowler.
+     the bowler is held, B-E-N-D inside the shaft once the
+     gate opens the bar, the arrow preview, the blinking
+     bowler on the foul line.
+   - Level 1, frames 4-5: popup gone, letters still teaching
+     inside the open bar, arrow preview, blinking bowler.
    - Level 1, frames 6-10: words retired, arrow preview and
      the blinking bowler only.
    - Levels 2-7 (Downtown Dive through City Club): no words,
      no letters, arrow preview through the middle levels,
-     blinking bowler until he's placed.
+     blinking bowler until he's held.
    - Level 8, Park Avenue Alley: from memory, and the game
      stops teaching entirely (Kenneth, 2026-12-21: "Park
      avenue no pull bar no % for sure," then "No blinky
@@ -12255,7 +12334,8 @@ var M={ placed:false, hookStep:0, hookShown:0,
      solid. Only the bent color behind the finger once the
      pull starts, because that isn't instruction, it's the
      shot happening. Levels 1-7 keep the bar and the
-     percentage; levels 1-7 keep the blink until placed. */
+     percentage once the gate opens; levels 1-7 keep the
+     blink on the foul line until he's held. */
 var FADE_STAGES={
   words:{ id:'l1-early', words:true,  arrowPreview:true,  blink:true },
   l1late:{ id:'l1-late', words:false, arrowPreview:true,  blink:true },
@@ -12268,16 +12348,17 @@ function fadeStage(){
   if(n<=7) return FADE_STAGES.l27;
   return FADE_STAGES.l8;
 }
-/* A fresh roll starts at the bowler. The stance carries over
-   untouched, the way it always has, so a line you found is still
-   standing there — but the hook doesn't, because in the bend the
-   hook isn't set state, it's where your thumb is. Each pull says
-   it fresh, and he straightens up between rolls. */
+/* A fresh roll starts with the bowler back on the foul line.
+   The stance carries over untouched, the way it always has,
+   so a line you found is still standing there — but the hook
+   doesn't, because in the bend the hook isn't set state, it's
+   where your thumb is. Each pull says it fresh, and he
+   straightens up between rolls. */
 function resetArrowRoll(){
   M.placed=false; M.moved=false; M.drag=null; M.slide=null;
-  M.hookStep=0; M.hookShown=0;
+  M.hookStep=0; M.hookShown=0; S.pullU=0;
 }
-function clearArrowTouch(){ M.drag=null; M.slide=null; }
+function clearArrowTouch(){ M.drag=null; M.slide=null; M.placed=false; }
 function cueReducedMotion(){
   return !!(window.matchMedia
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -12318,6 +12399,12 @@ function arrowShot(power){
 }
 function bowlSlide(u){
   aim.angle=-M.hookStep*ANGLE_STEP; aim.hook=M.hookStep*HOOK_STEP; aim.power=arrowPower(u);
+  /* letting go doesn't teleport him to the line: the release
+     walk starts exactly where the pull walked him back to,
+     arm wherever the windup left it, and walks forward
+     through the shot. A longer pull is a longer walk. */
+  S.pullU=clamp(u,0,1); S.approachFromPull=true;
+  S.releaseDur=clamp(0.36+0.44*S.pullU,0.40,0.80);
   clearArrowTouch(); S.previewCache=null;
   launch({ kind:'arrow' });
 }
@@ -12349,13 +12436,11 @@ function bowlSlide(u){
    notch first, and the dog you can grab should stay the dog you
    can see.
 
-   The cat isn't the bowler. Her circle is cut out of the grab,
-   because she's painted solid over his paw and a thumb that
-   lands on her didn't land on him. Before he's placed that
-   touch just gets a "Mrrp." and the popup stays up saying to
-   press the bowler; once he's placed, she takes the pull first
-   and the dog only gets what's left (see the pointer handler,
-   where the order does the real work).
+   The cat in his paw is part of the grab now. She used to be
+   cut out of it because she was the pull's own start; in the
+   foul-line gesture there is no second start, so a thumb that
+   lands on her is holding the bowler like any other part of
+   him, and the gate below decides what the hold means.
 
    The head ellipses below stay, but they've been demoted. They
    no longer decide anything while sprites are loaded — they're
@@ -12415,7 +12500,7 @@ function onBowlerShape(p,pose){
 }
 function onBowler(p){
   var c=pullCat();
-  if(Math.hypot(p.x-c.x,p.y-c.y)<=c.r) return false;   /* she's the pull, not the bowler */
+  if(Math.hypot(p.x-c.x,p.y-c.y)<=c.r+8) return true;   /* the cat in his paw is his to hold */
   var pose=dogPose(), drawn=dogSpriteDraw(pose);
   if(!drawn || !drawn.img.width) return onBowlerShape(p,pose);
   try{
@@ -12444,19 +12529,20 @@ function onBowler(p){
     return onBowlerShape(p,pose);
   }
 }
-/* The whole dog blinks until he's placed. The old cue repainted
-   just the head at close to full strength, which was honest when
-   the head was the only grab and would be a lie now, so drawDog
-   repaints the entire sprite — paw slice over the cat included
-   — a little brighter and a good deal more solid than his faded
-   aim self, on a slow pulse. A second and a half a breath, not
-   a strobe: the trough is the faded dog he always was and the
-   peak is plainly a dog asking to be grabbed. It stops the
-   moment a thumb lands on him and it doesn't come back once
-   he's placed, because by then the arrow is the instruction.
-   The rival never blinks; nobody's invited to grab him.
-   Reduced motion gets a steady lift instead of a pulse, the
-   same bargain the head blink made. */
+/* The whole dog blinks on the foul line until he's held. The
+   old cue repainted just the head at close to full strength,
+   which was honest when the head was the only grab and would
+   be a lie now, so drawDog repaints the entire sprite — paw
+   slice over the cat included — a little brighter and a good
+   deal more solid than his faded aim self, on a slow pulse.
+   A second and a half a breath, not a strobe: the trough is
+   the faded dog he always was and the peak is plainly a dog
+   asking to be held. It stops the moment a thumb lands on
+   him; ease back to placement and let go, and it resumes,
+   because placement is where the next hold starts. Park
+   Avenue never blinks. The rival never blinks; nobody's
+   invited to grab him. Reduced motion gets a steady lift
+   instead of a pulse, the same bargain the head blink made. */
 function bowlerBlinkAmount(){
   if(S.phase!=='aim' || isAiTurn() || M.placed || M.drag || M.slide) return 0;
   if(!fadeStage().blink) return 0;
@@ -12475,10 +12561,12 @@ function bowlerBlinkAmount(){
    roll, which is the player who needs them most. The Junkyard's
    clock is off, so staying costs them nothing either.
 
-   The wording is the builder's, flagged for Kenneth in the
-   report — he called for the popup, not for these sentences:
-   "1. Press and hold the bowler to move him. 2. Grab the cat,
-   pull back, and bend for hook. Let go to bowl." */
+   The wording is the builder's, reworded for the foul-line
+   gesture and flagged for Kenneth in the report — he called
+   for the popup, not for these sentences: "1. Hold the bowler
+   on the foul line — slide him left or right. 2. Pull down —
+   he walks back. Bend for hook. Let go to bowl · ease up to
+   cancel." */
 function teachPopWanted(){
   return !!(S.started && S.phase==='aim' && !S.paused && !isAiTurn()
     && curVenue().num===1 && S.frame<3 && M.teachFrame!==S.frame
@@ -12493,25 +12581,26 @@ function syncTeachPop(){
   if(el) el.hidden=!want;
 }
 
-/* ---------- the bend, from the cat in his paw ----------
-   The cat is the ball, so the thumb starts on the cat herself and
-   the arrow runs from her back toward the player, down the stance
-   line, slanting a little outward as the boards widen toward the
-   camera. The mock only ever had to solve this for Buster holding
-   Pocket. Here the contact point comes off each dog's own stance
-   painting, so Sarge's arrow hangs off his left side the way his
-   cat does, Madame Fifi's starts low where she cradles hers, and
-   Shorty's is honestly shorter, because a dachshund holding a
-   full-size cat has less approach behind her than a bulldog does.
-   The power curve reads the fraction either way, so halfway is the
-   same ball for everybody — Shorty just gives the thumb less room
-   between gentle and a rip, which is his thumb verdict to price.
+/* ---------- the bend bar, behind the foul line ----------
+   The bar only exists once the gate opens it, and it stands
+   where it always stood: from the cat's stance spot — the
+   full-back end of the walk — down the stance line toward
+   the player, slanting a little outward as the boards widen
+   toward the camera. The contact point comes off each dog's
+   own stance painting, so Sarge's bar hangs off his left
+   side the way his cat does, Madame Fifi's starts low where
+   she cradles hers, and Shorty's is honestly shorter. The
+   power curve reads the pull fraction either way, so halfway
+   is the same ball for everybody.
 
-   Geometry during the gesture comes from the stance, not from the
-   cat's live position. She rides the paw when he turns, and an
-   arrow that chased her would move the power under a thumb that
-   hadn't moved. The shaft holds still; the dog and the cat do the
-   moving.
+   Geometry during the gesture comes from that fixed stance
+   anchor, not from the cat's live position. The dog is
+   walking backward through the bar's own ground with his arm
+   swinging back, and a bar that chased him would move the
+   power readout under a thumb that hadn't moved. The shaft
+   holds still; the dog and the cat do the moving, and at a
+   full pull he arrives back at the cat spot the bar starts
+   from.
 
    The extremes are why the phone crop moved. The stance stops at
    seven tenths of the lane, so the cat sits between canvas x 243
@@ -12524,26 +12613,44 @@ function syncTeachPop(){
    still fills the phone, no dark bands came back, and nobody's
    thumb has to leave the glass to ask for full hook.
 
-   The shaft paints behind the dog and the furniture in front of
-   him. The cat sits solid on top of the arrow's top end, which is
-   what makes her read as the thing you grab rather than a cat who
-   happens to be near a control. The letters and grab cue come
-   after him, because instruction furniture a faded dog can
-   swallow isn't instruction. */
+   The shaft paints behind the dog and the furniture in front
+   of him. The cat stays solid in his paw through the whole
+   windup, and the letters come after him, because instruction
+   furniture a faded dog can swallow isn't instruction. */
 var PULL_ARROW={ tipY:1088, shaftTop:29, shaftBot:37, head:63, headT:0.74 };
 function pullCat(){
-  /* The cat's unturned center and radius, from the same contact
-     point the painting uses, so the arrow starts on the cat
-     that's actually drawn rather than near her */
+  /* The cat's live center and radius, wherever the windup has
+     carried her — stance contact at placement, the painted
+     paw once the arm is swinging back. The grab test reads
+     this; the bar reads the fixed anchor below. */
   var pose=dogPose(), r=heldCatR(pose);
   var drawn=dogSpriteDraw(pose), contact=stanceContact(pose.dogId,pose.h);
+  if(drawn && drawn.sp.paw && aimPullU()>0.08)
+    return { x:pose.x+drawn.sp.paw.dx-r*0.38,
+             y:pose.baseY+drawn.drop+drawn.sp.paw.dy-r*0.52, r:r };
   if(drawn && contact)
     return { x:pose.x+contact.dx,
              y:pose.baseY+drawn.drop+contact.dy-r*0.86, r:r };
   return { x:CX+aim.stance*HALF_FOUL, y:624, r:r };
 }
+function stanceCatAnchor(){
+  /* the cat spot at full walk-back, from the stance painting,
+     whether or not the dog has walked there yet */
+  var dogId=displayDogId(), scr=approachScreen(STANCE_FT);
+  var h=scr.dogH*DOGS[dogId].hMul;
+  var lineOff=(DOGS[dogId].lineOff!==undefined)?DOGS[dogId].lineOff:0.30;
+  var x=CX+aim.stance*HALF_FOUL-h*lineOff;
+  var r=heldCatR({ laneHalf:scr.half });
+  var contact=stanceContact(dogId,h), img=spriteImg(dogId,'stance');
+  if(contact && img){
+    var dispH=h*img.height/SPRITE_META[dogId].stanceH;
+    var drop=spriteGroundDrop(dogId,'stance',img,dispH);
+    return { x:x+contact.dx, y:scr.baseY+drop+contact.dy-r*0.86, r:r };
+  }
+  return { x:CX+aim.stance*HALF_FOUL, y:624, r:r };
+}
 function pullArrowGeom(){
-  var c=pullCat();
+  var c=stanceCatAnchor();
   var A={x:c.x,y:c.y};
   /* down the stance line, widening with the boards: 243 canvas
      pixels of half-width at the foul line, about 322 where the
@@ -12578,11 +12685,9 @@ function arrowGradient(g,alpha){
    middle two keep an even step, and the D lands in the head
    with paint to spare on both sides of it. */
 var PULL_T=[0.23,0.42,0.62,0.83];
-/* Pocket and Mochi are hers, Cheddar and Bandit are his, and the
-   cue over the ears should know which animal it's pointing at */
-function grabWords(){
-  return (S.catId==='cheddar'||S.catId==='raccoon') ? 'grab him' : 'grab her';
-}
+/* the old cat-grab cue retired with the cat-grab; the word
+   the bar teaches now is the one inside it */
+function grabWords(){ return 'bend'; }
 
 /* ================================================================
    The bend (Kenneth, 2026-12-21: "Create a unique pull back and
@@ -12593,29 +12698,28 @@ function grabWords(){
    Pocket rather than the same stop-and-swing machine wearing a
    new address.
 
-   The thumb's position says the whole shot, in the shaft's own
-   coordinates. How far back along Pocket's line the thumb has
-   come is the power, exactly the fraction the other three
-   schemes read. How far off that line the thumb sits is the
-   hook. Pull straight back and the shot's straight. Pull back
-   and to the right and the shot leaves to the left, skids, and
-   hooks back right across the boards, because a notch here is
-   the notch the mock measured — angle out against
-   the hook, revs to bring her home, in currentShot and nowhere
-   else. A soft ball with full hook is just a short pull well
-   off to the side. Nothing needs locking because nothing can
-   drift: let go and the position you let go from is the shot.
+   The thumb's travel past the gate says the whole shot. How
+   far down past the gate it has come is the power, exactly
+   the fraction the arrow always read. How far sideways from
+   where the gate opened it sits is the hook. Pull straight
+   down and the shot's straight. Pull down and to the right
+   and the shot leaves to the left, skids, and hooks back
+   right across the boards, because a notch here is the notch
+   the mock measured — angle out against the hook, revs to
+   bring her home. A soft ball with full hook is just a short
+   pull well off to the side. Nothing needs locking because
+   nothing can drift: let go and the pull you let go from is
+   the shot.
 
-   Power reads the pull along the line, not the straight-line
-   distance from Pocket, and that choice is the control. If
+   Power reads the downward travel, not the straight-line
+   distance from the grab, and that choice is the control. If
    distance were power, going off-center for hook would buy
    speed you never asked for, and a soft ball with full hook
-   would be nearly impossible to ask for at all. Read along the
-   line, the two halves are as separate as one thumb position
-   can make them — at center stance, moving sideways at a fixed
-   height changes the power by exactly nothing. The coupling
-   that remains is in the hand, not the math, and the notes
-   under the painting put numbers on it.
+   would be nearly impossible to ask for at all. Read down
+   alone, the two halves are as separate as one thumb can
+   make them — moving sideways at a fixed height changes the
+   power by exactly nothing. The coupling that remains is in
+   the hand, not the math.
 
    Hook settles on the same four notches a side, because a line
    you found once should be a line you can set again. Crossing
@@ -12656,11 +12760,14 @@ function grabWords(){
    about 48 / 70 / 87 / 101 canvas pixels) because the road
    they share got its first stretch back.
 
-   Hook is measured from where the grab started, not from the
-   painted line. Pocket's a big cat and a thumb can honestly
-   land on her shoulder; that thumb shouldn't find two notches
-   already loaded before it has pulled anything. Straight back
-   from wherever you grabbed her is straight.
+   Hook is measured from where the pull started, not from the
+   painted line. Sliding him along the foul line is placement,
+   and the spot you settled on is the straight line; the
+   bend's zero freezes the moment the thumb commits downward,
+   so a diagonal pull bends the full sideways travel and a
+   slide-then-pull bends from the spot that was set. Straight
+   down from there is straight, wherever on the dog the thumb
+   landed.
 
    The shaft bends the way a flexed arrow does. Its belly bows
    away from the pull — the way she's about to leave — and then
@@ -12708,11 +12815,17 @@ function bendTick(step){
 }
 function updateBend(p){
   var sl=M.slide; if(!sl) return;
-  var a=arrowU(p);
-  sl.u=clamp(a.t,0,1);
-  /* arrowU's offset runs along the shaft's leftward perpendicular;
-     the bend talks in plain right-positive, the way the notches do */
-  sl.bendD=clamp((-a.off)-(sl.grabRight||0),-190,190);
+  if(sl.gateX===undefined){
+    /* a probe-built slide in the old shaft coordinates */
+    var a=arrowU(p);
+    sl.u=clamp(a.t,0,1);
+    sl.bendD=clamp((-a.off)-(sl.grabRight||0),-190,190);
+  } else {
+    /* down past the gate is power, sideways from the gate is
+       bend, right-positive the way the notches talk */
+    sl.u=clamp((p.y-sl.startY-GATE_DY)/PULL_FULL_DY,0,1);
+    sl.bendD=clamp(p.x-sl.gateX,-190,190);
+  }
   sl.bendCont=bendCont(sl.bendD);
   var step=Math.round(sl.bendCont);
   if(step!==M.hookStep){
@@ -12873,7 +12986,7 @@ function drawBendArrow(){
    the other pull — and moving it inside doesn't change whose
    word it is. One string if he'd rather have P-U-L-L. The
    fade-out didn't move either: frames 1-5 of the Junkyard show
-   the letters, and they retire with the grab cue. */
+   the letters inside the open bar, and then they retire. */
 function drawBendLetters(g){
   var letters='BEND';
   ctx.save();
@@ -12902,7 +13015,7 @@ function drawBendLetters(g){
 }
 function drawBendFurniture(){
   if(!fadeStage().arrowPreview) return;   /* Park Avenue: no bar, no % */
-  var g=pullArrowGeom(), c=g.cat;
+  var g=pullArrowGeom();
   /* the percentage while the thumb is down, riding beside the
      grip where the eye already is. It reads the shot the pull
      would bowl right now, dog's own power included, against
@@ -12920,48 +13033,12 @@ function drawBendFurniture(){
     ctx.fillStyle='#fff7e6'; ctx.fillText(pct+'%',px2,py2);
     ctx.restore();
   }
-  /* letters and the grab cue in front of him, on purpose:
-     furniture a faded dog can swallow isn't instruction */
+  /* letters in front of him, on purpose: furniture a faded
+     dog can swallow isn't instruction. The old grab cue and
+     its chevrons went with the cat-grab — the bar only opens
+     under a thumb that is already pulling, so there is no
+     start left to point at. */
   if(fadeStage().words) drawBendLetters(g);
-  if(M.slide) return;
-  var flash=clamp(1-(S.time-M.flashTop)/0.6,0,1);
-  if(!fadeStage().words && flash<=0) return;
-  var bob=cueReducedMotion()?0:Math.sin(S.time*3.2)*5;
-  var cx=c.x, cy=c.y-c.r-34+bob;
-  ctx.save();
-  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
-  if(fadeStage().words){
-    ctx.font='700 27px Fredoka, sans-serif';
-    ctx.lineWidth=7; ctx.strokeStyle='rgba(28,14,3,0.88)';
-    ctx.strokeText(grabWords(),cx,cy-24);
-    ctx.fillStyle='#fff7e6'; ctx.fillText(grabWords(),cx,cy-24);
-    /* two little chevrons breathing out from the shaft.
-       Off-center is allowed here — that's the whole lesson of
-       frames 1-5, and with the strings gone this cue and the
-       letters are what say it before the thumb lands. */
-    var breathe=cueReducedMotion()?0.5:0.5+0.5*Math.sin(S.time*3.2);
-    var mid=bendSpine(g,0.46);
-    [-1,1].forEach(function(dir){
-      var x=mid.x+dir*(86+10*breathe), y=mid.y;
-      ctx.lineCap='round';
-      [[11,'rgba(28,14,3,0.85)'],[5.5,'rgba(255,247,230,0.98)']].forEach(function(pass){
-        ctx.strokeStyle=pass[1]; ctx.lineWidth=pass[0];
-        ctx.beginPath();
-        ctx.moveTo(x-dir*10,y-15); ctx.lineTo(x+dir*10,y); ctx.lineTo(x-dir*10,y+15);
-        ctx.stroke();
-      });
-    });
-  }
-  var w=17+9*flash, hgt=13+7*flash;
-  ctx.globalAlpha=fadeStage().words?1:flash;
-  ctx.lineCap='round';
-  [[11,'rgba(28,14,3,0.88)'],[5.5,flash>0.3?'#ffd65c':'rgba(255,247,230,0.98)']].forEach(function(pass){
-    ctx.strokeStyle=pass[1]; ctx.lineWidth=pass[0];
-    ctx.beginPath();
-    ctx.moveTo(cx-w,cy-hgt/2); ctx.lineTo(cx,cy+hgt/2); ctx.lineTo(cx+w,cy-hgt/2);
-    ctx.stroke();
-  });
-  ctx.restore();
 }
 
 
@@ -17566,25 +17643,58 @@ function dogPose(){
     armR:null, armL:{x:-h0*0.31,y:-h0*0.43},
     hop:0, howlP:0, wagSpeed:5, wagAmp:0.4
   };
+  if((S.phase==='aim'||S.phase==='setup') && !isAiTurn()){
+    /* placement on the foul line, then the pull walks him
+       backward behind it: feet, size, and the arm's windup
+       all read the same pull fraction, so easing back up
+       retraces the exact road out. The rival keeps his stance
+       (below) — he never pulled, so he never walked back. */
+    var pu=aimPullU(), sw=pullSwing(pu);
+    var scrP=approachScreen(pu*STANCE_FT);
+    var hp=scrP.dogH*hMul;
+    p.h=hp; p.baseY=scrP.baseY; p.x=stanceX-hp*lineOff; p.laneHalf=scrP.half;
+    p.pullU=pu; p.swing=sw;
+    p.crouch=keyLerp(sw,[[0,0.10],[0.18,0.16],[0.45,0.12],[0.70,0.20],[0.88,0.34],[1,0.38]]);
+    p.lean=keyLerp(sw,[[0,0.015],[0.4,-0.02],[0.62,-0.06],[0.85,0.05],[1,0.10]]);
+    /* stepping backward while the pull walks him back */
+    p.stepPhase=pu*Math.PI*3;
+    p.stepAmp=M.slide ? 0.55*smooth(0.02,0.14,pu) : 0;
+    var pcx=keyLerp(sw,[[0,0.30],[0.18,0.27],[0.38,0.34],[0.62,0.40],[0.82,0.33],[1,0.30]]);
+    var pcy=keyLerp(sw,[[0,-0.80],[0.18,-0.74],[0.38,-0.50],[0.62,-0.60],[0.82,-0.50],[1,-0.68]]);
+    p.cat={ x:pcx*hp, y:pcy*hp,
+            r:PHYS.BALL_R*scrP.half/PHYS.LANE_HALF,
+            rot:keyLerp(sw,[[0,0],[0.38,-0.20],[0.62,-0.42],[0.82,0.06],[1,0.32]]) };
+    p.armL={ x:-hp*0.31, y:-hp*(0.43+0.11*Math.sin(p.stepPhase)*p.stepAmp) };
+    p.wagSpeed=pu>0.02?7:5; p.wagAmp=pu>0.02?0.55:0.4;
+    return p;
+  }
   if(S.phase==='approach'){
-    var u=clamp(S.approachT/RELEASE_T,0,1);
-    var ft=lerp(STANCE_FT,SLIDE_FT,Math.pow(u,0.94));
+    var u=clamp(S.approachT/releaseDur(),0,1);
+    var sw2=approachSwing(u);
+    /* forward from wherever the pull left him — a full pull
+       walks the whole approach, a soft one starts nearer the
+       line — to the slide just behind the foul line */
+    var startFt=S.approachFromPull
+      ? Math.max(SLIDE_FT,S.pullU*STANCE_FT) : STANCE_FT;
+    var ft=lerp(startFt,SLIDE_FT,Math.pow(u,0.94));
     var scr=approachScreen(ft);
     var h=scr.dogH*hMul;
     p.h=h; p.baseY=scr.baseY; p.x=stanceX-h*lineOff; p.laneHalf=scr.half;
-    p.crouch=keyLerp(u,[[0,0.10],[0.18,0.16],[0.45,0.12],[0.70,0.20],[0.88,0.34],[1,0.38]]);
-    p.lean=keyLerp(u,[[0,0.015],[0.4,-0.02],[0.62,-0.06],[0.85,0.05],[1,0.10]]);
-    /* four steps: two full leg cycles, alternating lift and swing */
+    p.pullU=S.pullU; p.swing=sw2;
+    p.crouch=keyLerp(sw2,[[0,0.10],[0.18,0.16],[0.45,0.12],[0.70,0.20],[0.88,0.34],[1,0.38]]);
+    p.lean=keyLerp(sw2,[[0,0.015],[0.4,-0.02],[0.62,-0.06],[0.85,0.05],[1,0.10]]);
+    /* approach steps: two full leg cycles, alternating lift
+       and swing, settling into the slide */
     p.stepPhase=u*Math.PI*4;
     p.stepAmp=smooth(0.02,0.16,u)*(1-smooth(0.76,0.94,u));
-    p.slide=smooth(0.78,1,u);
-    /* pushaway -> downswing -> backswing -> forward swing -> release,
-       cat in the paw the whole way */
-    var cx=keyLerp(u,[[0,0.30],[0.18,0.27],[0.38,0.34],[0.62,0.40],[0.82,0.33],[1,0.30]]);
-    var cy=keyLerp(u,[[0,-0.80],[0.18,-0.74],[0.38,-0.50],[0.62,-0.60],[0.82,-0.50],[1,-0.68]]);
+    p.slide=smooth(0.78,1,sw2);
+    /* arm swing through: wherever the windup left it, down
+       and through to the release, cat in the paw the whole way */
+    var cx=keyLerp(sw2,[[0,0.30],[0.18,0.27],[0.38,0.34],[0.62,0.40],[0.82,0.33],[1,0.30]]);
+    var cy=keyLerp(sw2,[[0,-0.80],[0.18,-0.74],[0.38,-0.50],[0.62,-0.60],[0.82,-0.50],[1,-0.68]]);
     p.cat={ x:cx*h, y:cy*h,
             r:PHYS.BALL_R*scr.half/PHYS.LANE_HALF,
-            rot:keyLerp(u,[[0,0],[0.38,-0.20],[0.62,-0.42],[0.82,0.06],[1,0.32]]) };
+            rot:keyLerp(sw2,[[0,0],[0.38,-0.20],[0.62,-0.42],[0.82,0.06],[1,0.32]]) };
     p.armL={ x:-h*0.31, y:-h*(0.43+0.11*Math.sin(p.stepPhase)*p.stepAmp+0.16*p.slide) };
     p.wagSpeed=7; p.wagAmp=0.55;
     return p;
@@ -17594,7 +17704,7 @@ function dogPose(){
     var hs=scrS.dogH*hMul;
     p.h=hs; p.baseY=scrS.baseY; p.x=stanceX-hs*lineOff; p.laneHalf=scrS.half; p.cat=null;
     if(mood==='follow'){
-      var f=clamp(S.followT/0.4,0,1);
+      var f=clamp(S.followT/0.45,0,1);
       p.slide=lerp(1,0.85,f); p.crouch=lerp(0.38,0.20,f); p.lean=lerp(0.10,-0.03,f);
       p.armR={x:hs*0.42,y:-hs*lerp(0.96,0.84,f)};
       p.armL={x:-hs*0.40,y:-hs*0.60};
@@ -17800,6 +17910,14 @@ var SPRITE_META={
 };
 var APPROACH_SEGMENTS=[[0,'stance'],[0.10,'push'],[0.26,'stepA'],
   [0.44,'stepB'],[0.60,'backswing'],[0.80,'stepB'],[0.92,'slide']];
+/* the pull's windup, in the same paintings: stance on the
+   foul line, push, two steps back, arm back with the cat */
+var WINDUP_SEGMENTS=[[0,'stance'],[0.12,'push'],[0.28,'stepA'],
+  [0.44,'stepB'],[0.60,'backswing']];
+/* a full windup releasing: arm swings through while the legs
+   take their approach steps into the slide */
+var RELEASE_SEGMENTS=[[0,'backswing'],[0.20,'stepB'],[0.42,'stepA'],
+  [0.64,'stepB'],[0.84,'slide']];
 function spriteImg(dogId,name){ return ART['sprite:'+dogId+':'+name]; }
 /* Where the cat actually rests at stance, read off each painted
    stance sprite (Kenneth, 2026-12-19, with a screenshot of Pip
@@ -17848,22 +17966,30 @@ function pawOffset(dogId,name,h){
   var dispW=img.width*dispH/img.height;
   return { dx:(meta.paw[0]-meta.ax)*dispW, dy:-(1-meta.paw[1])*dispH };
 }
+function segmentPose(dogId,pose,segs,u){
+  var i=0;
+  while(i<segs.length-1 && u>=segs[i+1][0]) i++;
+  var name=segs[i][1];
+  var paw=pawOffset(dogId,name,pose.h);
+  if(i<segs.length-1 && paw){
+    var segEnd=segs[i+1][0];
+    var t=(u-segs[i][0])/(segEnd-segs[i][0]);
+    var next=pawOffset(dogId,segs[i+1][1],pose.h);
+    if(next){ var b=smooth(0.55,1,t);
+      paw={ dx:lerp(paw.dx,next.dx,b), dy:lerp(paw.dy,next.dy,b) }; }
+  }
+  return { name:name, paw:paw };
+}
 function currentSpritePose(pose){
   var dogId=pose.dogId;
   if(S.phase==='approach'){
-    var u=clamp(S.approachT/RELEASE_T,0,1), i=0;
-    while(i<APPROACH_SEGMENTS.length-1 && u>=APPROACH_SEGMENTS[i+1][0]) i++;
-    var name=APPROACH_SEGMENTS[i][1];
-    var paw=pawOffset(dogId,name,pose.h);
-    if(i<APPROACH_SEGMENTS.length-1 && paw){
-      var segEnd=APPROACH_SEGMENTS[i+1][0];
-      var t=(u-APPROACH_SEGMENTS[i][0])/(segEnd-APPROACH_SEGMENTS[i][0]);
-      var next=pawOffset(dogId,APPROACH_SEGMENTS[i+1][1],pose.h);
-      if(next){ var b=smooth(0.55,1,t);
-        paw={ dx:lerp(paw.dx,next.dx,b), dy:lerp(paw.dy,next.dy,b) }; }
-    }
-    return { name:name, paw:paw };
+    var v=clamp(S.approachT/releaseDur(),0,1);
+    if(S.approachFromPull && pullSwing(S.pullU)>=0.58)
+      return segmentPose(dogId,pose,RELEASE_SEGMENTS,v);
+    return segmentPose(dogId,pose,APPROACH_SEGMENTS,approachSwing(v));
   }
+  if((S.phase==='aim'||S.phase==='setup') && !isAiTurn() && aimPullU()>0.02)
+    return segmentPose(dogId,pose,WINDUP_SEGMENTS,aimPullU());
   if(S.phase==='aim'||S.phase==='menu'||S.phase==='setup')
     return { name:(Math.floor(S.time/0.5)%2?'stanceR':'stance'),
              paw:pawOffset(dogId,'stance',pose.h) };
@@ -18116,7 +18242,7 @@ function dogTurnNotches(){
   if(isAiTurn()) return 0;   /* the rival's hook is his business */
   if(S.phase==='aim'||S.phase==='setup') return M.hookShown;
   if(S.phase==='approach')
-    return M.hookShown*(1-0.65*clamp(S.approachT/RELEASE_T,0,1));
+    return M.hookShown*(1-0.65*clamp(S.approachT/releaseDur(),0,1));
   return 0;
 }
 /* One point of the painting, x measured from the spine, rotated
@@ -18275,11 +18401,18 @@ function drawDog(){
        small dog holding a full-size cat is funnier anyway. */
     var r=heldCatR(pose);
     var pawCx=pose.x+sp.paw.dx-r*0.38;
-    var swingX=pawCx, rest=1;
+    var swingX=pawCx;
+    /* resting on the stance contact only at placement; once
+       the pull swings the arm back she rides the painted paw,
+       and the release walk hands her back to the release line
+       at the slide so the physics handoff hasn't moved */
+    var rest=(S.phase==='aim'||S.phase==='setup')
+      ? 1-smooth(0.02,0.12,aimPullU()) : 1;
     if(S.phase==='approach'){
-      var u=clamp(S.approachT/RELEASE_T,0,1);
-      swingX=lerp(pawCx,pose.stanceX,smooth(0.78,1,u));
-      rest=1-smooth(0,0.14,u);
+      var u=clamp(S.approachT/releaseDur(),0,1);
+      swingX=lerp(pawCx,pose.stanceX,smooth(0.78,1,approachSwing(u)));
+      rest=(S.approachFromPull?1-smooth(0.02,0.12,S.pullU):1)
+        *(1-smooth(0,0.14,u));
     }
     var contact=stanceContact(pose.dogId,pose.h);
     var catCx=swingX, catCy=pose.baseY-pose.hop+drawn.drop+sp.paw.dy-r*0.52;
@@ -18304,12 +18437,12 @@ function drawDog(){
     }
     var tp=turnCanvasPoint(pawRef,drawn,turn);
     var keepTurn=S.phase==='approach'
-      ? 1-smooth(0.78,1,clamp(S.approachT/RELEASE_T,0,1)) : 1;
+      ? 1-smooth(0.78,1,approachSwing(clamp(S.approachT/releaseDur(),0,1))) : 1;
     catCx+=tp.dx*keepTurn;
     r*=1+tp.dz*0.0007*keepTurn;
     S.heldCatScreen={ x:catCx, y:catCy, r:r };
     var faceAmt=S.phase==='approach'
-      ? smooth(0,0.20,clamp(S.approachT/RELEASE_T,0,1)) : 0;
+      ? smooth(0,0.20,clamp(S.approachT/releaseDur(),0,1)) : 0;
     drawCatSprite(catCx,catCy,r,pose.cat.rot,null,
       { side:pose.dogId==='sarge'?-1:1, held:1-faceAmt, face:faceAmt });
     /* The paw and forearm back over the cat's bottom edge, stance
@@ -18606,7 +18739,7 @@ function drawDogRig(){
   ctx.globalAlpha=1;
   if(pose.cat){
     var faceAmtV=S.phase==='approach'
-      ? smooth(0,0.20,clamp(S.approachT/RELEASE_T,0,1)) : 0;
+      ? smooth(0,0.20,clamp(S.approachT/releaseDur(),0,1)) : 0;
     drawCatSprite(pose.cat.x,pose.cat.y,pose.cat.r,pose.cat.rot,null,
       { side:pose.dogId==='sarge'?-1:1, held:1-faceAmtV, face:faceAmtV });
     ctx.globalAlpha=S.dogAlpha;   /* the paw fades with the dog, same as the painted slice */
@@ -18738,7 +18871,7 @@ function cbStep(){
     }
     CB.lastVz=vz;
   } else if(S.phase==='approach'){
-    var u=clamp(S.approachT/RELEASE_T,0,1);
+    var u=clamp(S.approachT/releaseDur(),0,1);
     speed=u*0.45; vx=Math.sin(u*9)*0.35; CB.lastVz=0;
   } else CB.lastVz=0;
   var r;
@@ -19344,9 +19477,11 @@ function stepTimer(dt){
       setStatus('Clock ran out — the pull you had is the shot!');
       bowlSlide(live); return;
     }
-    /* no pull, or one that never got past where it started: there's
-       no shot in the hand to honor, so he sends an ordinary straight
-       ball from the stance he was left in */
+    /* no pull, or one that never got past the gate sliver:
+       there's no shot in the hand to honor, so he sends an
+       ordinary straight ball from the spot he was left in,
+       walking through it from wherever he stands */
+    S.pullU=aimPullU(); S.approachFromPull=true; S.releaseDur=0.55;
     clearArrowTouch(); M.hookStep=0;
     setStatus('Clock ran out — the cat rolls straight from where the dog stands!');
     aim.angle=0; aim.hook=0; aim.power=0.82;
@@ -19443,7 +19578,7 @@ function syncControlButtons(){
 function setPaused(v,quiet){
   S.paused=!!v;
   if(S.paused){
-    clearArrowTouch(); S.preview=null;
+    clearArrowTouch(); M.hookStep=0; S.preview=null;
       stopAllSounds();
     if(!quiet) setStatus('Paused. Tap Resume up top to keep bowling.');
   } else if(!quiet){
@@ -19482,7 +19617,7 @@ function returnToMenu(){
   if(S.phase==='over' && S.pendingReveal<=0){ collapseToSelect(); return; }
   clearOverCollapse();
   stopAllSounds();
-  clearArrowTouch(); S.preview=null;
+  clearArrowTouch(); M.hookStep=0; S.preview=null;
   hideScorePop();
   hideVsReveal();
   bannerEl.classList.remove('show','over-banner');
@@ -19603,12 +19738,13 @@ document.addEventListener('keydown',function(e){
   if(S.phase==='reveal'&&(k===' '||k==='enter')){ e.preventDefault(); finishReveal(); return; }
   if(!S.started||S.phase!=='aim'||isAiTurn()||S.paused) return;
   if(!inputArmed()) return;
-  /* the bend, from a keyboard: A/D glide him, Q/E step the notch
-     a pull would have said, space bowls an ordinary ball. Pointer
-     is the real control everywhere; this just keeps a desktop
-     honest. */
-  if(k==='a'||k==='arrowleft'){ aim.stance=clamp(aim.stance-0.04,-0.7,0.7); M.moved=true; if(!M.placed) setPlaced(); }
-  else if(k==='d'||k==='arrowright'){ aim.stance=clamp(aim.stance+0.04,-0.7,0.7); M.moved=true; if(!M.placed) setPlaced(); }
+  /* the bend, from a keyboard: A/D slide him along the foul
+     line, Q/E open the bar and step the notch a pull would
+     have said, space bowls an ordinary ball and he walks
+     through it. Pointer is the real control everywhere; this
+     just keeps a desktop honest. */
+  if(k==='a'||k==='arrowleft'){ aim.stance=clamp(aim.stance-0.04,-0.7,0.7); M.moved=true; }
+  else if(k==='d'||k==='arrowright'){ aim.stance=clamp(aim.stance+0.04,-0.7,0.7); M.moved=true; }
   else if(k==='q'){ if(!M.placed) setPlaced(); M.hookStep=clamp(M.hookStep-1,-HOOK_MAX,HOOK_MAX); }
   else if(k==='e'){ if(!M.placed) setPlaced(); M.hookStep=clamp(M.hookStep+1,-HOOK_MAX,HOOK_MAX); }
   else if(k===' '&&document.activeElement.tagName!=='BUTTON'
@@ -19626,10 +19762,14 @@ document.addEventListener('keydown',function(e){
    takes none, and a layout that just settled still ignores the
    scroll reflex that lands inside it.
 
-   One thumb bowls. A second pointer can't steal a pull out from
-   under the first, and every gesture is reversible until the thumb
-   lifts — easing completely back onto the cat bowls nothing,
-   because changing your mind is free.
+   One thumb bowls, in one hold: slide him along the foul
+   line, pull down past the gate and he walks back into the
+   windup, bend for hook, let go and he walks through it. A
+   second pointer can't steal the hold out from under the
+   first, and every gesture is reversible until the thumb
+   lifts — easing back up to the foul line returns him to
+   placement and bowls nothing, because changing your mind
+   is free.
    ================================================================ */
 function canvasPos(e){
   var r=canvas.getBoundingClientRect();
@@ -19652,10 +19792,12 @@ function arrowU(p){
   return { t:t, off:off };
 }
 function setPlaced(){
+  /* keyboard/debug only: the bar open at an ordinary pull,
+     the state a thumb reaches by crossing the gate */
   M.placed=true;
   M.arrowBorn=S.time;
   M.lettersBorn=S.time;
-  setStatus(stanceWords()+'.');
+  setStatus(stanceWords()+'. Pull back — bend for hook. Let go to bowl.');
 }
 canvas.addEventListener('pointerdown',function(e){
   audio();
@@ -19675,106 +19817,112 @@ canvas.addEventListener('pointerdown',function(e){
   if(M.drag||M.slide) return; /* one thumb bowls */
   var p=canvasPos(e);
   try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
-  if(M.placed){
-    /* The cat herself is the only start for a pull. The grab area
-       is her painted ball with a thumb's worth of breathing room
-       — generous, but still her, because starting on the ball is
-       the scheme Kenneth picked. She wins every overlap, and she
-       has to, now that the whole dog moves him: his paw is under
-       her, his arm runs beside the shaft, and Shorty's enormous
-       head sits right next to his cat, so the two targets share
-       real ground. The order in this handler is the whole answer
-       — cat first, then the dog, then the bare shaft. A thumb
-       that starts on her pulls and can't move his stance, a thumb
-       anywhere else on the dog glides him and can't start a pull,
-       and a thumb on the shaft where neither of them is standing
-       gets the chevron flare above her ears instead of free
-       power. That last check used to come before the dog, which
-       was fine when the dog was only a head; with the whole body
-       live it would have swallowed his arm and half his shirt.
-
-       The cancel line rides with the grab. The cat is big, so a
-       thumb can honestly start on her lower half, and a fixed
-       threshold would let a plain tap there bowl a soft ball nobody
-       asked for. Instead, letting go bowls nothing until the pull
-       has travelled past where it started, and easing completely
-       back to that spot — back onto her — cancels from anywhere.
-       Hook is measured from the grab for the same reason: landing
-       on her shoulder shouldn't come with notches already loaded. */
-    var c=pullCat();
-    if(Math.hypot(p.x-c.x,p.y-c.y)<=c.r+20){
-      var grabA=arrowU(p);
-      var pu0=clamp(grabA.t,0,1);
-      M.hookStep=0;
-      M.slide={ u:pu0, id:e.pointerId, x:p.x, y:p.y,
-                grabRight:-grabA.off, bendD:0, bendCont:0,
-                cancelAt:Math.max(0.075,pu0+0.012) };
-      if(navigator.vibrate) navigator.vibrate(8);
-      return;
-    }
-  }
-  /* the whole bowler moves him (Kenneth, 2026-12-21: "entire
-     bowler can be used to move not only head") — head, shirt,
-     legs, shoes, any of the painting. Tapping him is also what
-     puts the teaching popup away, on the pointerdown itself, so
-     the words are gone before he's moved a pixel and they don't
-     come back that frame. */
+  /* the whole bowler is the hold (Kenneth, 2026-12-21:
+     "entire bowler can be used to move not only head," then
+     the foul-line gesture built on it) — head, shirt, legs,
+     shoes, cat in paw, any of the painting. Holding him is
+     also what puts the teaching popup away, on the
+     pointerdown itself, so the words are gone before he's
+     moved a pixel and they don't come back that frame. A
+     tap that goes nowhere else changes nothing at all. */
   if(onBowler(p)){
-    M.drag={ startX:p.x, startStance:aim.stance, id:e.pointerId, moved:false };
-    M.placed=false;
+    M.drag={ startX:p.x, startY:p.y, startStance:aim.stance,
+             gateX:p.x, pullX:p.x, minDy:0, id:e.pointerId,
+             moved:false, open:false, openedOnce:false };
+    M.placed=false; M.slide=null; M.hookStep=0;
     M.teachFrame=S.frame; syncTeachPop();
     return;
-  }
-  if(M.placed){
-    var pa=arrowU(p);
-    if(Math.abs(pa.off)<=80 && pa.t>0.04 && pa.t<=1.06){ M.flashTop=S.time; return; }
   }
   say('cat','Mrrp.',1.0);
 });
 canvas.addEventListener('pointermove',function(e){
   if(S.phase!=='aim'||S.paused) return;
-  var p=canvasPos(e);
-  if(M.drag){
-    if(e.pointerId!==M.drag.id) return;
-    /* He glides: no dead zone eating the first pixels, no
-       smoothing trailing behind, and a hair over one-to-one so
-       the whole approach doesn't need a whole thumb's travel. */
-    var dx=p.x-M.drag.startX;
-    aim.stance=clamp(M.drag.startStance+dx*1.08/HALF_FOUL,-0.7,0.7);
-    if(Math.abs(dx)>6){ M.drag.moved=true; M.moved=true; }
+  if(!M.drag || e.pointerId!==M.drag.id) return;
+  var p=canvasPos(e), drag=M.drag;
+  var dy=p.y-drag.startY;
+  if(!drag.open){
+    /* where the pull starts, for the bend's zero: while the
+       thumb is still sliding along the line the origin rides
+       with it, and the moment it commits downward the origin
+       freezes — so a diagonal pull bends from where the pull
+       began, not from wherever the gate happened to cross,
+       and a slide-then-pull bends from the spot that was set */
+    if(dy<drag.minDy) drag.minDy=dy;
+    if(dy<=drag.minDy+6) drag.pullX=p.x;
+    if(dy>=GATE_DY){
+      /* the gate: a deliberate pull down, not a bump. The shot
+         opens — bar appears, stance locks where it stands,
+         and sideways travel from the pull's start is bend,
+         not placement. */
+      drag.open=true; drag.gateX=drag.pullX;
+      M.placed=true; M.arrowBorn=S.time;
+      M.lettersBorn=drag.openedOnce ? S.time-2 : S.time;
+      drag.openedOnce=true;
+      M.hookStep=0;
+      M.slide={ u:0, id:e.pointerId, x:p.x, y:p.y,
+                gateX:drag.pullX, startY:drag.startY, grabRight:0,
+                bendD:0, bendCont:0, cancelAt:COMMIT_U };
+      if(navigator.vibrate) navigator.vibrate(8);
+      setStatus(stanceWords()+'. Pull back — bend for hook. Let go to bowl.');
+      updateBend(p);
+      return;
+    }
+    /* placement: he only slides left and right along the foul
+       line. The first bump-sized pixels sideways are ignored
+       outright, then he glides a hair over one-to-one so the
+       whole approach doesn't need a whole thumb's travel. */
+    /* once the thumb commits downward past a small drift,
+       the spot is set: stance stops following sideways
+       travel, because that travel is the bend being asked
+       for, not a new spot */
+    if(dy<=drag.minDy+24){
+      var dx=p.x-drag.startX;
+      var eff=Math.abs(dx)<=BUMP_DX ? 0
+        : dx-(dx<0?-BUMP_DX:BUMP_DX);
+      aim.stance=clamp(drag.startStance+eff*1.08/HALF_FOUL,-0.7,0.7);
+      if(eff!==0){ drag.moved=true; M.moved=true; }
+    }
     syncAimState();
-  } else if(M.slide){
-    if(e.pointerId!==M.slide.id) return;
-    M.slide.x=p.x; M.slide.y=p.y;
-    /* the whole control, in one line: position in, shot out. No
-       anchor, no stillness timer, no lock to let go of. */
-    updateBend(p);
-  }
-});
-canvas.addEventListener('pointerup',function(e){
-  if(M.drag){
-    if(e.pointerId!==M.drag.id) return;
-    M.drag=null;
-    if(S.phase==='aim'&&!S.paused) setPlaced();
     return;
   }
-  if(M.slide){
-    if(e.pointerId!==M.slide.id) return;
-    var u=M.slide.u, cAt=M.slide.cancelAt||0.075; M.slide=null;
-    if(S.phase!=='aim'||S.paused){ M.hookStep=0; return; }
-    /* easing completely back onto the cat cancels, and a plain tap
-       never got past where it started, so it bowls nothing either.
-       Dragging purely sideways without pulling back is the same
-       answer: hook needs a pull under it. A cancelled bend leaves
-       no hook behind. */
-    if(u>cAt) bowlSlide(u);
-    else { M.hookStep=0; say('cat','Mrrp.',1.0); }
+  if(dy<=GATE_DY){
+    /* easing back up to the foul line returns him to
+       placement, nothing bowled — the bar closes, the hook
+       clears, and the same hold can slide him again. The
+       stance anchor rebases here so he doesn't jump. */
+    drag.open=false;
+    M.placed=false; M.slide=null; M.hookStep=0;
+    drag.startX=p.x; drag.startStance=aim.stance;
+    drag.minDy=dy; drag.pullX=p.x;
+    setStatus(stanceWords()+' on the foul line.');
+    syncAimState();
+    return;
   }
+  M.slide.x=p.x; M.slide.y=p.y;
+  /* the whole control, in one line: travel in, shot out */
+  updateBend(p);
+});
+canvas.addEventListener('pointerup',function(e){
+  if(!M.drag || e.pointerId!==M.drag.id) return;
+  var drag=M.drag, u=M.slide?M.slide.u:0;
+  if(drag.open && u>COMMIT_U && S.phase==='aim' && !S.paused){
+    /* letting go releases: he walks forward through it from
+       wherever the pull walked him back to */
+    M.drag=null;
+    bowlSlide(u);
+    return;
+  }
+  /* a tap, a bump, a placement slide, or a pull eased back
+     inside the gate sliver: nothing bowls, he stays on the
+     foul line at the spot he was left, no hook left behind */
+  clearArrowTouch(); M.hookStep=0;
+  if(S.phase==='aim'&&!S.paused)
+    setStatus(stanceWords()+' on the foul line.');
+  syncAimState();
 });
 canvas.addEventListener('pointercancel',function(){
-  var wasDrag=!!M.drag;
   clearArrowTouch(); M.hookStep=0;
-  if(wasDrag && S.phase==='aim' && !M.placed) setPlaced();
+  if(S.phase==='aim') setStatus(stanceWords()+' on the foul line.');
 });
 
 /* Dog select: front-view cutouts on the cards, back view in game.
@@ -20049,8 +20197,9 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
     if(q.has('placed')){ setPlaced(); M.arrowBorn=S.time-1; M.lettersBorn=S.time-(parseFloat(q.get('letters')||'2')||2); }
     if(q.has('slide')||q.has('bend')){
       var bd=parseFloat(q.get('bend')||'0')||0;
+      if(!M.placed){ setPlaced(); M.arrowBorn=S.time-1; M.lettersBorn=S.time-2; }
       M.slide={ u:clamp(parseFloat(q.get('slide')||'0.6')||0,0,1), id:-1,
-                grabRight:0, bendD:bd, bendCont:bendCont(bd), cancelAt:0.075 };
+                grabRight:0, bendD:bd, bendCont:bendCont(bd), cancelAt:COMMIT_U };
       M.hookStep=Math.round(M.slide.bendCont); M.hookShown=M.slide.bendCont;
     }
     S.dogAlpha=0.55; S.previewCache=null;
@@ -20092,6 +20241,8 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              gameOver:gameOver, collapseToSelect:collapseToSelect, applyNext:applyNext,
              shotFromAim:shotFromAim, arrowShot:arrowShot, arrowPower:arrowPower,
              arrows:M, fadeStage:fadeStage, headPt:headPt, onHead:onHead,
+             GATE_DY:GATE_DY, PULL_FULL_DY:PULL_FULL_DY, COMMIT_U:COMMIT_U, BUMP_DX:BUMP_DX,
+             aimPullU:aimPullU, pullSwing:pullSwing, approachSwing:approachSwing, releaseDur:releaseDur,
              onBowler:onBowler, bowlerBlinkAmount:bowlerBlinkAmount,
              teachPopWanted:teachPopWanted, syncTeachPop:syncTeachPop,
              bendSpine:bendSpine, bendPerp:bendPerp, pullHalf:pullHalf, PULL_T:PULL_T,
