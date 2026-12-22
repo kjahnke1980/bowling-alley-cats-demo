@@ -10393,18 +10393,21 @@ function drawScene(){
   drawBottles();
   drawRats();
   drawManholeFront();
-  /* the bend lies on the approach, so it paints with the approach:
-     behind the dog, with the cat solid on top of its top end. The
-     boards ahead of him stay clean — there's no shot line anymore,
-     in any venue, so the shaft's bend and the dog's turn are the
-     whole readout (see the fade schedule below). */
-  if(M.placed && S.phase==='aim' && !isAiTurn()) drawBendArrow();
   /* no canvas rotation anywhere near the dog: the turn lives in
      the painting itself (see turnedSprite), and his vertical
      axis stays vertical because nothing here can slope it. The
      bowler's blink rides inside drawDog now, because the whole
      dog blinks, not just his head. */
   drawDog();
+  /* the hook arrow paints over the faded bowler and under
+     the solid cat (2026-12-21 rework): behind him, his body
+     and the cat in his paw covered the stance line for most
+     of the pull and the arrow's growth — the whole read —
+     was invisible until it was nearly connected. Over a
+     bowler who is see-through until release, the ribbon
+     reads as the aiming layer it is, root to tip, while
+     the cat stays solid on top of it */
+  if(M.placed && S.phase==='aim' && !isAiTurn()) drawBendArrow();
   drawMouse();
   if(!ballDeep) drawCatBall();   /* cat opaque, on top of the dog */
   drawParticles();
@@ -12500,8 +12503,8 @@ var M={ placed:false, hookStep:0, hookShown:0,
    about 36 phone pixels on a 390-wide phone — before the
    shot opens at all. A bump is a few pixels and a tap is
    none, so both die in placement; a deliberate pull crosses
-   36 pixels without thinking about it. Past the gate, 236
-   more scene pixels of pull is the whole power range, the
+   36 pixels without thinking about it. Past the gate, the
+   pull's travel (below) is the whole power range, the
    same u the arrow always read, so arrowPower, the notches,
    the dead zone, and the shot family underneath didn't move
    a hair — only the thumb's road to them changed. Letting go
@@ -12513,11 +12516,29 @@ var M={ placed:false, hookStep:0, hookShown:0,
    stance, not the bar, not the roll. */
 /* The gate is 48 scene pixels of deliberate downward travel
    before the pull opens — polished down from 60, which read
-   as dead travel under the thumb — and the pull's own travel
-   grew by the same 12, so the whole gesture to 110% is the
-   same length it always was and 100% sits where Kenneth put
-   it, back near the top. */
-var GATE_DY=48, PULL_FULL_DY=248, BUMP_DX=10, COMMIT_U=0.075;
+   as dead travel under the thumb.
+   The pull itself stretched again (Kenneth, 2026-12-21,
+   bowling it: "I feel like there should be more room...
+   you're hitting 100% too quickly. Like there's still more
+   space on the floor that we're leaving open"). He was
+   measuring right: at 248 the whole road to 100% was 273
+   scene pixels — about 178 phone pixels on a 390-wide
+   phone, under two pixels per percent — and a thumb that
+   grabbed mid-dog stopped a hand's width short of the
+   bottom of the glass with approach floor still under it.
+   Now the pull's own travel is 336: 100% sits 354 scene
+   pixels below where the thumb landed (about 230 phone
+   pixels, a third again as much road), and the last
+   eleventh past it is still the small overpull room to
+   110% and no further. Only the thumb's road stretched.
+   Everything the pull says reads the same u it always
+   did — percentage, fill, arrow, walk-back, and the shot
+   family under them — so green still bowls the same good
+   roll and every strike line is the one it was. The gate
+   didn't move, and the cancel sliver past it is the same
+   eighteen-odd scene pixels it always was; COMMIT_U
+   shrank only because the road it is a fraction of grew. */
+var GATE_DY=48, PULL_FULL_DY=336, BUMP_DX=10, COMMIT_U=0.055;
 /* How far back the pull has walked him, 0 on the foul line
    to 1 at the old stance. M.slide only exists while the shot
    is open; M.placed is that same fact for the painters, and
@@ -12729,10 +12750,14 @@ function spectrumCSS(k,alpha,shade){
 }
 function arrowToneCSS(k,alpha,shade){
   var c=spectrumRGB(k);
-  var m=shade===undefined?1:Math.min(shade,1);
-  return 'rgba('+clamp(Math.round(lerp(c[0],242,0.12)*m),0,255)+','+
-    clamp(Math.round(lerp(c[1],214,0.12)*m),0,255)+','+
-    clamp(Math.round(lerp(c[2],170,0.12)*m),0,255)+','+
+  var m=shade===undefined?1:Math.min(shade,1.12);
+  /* softened a fifth of the way to the lane's warm cream,
+     the same wash the power fill lays over the dog's
+     painting, so arrow and fill read as one system and
+     neither is raw neon over the boards */
+  return 'rgba('+clamp(Math.round(lerp(c[0],242,0.20)*m),0,255)+','+
+    clamp(Math.round(lerp(c[1],214,0.20)*m),0,255)+','+
+    clamp(Math.round(lerp(c[2],170,0.20)*m),0,255)+','+
     (alpha===undefined?1:alpha)+')';
 }
 function arrowPower(u){
@@ -13340,36 +13365,119 @@ function bendPerp(g,t){
    Avenue gets no arrow at all.
 
    The line it follows is the real hook line: the ball-only
-   preview path at a good roll's power, so stance, notch,
+   preview path at a good roll's power, so stance, bend,
    over-bend, dog, and cat all bend it the way the shot
    will bend, and the aim color reads where that line ends
    against the pocket. It recomputes only when one of those
-   changes — a notch crossing, a placement slide — never
-   per frame, because a 240 Hz preview is a hitch the pull
-   shouldn't pay sixty times a second. */
+   changes, never per frame, because a 240 Hz preview is a
+   hitch the pull shouldn't pay sixty times a second.
+
+   Reworked (Kenneth, 2026-12-21, bowling it: the lane
+   arrow aiming "doesn't feel right and doesn't look
+   right"). Measured on a 390-wide phone, four causes:
+   - It painted behind the dog, and the dog plus the cat
+     in his paw cover the stance line for most of the
+     pull — at a shallow pull the whole arrow was a green
+     triangle beside his legs, at mid pull the tip hid
+     behind the cat, and the growth the pull is supposed
+     to show couldn't be seen until it was nearly done.
+     It paints over the faded bowler now (still under the
+     solid cat), the way an aiming read has to.
+   - The head was sized off the lane width at the tip
+     with fat caps, so shallow it was most of the arrow
+     (a 52-wide, 56-long cone on a 65-long shaft) and at
+     the pins it shrank to nothing. The head is sized off
+     the shaft it ends now: a slim pointer at every depth.
+   - The shaft tapered the wrong way: pinched at the
+     root, bulging mid-lane, thin at the pins. Its width
+     follows the boards' own perspective now, widest at
+     the root and narrowing the whole way up, the slim
+     taper Kenneth asked for when the arrow first moved
+     onto the lane.
+   - The root never planted at all: a local variable named
+     aim shadowed the aim object, so the root point's x was
+     NaN and the first segment and root cap silently never
+     painted. The shaft started wherever the second preview
+     point happened to be, floating.
+   - It only answered at notch crossings. The first notch
+     bites fifty scene pixels of bend out, so the thumb
+     could travel a quarter inch sideways and the arrow
+     said nothing, then jumped. The drawn line follows
+     the continuous bend now, blended between the two
+     notch lines it sits between so the preview physics
+     still only runs at notches, never per frame; the
+     shot it previews is still the notched one the
+     release bowls, and at every notch the two agree
+     exactly. The H-O-O-K letters were wider than the
+     shaft and landed on the cat; they stand beside the
+     shaft now, sized to the boards under them. */
 var ARROW_ROOT_Z=0.45;   /* meters past the foul line: on the lane, clear of it */
-var hookArrowCache={ key:'', pts:null, aim:0, gutter:false };
-function hookArrowPath(){
-  var over=M.over||0;
-  /* stance quantized for the cache: sliding him along the
-     line shouldn't rerun the preview every frame, and a
-     twentieth of the lane is finer than the eye reads aim */
-  var stanceQ=Math.round(aim.stance*20)/20;
-  var key=[S.dogId,S.catId,stanceQ.toFixed(2),M.hookStep,
-           over.toFixed(2)].join('|');
-  if(hookArrowCache.key===key) return hookArrowCache;
+/* one preview line per notch, cached: the physics preview
+   is the expensive part, so it runs at most once per
+   dog/cat/stance/notch/over-bend the player actually
+   visits, and the continuous bend blends between the two
+   notch lines it sits between — twenty points lerped,
+   never a preview rerun under a moving thumb */
+var hookArrowNotchCache={}, hookArrowNotchKeys=[];
+function hookArrowNotchPath(notch,overQ,stanceQ){
+  var key=[S.dogId,S.catId,stanceQ.toFixed(2),notch,
+           overQ.toFixed(1)].join('|');
+  if(hookArrowNotchCache[key]) return hookArrowNotchCache[key];
   var add=(DOGS[S.dogId]||{}).powerAdd||0;
   var shot=shotFromAim({ stance:stanceQ,
-    angle:-M.hookStep*ANGLE_STEP-over*ANGLE_OVER,
-    hook:M.hookStep*HOOK_STEP, power:GOOD_ROLL_POWER-add });
+    angle:-notch*ANGLE_STEP-overQ*ANGLE_OVER,
+    hook:notch*HOOK_STEP, power:GOOD_ROLL_POWER-add });
   var pts=previewPath(shot);
-  var end=pts.length?pts[pts.length-1]:{ x:aim.stance*PHYS.LANE_HALF, z:0 };
+  var end=pts.length?pts[pts.length-1]:{ x:stanceQ*PHYS.LANE_HALF, z:0 };
   var target=(S.dogId==='sarge'?-1:1)*0.09;   /* his pocket, his side */
   var diff=Math.abs(end.x-target);
   var aimScore=end.gutter?0:clamp(1-Math.pow(diff/0.55,0.9),0,1);
-  hookArrowCache={ key:key, pts:pts, aim:aimScore,
-                   gutter:!!end.gutter, endX:end.x };
-  return hookArrowCache;
+  var entry={ pts:pts, aim:aimScore, stanceQ:stanceQ,
+              gutter:!!end.gutter, endX:end.x };
+  if(hookArrowNotchKeys.length>72){
+    hookArrowNotchCache={}; hookArrowNotchKeys=[];
+  }
+  hookArrowNotchCache[key]=entry; hookArrowNotchKeys.push(key);
+  return entry;
+}
+function hookArrowXAt(pts,z,fallbackX){
+  if(!pts.length) return fallbackX;
+  if(z<=pts[0].z) return pts[0].x;
+  for(var i=1;i<pts.length;i++){
+    if(pts[i].z>=z){
+      var a=pts[i-1], b=pts[i];
+      return lerp(a.x,b.x,b.z>a.z?clamp((z-a.z)/(b.z-a.z),0,1):0);
+    }
+  }
+  return pts[pts.length-1].x;
+}
+function hookArrowPath(){
+  var overQ=Math.round((M.over||0)*10)/10;
+  /* stance quantized for the cache: sliding him along the
+     line shouldn't rerun the preview every frame, and a
+     twentieth of the lane is finer than the eye reads aim.
+     The drawn line is shifted back by the quantization
+     remainder below, so the root stands exactly where he
+     lined up instead of kinking toward the cached stance */
+  var stanceQ=Math.round(aim.stance*20)/20;
+  /* the bend the arrow answers to is the continuous one
+     under the thumb; with no thumb down (the keyboard
+     path) it is the notch */
+  var bend=(M.slide&&M.slide.bendCont!==undefined)
+    ? clamp(M.slide.bendCont,-HOOK_MAX,HOOK_MAX) : M.hookStep;
+  var lo=Math.floor(bend), hi=Math.ceil(bend), f=bend-lo;
+  var a=hookArrowNotchPath(lo,overQ,stanceQ);
+  if(f<0.001||lo===hi) return a;
+  var b=hookArrowNotchPath(hi,overQ,stanceQ);
+  var pts=[];
+  for(var z=0.8;z<PHYS.HEAD_Z-0.2;z+=0.95){
+    pts.push({ x:lerp(hookArrowXAt(a.pts,z,a.endX),
+                      hookArrowXAt(b.pts,z,b.endX),f), z:z });
+  }
+  var endX=lerp(a.endX,b.endX,f);
+  pts.push({ x:endX, z:PHYS.HEAD_Z, end:true });
+  return { pts:pts, aim:lerp(a.aim,b.aim,f), stanceQ:stanceQ,
+           gutter:f<0.5?a.gutter:b.gutter, endX:endX };
 }
 function hookArrowReach(pct){
   var f=clamp(pct/100,0,1);
@@ -13380,7 +13488,7 @@ function drawBendArrow(){
   var u=M.slide?M.slide.u:0;
   var pct=M.slide?pullPct(u):0;
   var reach=hookArrowReach(pct);
-  var path=hookArrowPath(), aim=path.aim;
+  var path=hookArrowPath(), aimScore=path.aim;
   var born=clamp((S.time-M.arrowBorn)/0.22,0,1);
   var ease=1-Math.pow(1-born,3);
   if(ease<=0.01) return;
@@ -13392,14 +13500,20 @@ function drawBendArrow(){
     if(shakeK<=0) return { x:0, y:0 };
     var along=clamp((z-ARROW_ROOT_Z)/Math.max(1,reach-ARROW_ROOT_Z),0,1);
     var w=Math.pow(along,1.6)*shakeK;
-    return { x:w*(Math.sin(S.time*53)*4.6+Math.sin(S.time*89+1.7)*2.0),
-             y:w*(Math.cos(S.time*67+0.6)*1.9+Math.sin(S.time*113)*0.9) };
+    return { x:w*(Math.sin(S.time*53)*3.2+Math.sin(S.time*89+1.7)*1.3),
+             y:w*(Math.cos(S.time*67+0.6)*1.4+Math.sin(S.time*113)*0.7) };
   }
   /* sample the hook line from the root to the reach: the
      preview points, interpolated, with the tip exactly at
-     the reach so the connection read is exact */
+     the reach so the connection read is exact. The cached
+     line ran from the quantized stance; shift it by the
+     remainder so the root is his exact line */
+  var shiftX=(aim.stance-(path.stanceQ!==undefined?path.stanceQ:aim.stance))
+    *PHYS.LANE_HALF;
   var raw=[{ x:aim.stance*PHYS.LANE_HALF, z:ARROW_ROOT_Z }];
-  path.pts.forEach(function(pt){ if(pt.z>ARROW_ROOT_Z) raw.push(pt); });
+  path.pts.forEach(function(pt){
+    if(pt.z>ARROW_ROOT_Z) raw.push({ x:pt.x+shiftX, z:pt.z });
+  });
   var pts=[];
   for(var i=0;i<raw.length;i++){
     if(raw[i].z>=reach){
@@ -13417,11 +13531,24 @@ function drawBendArrow(){
     var lp=lanePoint(pt.x,pt.z), sh=shakeAt(pt.z);
     return { x:lp.x+sh.x, y:lp.y+sh.y, z:pt.z, half:lp.half };
   });
+  /* each point's sideways, square to the shaft where it
+     stands: offsets used to be purely horizontal, so a
+     bent shaft fattened and thinned with its slope */
+  for(var n=0;n<screen.length;n++){
+    var na=screen[Math.max(0,n-1)], nb=screen[Math.min(screen.length-1,n+1)];
+    var ndx=nb.x-na.x, ndy=nb.y-na.y, nl=Math.sqrt(ndx*ndx+ndy*ndy)||1;
+    screen[n].px=-ndy/nl; screen[n].py=ndx/nl;
+  }
+  /* slim, and narrowing the whole way up: the width is a
+     fixed slice of the boards under it, so perspective
+     does the tapering — about 22 scene pixels across at
+     the root, 16 mid-lane, 6 at the pins — with only a
+     gentle easing into the head, no pinch at the root
+     and no bulge between */
   function halfWAt(pt){
-    var w=clamp(pt.half*0.068,2.6,15);
-    var taper=smooth(ARROW_ROOT_Z,ARROW_ROOT_Z+1.6,pt.z)*0.45+0.55;
-    var tipTaper=1-0.45*smooth(reach-1.6,reach,pt.z);
-    return w*taper*tipTaper;
+    var w=clamp(pt.half*0.052,2.6,11);
+    var tipTaper=1-0.22*smooth(reach-1.8,reach,pt.z);
+    return w*tipTaper;
   }
   ctx.save();
   ctx.globalAlpha=ease;
@@ -13432,28 +13559,46 @@ function drawBendArrow(){
      to top, same soft color at the root as at the head.
      Solid fills and strokes, no per-segment gradients:
      the gradient budget is a guardrail, not a suggestion */
+  /* the root stem: the shaft stands on the lane just past
+     the line, and a short tapered foot ties it back to
+     the foul line itself, so where he lined up is where
+     the arrow visibly starts */
+  var root0=screen[0], rootW0=halfWAt(root0);
+  var footX=CX+aim.stance*HALF_FOUL;
+  ctx.fillStyle=arrowToneCSS(aimScore,0.85,0.82);
+  ctx.beginPath();
+  ctx.moveTo(footX-rootW0*0.72,FOUL_Y+3);
+  ctx.lineTo(root0.x-root0.px*rootW0,root0.y-root0.py*rootW0);
+  ctx.lineTo(root0.x+root0.px*rootW0,root0.y+root0.py*rootW0);
+  ctx.lineTo(footX+rootW0*0.72,FOUL_Y+3);
+  ctx.closePath(); ctx.fill();
   for(var j=0;j<screen.length-1;j++){
     var pa=screen[j], pb=screen[j+1];
     var wa=halfWAt(pa), wb=halfWAt(pb);
-    ctx.fillStyle=arrowToneCSS(aim,0.88,0.88);
+    ctx.fillStyle=arrowToneCSS(aimScore,0.90,0.84);
     ctx.beginPath();
-    ctx.moveTo(pa.x-wa,pa.y); ctx.lineTo(pb.x-wb,pb.y);
-    ctx.lineTo(pb.x+wb,pb.y); ctx.lineTo(pa.x+wa,pa.y);
+    ctx.moveTo(pa.x-pa.px*wa,pa.y-pa.py*wa);
+    ctx.lineTo(pb.x-pb.px*wb,pb.y-pb.py*wb);
+    ctx.lineTo(pb.x+pb.px*wb,pb.y+pb.py*wb);
+    ctx.lineTo(pa.x+pa.px*wa,pa.y+pa.py*wa);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle=arrowToneCSS(aim,0.92,1);
-    ctx.lineWidth=Math.max(1.8,wa*0.92);
+    /* the bright middle, half the shaft's width: the
+       side-to-side shading in one stroke */
+    ctx.strokeStyle=arrowToneCSS(aimScore,0.95,1.06);
+    ctx.lineWidth=Math.max(1.6,wa*0.95);
     ctx.lineCap='round';
     ctx.beginPath(); ctx.moveTo(pa.x,pa.y); ctx.lineTo(pb.x,pb.y); ctx.stroke();
   }
-  ctx.strokeStyle='rgba(74,48,24,0.32)'; ctx.lineWidth=1.6;
+  ctx.strokeStyle='rgba(58,36,16,0.55)'; ctx.lineWidth=1.8;
   ctx.beginPath();
   screen.forEach(function(pt,k){
     var w=halfWAt(pt);
-    if(k===0) ctx.moveTo(pt.x-w,pt.y); else ctx.lineTo(pt.x-w,pt.y);
+    if(k===0) ctx.moveTo(pt.x-pt.px*w,pt.y-pt.py*w);
+    else ctx.lineTo(pt.x-pt.px*w,pt.y-pt.py*w);
   });
   for(var k2=screen.length-1;k2>=0;k2--){
     var pt2=screen[k2], w2=halfWAt(pt2);
-    ctx.lineTo(pt2.x+w2,pt2.y);
+    ctx.lineTo(pt2.x+pt2.px*w2,pt2.y+pt2.py*w2);
   }
   ctx.closePath(); ctx.stroke();
   /* the root: a planted cap on the boards just past the
@@ -13463,29 +13608,39 @@ function drawBendArrow(){
   ctx.save();
   ctx.beginPath();
   ctx.ellipse(rootPt.x,rootPt.y,rootHalfW+2.5,4.2,0,0,6.283);
-  ctx.fillStyle=arrowToneCSS(aim,0.90,0.94);
+  ctx.fillStyle=arrowToneCSS(aimScore,0.90,0.94);
   ctx.fill();
   ctx.strokeStyle='rgba(74,48,24,0.35)'; ctx.lineWidth=1.4; ctx.stroke();
   ctx.restore();
   /* the arrowhead, pointing up the lane into where the ball
      will hit, its point exactly at the reach — short of the
-     pins until the correct distance connects it. Tapered,
-     the mock's slim pointer, not the old wide head */
+     pins until the correct distance connects it. Sized off
+     the shaft it ends, not the lane under it: a seventh of
+     the shaft's screen length, never a cone swallowing a
+     shallow arrow and never a speck at the pins, about
+     twice the shaft's width at its base with the base
+     notched in, so it reads as a pointer at every depth */
   var prev=screen[screen.length-2], tip=screen[screen.length-1];
   var dx=tip.x-prev.x, dy=tip.y-prev.y, dl=Math.sqrt(dx*dx+dy*dy)||1;
   dx/=dl; dy/=dl;
-  var tipLen=clamp(tip.half*0.46,12,56);
-  var tipHalf=clamp(tip.half*0.13,4,26);
+  var shaftLen=0;
+  for(var s2=1;s2<screen.length;s2++){
+    var sdx=screen[s2].x-screen[s2-1].x, sdy=screen[s2].y-screen[s2-1].y;
+    shaftLen+=Math.sqrt(sdx*sdx+sdy*sdy);
+  }
+  var tipLen=clamp(shaftLen*0.15,17,42);
+  var tipHalf=clamp(halfWAt(tip)*1.9,6.5,15);
   var baseX=tip.x-dx*tipLen, baseY=tip.y-dy*tipLen;
   ctx.beginPath();
   ctx.moveTo(tip.x,tip.y);
   ctx.lineTo(baseX-dy*tipHalf,baseY+dx*tipHalf);
+  ctx.lineTo(baseX+dx*tipLen*0.34,baseY+dy*tipLen*0.34);
   ctx.lineTo(baseX+dy*tipHalf,baseY-dx*tipHalf);
   ctx.closePath();
-  ctx.fillStyle=arrowToneCSS(aim,0.92,0.96);
+  ctx.fillStyle=arrowToneCSS(aimScore,0.94,0.98);
   ctx.fill();
-  ctx.strokeStyle='rgba(74,48,24,0.38)';
-  ctx.lineWidth=1.6; ctx.stroke();
+  ctx.strokeStyle='rgba(58,36,16,0.55)';
+  ctx.lineWidth=1.8; ctx.stroke();
   /* connected: a quiet ring where the point meets the pins,
      so the moment it finally connects reads at a glance */
   if(pct>=100){
@@ -13511,6 +13666,12 @@ function drawBendLetters(){
   var u=M.slide?M.slide.u:0;
   var reach=hookArrowReach(M.slide?pullPct(u):0);
   var path=hookArrowPath();
+  /* beside the shaft, on the side away from the cat in
+     his paw — left for a right-pawed dog, right for
+     Sarge — so the word never lands on her face */
+  var side=((DOGS[S.dogId]||{}).lineOff<0)?1:-1;
+  var shiftX=(aim.stance-(path.stanceQ!==undefined?path.stanceQ:aim.stance))
+    *PHYS.LANE_HALF;
   ctx.save();
   ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
   for(var i=0;i<4;i++){
@@ -13522,20 +13683,23 @@ function drawBendLetters(){
     var raw=path.pts, x=aim.stance*PHYS.LANE_HALF;
     for(var j=0;j<raw.length;j++){
       if(raw[j].z>=z){
-        var a=j?raw[j-1]:{ x:x, z:ARROW_ROOT_Z }, b=raw[j];
-        x=lerp(a.x,b.x,b.z>a.z?clamp((z-a.z)/(b.z-a.z),0,1):0);
+        var a=j?raw[j-1]:{ x:x-shiftX, z:ARROW_ROOT_Z }, b=raw[j];
+        x=lerp(a.x,b.x,b.z>a.z?clamp((z-a.z)/(b.z-a.z),0,1):0)+shiftX;
         break;
       }
-      x=raw[j].x;
+      x=raw[j].x+shiftX;
     }
     var lp=lanePoint(x,z);
     var ease=1-Math.pow(1-born,3);
+    var fontPx=clamp(lp.half*0.125,13,28);
+    var off=side*(clamp(lp.half*0.052,2.6,11)+fontPx*0.72);
     ctx.save();
-    ctx.translate(lp.x,lp.y+(1-ease)*-10);
+    ctx.translate(lp.x+off,lp.y+(1-ease)*-10);
     ctx.scale(0.65+0.35*ease,0.65+0.35*ease);
     ctx.globalAlpha=ease;
-    ctx.font='700 '+clamp(lp.half*0.17,15,36).toFixed(1)+'px Fredoka, sans-serif';
-    ctx.lineWidth=7; ctx.strokeStyle='rgba(28,14,3,0.92)';
+    ctx.font='700 '+fontPx.toFixed(1)+'px Fredoka, sans-serif';
+    ctx.lineWidth=Math.max(4,fontPx*0.24);
+    ctx.strokeStyle='rgba(28,14,3,0.92)';
     ctx.strokeText(letters[i],0,0);
     ctx.fillStyle='#fff7e6'; ctx.fillText(letters[i],0,0);
     ctx.restore();
@@ -20365,7 +20529,7 @@ function stepTimer(dt){
   if(S.timer<=0){
     S.timer=0; updateTimerUI();
     say('dog','Time! Send it!',1.6);
-    if(M.slide && M.slide.u>(M.slide.cancelAt||0.075)){
+    if(M.slide && M.slide.u>(M.slide.cancelAt||COMMIT_U)){
       /* mid-pull when the clock died: that pull is the shot, bend
          and all, not a straight one the player never asked for.
          The notch is already in M.hookStep, so nothing has to be
@@ -21473,6 +21637,8 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              shotFromAim:shotFromAim, arrowShot:arrowShot, arrowPower:arrowPower,
              arrows:M, fadeStage:fadeStage, headPt:headPt, onHead:onHead,
              GATE_DY:GATE_DY, PULL_FULL_DY:PULL_FULL_DY, COMMIT_U:COMMIT_U, BUMP_DX:BUMP_DX,
+             pullPct:pullPct, powerFillK:powerFillK,
+             hookArrowReach:hookArrowReach, hookArrowPath:hookArrowPath,
              aimPullU:aimPullU, pullSwing:pullSwing, approachSwing:approachSwing, releaseDur:releaseDur,
              onBowler:onBowler, bowlerBlinkAmount:bowlerBlinkAmount,
              teachWordsWanted:teachWordsWanted, syncTeachWords:syncTeachWords,
