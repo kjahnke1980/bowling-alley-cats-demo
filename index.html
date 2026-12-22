@@ -4513,7 +4513,7 @@ window.BACPerf=BACPerf;
       <details class="how">
         <summary>Credits &amp; licenses</summary>
         <ul>
-          <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Cash, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, the padded underside of the paw holding the cat painted per bowler in the same style, the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet, with their purple-and-gold dance squad uniforms painted onto those same poses, and painterly chase sprites for the power-down grades, the dog catcher, and every bowler down on all fours, painted from his power-down concept sheet, the Fish Market alley and its fishmonger swinging a whole fish by its tail, and the Theater stage-door alley and its silent usher, flashlight first, both carried in from their power-up mocks.</li>
+          <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Cash, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, the paw-hand grip holding the cat painted per bowler in the same style, the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet, with their purple-and-gold dance squad uniforms painted onto those same poses, and painterly chase sprites for the power-down grades, the dog catcher, and every bowler down on all fours, painted from his power-down concept sheet, the Fish Market alley and its fishmonger swinging a whole fish by its tail, and the Theater stage-door alley and its silent usher, flashlight first, both carried in from their power-up mocks.</li>
           <li><b>The Pin Rats:</b> their pitter-patter feet while they're getting pins, and their singing — the barbershop quartet, the punk band, and Patch's stadium number — are synthesized in the browser, note by note, one voice per rat, and so are the drum rolls and rim shots under seven of the shows. No rats were recorded.</li>
           <li><b>Ball rolling:</b> a synthesized rumble generated in the browser — filtered noise, no recording, so it can never clack or chug like a train.</li>
           <li><b>Dog howl:</b> a real dog, not a synth — &ldquo;Dog single howl&rdquo; by <a href="https://freesound.org/people/Jace/sounds/155322/">Jace on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed to 1.7s and normalized for the game).</li>
@@ -6739,7 +6739,7 @@ function artTier(key){
      painting as "not there yet," never as a hole. */
   if(key==='alley0' ||
      /^sprite:buster:(stance|stanceR|push|stepA|stepB|backswing|slide|follow)$/.test(key) ||
-     key==='busterFront' || key==='pawpad:buster' ||
+     key==='busterFront' || key==='grip:buster' ||
      /^(pocket|mochi)(Head|Body|Held)?$/.test(key)) return 0;
   if(/^alley/.test(key) || /^(chase|down|run):/.test(key)) return 2;
   return 1;
@@ -6952,10 +6952,11 @@ var POSE_NAMES=['stance','stanceR','push','stepA','stepB','backswing',
   POSE_NAMES.forEach(function(p){
     loadArt('sprite:'+id+':'+p,'assets/sprites/'+id+'-'+p+'.webp');
   });
-  /* the underside of the paw holding the cat, pads to the screen
-     (Kenneth, 2026-12-21) — one small painting per bowler, drawn
-     over the cat at the grip in every holding pose */
-  loadArt('pawpad:'+id,'assets/sprites/pawpad-'+id+'.webp');
+  /* the paw-hand gripping the cat, padded underside to the
+     screen (Kenneth, 2026-12-21) — one grip painting per
+     bowler, in his own anatomy, drawn over the cat in every
+     holding pose; see drawGripPaw */
+  loadArt('grip:'+id,'assets/sprites/grip-'+id+'.webp');
 });
 /* ================================================================
    Power-down grades (Kenneth, 2026-12-19)
@@ -7574,12 +7575,12 @@ function enterPlayLayout(){
   overlayEl.scrollTop=0;   /* the menu comes back at its top, mode choice and all */
   fitPlayScreen();
   window.scrollTo(0,0);
-  armInputSoon(600);
+  armInputSoon(350);
   /* two frames for the locked layout to land, then a short beat */
   requestAnimationFrame(function(){ requestAnimationFrame(function(){
     fitPlayScreen();
     window.scrollTo(0,0);
-    armInputSoon(300);
+    armInputSoon(180);
     updateHUD();
   }); });
   updateHUD();
@@ -9939,7 +9940,7 @@ function drawPowerDown(){
   if(catInPaw){
     drawCatSprite(catX,catY,catHeld.r,catRot,pd.catId,
       { side:pd.dogId==='sarge'?-1:1, held:1 });
-    drawPaddedPaw(pd.dogId,catX,catY,catHeld.r,'stance',1);
+    drawGripPaw(pd.dogId,catX,catY,catHeld.r,'stance',1);
   }
 }
 
@@ -10372,12 +10373,6 @@ function drawScene(){
   if(S.phase==='halftime'){ drawHalftime(); drawParticles(); return; }
   if(S.phase==='reveal'){ drawReveal(); drawParticles(); return; }
   drawBackdrop();
-  /* paint on the boards, so it goes down before anybody who
-     stands on them — cameo, bench cats, bottles, rats, and the
-     bowler all cover it. A chase runs its own dogs in its own
-     places, so that phase doesn't borrow the stance dog's
-     silhouette to cut a gap nobody is standing in. */
-  drawFoulLine(S.phase!=='powerdown');
   drawPit();
   drawManhole();    /* the crew's door, right of the lane at the end */
   drawCameo();      /* somebody small, watching from the edges */
@@ -10620,8 +10615,8 @@ function drawGutters(){
 
    Each layer paints once per venue into its own canvas, cropped
    to where it actually lives, and the draw order in drawScene
-   didn't change by a line — the foul line still cuts its gap for
-   the dog, the cameo still passes behind the bench cats, and a
+   didn't change by a line — the cameo still passes behind
+   the bench cats, and a
    gutter cat still rides over the channel. Only the current
    venue is kept, since eight alleys' worth of full-canvas layers
    is memory a phone shouldn't spend on places nobody is. Two
@@ -10665,7 +10660,7 @@ var staticLayers={ venue:null, layers:{} };
 if(document.fonts && document.fonts.ready)
   document.fonts.ready.then(function(){
     staticLayers={ venue:null, layers:{} }; bottleSprite=null;
-    foulBase=null; signFontCache={}; });
+    signFontCache={}; });
 function drawStaticLayer(name,x,y,w,h,painter){
   if(staticLayers.venue!==S.venue)
     staticLayers={ venue:S.venue, layers:{} };
@@ -12037,100 +12032,14 @@ function paintPit(){
   ctx.restore();
 }
 
-/* The foul line (Kenneth, 2026-12-19: it "cuts thru the Player
-   and over the edges to the gutter"). Two separate bugs, and
-   only one of them was draw order's cousin.
-
-   The player first. The line already painted before the dog, so
-   moving it earlier would have changed nothing he could see:
-   the aiming dog runs at 40% opacity on purpose, and a cream
-   and red stripe that bright reads straight through him as a
-   cut across his shirt rather than as boards behind him. The
-   line now paints onto its own little strip and the dog's real
-   sprite silhouette punches the hole he is standing in, pose by
-   pose, so it stops at his outline and picks up again on the
-   other side. A rectangle would have been easier and wrong —
-   the line still shows through the gap between his legs and
-   under his swinging arm, because those gaps are really there.
-   The boards themselves keep showing through the see-through
-   dog exactly as they did, since seeing the lane while you aim
-   is the whole point of him being see-through.
-
-   The edges second: see drawnLaneHalfAtY for why the physics
-   width put the ends in the gutters. The stripe follows the
-   boards' own slant, so its ends lean with the lane instead of
-   ending square, and it stops a couple of pixels inside the lit
-   edge. The label came in with it. It used to sit out past the
-   gutter on whatever the venue had there — a bench downtown,
-   dirt in the junkyard — and now it's lettered on the approach
-   boards under the line's right end, where a real alley would
-   have painted it. */
-var foulStrip=null, foulBase=null;
-function drawFoulLine(occludeDog){
-  var y0=FOUL_Y-12, stripH=54;
-  if(!foulStrip){
-    foulStrip=document.createElement('canvas');
-    foulStrip.width=W; foulStrip.height=stripH;
-  }
-  /* the stripe and its lettering never change, so they're
-     painted once; the only per-frame work left is cutting
-     the dog-shaped hole (2026-12-21) */
-  if(!foulBase){
-    foulBase=document.createElement('canvas');
-    foulBase.width=W; foulBase.height=stripH;
-    var bg=foulBase.getContext('2d');
-    bg.translate(0,-y0);
-    var band=function(top,bot,inset,fill){
-      var th=drawnLaneHalfAtY(top)-inset, bh=drawnLaneHalfAtY(bot)-inset;
-      bg.beginPath();
-      bg.moveTo(CX-th,top); bg.lineTo(CX+th,top);
-      bg.lineTo(CX+bh,bot); bg.lineTo(CX-bh,bot);
-      bg.closePath(); bg.fillStyle=fill; bg.fill();
-    };
-    band(FOUL_Y-4,FOUL_Y+5,2.5,'#f6ecd4');
-    band(FOUL_Y-2,FOUL_Y+3,2.5,'#d93a3a');
-    /* lettered on the approach, right end, inside the boards */
-    bg.font='700 13px Fredoka, sans-serif'; bg.textAlign='right';
-    bg.lineJoin='round'; bg.lineWidth=3.5;
-    bg.strokeStyle='rgba(246,236,212,0.92)';
-    var labelX=CX+drawnLaneHalfAtY(FOUL_Y+18)-9;
-    bg.strokeText('FOUL LINE',labelX,FOUL_Y+27);
-    bg.fillStyle='#7e1a1a';
-    bg.fillText('FOUL LINE',labelX,FOUL_Y+27);
-  }
-  var g=foulStrip.getContext('2d');
-  g.setTransform(1,0,0,1,0,0);
-  g.globalCompositeOperation='source-over';
-  g.clearRect(0,0,W,stripH);
-  g.drawImage(foulBase,0,0);
-  g.save(); g.translate(0,-y0);
-  if(occludeDog){
-    var pose=dogPose(), d=dogSpriteDraw(pose);
-    g.globalCompositeOperation='destination-out';
-    if(d && d.y<y0+stripH && d.y+d.dispH>y0){
-      /* only the slice of him that crosses the stripe, in three
-         passes, so the sprite's soft painted edge doesn't leave
-         a red fringe along his outline and a phone isn't scaling
-         a whole dog three times a frame for nine pixels of paint */
-      var top=Math.max(d.y,y0), bot=Math.min(d.y+d.dispH,y0+stripH);
-      var sy=(top-d.y)/d.dispH*d.img.height;
-      var sh=(bot-top)/d.dispH*d.img.height;
-      for(var i=0;i<3;i++)
-        g.drawImage(d.img,0,sy,d.img.width,sh,d.x,top,d.dispW,bot-top);
-    } else if(pose.baseY-pose.hop>y0 && pose.baseY-pose.hop-pose.h<y0+stripH){
-      /* the vector rig, while sprites are still loading: his body
-         is solid enough that a plain silhouette beats a stripe
-         across his shirt for the second it can be seen */
-      g.beginPath();
-      g.ellipse(pose.x,pose.baseY-pose.hop-pose.h*0.46,
-                pose.h*0.31,pose.h*0.48,0,0,6.283);
-      g.fill();
-    }
-    g.globalCompositeOperation='source-over';
-  }
-  g.restore();
-  ctx.drawImage(foulStrip,0,y0);
-}
+/* No foul line painted at the bottom (Kenneth, 2026-12-21:
+   "No need for foul line bottom"). The cream-and-red stripe
+   and its lettering are gone from the approach, and with them
+   the strip canvas that cut a dog-shaped hole in the stripe
+   so it wouldn't read through the faded bowler. FOUL_Y stays:
+   placement on the line, the pull gate, the approach, and
+   the lane geometry all still work exactly as they did —
+   only the paint went. */
 /* The cats not bowling, relaxing at the side — full cats in
    different positions, never balls (Kenneth, 2026-12-19: "can
    they be laying in a different position? Remember, only ball
@@ -12599,7 +12508,13 @@ var M={ placed:false, hookStep:0, hookShown:0,
    itself ignores the first BUMP_DX scene pixels sideways,
    so a bump-sized drag changes literally nothing — not the
    stance, not the bar, not the roll. */
-var GATE_DY=60, PULL_FULL_DY=236, BUMP_DX=10, COMMIT_U=0.075;
+/* The gate is 48 scene pixels of deliberate downward travel
+   before the pull opens — polished down from 60, which read
+   as dead travel under the thumb — and the pull's own travel
+   grew by the same 12, so the whole gesture to 110% is the
+   same length it always was and 100% sits where Kenneth put
+   it, back near the top. */
+var GATE_DY=48, PULL_FULL_DY=248, BUMP_DX=10, COMMIT_U=0.075;
 /* How far back the pull has walked him, 0 on the foul line
    to 1 at the old stance. M.slide only exists while the shot
    is open; M.placed is that same fact for the painters, and
@@ -12665,39 +12580,39 @@ function releaseDur(){ return S.releaseDur||RELEASE_T; }
    do the teaching in level 1 frames 1-3 only (see
    syncTeachWords).
    From frame 4 the blinking bowler carries placement alone.
-   What didn't move: B-E-N-D keeps its frames 1-5 schedule
-   inside the bar once the gate opens it (the old "grab her"
-   cue went with the cat-grab it pointed at), the middle
-   levels keep the arrow preview, the
-   last level is still from memory — bent color behind the
-   finger, nothing ahead of it — and notch spacing and power
-   didn't move a pixel through any of it.
+   Later still, the down-pointing pull bar itself went
+   (Kenneth, bowling it: "the arrow still behind foul line
+   facing down and bowler is not filling up") and the power
+   fill mock's clean separation came into the real game:
+   the hook arrow up the lane from the foul line, color for
+   aim only, and power filling the bowler himself. What
+   didn't move through any of it: notch spacing, the shot
+   family, and the physics speed under the percentage.
 
    Eight levels stretch that schedule (2026-12-21), and it
    stretches honestly, in one place only: the middle got
    longer. Plainly, level by level:
    - Level 1, the Junkyard, frames 1-3: the flashing words
-     and arrows until the screen is touched, B-E-N-D inside
-     the shaft once the gate opens the bar, the arrow preview,
-     the blinking bowler on the foul line.
+     and arrows until the screen is touched, H-O-O-K standing
+     along the hook arrow once the pull opens it, the arrow
+     growing from the foul line toward the pins, the bowler
+     filling with power, the blinking bowler on the line.
    - Level 1, frames 4-5: words gone, letters still teaching
-     inside the open bar, arrow preview, blinking bowler.
-   - Level 1, frames 6-10: words retired, arrow preview and
-     the blinking bowler only.
+     along the arrow, arrow and fill and blinking bowler.
+   - Level 1, frames 6-10: letters retired, arrow and fill
+     and the blinking bowler only.
    - Levels 2-7 (Downtown Dive through City Club): no words,
-     no letters, arrow preview through the middle levels,
-     blinking bowler until he's held.
+     no letters, hook arrow and power fill, blinking bowler
+     until he's held.
    - Level 8, Park Avenue Alley: from memory, and the game
      stops teaching entirely (Kenneth, 2026-12-21: "Park
      avenue no pull bar no % for sure," then "No blinky
-     blinky either"). No pull bar ahead of the finger, no
-     outline, no percentage during the pull or after it, no
-     teaching words, and no blinking bowler — he just stands there
-     solid. Only the bent color behind the finger once the
-     pull starts, because that isn't instruction, it's the
-     shot happening. Levels 1-7 keep the bar and the
-     percentage once the gate opens; levels 1-7 keep the
-     blink on the foul line until he's held. */
+     blinky either"). No arrow, no fill, no percentage
+     during the pull or after it, no teaching words, and no
+     blinking bowler — he just stands there solid, and the
+     pull is his alone. Levels 1-7 keep the arrow, the fill,
+     and the percentage once the gate opens; levels 1-7 keep
+     the blink on the foul line until he's held. */
 var FADE_STAGES={
   words:{ id:'l1-early', words:true,  arrowPreview:true,  blink:true },
   l1late:{ id:'l1-late', words:false, arrowPreview:true,  blink:true },
@@ -12725,13 +12640,19 @@ function cueReducedMotion(){
   return !!(window.matchMedia
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
-/* The power curve every method has shared, hung on the arrow:
-   the shaft's length stands in for the old pull's 240 pixels, so
-   an ordinary ball sits a little under halfway down and the top
-   of the range is inside the arrowhead, where it should feel
-   earned. */
-var SLIDE_POWER=[[0,0.44],[46,0.54],[80,0.69],[112,0.82],
-                 [150,0.96],[185,1.09],[215,1.19],[240,1.24]];
+/* The power curve, hung on the pull's 240 pixels of travel:
+   an ordinary ball sits back near the top of it now, where
+   100% lives, and the small room past it is the overpull. */
+/* Stretched when 100% moved back further in the pull
+   (Kenneth, 2026-12-21): a good roll's power now sits at
+   215 of the 240, ten-elevenths down where the readout
+   says 100%, and the top of the pull is 110% of a good
+   roll, the maximum — not the old 1.24, which read as a
+   quarter over and made the last of the travel dead. The
+   shape is the old curve's, drawn out over the longer
+   travel to green. */
+var SLIDE_POWER=[[0,0.44],[66,0.54],[115,0.69],[160,0.82],
+                 [215,0.95],[240,1.045]];
 /* Power reads as a percentage of a good roll, not miles per
    hour (Kenneth, 2026-12-21: "no mph a % good of a roll").
    A good roll is shot power 0.95 — the pull that carries the
@@ -12744,12 +12665,79 @@ var SLIDE_POWER=[[0,0.44],[46,0.54],[80,0.69],[112,0.82],
    or after it (see the fade schedule). */
 var GOOD_ROLL_POWER=0.95;
 function powerPct(power){ return Math.round(power/GOOD_ROLL_POWER*100); }
+/* The clean separation (Kenneth, 2026-12-21, from the power
+   fill mock he approved, then bowling the real game: "the
+   arrow still behind foul line facing down and bowler is not
+   filling up"). Two measurements, kept separate. Pulling
+   back is power only: the readout is just a percentage, up
+   to 110% at a full overpull, and color fills the bowler
+   himself — red, orange, yellow, green at 100%, the correct
+   distance — then past 100% the color in the dog only fades
+   back through yellow and orange to red at 110%. No over or
+   under word anywhere, just the %. The percentage is the
+   same good-roll percentage the game already read, capped
+   at 110 so the top of the pull says 110 and stays there;
+   the physics speed underneath didn't move. Park Avenue
+   gets none of it: no arrow, no fill, no percentage. */
+/* 100% sits back further in the pull, maximum at 110%
+   (Kenneth, 2026-12-21: "100% back further, max at at
+   110%"). The first wiring read the percentage off the old
+   power curve, so green arrived halfway down the pull and
+   the rest of the travel was dead red. Now the pull itself
+   is the scale: the whole travel reads 0 to 110, 100% —
+   the correct distance, arrow connected, dog green — sits
+   at ten-elevenths of the pull, and the last eleventh is
+   the small overpull room past it, fading the dog back to
+   red at the very top, 110%, which is the maximum. The
+   power curve below stretched with it, so releasing at
+   green still bowls a good roll and the top of the pull
+   is a tenth over, not a quarter. */
+function pullPct(u){
+  return Math.round(clamp(u,0,1)*110);
+}
+function powerFillK(pct){
+  return pct<=100 ? pct/100 : 1-(pct-100)/10;
+}
+/* one spectrum, two separate measurements read on it:
+   red, orange, yellow, green. The dog reads power on it,
+   the arrow reads hook aim on it, and neither borrows the
+   other's number. The arrow's tone is the same spectrum
+   softened toward the warm cream of the painted lane, the
+   way the fill reads as a wash over his painting — arrow
+   and dog one system, never raw neon over the boards. */
+var SPECTRUM=[[0,[216,36,26]],[0.40,[240,110,16]],
+              [0.75,[246,198,26]],[1,[30,178,64]]];
+function spectrumRGB(k){
+  k=clamp(k,0,1);
+  for(var i=1;i<SPECTRUM.length;i++){
+    if(k<=SPECTRUM[i][0]){ var a=SPECTRUM[i-1], b=SPECTRUM[i];
+      var t=(k-a[0])/(b[0]-a[0]);
+      return [Math.round(lerp(a[1][0],b[1][0],t)),
+              Math.round(lerp(a[1][1],b[1][1],t)),
+              Math.round(lerp(a[1][2],b[1][2],t))]; } }
+  return SPECTRUM[SPECTRUM.length-1][1].slice();
+}
+function spectrumCSS(k,alpha,shade){
+  var c=spectrumRGB(k), m=shade===undefined?1:shade;
+  return 'rgba('+clamp(Math.round(c[0]*m),0,255)+','+
+    clamp(Math.round(c[1]*m),0,255)+','+
+    clamp(Math.round(c[2]*m),0,255)+','+
+    (alpha===undefined?1:alpha)+')';
+}
+function arrowToneCSS(k,alpha,shade){
+  var c=spectrumRGB(k);
+  var m=shade===undefined?1:Math.min(shade,1);
+  return 'rgba('+clamp(Math.round(lerp(c[0],242,0.12)*m),0,255)+','+
+    clamp(Math.round(lerp(c[1],214,0.12)*m),0,255)+','+
+    clamp(Math.round(lerp(c[2],170,0.12)*m),0,255)+','+
+    (alpha===undefined?1:alpha)+')';
+}
 function arrowPower(u){
   var d=clamp(u,0,1)*240;
   for(var i=1;i<SLIDE_POWER.length;i++){
     if(d<=SLIDE_POWER[i][0]){ var a=SLIDE_POWER[i-1], b=SLIDE_POWER[i];
       return lerp(a[1],b[1],clamp((d-a[0])/(b[0]-a[0]),0,1)); } }
-  return 1.24;
+  return 1.045;
 }
 /* The shot the arrows describe, through the same shotFromAim
    everybody else uses — dog and cat multipliers, masses, and
@@ -12768,7 +12756,20 @@ function arrowPower(u){
    extreme pull throws her in the gutter to stay, both sides,
    every dog and cat. The arrow bows further as you over-pull,
    so the presentation still says what physics will do. */
-var ANGLE_OVER=0.7;   /* aim.angle units at full over-bend: +3.15 degrees out */
+/* Tuned back (Kenneth, 2026-12-21, bowling it: "Gutter feels
+   too easy"). At 0.7 the over-bend threw her away so hard
+   that an honest shot near the edge — full notch, a thumb
+   drifting a little past it — was punished like a deliberate
+   gutter. At 0.45 the deliberate end still gutters: full
+   over-bend toward either gutter, Cash/Mochi at full power
+   and Buster/Pocket at a good roll, simulated both sides,
+   goes in and stays in for The Pin Rats to laugh at. And
+   the honest edge stays on: stance at the rail, full notch,
+   half over-bend enters at 0.49 m and knocks wood instead
+   of dropping in. The normal range never sees this number
+   at all — over-bend is zero inside four notches — so
+   strike lines are untouched, exactly as before. */
+var ANGLE_OVER=0.45;   /* aim.angle units at full over-bend: +2.0 degrees out */
 function overBend(d){
   var a=Math.abs(d||0);
   return a<=BEND_FULL?0:(d<0?-1:1)*clamp((a-BEND_FULL)/82,0,1);
@@ -12785,7 +12786,7 @@ function bowlSlide(u){
      arm wherever the windup left it, and walks forward
      through the shot. A longer pull is a longer walk. */
   S.pullU=clamp(u,0,1); S.approachFromPull=true;
-  S.releaseDur=clamp(0.36+0.44*S.pullU,0.40,0.80);
+  S.releaseDur=clamp(0.32+0.40*S.pullU,0.36,0.72);
   clearArrowTouch(); S.previewCache=null;
   launch({ kind:'arrow' });
 }
@@ -13075,18 +13076,6 @@ function pullHalf(t){
     : PULL_ARROW.head*(1-t)/(1-PULL_ARROW.headT);
 }
 
-function arrowPt(g,t,off){
-  return [ g.A.x+(g.B.x-g.A.x)*t + g.px*(off||0),
-           g.A.y+(g.B.y-g.A.y)*t + g.py*(off||0) ];
-}
-function arrowGradient(g,alpha){
-  var gr=ctx.createLinearGradient(g.A.x,g.A.y,g.B.x,g.B.y);
-  gr.addColorStop(0,'rgba(74,196,96,'+alpha+')');
-  gr.addColorStop(0.42,'rgba(240,214,64,'+alpha+')');
-  gr.addColorStop(0.72,'rgba(244,140,40,'+alpha+')');
-  gr.addColorStop(1,'rgba(226,48,38,'+alpha+')');
-  return gr;
-}
 /* Where H-O-O-K sits along the shaft, now that the letters live
    inside it. The old side letters could start at 0.13 because
    they stood beside the cat; inside, that spot is underneath
@@ -13223,7 +13212,7 @@ function bendTick(step){
     o.start(t); o.stop(t+0.10);
   }catch(_){}
 }
-function updateBend(p){
+function updateBend(p,snap){
   var sl=M.slide; if(!sl) return;
   if(sl.gateX===undefined){
     /* a probe-built slide in the old shaft coordinates */
@@ -13234,7 +13223,13 @@ function updateBend(p){
     /* down past the gate is power, sideways from the gate is
        bend, right-positive the way the notches talk */
     sl.u=clamp((p.y-sl.startY-GATE_DY)/PULL_FULL_DY,0,1);
-    sl.bendD=clamp(p.x-sl.gateX,-190,190);
+    var rawBend=clamp(p.x-sl.gateX,-190,190);
+    /* a light hand on the bend: thumb jitter shouldn't flicker
+       the notch, the tick, or the arrow's color, but a real
+       move — or the final point at release — lands whole */
+    sl.bendD=(snap||sl.bendD===undefined
+              ||Math.abs(rawBend-sl.bendD)>56)
+      ? rawBend : sl.bendD+(rawBend-sl.bendD)*0.72;
   }
   /* Full power answers in the thumb, once a roll (Kenneth,
      2026-12-21, exact: "Quick half vibe when full power first
@@ -13252,7 +13247,12 @@ function updateBend(p){
   if(sl.u>=1 && !M.fullBuzzed){ M.fullBuzzed=true; buzz(50); }
   sl.bendCont=bendCont(sl.bendD);
   M.over=overBend(sl.bendD);
-  var step=Math.round(sl.bendCont);
+  /* notch hysteresis: the step changes only once the bend is
+     clearly past the boundary, so holding right on a notch
+     edge doesn't buzz and flicker between two hooks */
+  var step=M.hookStep;
+  while(step<HOOK_MAX&&sl.bendCont>step+0.58) step++;
+  while(step>-HOOK_MAX&&sl.bendCont<step-0.58) step--;
   if(step!==M.hookStep){
     M.hookStep=step;
     buzz(8);
@@ -13305,134 +13305,234 @@ function bendPerp(g,t){
   var dx=b.x-a.x, dy=b.y-a.y, len=Math.sqrt(dx*dx+dy*dy)||1;
   return {x:-dy/len, y:dx/len};
 }
-function bendArrowPath(g){
-  var h=PULL_ARROW.headT, pts=[];
-  var t, c, q;
-  for(t=0;t<=h+0.001;t+=0.035){
-    t=Math.min(t,h); c=bendSpine(g,t); q=bendPerp(g,t);
-    pts.push([c.x+q.x*pullHalf(t), c.y+q.y*pullHalf(t)]);
-    if(t===h) break;
-  }
-  c=bendSpine(g,h); q=bendPerp(g,h);
-  pts.push([c.x+q.x*PULL_ARROW.head, c.y+q.y*PULL_ARROW.head]);
-  c=bendSpine(g,1); pts.push([c.x,c.y]);
-  c=bendSpine(g,h);
-  pts.push([c.x-q.x*PULL_ARROW.head, c.y-q.y*PULL_ARROW.head]);
-  for(t=h;t>=-0.001;t-=0.035){
-    t=Math.max(t,0); c=bendSpine(g,t); q=bendPerp(g,t);
-    pts.push([c.x-q.x*pullHalf(t), c.y-q.y*pullHalf(t)]);
-    if(t===0) break;
-  }
-  ctx.beginPath();
-  pts.forEach(function(r,i){ i?ctx.lineTo(r[0],r[1]):ctx.moveTo(r[0],r[1]); });
-  ctx.closePath();
+/* ================================================================
+   The hook arrow (Kenneth, 2026-12-21: "Arrow starts on lane
+   other side of line and extends towards the pins with the
+   arrowhead pointing into depending where you line up and aim
+   to you where the ball will hit. Then a shaky when holding
+   at 100%," and "Beginning at foul line extending towards
+   pins while you are on pulling back on bowler, see there's
+   a relationship"). The old pull bar pointed down at the
+   camera behind the line and carried power in its colors;
+   bowling it, Kenneth said the arrow was still behind the
+   foul line facing down and the bowler wasn't filling up.
+   So the bar is gone and the mock's clean separation is in
+   the real game: this arrow points up the lane toward the
+   pins, root planted on the lane just past the foul line
+   where he lined up — never under the bowler, never behind
+   the line — and it grows toward the pins as he pulls back,
+   only finally connecting when the pull reaches the correct
+   distance, 100%. Short of that it falls short, and that
+   gap is the read. Past 100% it stays connected and the
+   dog's fading color is the read. Its color is aiming
+   only, and aiming means hooking: bend side to side and
+   the entire arrow fades red, orange, yellow, green —
+   green best aim, where the hook line ends in the pocket —
+   one color at a time, shading side to side across its
+   width, never bottom to top, in the same softened tone
+   as the fill inside the bowler. Pulling deeper does not
+   change its color at all; power lives in the dog.
+   Holding at 100% or beyond, the head shakes with the
+   strain, root anchored; below, or let go, still. Park
+   Avenue gets no arrow at all.
+
+   The line it follows is the real hook line: the ball-only
+   preview path at a good roll's power, so stance, notch,
+   over-bend, dog, and cat all bend it the way the shot
+   will bend, and the aim color reads where that line ends
+   against the pocket. It recomputes only when one of those
+   changes — a notch crossing, a placement slide — never
+   per frame, because a 240 Hz preview is a hitch the pull
+   shouldn't pay sixty times a second. */
+var ARROW_ROOT_Z=0.45;   /* meters past the foul line: on the lane, clear of it */
+var hookArrowCache={ key:'', pts:null, aim:0, gutter:false };
+function hookArrowPath(){
+  var over=M.over||0;
+  /* stance quantized for the cache: sliding him along the
+     line shouldn't rerun the preview every frame, and a
+     twentieth of the lane is finer than the eye reads aim */
+  var stanceQ=Math.round(aim.stance*20)/20;
+  var key=[S.dogId,S.catId,stanceQ.toFixed(2),M.hookStep,
+           over.toFixed(2)].join('|');
+  if(hookArrowCache.key===key) return hookArrowCache;
+  var add=(DOGS[S.dogId]||{}).powerAdd||0;
+  var shot=shotFromAim({ stance:stanceQ,
+    angle:-M.hookStep*ANGLE_STEP-over*ANGLE_OVER,
+    hook:M.hookStep*HOOK_STEP, power:GOOD_ROLL_POWER-add });
+  var pts=previewPath(shot);
+  var end=pts.length?pts[pts.length-1]:{ x:aim.stance*PHYS.LANE_HALF, z:0 };
+  var target=(S.dogId==='sarge'?-1:1)*0.09;   /* his pocket, his side */
+  var diff=Math.abs(end.x-target);
+  var aimScore=end.gutter?0:clamp(1-Math.pow(diff/0.55,0.9),0,1);
+  hookArrowCache={ key:key, pts:pts, aim:aimScore,
+                   gutter:!!end.gutter, endX:end.x };
+  return hookArrowCache;
+}
+function hookArrowReach(pct){
+  var f=clamp(pct/100,0,1);
+  return lerp(ARROW_ROOT_Z+0.80,PHYS.HEAD_Z+0.55,Math.pow(f,1.35));
 }
 function drawBendArrow(){
-  var g=pullArrowGeom();
-  var preview=fadeStage().arrowPreview;
+  if(!fadeStage().arrowPreview) return;   /* Park Avenue: no arrow */
   var u=M.slide?M.slide.u:0;
-  /* Level 8 before the pull: nothing, exactly as the others
-     have it. Pocket's still there, wearing no instructions. */
-  if(!preview && u<=0.004) return;
-  var born=preview?clamp((S.time-M.arrowBorn)/0.22,0,1):1;
+  var pct=M.slide?pullPct(u):0;
+  var reach=hookArrowReach(pct);
+  var path=hookArrowPath(), aim=path.aim;
+  var born=clamp((S.time-M.arrowBorn)/0.22,0,1);
   var ease=1-Math.pow(1-born,3);
+  if(ease<=0.01) return;
+  /* holding at 100%: the head shakes with the strain, root
+     planted. Below 100, or let go, it is still */
+  var shakeK=(M.slide&&pct>=100&&!cueReducedMotion())
+    ? 0.38+0.62*clamp((pct-100)/10,0,1) : 0;
+  function shakeAt(z){
+    if(shakeK<=0) return { x:0, y:0 };
+    var along=clamp((z-ARROW_ROOT_Z)/Math.max(1,reach-ARROW_ROOT_Z),0,1);
+    var w=Math.pow(along,1.6)*shakeK;
+    return { x:w*(Math.sin(S.time*53)*4.6+Math.sin(S.time*89+1.7)*2.0),
+             y:w*(Math.cos(S.time*67+0.6)*1.9+Math.sin(S.time*113)*0.9) };
+  }
+  /* sample the hook line from the root to the reach: the
+     preview points, interpolated, with the tip exactly at
+     the reach so the connection read is exact */
+  var raw=[{ x:aim.stance*PHYS.LANE_HALF, z:ARROW_ROOT_Z }];
+  path.pts.forEach(function(pt){ if(pt.z>ARROW_ROOT_Z) raw.push(pt); });
+  var pts=[];
+  for(var i=0;i<raw.length;i++){
+    if(raw[i].z>=reach){
+      var a=raw[Math.max(0,i-1)], b=raw[i];
+      var t=b.z>a.z?clamp((reach-a.z)/(b.z-a.z),0,1):0;
+      pts.push({ x:lerp(a.x,b.x,t), z:reach });
+      break;
+    }
+    pts.push(raw[i]);
+    if(i===raw.length-1 && raw[i].z<reach)
+      pts.push({ x:raw[i].x, z:raw[i].z });
+  }
+  if(pts.length<2) return;
+  var screen=pts.map(function(pt){
+    var lp=lanePoint(pt.x,pt.z), sh=shakeAt(pt.z);
+    return { x:lp.x+sh.x, y:lp.y+sh.y, z:pt.z, half:lp.half };
+  });
+  function halfWAt(pt){
+    var w=clamp(pt.half*0.068,2.6,15);
+    var taper=smooth(ARROW_ROOT_Z,ARROW_ROOT_Z+1.6,pt.z)*0.45+0.55;
+    var tipTaper=1-0.45*smooth(reach-1.6,reach,pt.z);
+    return w*taper*tipTaper;
+  }
   ctx.save();
   ctx.globalAlpha=ease;
-  ctx.translate(0,(1-ease)*-14);
-  if(preview){
-    ctx.save(); ctx.translate(0,5); bendArrowPath(g);
-    ctx.fillStyle='rgba(30,16,4,0.28)'; ctx.fill(); ctx.restore();
-    bendArrowPath(g);
-    ctx.fillStyle=arrowGradient(g,0.44); ctx.fill();
-  }
-  /* The colors the finger has pulled over, full strength. The
-     lit edge is cut across the shaft at the thumb's height, so
-     color says power and bend says hook, and neither one has to
-     borrow the other's language. Easing back toward Pocket
-     un-lights exactly what you back off, bent or not. */
-  if(u>0.004){
-    ctx.save(); bendArrowPath(g); ctx.clip();
-    ctx.fillStyle=arrowGradient(g,1);
-    var a=arrowPt(g,-0.08,-340), b=arrowPt(g,u,-340),
-        c=arrowPt(g,u,340), d=arrowPt(g,-0.08,340);
-    ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]);
-    ctx.lineTo(c[0],c[1]); ctx.lineTo(d[0],d[1]); ctx.closePath(); ctx.fill();
-    if(preview){
-      var grip=bendSpine(g,u), q=bendPerp(g,u);
-      var w=pullHalf(Math.min(u,PULL_ARROW.headT))+16;
-      ctx.strokeStyle='rgba(255,252,238,0.95)'; ctx.lineWidth=5; ctx.lineCap='round';
-      ctx.beginPath();
-      ctx.moveTo(grip.x-q.x*w,grip.y-q.y*w);
-      ctx.lineTo(grip.x+q.x*w,grip.y+q.y*w);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-  if(!preview){ ctx.restore(); return; }
-  ctx.strokeStyle='rgba(255,250,232,0.55)'; ctx.lineWidth=2.5;
-  [0.25,0.5,0.75].forEach(function(t){
-    var c=bendSpine(g,t), q=bendPerp(g,t);
-    var w=Math.max(8,pullHalf(Math.min(t,PULL_ARROW.headT))-5);
-    ctx.beginPath();
-    ctx.moveTo(c.x-q.x*w,c.y-q.y*w); ctx.lineTo(c.x+q.x*w,c.y+q.y*w);
-    ctx.stroke();
-  });
-  bendArrowPath(g);
   ctx.lineJoin='round';
-  ctx.strokeStyle='rgba(24,12,2,0.55)'; ctx.lineWidth=8; ctx.stroke();
-  ctx.strokeStyle='rgba(255,251,240,0.96)'; ctx.lineWidth=4; ctx.stroke();
+  /* the ribbon: the entire arrow one aim color at a time,
+     deeper at the edges and full tone down the middle —
+     shading side to side across its width, never bottom
+     to top, same soft color at the root as at the head.
+     Solid fills and strokes, no per-segment gradients:
+     the gradient budget is a guardrail, not a suggestion */
+  for(var j=0;j<screen.length-1;j++){
+    var pa=screen[j], pb=screen[j+1];
+    var wa=halfWAt(pa), wb=halfWAt(pb);
+    ctx.fillStyle=arrowToneCSS(aim,0.88,0.88);
+    ctx.beginPath();
+    ctx.moveTo(pa.x-wa,pa.y); ctx.lineTo(pb.x-wb,pb.y);
+    ctx.lineTo(pb.x+wb,pb.y); ctx.lineTo(pa.x+wa,pa.y);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle=arrowToneCSS(aim,0.92,1);
+    ctx.lineWidth=Math.max(1.8,wa*0.92);
+    ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(pa.x,pa.y); ctx.lineTo(pb.x,pb.y); ctx.stroke();
+  }
+  ctx.strokeStyle='rgba(74,48,24,0.32)'; ctx.lineWidth=1.6;
+  ctx.beginPath();
+  screen.forEach(function(pt,k){
+    var w=halfWAt(pt);
+    if(k===0) ctx.moveTo(pt.x-w,pt.y); else ctx.lineTo(pt.x-w,pt.y);
+  });
+  for(var k2=screen.length-1;k2>=0;k2--){
+    var pt2=screen[k2], w2=halfWAt(pt2);
+    ctx.lineTo(pt2.x+w2,pt2.y);
+  }
+  ctx.closePath(); ctx.stroke();
+  /* the root: a planted cap on the boards just past the
+     line, same aim color, and it never shakes */
+  var rootPt=screen[0], rootHalfW=halfWAt(rootPt);
+  ellipse(rootPt.x,rootPt.y+2,rootHalfW+3.5,4.6,'rgba(36,18,7,0.30)');
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(rootPt.x,rootPt.y,rootHalfW+2.5,4.2,0,0,6.283);
+  ctx.fillStyle=arrowToneCSS(aim,0.90,0.94);
+  ctx.fill();
+  ctx.strokeStyle='rgba(74,48,24,0.35)'; ctx.lineWidth=1.4; ctx.stroke();
+  ctx.restore();
+  /* the arrowhead, pointing up the lane into where the ball
+     will hit, its point exactly at the reach — short of the
+     pins until the correct distance connects it. Tapered,
+     the mock's slim pointer, not the old wide head */
+  var prev=screen[screen.length-2], tip=screen[screen.length-1];
+  var dx=tip.x-prev.x, dy=tip.y-prev.y, dl=Math.sqrt(dx*dx+dy*dy)||1;
+  dx/=dl; dy/=dl;
+  var tipLen=clamp(tip.half*0.46,12,56);
+  var tipHalf=clamp(tip.half*0.13,4,26);
+  var baseX=tip.x-dx*tipLen, baseY=tip.y-dy*tipLen;
+  ctx.beginPath();
+  ctx.moveTo(tip.x,tip.y);
+  ctx.lineTo(baseX-dy*tipHalf,baseY+dx*tipHalf);
+  ctx.lineTo(baseX+dy*tipHalf,baseY-dx*tipHalf);
+  ctx.closePath();
+  ctx.fillStyle=arrowToneCSS(aim,0.92,0.96);
+  ctx.fill();
+  ctx.strokeStyle='rgba(74,48,24,0.38)';
+  ctx.lineWidth=1.6; ctx.stroke();
+  /* connected: a quiet ring where the point meets the pins,
+     so the moment it finally connects reads at a glance */
+  if(pct>=100){
+    var pulse=cueReducedMotion()?0:Math.sin(S.time*5)*0.12;
+    ctx.beginPath();
+    ctx.ellipse(tip.x,tip.y,15*(1+pulse),6*(1+pulse),0,0,6.283);
+    ctx.strokeStyle='rgba(255,243,214,0.65)';
+    ctx.lineWidth=2.4; ctx.stroke();
+  }
   ctx.restore();
 }
-/* H-O-O-K inside the shaft (Kenneth, 2026-12-21: "Maybe hook
-   instead of bend" — the word he picked, replacing B-E-N-D
-   inside the pull arrow"). The letters used to stand in two
-   columns beside the arrow, which put four letters on the boards
-   twice over about a control that was already right there. Now
-   there's one column, one letter under the next down the shaft's
-   own length, and they're clipped to the arrow's path so
-   "inside" isn't a promise the arithmetic has to keep on its
-   own — a glyph can't spill onto the approach even at the kink.
-
-   Each letter sits on bendSpine and takes the shaft's tangent
-   there, so the word doesn't just travel with the bend, it
-   flexes with it: pull off-center and the letters lean the way
-   the shaft under them is leaning, the belly's letters against
-   the pull and the tail's with it. The lean is clamped well
-   short of sideways, because a letter at the grip's kink still
-   has a job to do. They paint after the arrow, so the power
-   colors slide under them rather than over them, and cream with
-   a heavy dark outline reads on every stop of that gradient —
-   the pale preview over boards, the lit green, the yellow where
-   cream alone would vanish, and the red in the head. The outline
-   is doing the work there, the same way "grab her" survives
-   whatever's behind it.
-
-   The word is still my choice, not Kenneth's — he named
-   S-L-I-D-E for the gutter and P-U-L-L was already my pick for
-   the other pull — and moving it inside doesn't change whose
-   word it is. One string if he'd rather have P-U-L-L. The
-   fade-out didn't move either: frames 1-5 of the Junkyard show
-   the letters inside the open bar, and then they retire. */
-function drawBendLetters(g){
+/* H-O-O-K standing along the arrow in the early frames
+   (Kenneth, 2026-12-21: "Maybe hook instead of bend" — the
+   word he picked). The letters used to live inside the old
+   down-pointing bar; now they stand on the lane along the
+   hook arrow itself, one under the next up its length,
+   sized by the boards under them, appearing as the arrow
+   grows past them. Cream with a heavy dark outline reads
+   on every rung of the aim color. Frames 1-5 of the
+   Junkyard teach; then they retire. */
+function drawBendLetters(){
   var letters='HOOK';
+  var u=M.slide?M.slide.u:0;
+  var reach=hookArrowReach(M.slide?pullPct(u):0);
+  var path=hookArrowPath();
   ctx.save();
-  bendArrowPath(g); ctx.clip();   /* inside the arrow, literally */
   ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
   for(var i=0;i<4;i++){
     var born=clamp((S.time-M.lettersBorn-0.18-i*0.30)/0.18,0,1);
     if(born<=0) continue;
+    var z=lerp(ARROW_ROOT_Z+1.2,PHYS.HEAD_Z-1.5,PULL_T[i]);
+    if(z>reach-0.4) continue;   /* the arrow hasn't grown there yet */
+    /* the hook line's x at that depth, off the cached path */
+    var raw=path.pts, x=aim.stance*PHYS.LANE_HALF;
+    for(var j=0;j<raw.length;j++){
+      if(raw[j].z>=z){
+        var a=j?raw[j-1]:{ x:x, z:ARROW_ROOT_Z }, b=raw[j];
+        x=lerp(a.x,b.x,b.z>a.z?clamp((z-a.z)/(b.z-a.z),0,1):0);
+        break;
+      }
+      x=raw[j].x;
+    }
+    var lp=lanePoint(x,z);
     var ease=1-Math.pow(1-born,3);
-    var t=PULL_T[i], c=bendSpine(g,t), q=bendPerp(g,t);
-    /* the tangent is the perpendicular turned back around; the
-       letter's own down should be the shaft's down at this spot */
-    var lean=clamp(Math.atan2(-q.y,-q.x),-0.52,0.52);
     ctx.save();
-    ctx.translate(c.x, c.y+(1-ease)*-10);
-    ctx.rotate(lean);
+    ctx.translate(lp.x,lp.y+(1-ease)*-10);
     ctx.scale(0.65+0.35*ease,0.65+0.35*ease);
     ctx.globalAlpha=ease;
-    ctx.font='700 '+(34+4*t).toFixed(1)+'px Fredoka, sans-serif';
-    ctx.lineWidth=8.5; ctx.strokeStyle='rgba(28,14,3,0.92)';
+    ctx.font='700 '+clamp(lp.half*0.17,15,36).toFixed(1)+'px Fredoka, sans-serif';
+    ctx.lineWidth=7; ctx.strokeStyle='rgba(28,14,3,0.92)';
     ctx.strokeText(letters[i],0,0);
     ctx.fillStyle='#fff7e6'; ctx.fillText(letters[i],0,0);
     ctx.restore();
@@ -13440,34 +13540,33 @@ function drawBendLetters(g){
   ctx.restore();
 }
 function drawBendFurniture(){
-  if(!fadeStage().arrowPreview) return;   /* Park Avenue: no bar, no % */
-  var g=pullArrowGeom();
-  /* the percentage while the thumb is down, riding beside the
-     grip where the eye already is. It reads the shot the pull
-     would bowl right now, dog's own power included, against
-     a good roll — easing back un-reads it exactly as it
-     un-lights the shaft. */
+  if(!fadeStage().arrowPreview) return;   /* Park Avenue: no arrow, no % */
+  /* the percentage while the thumb is down, riding beside
+     the bowler at the fill's surface where the eye already
+     is — just the number, in the dog's own power color.
+     No over or under word rides with it */
   if(M.slide){
-    var grip=bendSpine(g,M.slide.u), q=bendPerp(g,M.slide.u);
-    var pct=powerPct(arrowPower(M.slide.u)+(DOGS[S.dogId].powerAdd||0));
-    var px2=grip.x-q.x*118, py2=grip.y-q.y*118;
+    var pose=dogPose();
+    var pct=pullPct(M.slide.u);
+    var frac=clamp(pct/100,0,1);
+    var side=pose.x<CX?-1:1;
+    var vis=S.visibleX||[0,W];
+    var px2=clamp(pose.x+side*(pose.h*0.42),vis[0]+64,vis[1]-64);
+    var py2=clamp(pose.baseY-pose.hop-frac*pose.h*0.86,
+                  pose.baseY-pose.hop-pose.h,pose.baseY-pose.hop-24);
     ctx.save();
     ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
-    ctx.font='800 34px Fredoka, sans-serif';
+    ctx.font='800 36px Fredoka, sans-serif';
     ctx.lineWidth=9; ctx.strokeStyle='rgba(28,14,3,0.92)';
     ctx.strokeText(pct+'%',px2,py2);
-    ctx.fillStyle='#fff7e6'; ctx.fillText(pct+'%',px2,py2);
+    ctx.fillStyle=spectrumCSS(powerFillK(pct),1,1.15);
+    ctx.fillText(pct+'%',px2,py2);
     ctx.restore();
   }
   /* letters in front of him, on purpose: furniture a faded
-     dog can swallow isn't instruction. The old grab cue and
-     its chevrons went with the cat-grab — the bar only opens
-     under a thumb that is already pulling, so there is no
-     start left to point at. */
-  if(fadeStage().words) drawBendLetters(g);
+     dog can swallow isn't instruction */
+  if(fadeStage().words) drawBendLetters();
 }
-
-
 
 /* glass milk bottle on a pin's profile: sprite width is exactly
    the projected 4.766 in belly, height the real 15 in (h/w =
@@ -14377,7 +14476,6 @@ var stageWashCache={}, stagePoolCanvas=null, signFontCache={};
 function drawLaneStage(show,o){
   o=o||{};
   drawBackdrop();
-  drawFoulLine(false);   /* no bowler on the lane for a show, so no gap to cut */
   drawPit();
   drawManhole();
   drawSleepingCats();
@@ -18409,53 +18507,106 @@ function stanceContact(dogId,h){
   return { dx:(held.contact[0]-meta.ax)*dispW,
            dy:-(1-held.contact[1])*dispH };
 }
-/* The bottom of the paw, padded side facing the screen
-   (Kenneth, 2026-12-21: "Dog's front paw that's holding the
-   ball should be the bottom of the paw, you know padded side
-   facing screen"). The pose paintings show the back of the
-   fist, and the cat paints over most of that fist anyway, so
-   repainting pads into forty-two sprites would have buried
-   them behind her. Instead each bowler has one small painting
-   of his own paw's underside — his fur, his pads, Buster's
-   brace under his, Madame Fifi's pom edge — and it draws over
-   the cat at the grip in every pose where the paw holds her:
-   placement, the pull's windup, the walk-up, and the slide
-   into release. Toes up at stance, tipping out as the arm
-   swings back, sideways at the slide, mirrored for left-pawed
-   Sarge (and for Shorty's backswing, the one right-pawed pose
-   painted across his body). Backs to camera stand; only the
-   holding paw turns over. One drawImage a frame, no gradients,
+/* The paw that works like a hand (Kenneth, 2026-12-21,
+   correcting the first attempt: "No the dog's pad facing the
+   screen paw. Look take each of the dogs, look at them and go
+   hmmm if this character were going to be holding the ball
+   with the bottom of his paws like you would logically imagine
+   how a dog would hold a bowling ball in that position. Then
+   make that, make it like hand that's a paw or that's a hand
+   whatever"). The flat pad painting that came before read as
+   a sticker pasted over the cat, because it was one: a paw
+   print touching her, not a hand holding her.
+
+   So each bowler got his own grip painted around a cat, in
+   his own anatomy: Buster's thick power fingers and the brace
+   under his wrist, Pip's long wiry terrier fingers, Cash's
+   calm even hound grip, Shorty's small stubby fingers only
+   reaching partway up her, Sarge's left-pawed grip with the
+   thumb on the viewer's right, Madame Fifi's slender elegant
+   fingers, pink pads, manicured claws, and pom cuff. In
+   every one the padded underside faces the screen, the palm
+   pad sits low against her, and the fingers and thumb curl
+   around her sides with the fingertips hooking in — gripping,
+   not touching. The painted cat was then cut out of the
+   middle of each grip, so whichever cat is actually bowling
+   shows through the fingers, and the grip draws over her in
+   every pose where the paw holds her: placement, the pull's
+   windup, the walk-up, and the slide into release. The cup
+   tips as the arm swings — a little at the push, more at the
+   backswing, most at the slide — but never flat sideways,
+   because a cupped hand turning over is still a cup. Sarge's
+   painting is already left-pawed, so nothing mirrors him;
+   Shorty's backswing is the one right-pawed pose painted
+   across his body, so his grip mirrors for that pose alone.
+   Backs to camera stand. One drawImage a frame, no gradients,
    no filters — the performance guard never notices it. It
-   rides nearer the camera than the faded dog, in front of the
-   solid cat, so it holds a floor of solidity the arm slice
-   behind the cat doesn't get; the pads are the point of the
-   painting and they have to read at phone size. */
-var PAWPAD_ROT={ stance:0, stanceR:0, push:18, stepA:26, stepB:26,
-                 backswing:58, slide:88 };
-function drawPaddedPaw(dogId,catCx,catCy,r,poseName,alpha){
-  var side=(dogId==='sarge'||(dogId==='shorty'&&poseName==='backswing'))?-1:1;
-  var rot=(PAWPAD_ROT[poseName]||0)*Math.PI/180;
-  var gx=catCx+side*r*(0.16+0.36*Math.sin(rot));
-  var gy=catCy+r*(0.66-0.30*Math.sin(rot));
-  var pw=r*1.82, ph=pw*420/360;
-  var img=ART['pawpad:'+dogId];
+   rides nearer the camera than the faded dog, in front of
+   the solid cat, so it holds a floor of solidity the arm
+   slice behind the cat doesn't get; the grip is the point
+   of the painting and it has to read at phone size.
+
+   ay is where the cat's center sits in each painting, as a
+   fraction of its height; the cat's radius is 0.379 of its
+   width in all six. scale is the grip's size against the
+   cat's radius — under one now, sized to the dog, with the
+   fingers still hooking round her sides. */
+var GRIP_ROT={ stance:0, stanceR:0, push:10, stepA:16, stepB:16,
+               backswing:34, slide:52 };
+/* Scaled down to the dog (Kenneth, 2026-12-21: "No scale the
+   hands down correctly"). The first wiring drew each grip a
+   touch bigger than the cat, so the paw read oversized
+   against his body — a hand wider than the ball it held.
+   Now the grip draws smaller than her diameter, sized to
+   each bowler: Buster's paws biggest, Shorty's smallest,
+   Madame Fifi's slender, and Sarge eased a notch further
+   and sitting lower (Kenneth, same night: "Sarge looked like
+   he was going to crush the ball in his") — firm left-handed
+   grip, fingers wrapping without squeezing her out of shape.
+   dy drops the cup a little under her center so the palm
+   carries her from below instead of clamping her middle. */
+var GRIP_META={
+  buster:{ ay:0.452, scale:0.84, dy:0.05 },
+  pip:   { ay:0.477, scale:0.76, dy:0.05 },
+  cash:  { ay:0.477, scale:0.78, dy:0.05 },
+  shorty:{ ay:0.488, scale:0.68, dy:0.06 },
+  sarge: { ay:0.477, scale:0.74, dy:0.13 },
+  fifi:  { ay:0.401, scale:0.72, dy:0.05 }
+};
+function drawGripPaw(dogId,catCx,catCy,r,poseName,alpha){
+  var meta=GRIP_META[dogId]||GRIP_META.buster;
+  var mirror=(dogId==='shorty'&&poseName==='backswing')?-1:1;
+  var side=(dogId==='sarge'||mirror<0)?-1:1;
+  var rot=(GRIP_ROT[poseName]||0)*Math.PI/180;
+  var img=ART['grip:'+dogId];
   ctx.save();
   ctx.globalAlpha=clamp(alpha,0,1);
-  ctx.translate(gx,gy); ctx.rotate(side*rot); ctx.scale(side,1);
+  ctx.translate(catCx,catCy+r*(meta.dy||0)); ctx.rotate(side*rot); ctx.scale(mirror,1);
   if(img){
-    ctx.drawImage(img,-pw/2,-ph/2,pw,ph);
+    var gw=r*meta.scale/0.379, gh=gw*img.height/img.width;
+    ctx.drawImage(img,-gw/2,-meta.ay*gh,gw,gh);
   } else {
-    /* the painting hasn't landed yet: the same paw in flat
-       shapes, pads and all, never a bare fist */
+    /* the painting hasn't landed yet: the same cup in flat
+       shapes — palm pad low, fingers hooking round her sides,
+       never a flat paw print pasted over her */
     var st=DOG_STYLE[dogId]||DOG_STYLE.buster;
-    ellipse(0,ph*0.04,pw*0.40,ph*0.34,st.fur);
+    ctx.lineCap='round';
+    [[-0.92,-0.10,-0.78,0.42],[-0.62,0.34,-0.86,0.78],
+     [0.92,-0.10,0.78,0.42],[0.62,0.34,0.86,0.78]].forEach(function(f){
+      ctx.strokeStyle='rgba(58,36,20,0.9)'; ctx.lineWidth=r*0.34;
+      ctx.beginPath(); ctx.moveTo(f[2]*r,f[3]*r);
+      ctx.quadraticCurveTo(f[0]*r,f[1]*r,f[0]*r*0.88,f[1]*r-r*0.22);
+      ctx.stroke();
+      ctx.strokeStyle=st.fur; ctx.lineWidth=r*0.26;
+      ctx.beginPath(); ctx.moveTo(f[2]*r,f[3]*r);
+      ctx.quadraticCurveTo(f[0]*r,f[1]*r,f[0]*r*0.88,f[1]*r-r*0.22);
+      ctx.stroke();
+    });
+    ellipse(0,r*0.72,r*0.58,r*0.34,st.fur);
     ctx.strokeStyle='rgba(58,36,20,0.85)';
     ctx.lineWidth=Math.max(1.4,r*0.035);
-    ctx.beginPath(); ctx.ellipse(0,ph*0.04,pw*0.40,ph*0.34,0,0,6.283); ctx.stroke();
-    [[-0.315,-0.20],[-0.110,-0.26],[0.110,-0.26],[0.315,-0.20]].forEach(function(t){
-      ellipse(t[0]*pw,t[1]*ph,pw*0.055,ph*0.075,'#4a3226');
-    });
-    ellipse(0,ph*0.03,pw*0.20,ph*0.14,'#4a3226');
+    ctx.beginPath(); ctx.ellipse(0,r*0.72,r*0.58,r*0.34,0,0,6.283); ctx.stroke();
+    ellipse(0,r*0.68,r*0.30,r*0.20,'#4a3226');
   }
   ctx.restore();
 }
@@ -18915,6 +19066,93 @@ function brightSprite(sprite){
     return c;
   }catch(_){ return sprite; }
 }
+
+/* The bowler fills up with power (Kenneth, 2026-12-21, the
+   mock's fill in the real game). Color rises through him
+   feet to head as the pull deepens — red, orange, yellow,
+   green at 100%, the correct distance — then past 100% it
+   can fill no higher, only fade back in the dog alone
+   through yellow and orange to red at 110%. The cat does
+   not fill; she is not the thing being measured. Park
+   Avenue gets no fill at all.
+
+   Lean on purpose, because the mock's version carried a
+   glow, steam, motes, and filters and the performance
+   guard is intact here: one reused offscreen canvas the
+   size of the dog, his painting coming back solid as he
+   fills, one wash of the power color clipped to his
+   silhouette, and a soft surface line where the fill has
+   reached. No shadow blur, no filter, one gradient. It
+   only runs while the thumb is down in the pull. */
+var fillCanvas=null;
+var fillBBoxCache=(typeof WeakMap!=='undefined')?new WeakMap():null;
+function spriteAlphaBBox(sprite){
+  /* where the painting actually is inside its frame, scanned
+     once per sprite at quarter size and cached: the fill's
+     surface should read against the dog, not against the
+     transparent padding some poses carry over his head */
+  if(fillBBoxCache&&fillBBoxCache.has(sprite))
+    return fillBBoxCache.get(sprite);
+  var box={ top:0.06, bottom:1 };
+  try{
+    var c=document.createElement('canvas');
+    c.width=64; c.height=64;
+    var g=c.getContext('2d');
+    g.drawImage(sprite,0,0,64,64);
+    var data=g.getImageData(0,0,64,64).data;
+    var top=64,bottom=0;
+    for(var y=0;y<64;y++)for(var x=0;x<64;x++){
+      if(data[(y*64+x)*4+3]>24){
+        if(y<top)top=y;
+        if(y>bottom)bottom=y;
+      }
+    }
+    if(bottom>top) box={ top:top/64, bottom:(bottom+1)/64 };
+  }catch(_){ }
+  if(fillBBoxCache) fillBBoxCache.set(sprite,box);
+  return box;
+}
+function drawPowerFill(sprite,drawn,u,dogId){
+  var pct=pullPct(u,dogId);
+  if(pct<=0) return;
+  var frac=clamp(pct/100,0,1);
+  var k=powerFillK(pct);
+  var w=Math.max(2,Math.ceil(drawn.dispW*SCENE_SS));
+  var h=Math.max(2,Math.ceil(drawn.dispH*SCENE_SS));
+  if(!fillCanvas) fillCanvas=document.createElement('canvas');
+  if(fillCanvas.width!==w||fillCanvas.height!==h){
+    fillCanvas.width=w; fillCanvas.height=h;
+  }
+  var g=fillCanvas.getContext('2d');
+  g.setTransform(SCENE_SS,0,0,SCENE_SS,0,0);
+  g.globalCompositeOperation='source-over';
+  g.globalAlpha=1;
+  g.clearRect(0,0,drawn.dispW,drawn.dispH);
+  /* the painting, coming back solid as he fills */
+  g.globalAlpha=Math.pow(frac,0.8);
+  g.drawImage(sprite,0,0,drawn.dispW,drawn.dispH);
+  g.globalAlpha=1;
+  /* the power wash, clipped to his silhouette: one color
+     through the whole filled part of him, whichever rung
+     of red-orange-yellow-green the percentage has reached */
+  g.globalCompositeOperation='source-atop';
+  g.fillStyle=spectrumCSS(k,0.62);
+  g.fillRect(0,0,drawn.dispW,drawn.dispH);
+  /* mask everything above the surface, soft at the line,
+     with the surface itself reading brighter */
+  var box=spriteAlphaBBox(sprite);
+  var fillY=drawn.dispH*(box.bottom-(box.bottom-box.top)*frac);
+  var mask=g.createLinearGradient(0,fillY-14,0,fillY+12);
+  mask.addColorStop(0,'rgba(0,0,0,0)');
+  mask.addColorStop(0.55,'rgba(0,0,0,0.85)');
+  mask.addColorStop(1,'rgba(0,0,0,1)');
+  g.globalCompositeOperation='destination-in';
+  g.fillStyle=mask;
+  g.fillRect(0,0,drawn.dispW,drawn.dispH);
+  g.globalCompositeOperation='source-over';
+  ctx.drawImage(fillCanvas,drawn.x,drawn.y,drawn.dispW,drawn.dispH);
+}
+
 function drawDog(){
   var pose=dogPose();
   if(S.dogMood==='turkey' && S.phase!=='aim' && S.phase!=='setup' && S.phase!=='menu'){
@@ -18947,6 +19185,11 @@ function drawDog(){
     ctx.drawImage(brightSprite(sprite),drawn.x,drawn.y,dispW,dispH);
     ctx.restore();
   }
+  /* the power fill, while the thumb is down — never at Park
+     Avenue, never on the rival's turn */
+  if(M.slide && S.phase==='aim' && !isAiTurn()
+     && fadeStage().arrowPreview)
+    drawPowerFill(sprite,drawn,M.slide.u,pose.dogId);
   /* Cat in the paw, face showing, regulation size against the
      dog. At stance he rests on the painted paw itself, at every
      stance from gutter to gutter, because the contact point
@@ -19067,10 +19310,11 @@ function drawDog(){
       }
       ctx.restore();
     }
-    /* and over all of it, the underside of the paw itself,
-       pads facing the screen (see drawPaddedPaw) — every pose
-       that holds her, not only stance, and it blinks with him */
-    drawPaddedPaw(pose.dogId,catCx,catCy,r,sp.name,
+    /* and over all of it, the paw-hand itself, padded
+       underside facing the screen and fingers hooked round
+       her (see drawGripPaw) — every pose that holds her, not
+       only stance, and it blinks with him */
+    drawGripPaw(pose.dogId,catCx,catCy,r,sp.name,
       Math.max(S.dogAlpha,0.85)+blink*0.15);
   }
   if(S.bubble && S.bubbleT>0 && S.bubble.who==='dog'){
@@ -19318,8 +19562,8 @@ function drawDogRig(){
       ? smooth(0,0.20,clamp(S.approachT/releaseDur(),0,1)) : 0;
     drawCatSprite(pose.cat.x,pose.cat.y,pose.cat.r,pose.cat.rot,null,
       { side:pose.dogId==='sarge'?-1:1, held:1-faceAmtV, face:faceAmtV });
-    /* the padded underside, same as the painted bowler wears */
-    drawPaddedPaw(pose.dogId,pose.cat.x,pose.cat.y,pose.cat.r,'stance',
+    /* the paw-hand grip, same as the painted bowler wears */
+    drawGripPaw(pose.dogId,pose.cat.x,pose.cat.y,pose.cat.r,'stance',
       Math.max(S.dogAlpha,0.85));
   }
   ctx.restore();
@@ -20363,9 +20607,9 @@ function startNewGame(){
      this promotion is what brings them to the first frame) */
   promoteArt(function(k){
     return k===curVenue().art || k.indexOf('sprite:'+S.dogId+':')===0 ||
-      k==='pawpad:'+S.dogId ||
+      k==='grip:'+S.dogId ||
       (S.opponent && (k.indexOf('sprite:'+S.opponent+':')===0 ||
-                      k==='pawpad:'+S.opponent)) ||
+                      k==='grip:'+S.opponent)) ||
       k.indexOf(S.catId)===0 || k.indexOf('rat')===0 ||
       /(Loaf|Curl|Stretch|Startled|Annoyed)$/.test(k);
   });
@@ -20502,7 +20746,7 @@ document.addEventListener('keydown',function(e){
   else if(k==='e'){ if(!M.placed) setPlaced(); M.hookStep=clamp(M.hookStep+1,-HOOK_MAX,HOOK_MAX); }
   else if(k===' '&&document.activeElement.tagName!=='BUTTON'
                &&document.activeElement.tagName!=='INPUT'){
-    e.preventDefault(); audio(); dismissTeachWords(); bowlSlide(0.47); return;
+    e.preventDefault(); audio(); dismissTeachWords(); bowlSlide(0.85); return;
   } else return;
   e.preventDefault(); dismissTeachWords(); syncAimState();
 });
@@ -20592,7 +20836,15 @@ canvas.addEventListener('pointerdown',function(e){
 canvas.addEventListener('pointermove',function(e){
   if(S.phase!=='aim'||S.paused) return;
   if(!M.drag || e.pointerId!==M.drag.id) return;
-  var p=canvasPos(e), drag=M.drag;
+  /* the freshest sample the browser has: a fast thumb sends
+     several moves per frame, and bowling the oldest of them
+     is input lag the player feels as sloppiness */
+  var ev=e;
+  if(e.getCoalescedEvents){
+    var coal=e.getCoalescedEvents();
+    if(coal&&coal.length) ev=coal[coal.length-1];
+  }
+  var p=canvasPos(ev), drag=M.drag;
   var dy=p.y-drag.startY;
   if(!drag.open){
     /* where the pull starts, for the bend's zero: while the
@@ -20658,7 +20910,13 @@ canvas.addEventListener('pointermove',function(e){
 });
 canvas.addEventListener('pointerup',function(e){
   if(!M.drag || e.pointerId!==M.drag.id) return;
-  var drag=M.drag, u=M.slide?M.slide.u:0;
+  var drag=M.drag;
+  /* the release reads the thumb's final position, not the
+     last move sample the browser happened to deliver — a
+     quick flick-and-let-go bowls the shot that was let go */
+  if(drag.open&&M.slide&&S.phase==='aim'&&!S.paused)
+    updateBend(canvasPos(e),true);
+  var u=M.slide?M.slide.u:0;
   if(drag.open && u>COMMIT_U && S.phase==='aim' && !S.paused){
     /* letting go releases: he walks forward through it from
        wherever the pull walked him back to */
@@ -20688,7 +20946,7 @@ function selectDog(dogId){
   S.dogId=dogId;
   promoteArt(function(k){ return k.indexOf('sprite:'+dogId+':')===0 ||
     k.indexOf('chase:'+dogId+':')===0 || k.indexOf('down:'+dogId+':')===0 ||
-    k==='pawpad:'+dogId || k===dogId+'Front'; });
+    k==='grip:'+dogId || k===dogId+'Front'; });
   renderSetup();
   scrollRowTo('dogs','[data-dog="'+dogId+'"]',true);
   syncAimState();
@@ -20956,10 +21214,18 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
     if(q.has('placed')){ setPlaced(); M.arrowBorn=S.time-1; M.lettersBorn=S.time-(parseFloat(q.get('letters')||'2')||2); }
     if(q.has('slide')||q.has('bend')){
       var bd=parseFloat(q.get('bend')||'0')||0;
-      if(!M.placed){ setPlaced(); M.arrowBorn=S.time-1; M.lettersBorn=S.time-2; }
-      M.slide={ u:clamp(parseFloat(q.get('slide')||'0.6')||0,0,1), id:-1,
-                grabRight:0, bendD:bd, bendCont:bendCont(bd), cancelAt:COMMIT_U };
-      M.hookStep=Math.round(M.slide.bendCont); M.hookShown=M.slide.bendCont; M.over=overBend(bd);
+      var applySlide=function(){
+        if(!M.placed){ setPlaced(); M.arrowBorn=S.time-1; M.lettersBorn=S.time-2; }
+        M.slide={ u:clamp(parseFloat(q.get('slide')||'0.6')||0,0,1), id:-1,
+                  grabRight:0, bendD:bd, bendCont:bendCont(bd), cancelAt:COMMIT_U };
+        M.hookStep=Math.round(M.slide.bendCont); M.hookShown=M.slide.bendCont; M.over=overBend(bd);
+      };
+      applySlide();
+      /* enterPlayLayout's settle frames clear any touch that
+         predates the locked layout — right for a thumb, wrong
+         for a staged screenshot, so a held debug pull reapplies
+         once the layout has settled */
+      if(q.has('hold')) setInterval(applySlide,250);
     }
     S.dogAlpha=0.55; S.previewCache=null;
   }
