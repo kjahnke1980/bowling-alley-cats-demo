@@ -2110,6 +2110,21 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
   .sound-btn.muted .sp-wave{ display:none; }
   .sound-btn.muted .sp-slash{ display:block; }
   .sound-btn:focus-visible{ outline:3px solid #f0b84a; outline-offset:2px; }
+  /* the vibration toggle (Kenneth, 2026-12-21: "Add toggle in
+     settings" — the way a normal mobile game lets the player
+     choose). It shares the speaker's corner and frame, stacked
+     directly under it in the same clear column, so the pair
+     reads as the game's two feel-it-or-not switches and neither
+     one lands on the score pop's total. A phone with the buzz
+     waves either side; off drops the waves and takes the same
+     orange slash the muted speaker wears. */
+  .vibe-btn{ top:51px; }
+  .vibe-btn .vb-body{ fill:none; stroke:currentColor; stroke-width:1.9; }
+  .vibe-btn .vb-wave{ fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; }
+  .vibe-btn .vb-slash{ display:none; stroke:#ff9a66; stroke-width:2.2; stroke-linecap:round; }
+  .vibe-btn.off{ color:#b8a888; }
+  .vibe-btn.off .vb-wave{ display:none; }
+  .vibe-btn.off .vb-slash{ display:block; }
   @media (max-width:860px){
     /* the whole side panel leaves the play screen now: no
        narration, no text button, nothing under the lane */
@@ -4129,6 +4144,9 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     body.playing .sound-btn{
       top:calc(68px + env(safe-area-inset-top,0px)); right:8px;
     }
+    body.playing .vibe-btn{
+      top:calc(112px + env(safe-area-inset-top,0px)); right:8px;
+    }
     body.playing .score-pop{ top:calc(68px + env(safe-area-inset-top,0px)); }
     body.playing .vs-reveal{ top:calc(68px + env(safe-area-inset-top,0px)); }
     /* the teaching words step below the speaker too, so the two
@@ -4243,6 +4261,9 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
       <div class="vs-reveal" id="vsReveal" role="status" hidden></div>
       <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound on. Tap to mute." title="Sound">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp-body" d="M3.5 9.2v5.6h3.7L12.4 19V5L7.2 9.2z"/><path class="sp-wave" d="M15.2 9.4a3.7 3.7 0 0 1 0 5.2" fill="none"/><path class="sp-wave" d="M17.8 7a7 7 0 0 1 0 10" fill="none"/><path class="sp-slash" d="M15.4 9.6l5.2 5.2M20.6 9.6l-5.2 5.2" fill="none"/></svg>
+      </button>
+      <button class="sound-btn vibe-btn" id="vibeBtn" type="button" aria-pressed="true" aria-label="Vibration on. Tap to turn vibration off." title="Vibration">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect class="vb-body" x="9.2" y="3.6" width="5.6" height="16.8" rx="1.7"/><path class="vb-wave" d="M6.4 8.6a4.8 4.8 0 0 0 0 6.8"/><path class="vb-wave" d="M3.9 6.1a8.4 8.4 0 0 0 0 11.8"/><path class="vb-wave" d="M17.6 8.6a4.8 4.8 0 0 1 0 6.8"/><path class="vb-wave" d="M20.1 6.1a8.4 8.4 0 0 1 0 11.8"/><path class="vb-slash" d="M4.6 4.6l14.8 14.8" fill="none"/></svg>
       </button>
       <div class="paused-badge" id="pausedBadge" hidden>PAUSED<small>Tap Resume up top to keep bowling</small><button class="clock-toggle" id="clockToggleBtn" type="button" aria-pressed="true">Frame clock: <span class="ct-state" id="clockToggleState">On</span></button></div>
       <div class="overlay" id="overlay">
@@ -4466,7 +4487,7 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
         <summary>Good to know</summary>
         <ul>
           <li><b>Ten frames.</b> Regulation scoring, perfect game 300. The score pops up between frames, so nothing covers the bottles while the dogs bowl.</li>
-          <li><b>The clock.</b> Off in the Junkyard, the dogs' own place. Everywhere else you've got 25 seconds to line up each frame, the box gets angrier as they run down, and at five seconds left your phone buzzes. Don't want it? Pause, then switch the frame clock off there.</li>
+          <li><b>The clock.</b> Off in the Junkyard, the dogs' own place. Everywhere else you've got 25 seconds to line up each frame, the box gets angrier as they run down, and at five seconds left your phone buzzes. Don't want the buzz? The vibration button under the speaker turns every buzz off, and the clock itself switches off from Pause.</li>
           <li><b>The dogs.</b> You don't pick your VS opponent; the game draws one at random from the dogs you've opened, never your own bowler, and introduces them at the start of the match. Shorty unlocks with Uptown Bowl at 500 profile points, Sarge with the Theater at 2,000, and Madame Fifi with Park Avenue Alley at 5,500.</li>
           <li><b>The Pin Rats</b> set the rack from their manhole and put on a halftime show after frame five. Tap to skip the show.</li>
           <li><b>Venues and the ladder.</b> The Junkyard plays from the start — the dogs' own place, and the one venue with nobody to chase them out of it. Downtown Dive and Pocket arrive at 100 profile points, Neighborhood Lanes and Cheddar at 200, Uptown Bowl and Shorty at 500, the Fish Market at 1,000, the Theater and Sarge at 2,000, City Club at 3,500, and Park Avenue Alley and Madame Fifi at 5,500 — and the points keep climbing past them, to something unnamed at 8,000. This is the demo, though: tap any shaded dog, cat, or alley and it opens anyway, without touching your points.</li>
@@ -5528,7 +5549,7 @@ var S = {
   timer:FRAME_TIME, timerPaused:false, timerStopped:false, paused:false, lastTickSec:99,
   shake:0, time:0, sweepT:0, pendingNext:null, rackSpawnT:9,
   preview:null, previewCache:null,
-  catRot:0, rollT:0, settleT:0, message:'', sound:true, catGone:false, catGoneT:0,
+  catRot:0, rollT:0, settleT:0, message:'', sound:true, vibration:true, catGone:false, catGoneT:0,
   dogAlpha:1, rats:null, mouse:null, forceMouse:false, sweepDur:1.85, timeScale:1,
   mouseRolls:0, mouseHits:0,
   mode:'solo', opponent:null, turn:'player',
@@ -5539,7 +5560,7 @@ var S = {
   setupMode:'solo', setupOpponentId:'pip',   /* the last dog the VS draw produced; nobody picks him */
   scoreHalf:0,   /* 0: frames 1-5 on the board; 1: 6-10, from halftime's end */
   aiFrames:[[],[],[],[],[],[],[],[],[],[]], aiAim:null, aiTimer:0,
-  profile:{ total:0, games:0, wins:0, bandit:false, downtownEarned:false,
+  profile:{ total:0, games:0, wins:0, bandit:false, downtownEarned:false, vibration:true,
             earned:{ dogs:{}, venues:{}, cats:{} } },
   profileCounted:false, powerBonus:0, venue:'junkyard',   /* the Junkyard is the default venue (Kenneth, 2026-12-19) */
   setupT:0, setupDur:2.05, afterSetupStatus:null,
@@ -6121,7 +6142,7 @@ var PROFILE_KEY='bowling-alley-cats-profile-v1';
 var RESET_BUILD='2026-12-20-everyone-resets';
 function freshProfile(){
   return { total:0, games:0, wins:0, venue:'junkyard', bandit:false,
-           ladder:'8000', downtownEarned:false,
+           ladder:'8000', downtownEarned:false, vibration:true,
            earned:{ dogs:{}, venues:{}, cats:{} },
            resetBuild:RESET_BUILD };
 }
@@ -6146,6 +6167,10 @@ function loadProfile(){
                  /* a save that finished the retired tutorial keeps
                     the Downtown Dive it earned there */
                  downtownEarned:!!(p.downtownEarned||p.tutorialDone),
+                 /* the vibration pick rides in the save; a save
+                    from before the toggle has no pick, and no
+                    pick means on, the way it always buzzed */
+                 vibration:p.vibration!==false,
                  resetBuild:p.resetBuild||'' };
         /* everyone's one reset (see RESET_BUILD): a save from
            before this build doesn't get read any further, and the
@@ -12237,7 +12262,8 @@ function drawSleepingCats(){
 var HOOK_STEP=0.125, ANGLE_STEP=0.7/4.5, HOOK_MAX=4;
 var M={ placed:false, hookStep:0, hookShown:0,
         drag:null, slide:null, arrowBorn:-9, flashTop:-9,
-        moved:false, lettersBorn:-9, teachFrame:-1 };
+        moved:false, lettersBorn:-9, teachFrame:-1,
+        fullBuzzed:false };   /* the full-power buzz, once a roll (see updateBend) */
 /* The gate (Kenneth, 2026-12-21: "pull down for like how
    sensors know it's not an accidental touch so you're not
    doing it from a bump... you decide a good spot"). Sixty
@@ -12375,9 +12401,9 @@ function fadeStage(){
    straightens up between rolls. */
 function resetArrowRoll(){
   M.placed=false; M.moved=false; M.drag=null; M.slide=null;
-  M.hookStep=0; M.hookShown=0; S.pullU=0;
+  M.hookStep=0; M.hookShown=0; S.pullU=0; M.fullBuzzed=false;
 }
-function clearArrowTouch(){ M.drag=null; M.slide=null; M.placed=false; }
+function clearArrowTouch(){ M.drag=null; M.slide=null; M.placed=false; M.fullBuzzed=false; }
 function cueReducedMotion(){
   return !!(window.matchMedia
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -12867,11 +12893,25 @@ function updateBend(p){
     sl.u=clamp((p.y-sl.startY-GATE_DY)/PULL_FULL_DY,0,1);
     sl.bendD=clamp(p.x-sl.gateX,-190,190);
   }
+  /* Full power answers in the thumb, once a roll (Kenneth,
+     2026-12-21, exact: "Quick half vibe when full power first
+     reached every roll unless fully reset like if you let off
+     a little then put full you don't vibrate again"). Full is
+     the top of the pull, u at 1 — not the 100% readout, which
+     pays its quiet bonus unannounced and stays that way. The
+     latch holds through any dip and return; only a full reset
+     re-arms it — easing back up to placement, letting go
+     without bowling, or the next roll. Half-strength is a
+     short pulse: the web's vibrate carries no amplitude, so
+     duration says it — well past the notch's 8ms tick, well
+     under the clock's 200. The vibration toggle governs it
+     through buzz(), same as every other buzz. */
+  if(sl.u>=1 && !M.fullBuzzed){ M.fullBuzzed=true; buzz(50); }
   sl.bendCont=bendCont(sl.bendD);
   var step=Math.round(sl.bendCont);
   if(step!==M.hookStep){
     M.hookStep=step;
-    if(navigator.vibrate) navigator.vibrate(8);
+    buzz(8);
     bendTick(step);
   }
 }
@@ -19771,6 +19811,41 @@ soundBtn.addEventListener('click',function(e){
   if(!S.sound) stopAllSounds(); else { audio(); tone(520,780,0.14,'triangle',0.10); }
 });
 syncSoundBtn();
+/* The vibration toggle, under the speaker (Kenneth, 2026-12-21).
+   Android grants vibration at install with no dialog, so this is
+   the asking: the player's pick, remembered in the save across
+   loads. Off means no vibration anywhere — the notch tick-buzz
+   and the five-second clock buzz both go through buzz() or read
+   the same flag, while the tick sound and every visual cue
+   stand. Turning it back on answers with one short buzz, so the
+   thumb that tapped it knows it took. */
+var vibeBtn=document.getElementById('vibeBtn');
+['pointerdown','pointermove','pointerup','touchstart','touchend'].forEach(function(ev){
+  vibeBtn.addEventListener(ev,function(e){ e.stopPropagation(); });
+});
+function buzz(ms){
+  if(!S.vibration) return;
+  try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(_){}
+}
+function syncVibeBtn(){
+  vibeBtn.classList.toggle('off',!S.vibration);
+  vibeBtn.setAttribute('aria-pressed',String(!!S.vibration));
+  vibeBtn.setAttribute('aria-label',S.vibration
+    ? 'Vibration on. Tap to turn vibration off.'
+    : 'Vibration off. Tap to turn vibration on.');
+}
+vibeBtn.addEventListener('click',function(e){
+  e.stopPropagation();
+  S.vibration=!S.vibration;
+  S.profile.vibration=S.vibration;
+  saveProfile();
+  syncVibeBtn();
+  if(S.vibration) buzz(30);
+  setStatus(S.vibration
+    ? 'Vibration on — notch ticks, full power, and the five-second clock will buzz.'
+    : 'Vibration off — no buzz anywhere. The tick sound and the red clock stay.');
+});
+syncVibeBtn();
 document.addEventListener('keydown',function(e){
   var k=e.key.toLowerCase();
   if(k==='p'&&document.activeElement.tagName!=='INPUT'){ setPaused(!S.paused); return; }
@@ -19904,7 +19979,7 @@ canvas.addEventListener('pointermove',function(e){
       M.slide={ u:0, id:e.pointerId, x:p.x, y:p.y,
                 gateX:drag.pullX, startY:drag.startY, grabRight:0,
                 bendD:0, bendCont:0, cancelAt:COMMIT_U };
-      if(navigator.vibrate) navigator.vibrate(8);
+      buzz(8);
       setStatus(stanceWords()+'. Pull back — bend for hook. Let go to bowl.');
       updateBend(p);
       return;
@@ -19933,7 +20008,7 @@ canvas.addEventListener('pointermove',function(e){
        clears, and the same hold can slide him again. The
        stance anchor rebases here so he doesn't jump. */
     drag.open=false;
-    M.placed=false; M.slide=null; M.hookStep=0;
+    M.placed=false; M.slide=null; M.hookStep=0; M.fullBuzzed=false;
     drag.startX=p.x; drag.startStance=aim.stance;
     drag.minDy=dy; drag.pullX=p.x;
     setStatus(stanceWords()+' on the foul line.');
@@ -20117,6 +20192,7 @@ document.addEventListener('click',function(e){
 /* ---------- boot ---------- */
 S.sim=createLaneSim(true);
 S.profile=loadProfile();
+S.vibration=S.profile.vibration!==false; syncVibeBtn();
 freshRack(false);
 drawThumbs();
 syncAimState(); renderScoreboard(); updateTimerUI(); renderProfile(); syncControlButtons();
@@ -22489,7 +22565,7 @@ function clockTick(){
     &&!S.timerPaused&&S.turn==='player'
     &&BAC.curVenue&&BAC.curVenue().num>1;
   var lvl=!running||S.timer<=0?0:S.timer<=5.05?5:S.timer<=10.05?10:S.timer<=15.05?15:0;
-  if(lvl===5 && clockLvl!==5){
+  if(lvl===5 && clockLvl!==5 && S.vibration!==false){
     clockBuzzes++;
     try{
       if(navigator.vibrate) navigator.vibrate(200);
