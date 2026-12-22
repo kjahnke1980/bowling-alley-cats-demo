@@ -7161,7 +7161,9 @@ loadArt('shirtSheet','assets/sprites/halftime-shirts.webp');
    venue before the dog jumps out and grabs her). One 2x2 sheet of
    side-profile walkers — Mochi, Pocket, Cheddar, Bandit, each
    in her own collar — tier 1 like the show poses, promoted at
-   Start so the intro never waits on it. One file, one decode,
+   the menu, at cat select, and at Start, with the intro clock
+   holding until it lands, so she always walks out as a full
+   cat and never arrives as the ball. One file, one decode,
    every combination of cat and dog covered. */
 loadArt('catWalkSheet','assets/sprites/cat-walk-sheet.webp');
 /* painterly bowler pose sprites, painted in the approved frame's
@@ -16822,7 +16824,11 @@ var INTRO_STAGE={
 };
 function introStage(){ return INTRO_STAGE[S.venue]||INTRO_STAGE.junkyard; }
 function startIntro(mode,opponentId){
-  S.intro={ t:0, cued:{}, mode:mode, opponentId:opponentId };
+  /* the walker jumps the art queue here too, whichever door
+     the intro came through — she is the first thing on this
+     screen, so her painting loads like it */
+  promoteArt(function(k){ return k==='catWalkSheet'; });
+  S.intro={ t:0, wait:0, cued:{}, mode:mode, opponentId:opponentId };
   S.phase='intro'; S.bubble=null;
   setStatus(CATS[S.catId].name+' is out in '+curVenue().name+'. Tap to skip.');
 }
@@ -16836,6 +16842,25 @@ function finishIntro(){
 }
 function stepIntro(dt){
   var it=S.intro; if(!it){ return; }
+  /* Kenneth, 2026-12-22: "When cat first appears on the screen
+     when you catching him he's coming out as ball first he
+     needs to walk out." The walker sheet rides tier 1 and was
+     only promoted at the Start tap, so on a quick start the
+     first frames drew the loading fallback — the curled ball —
+     and she popped into a walking cat mid-stride. Never again:
+     the intro clock holds at zero until her walking painting
+     has landed, so the first cat anyone sees is the full cat
+     on her own legs, collar and all, and the ball only exists
+     once the dog has her. The sheet is promoted at cat select
+     and at Start, so the hold is normally no hold at all; if
+     the file somehow never arrives, the intro bows out to
+     gameplay instead of hanging or showing the ball first.
+     Tap-to-skip works throughout the hold. */
+  if(!ART.catWalkSheet){
+    it.wait=(it.wait||0)+dt;
+    if(it.wait>2.5) finishIntro();
+    return;
+  }
   it.t+=dt;
   function cue(name,at,fn){ if(!it.cued[name]&&it.t>=at){ it.cued[name]=true; fn(); } }
   cue('bark',INTRO_JUMP,function(){ sndBarks(); });
@@ -16930,9 +16955,13 @@ function drawIntro(){
      camera */
   var u=clamp(t/1.32,0,1);
   var walkU=0.35*u+0.65*smooth(0,1,u);
-  var catX=lerp(58,st.catEnd,walkU);
+  /* she walks OUT — in from off the left edge on her own legs,
+     nose first, not already standing in frame when the screen
+     cuts to her (Kenneth, 2026-12-22) */
+  var catX=lerp(-96,st.catEnd,walkU);
   var pace=Math.sin(Math.PI*clamp(u*1.08,0,1));
-  var bob=t<INTRO_GRAB?Math.abs(Math.sin(walkU*15))*6.5*pace:0;
+  var stride=Math.sin(walkU*17);
+  var bob=t<INTRO_GRAB?Math.abs(stride)*7.5*pace:0;
   var grabU=smooth(INTRO_GRAB,INTRO_GRAB+0.22,t);
   /* The dog comes out from behind the screen (Kenneth,
      2026-12-22: "Have dog come out from screen so he jumps
@@ -16987,25 +17016,28 @@ function drawIntro(){
     var pawX=dog.left+dog.paw[0]*dog.w, pawY=dog.top+dog.paw[1]*dog.h;
     held={ x:pawX+side*40, y:pawY+54, side:side };
   }
-  if(grabU<1){
-    /* still walking (and shrinking into the grab) */
+  if(grabU<1&&ART.catWalkSheet){
+    /* still walking (and shrinking into the grab). Full cat,
+       collar, legs under her — there is deliberately no
+       curled-ball fallback here anymore: if the sheet hasn't
+       landed the clock is holding at zero (see stepIntro) and
+       she simply hasn't walked out yet. The ball is what the
+       grab makes of her, never how she arrives. */
     var sheet=ART.catWalkSheet;
     var cw=lerp(st.catW,148,grabU), ch=cw*540/560;
     var cx=lerp(catX,held?held.x:st.catEnd,grabU);
     var cy=lerp(feetY-bob,held?held.y+ch*0.32:feetY-120,grabU);
-    if(grabU<0.6) introShadow(cx,feetY,cw*0.36*(1-grabU*0.5),0.50*(1-grabU),st);
+    if(grabU<0.6) introShadow(cx,feetY,
+      cw*0.36*(1-grabU*0.5)*(1-bob*0.012),0.50*(1-grabU),st);
     ctx.save();
     ctx.globalAlpha=(1-grabU)*(1-grabU);
-    ctx.translate(cx,cy); ctx.rotate(Math.sin(walkU*15)*0.018*pace*(1-grabU));
-    if(sheet){
-      var cell=INTRO_WALK_CELL[S.catId]|0;
-      ctx.drawImage(sheet,(cell%2)*560,Math.floor(cell/2)*540,560,540,
-                    -cw/2,-ch,cw,ch);
-    } else {
-      /* the sheet hasn't landed: she walks as her curled self
-         rather than not at all */
-      drawCatSprite(0,-cw*0.32,cw*0.32,0,S.catId,{ held:1 });
-    }
+    ctx.translate(cx,cy);
+    /* stride rock with the bob, so the walk reads in her body
+       and not just in her travelling across the ground */
+    ctx.rotate(stride*0.022*pace*(1-grabU));
+    var cell=INTRO_WALK_CELL[S.catId]|0;
+    ctx.drawImage(sheet,(cell%2)*560,Math.floor(cell/2)*540,560,540,
+                  -cw/2,-ch,cw,ch);
     ctx.restore();
   }
   if(grabU>0&&held){
@@ -21979,7 +22011,12 @@ function selectBall(id,quiet,demoOpened){
   if(id==='raccoon' && !raccoonUnlocked()) return;
   if(!CATS[id] || !catUnlocked(id)) return;
   S.catId=id;
-  promoteArt(function(k){ return k.indexOf(id)===0; });
+  /* her lane art and her walking painting both jump the queue
+     at the pick — the walk-out is the first thing Start shows,
+     so it loads from the moment she's chosen, not from the
+     Start tap (Kenneth, 2026-12-22: she was arriving as the
+     ball because the walker hadn't landed yet) */
+  promoteArt(function(k){ return k.indexOf(id)===0 || k==='catWalkSheet'; });
   document.querySelectorAll('.cat-card').forEach(function(b2){
     b2.setAttribute('aria-pressed',String(b2.getAttribute('data-cat')===id));
   });
@@ -22091,6 +22128,11 @@ freshRack(false);
 drawThumbs();
 syncAimState(); renderScoreboard(); updateTimerUI(); renderProfile(); syncControlButtons();
 if(!setVenue(S.profile.venue||'junkyard')) setVenue('junkyard');   /* a save can't name an alley it hasn't earned */
+/* the menu is player select and the walk-out is the next screen
+   after Start, so the walking cats load while the player is
+   still choosing — a default-cat quick start never waits on
+   her, and she never arrives as the ball (2026-12-22) */
+promoteArt(function(k){ return k==='catWalkSheet'; });
 requestAnimationFrame(function(){ scrollRowsToSelected(false); });
 
 /* ---------- debug URL params, ?nostats only ----------
