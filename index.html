@@ -20466,13 +20466,39 @@ function drawCatSprite(x,y,r,rot,catId,opts){
   } else { ctx.fillStyle='#333'; ctx.fillRect(-r,-r,r*2,r*2); }
   ctx.restore();
 }
+/* The rolling cat cheats perspective (Kenneth, playing it,
+   2026-12-22: "Ball gets too small rolling down lane"). Honest
+   projection took her from ~89 canvas px across at release to
+   ~34 at the head bottle — about 17 px on a phone, face and
+   tail both gone to mush exactly where the shot is decided.
+   Same cheat family as the backstop cats, sized for a ball:
+   they run a little over twice honest because they sit still
+   above the rack, but she has to travel through it, so she
+   takes less — nothing at release, where she already reads
+   and where the paw hands her over, growing smoothly down
+   the lane to 1.46x honest at the head bottle (~49 canvas
+   px, ~25 on a phone, face and tail still themselves), and
+   holding that through the deck and pit instead of shrinking
+   away behind the bottles. Diameter still falls the whole
+   way — 89 at release, ~68 mid-lane, ~49 at the pins — so
+   she recedes, she just doesn't vanish. Drawn radius only:
+   the physics body, lane coordinates, hook, and pin action
+   never hear about it, her bottom stays planted on the
+   boards at the projected contact point (cy below reads the
+   cheated radius, heightPx stays honest), and once she's
+   into the deck the bottles still depth-sort over her, tail
+   included, so the bigger cat never covers the leave. */
+function catBallCheat(zM){
+  var u=clamp(zM/PHYS.HEAD_Z,0,1);
+  return 1+0.46*Math.pow(u,1.35);
+}
 function drawCatBall(){
   var pose=dogPose();
   if(pose.cat) return;                    /* cat is in the paw */
   var b=S.sim.ball;
   var p=lanePoint(b.position.x,b.position.z);
   var pxM=p.half/PHYS.LANE_HALF;
-  var catR=PHYS.BALL_R*pxM;
+  var catR=PHYS.BALL_R*pxM*catBallCheat(b.position.z);
   /* signed height: the physics gutter floor is 5.5 cm below the
      boards, and the cat now sits that far down in the rounded
      channel instead of floating at lane level (Kenneth,
@@ -21399,7 +21425,8 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
     if(q.has('gutter')) S.sim.ball.position.set(
       (q.get('gutter')==='left'?-1:1)*(PHYS.LANE_HALF+0.1175),
       PHYS.BALL_R-0.055, parseFloat(q.get('z')||'7'));
-    else S.sim.ball.position.set(0.08,PHYS.BALL_R,9.5);
+    else S.sim.ball.position.set(parseFloat(q.get('x')||'0.08')||0,
+      PHYS.BALL_R,parseFloat(q.get('z')||'9.5'));
   }
   if(q.has('rats')){
     go();
@@ -21722,6 +21749,7 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              simulateShot:simulateShotCannon, previewPath:previewPath, RELEASE_T:RELEASE_T, ART:ART, PHYS:PHYS, audioLog:audioLog,
              pose:dogPose, heldCatR:heldCatR, spritePose:function(){ return currentSpritePose(dogPose()).name; },
              project:project, lanePoint:lanePoint, screenYAtZ:screenYAtZ,
+             catBallCheat:catBallCheat,
              deckTimeScale:deckTimeScale, stepMouse:stepMouse,
              pinMotionAmount:pinMotionAmount,
              pinRelevantMotion:pinRelevantMotion, simSettled:simSettled,
