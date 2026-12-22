@@ -3791,58 +3791,72 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     .vs-reveal.show{ transform:translate(-50%,0); }
   }
 
-  /* ---- the one teaching popup (Kenneth, 2026-12-21) ----
-     "Just have the bowler blink and words instruct popup on screen
+  /* ---- the teaching words (Kenneth, 2026-12-21) ----
+     First it was a wood popup ("words instruct popup on screen
      that disappears when you tap the bowler level 1 frames 1-3
-     only." His own call, and it overrides the earlier no-popups
-     rule for this one spot and nowhere else. It hangs in the sky
-     in the same wood as the VS card, takes no taps at all
-     (pointer-events:none, so a thumb headed for the dog can't
-     ever land on it), and carries no dismiss button, because
-     tapping the bowler is the dismissal. It lives in the DOM
-     rather than on the canvas for a plain reason: the phone
-     presentation stretches the sky about twice as tall as the
-     boards, and canvas words up there would come out stretched
-     with it. */
-  .teach-pop{
-    position:absolute; left:50%; top:54px; z-index:9;
-    width:min(84%,352px); line-height:1.25; pointer-events:none;
-    transform:translateX(-50%) rotate(-.6deg);
-    font-family:"Nunito",sans-serif; color:#f3ddb2;
-    padding:11px 14px 10px; border:2.5px solid #241207; border-radius:13px;
-    background:
-      repeating-linear-gradient(91deg, rgba(0,0,0,.15) 0 2px, transparent 2px 34px),
-      repeating-linear-gradient(0deg, transparent 0 15px, rgba(0,0,0,.26) 15px 17px),
-      linear-gradient(180deg,rgba(90,58,32,.98),rgba(65,40,18,.98) 60%,rgba(51,32,14,.98));
-    box-shadow:inset 0 1px 0 rgba(255,214,150,.35), 0 14px 34px rgba(0,0,0,.6);
-    text-shadow:0 1.5px 0 rgba(20,10,3,.9);
-    animation:teachPopIn .3s cubic-bezier(.2,1.2,.4,1);
+     only"), then later the same day he cut the window out of it:
+     "Have little pop up directions flashing words and little
+     arrows only that disappears when screen touching no text
+     window just words on screen." So there is no box here at
+     all — no panel, no border, no background — just four short
+     lines and their arrows hanging bare in the sky over the
+     lane, readable off a dark outline in the text shadow alone.
+     The lines breathe in turn, top to bottom, the order the
+     gesture happens in: a gentle swell, never a strobe, and
+     every line stays legible at the bottom of its breath. The
+     arrows nudge the way they point — out to the sides for the
+     slide, down for the pull, down-and-out for the bend. It
+     takes no taps (pointer-events:none, so the touch that
+     dismisses it lands on the game, not on the words), and it
+     lives in the DOM rather than on the canvas for a plain
+     reason: the phone presentation stretches the sky about
+     twice as tall as the boards, and canvas words up there
+     would come out stretched with it. */
+  .teach-words{
+    position:absolute; left:50%; top:44px; z-index:9;
+    transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:5px;
+    pointer-events:none; text-align:center; white-space:nowrap;
+    font-family:"Fredoka",sans-serif; font-weight:700;
+    font-size:clamp(19px,5.6vw,27px); line-height:1.15;
+    letter-spacing:.05em; color:#ffe9c4;
+    text-shadow:
+      0 2px 0 rgba(36,18,7,.95), 0 -1px 0 rgba(36,18,7,.85),
+      2px 0 0 rgba(36,18,7,.85), -2px 0 0 rgba(36,18,7,.85),
+      0 5px 14px rgba(0,0,0,.65);
   }
-  .teach-pop[hidden]{ display:none; }
-  @keyframes teachPopIn{
-    from{ opacity:0; transform:translateX(-50%) translateY(-12px) rotate(-.6deg); }
-    to{ opacity:1; transform:translateX(-50%) rotate(-.6deg); }
+  .teach-words[hidden]{ display:none; }
+  .teach-words .tw-line{
+    display:flex; align-items:center; justify-content:center; gap:.42em;
+    animation:teachFlash 1.9s ease-in-out infinite;
   }
-  .teach-pop .tp-row{
-    display:flex; align-items:center; gap:10px;
-    font-size:15.5px; font-weight:800;
+  .teach-words .tw-line:nth-child(2){ animation-delay:.24s; }
+  .teach-words .tw-line:nth-child(3){ animation-delay:.48s; }
+  .teach-words .tw-line:nth-child(4){ animation-delay:.72s; }
+  @keyframes teachFlash{
+    0%,100%{ opacity:.66; transform:scale(.985); }
+    50%{ opacity:1; transform:scale(1.02); }
   }
-  .teach-pop .tp-row + .tp-row{ margin-top:7px; }
-  .teach-pop .tp-row i{
-    flex:0 0 auto; width:26px; height:26px; border-radius:50%;
-    display:flex; align-items:center; justify-content:center;
-    font-style:normal; font-family:"Fredoka",sans-serif; font-weight:700;
-    font-size:15px; color:#ffe9c4; border:2px solid #5c2412;
-    background:radial-gradient(circle at 35% 30%,#e88a5c,#b34a26 72%);
-    box-shadow:0 2px 6px rgba(0,0,0,.5);
+  .teach-words .tw-arrow{
+    flex:0 0 auto; width:.82em; height:.82em; color:#f0b84a;
+    filter:drop-shadow(0 2px 0 rgba(36,18,7,.95))
+           drop-shadow(0 4px 8px rgba(0,0,0,.55));
   }
-  .teach-pop b{ color:#f0c26a; }
-  .teach-pop .tp-foot{
-    display:block; text-align:center; margin-top:8px;
-    font-family:"Fredoka",sans-serif; font-weight:700; font-size:14px;
-    letter-spacing:.08em; text-transform:uppercase; color:#f0b84a;
+  .teach-words .tw-arrow svg{ display:block; width:100%; height:100%; }
+  .teach-words .tw-left{ animation:teachNudgeL 1.9s ease-in-out infinite; }
+  .teach-words .tw-right{ animation:teachNudgeR 1.9s ease-in-out infinite; }
+  .teach-words .tw-down{ animation:teachNudgeD 1.9s ease-in-out .24s infinite; }
+  .teach-words .tw-bend-l{ animation:teachNudgeBL 1.9s ease-in-out .48s infinite; }
+  .teach-words .tw-bend-r{ animation:teachNudgeBR 1.9s ease-in-out .48s infinite; }
+  @keyframes teachNudgeL{ 0%,100%{ transform:translateX(2px); } 50%{ transform:translateX(-3px); } }
+  @keyframes teachNudgeR{ 0%,100%{ transform:translateX(-2px); } 50%{ transform:translateX(3px); } }
+  @keyframes teachNudgeD{ 0%,100%{ transform:translateY(-2px); } 50%{ transform:translateY(3px); } }
+  @keyframes teachNudgeBL{ 0%,100%{ transform:translate(2px,-2px); } 50%{ transform:translate(-3px,3px); } }
+  @keyframes teachNudgeBR{ 0%,100%{ transform:translate(-2px,-2px); } 50%{ transform:translate(3px,3px); } }
+  @media (prefers-reduced-motion: reduce){
+    .teach-words .tw-line,.teach-words .tw-arrow{ animation:none; }
+    .teach-words .tw-line{ opacity:1; }
   }
-  @media (prefers-reduced-motion: reduce){ .teach-pop{ animation:none; } }
 
   /* ================================================================
      The clock getting angry (Kenneth, 2026-12-19): "at 15
@@ -4117,9 +4131,9 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     }
     body.playing .score-pop{ top:calc(68px + env(safe-area-inset-top,0px)); }
     body.playing .vs-reveal{ top:calc(68px + env(safe-area-inset-top,0px)); }
-    /* the teaching popup steps below the speaker too, so the two
+    /* the teaching words step below the speaker too, so the two
        never share the same patch of sky on a narrow phone */
-    body.playing .teach-pop{ top:calc(114px + env(safe-area-inset-top,0px)); }
+    body.playing .teach-words{ top:calc(108px + env(safe-area-inset-top,0px)); }
     /* the strike banner used to sit at 11%, which is under the
        floating bar now; 19% is open sky on every phone shape,
        still nowhere near the rack */
@@ -4219,10 +4233,12 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
         aria-label="Down-the-lane view: a dog in a brick alley behind the Downtown Dive, about to roll a curled-up cat toward ten glass milk bottles."></canvas>
       <div class="banner" id="banner" aria-hidden="true"></div>
       <div class="score-pop" id="scorePop" hidden></div>
-      <div class="teach-pop" id="teachPop" role="status" hidden>
-        <span class="tp-row"><i>1</i><span>Hold the <b>bowler</b> on the foul line — slide him left or right.</span></span>
-        <span class="tp-row"><i>2</i><span>Pull down — he walks back. Bend for hook.</span></span>
-        <span class="tp-foot">Let go to bowl · ease up to cancel</span>
+      <div class="teach-words" id="teachWords" role="status" hidden
+           aria-label="Hold and slide, pull down, bend, let go.">
+        <span class="tw-line" aria-hidden="true"><span class="tw-arrow tw-left"><svg viewBox="0 0 24 24"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Hold &amp; slide</span><span class="tw-arrow tw-right"><svg viewBox="0 0 24 24" style="transform:rotate(180deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+        <span class="tw-line" aria-hidden="true"><span class="tw-arrow tw-down"><svg viewBox="0 0 24 24" style="transform:rotate(-90deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Pull down</span><span class="tw-arrow tw-down"><svg viewBox="0 0 24 24" style="transform:rotate(-90deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+        <span class="tw-line" aria-hidden="true"><span class="tw-arrow tw-bend-l"><svg viewBox="0 0 24 24" style="transform:rotate(-45deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Bend</span><span class="tw-arrow tw-bend-r"><svg viewBox="0 0 24 24" style="transform:rotate(-135deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+        <span class="tw-line" aria-hidden="true"><span>Let go!</span></span>
       </div>
       <div class="vs-reveal" id="vsReveal" role="status" hidden></div>
       <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound on. Tap to mute." title="Sound">
@@ -4450,7 +4466,7 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
         <summary>Good to know</summary>
         <ul>
           <li><b>Ten frames.</b> Regulation scoring, perfect game 300. The score pops up between frames, so nothing covers the bottles while the dogs bowl.</li>
-          <li><b>The clock.</b> Off in the Junkyard, the dogs' own place. Everywhere else you've got 25 seconds to line up each frame, and the box gets angrier as they run down. Don't want it? Pause, then switch the frame clock off there.</li>
+          <li><b>The clock.</b> Off in the Junkyard, the dogs' own place. Everywhere else you've got 25 seconds to line up each frame, the box gets angrier as they run down, and at five seconds left your phone buzzes. Don't want it? Pause, then switch the frame clock off there.</li>
           <li><b>The dogs.</b> You don't pick your VS opponent; the game draws one at random from the dogs you've opened, never your own bowler, and introduces them at the start of the match. Shorty unlocks with Uptown Bowl at 500 profile points, Sarge with the Theater at 2,000, and Madame Fifi with Park Avenue Alley at 5,500.</li>
           <li><b>The Pin Rats</b> set the rack from their manhole and put on a halftime show after frame five. Tap to skip the show.</li>
           <li><b>Venues and the ladder.</b> The Junkyard plays from the start — the dogs' own place, and the one venue with nobody to chase them out of it. Downtown Dive and Pocket arrive at 100 profile points, Neighborhood Lanes and Cheddar at 200, Uptown Bowl and Shorty at 500, the Fish Market at 1,000, the Theater and Sarge at 2,000, City Club at 3,500, and Park Avenue Alley and Madame Fifi at 5,500 — and the points keep climbing past them, to something unnamed at 8,000. This is the demo, though: tap any shaded dog, cat, or alley and it opens anyway, without touching your points.</li>
@@ -12175,10 +12191,11 @@ function drawSleepingCats(){
    in ladder order, and the schedule is Kenneth's (see FADE_STAGES
    below, which says plainly what each level shows and hides).
    Level 1 itself still teaches, with one exception Kenneth
-   called himself on 2026-12-21: a short words popup in frames
-   1-3 that leaves the moment you tap the bowler. That's the
-   only popup the bend has, and it replaced the words that used
-   to sit on his head rather than joining them.
+   called himself on 2026-12-21: flashing words and little
+   arrows in frames 1-3, no text window, gone the moment the
+   screen is touched. That's the only teaching the bend puts
+   on the screen, and it replaced the words that used to sit
+   on his head rather than joining them.
 
    Calls the mock didn't have to make, made here for Kenneth to
    overrule. Every player roll starts with the bowler on the
@@ -12300,8 +12317,10 @@ function releaseDur(){ return S.releaseDur||RELEASE_T; }
    dog blinks on the foul line until a thumb holds him, in
    every stage below Park Avenue (no blinky blinky at the
    last level); the stacked Press / & / Hold came off his
-   skull, and a short popup does the teaching in level 1
-   frames 1-3 only (see syncTeachPop).
+   skull, and flashing words with little arrows — no window,
+   after Kenneth cut the popup's box out later the same day —
+   do the teaching in level 1 frames 1-3 only (see
+   syncTeachWords).
    From frame 4 the blinking bowler carries placement alone.
    What didn't move: B-E-N-D keeps its frames 1-5 schedule
    inside the bar once the gate opens it (the old "grab her"
@@ -12314,11 +12333,11 @@ function releaseDur(){ return S.releaseDur||RELEASE_T; }
    Eight levels stretch that schedule (2026-12-21), and it
    stretches honestly, in one place only: the middle got
    longer. Plainly, level by level:
-   - Level 1, the Junkyard, frames 1-3: the words popup until
-     the bowler is held, B-E-N-D inside the shaft once the
-     gate opens the bar, the arrow preview, the blinking
-     bowler on the foul line.
-   - Level 1, frames 4-5: popup gone, letters still teaching
+   - Level 1, the Junkyard, frames 1-3: the flashing words
+     and arrows until the screen is touched, B-E-N-D inside
+     the shaft once the gate opens the bar, the arrow preview,
+     the blinking bowler on the foul line.
+   - Level 1, frames 4-5: words gone, letters still teaching
      inside the open bar, arrow preview, blinking bowler.
    - Level 1, frames 6-10: words retired, arrow preview and
      the blinking bowler only.
@@ -12330,7 +12349,7 @@ function releaseDur(){ return S.releaseDur||RELEASE_T; }
      avenue no pull bar no % for sure," then "No blinky
      blinky either"). No pull bar ahead of the finger, no
      outline, no percentage during the pull or after it, no
-     popup, and no blinking bowler — he just stands there
+     teaching words, and no blinking bowler — he just stands there
      solid. Only the bent color behind the finger once the
      pull starts, because that isn't instruction, it's the
      shot happening. Levels 1-7 keep the bar and the
@@ -12417,7 +12436,8 @@ function bowlSlide(u){
    body works: "Just have the bowler blink and words instruct
    popup on screen that disappears when you tap the bowler level
    1 frames 1-3 only." So this section is all three pieces — the
-   grab, the blink, and the popup — and the stacked Press / & /
+   grab, the blink, and the words (bare on the screen since he
+   cut the popup's window out later that day) — and the stacked Press / & /
    Hold that used to sit on his skull is gone with the rule that
    put it there. Words on the head would have said "only the
    head works" about a dog who moves from his shoes up.
@@ -12549,37 +12569,58 @@ function bowlerBlinkAmount(){
   if(cueReducedMotion()) return 0.38;
   return Math.pow(0.5+0.5*Math.sin(S.time*6.283/1.6),1.5);
 }
-/* The one popup, level 1 frames 1-3 only. It says the whole
-   sequence in two short lines, it never blocks a tap (the DOM
-   node takes no pointer events at all), and it leaves the
-   moment the player taps the bowler — M.teachFrame remembers
-   which frame spent it, so the second ball of that frame
-   doesn't get it back and the next frame honestly does, through
-   frame 3. From frame 4 the blinking bowler carries placement
-   alone, and levels 2-8 never see it. Nothing times it out: a
-   player who never touches the dog keeps the words for that
-   roll, which is the player who needs them most. The Junkyard's
-   clock is off, so staying costs them nothing either.
+/* The teaching words, level 1 frames 1-3 only — bare words and
+   little arrows on the screen, no text window (Kenneth,
+   2026-12-21: "little pop up directions flashing words and
+   little arrows only that disappears when screen touching no
+   text window just words on screen"). They say the whole
+   gesture in four beats, they never block a tap (the DOM node
+   takes no pointer events at all), and they leave the moment
+   the screen is touched — anywhere on it, not only on the
+   bowler. M.teachFrame remembers which frame spent them, so
+   they don't come back that frame, second ball included, and
+   the next frame honestly does, through frame 3. From frame 4
+   the blinking bowler carries placement alone, and levels 2-8
+   never see them. Nothing times them out: a player who never
+   touches the screen keeps the words for that roll, which is
+   the player who needs them most. The Junkyard's clock is
+   off, so staying costs them nothing either.
 
-   The wording is the builder's, reworded for the foul-line
-   gesture and flagged for Kenneth in the report — he called
-   for the popup, not for these sentences: "1. Hold the bowler
-   on the foul line — slide him left or right. 2. Pull down —
-   he walks back. Bend for hook. Let go to bowl · ease up to
-   cancel." */
-function teachPopWanted(){
+   The wording is the builder's, cut to the fewest words that
+   teach the foul-line gesture and flagged for Kenneth to
+   overrule — he called for flashing words and arrows, not for
+   these four lines: "Hold & slide / Pull down / Bend /
+   Let go!", arrows left and right on the slide, down on the
+   pull, down-and-out on the bend. */
+function teachWordsWanted(){
   return !!(S.started && S.phase==='aim' && !S.paused && !isAiTurn()
     && curVenue().num===1 && S.frame<3 && M.teachFrame!==S.frame
     && !M.placed && !M.drag && !M.slide);
 }
-var teachPopShown=null;
-function syncTeachPop(){
-  var want=teachPopWanted();
-  if(want===teachPopShown) return;
-  teachPopShown=want;
-  var el=document.getElementById('teachPop');
+var teachWordsShown=null;
+function syncTeachWords(){
+  var want=teachWordsWanted();
+  if(want===teachWordsShown) return;
+  teachWordsShown=want;
+  var el=document.getElementById('teachWords');
   if(el) el.hidden=!want;
 }
+/* One touch spends the words for the frame. Buttons keep their
+   own taps — muting the speaker or pausing isn't a bowling
+   touch and shouldn't eat the teaching — but every other
+   pointerdown on the screen, on the bowler or off him, puts
+   the words away on the spot. Capture phase, so they're gone
+   before the gesture underneath them even starts. */
+function dismissTeachWords(){
+  if(!teachWordsWanted()) return;
+  M.teachFrame=S.frame; syncTeachWords();
+}
+document.addEventListener('pointerdown',function(e){
+  if(e.target && e.target.closest
+     && e.target.closest('button,a,input,select,textarea,[role="button"]'))
+    return;
+  dismissTeachWords();
+},true);
 
 /* ---------- the bend bar, behind the foul line ----------
    The bar only exists once the gate opens it, and it stands
@@ -19513,7 +19554,7 @@ function loop(ts){
   stepParticles(dt);
   stepCameo(dt);
   stepTimer(dt);
-  syncTeachPop();   /* cheap: it only touches the DOM when the answer changes */
+  syncTeachWords();   /* cheap: it only touches the DOM when the answer changes */
   /* the how-to button lives in the top row now, so the halftime
      marquee and the raccoon reveal never have to dodge it */
   /* The thin strip of old background (Kenneth, 2026-12-20, with
@@ -19749,9 +19790,9 @@ document.addEventListener('keydown',function(e){
   else if(k==='e'){ if(!M.placed) setPlaced(); M.hookStep=clamp(M.hookStep+1,-HOOK_MAX,HOOK_MAX); }
   else if(k===' '&&document.activeElement.tagName!=='BUTTON'
                &&document.activeElement.tagName!=='INPUT'){
-    e.preventDefault(); audio(); bowlSlide(0.47); return;
+    e.preventDefault(); audio(); dismissTeachWords(); bowlSlide(0.47); return;
   } else return;
-  e.preventDefault(); syncAimState();
+  e.preventDefault(); dismissTeachWords(); syncAimState();
 });
 
 /* ================================================================
@@ -19820,17 +19861,18 @@ canvas.addEventListener('pointerdown',function(e){
   /* the whole bowler is the hold (Kenneth, 2026-12-21:
      "entire bowler can be used to move not only head," then
      the foul-line gesture built on it) — head, shirt, legs,
-     shoes, cat in paw, any of the painting. Holding him is
-     also what puts the teaching popup away, on the
-     pointerdown itself, so the words are gone before he's
-     moved a pixel and they don't come back that frame. A
-     tap that goes nowhere else changes nothing at all. */
+     shoes, cat in paw, any of the painting. The touch itself
+     already put the teaching words away (see
+     dismissTeachWords), on or off the bowler, so they're gone
+     before he's moved a pixel and they don't come back that
+     frame. A tap that goes nowhere else changes nothing at
+     all. */
   if(onBowler(p)){
     M.drag={ startX:p.x, startY:p.y, startStance:aim.stance,
              gateX:p.x, pullX:p.x, minDy:0, id:e.pointerId,
              moved:false, open:false, openedOnce:false };
     M.placed=false; M.slide=null; M.hookStep=0;
-    M.teachFrame=S.frame; syncTeachPop();
+    dismissTeachWords();
     return;
   }
   say('cat','Mrrp.',1.0);
@@ -20244,7 +20286,7 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              GATE_DY:GATE_DY, PULL_FULL_DY:PULL_FULL_DY, COMMIT_U:COMMIT_U, BUMP_DX:BUMP_DX,
              aimPullU:aimPullU, pullSwing:pullSwing, approachSwing:approachSwing, releaseDur:releaseDur,
              onBowler:onBowler, bowlerBlinkAmount:bowlerBlinkAmount,
-             teachPopWanted:teachPopWanted, syncTeachPop:syncTeachPop,
+             teachWordsWanted:teachWordsWanted, syncTeachWords:syncTeachWords,
              bendSpine:bendSpine, bendPerp:bendPerp, pullHalf:pullHalf, PULL_T:PULL_T,
              dogSpriteDraw:dogSpriteDraw,
              pullCat:pullCat, pullArrowGeom:pullArrowGeom, arrowU:arrowU,
@@ -22428,12 +22470,32 @@ function buildRays(box){
   s+='<circle cx="'+ox+'" cy="'+oy+'" r="68" fill="#ff6a4d" opacity="0.38"/></svg>';
   rays.innerHTML=s;
 }
+/* At five seconds the phone buzzes too (Kenneth, 2026-12-21:
+   "can 5 seconds left to bowl vibrate?"). One clear pulse on
+   the way into the red — long enough to feel through a thumb
+   mid-pull without looking up, nothing like the 8ms tick a
+   notch crossing makes — and only on the way in: holding at
+   five doesn't re-fire it, pausing inside five and resuming
+   doesn't either (the level is remembered through the pause),
+   and the next frame's clock crossing five again honestly
+   buzzes again.
+   It rides the same running test as the rays, so the
+   Junkyard's off clock never buzzes, and a device with no
+   vibration (or a browser that won't) just stays quiet. */
+var clockLvl=0, clockBuzzes=0;
 function clockTick(){
   var boxes=[$('hudClock'),$('timerbox')].filter(Boolean);
   var running=S.started&&S.phase==='aim'&&!S.paused&&!S.timerStopped
     &&!S.timerPaused&&S.turn==='player'
     &&BAC.curVenue&&BAC.curVenue().num>1;
   var lvl=!running||S.timer<=0?0:S.timer<=5.05?5:S.timer<=10.05?10:S.timer<=15.05?15:0;
+  if(lvl===5 && clockLvl!==5){
+    clockBuzzes++;
+    try{
+      if(navigator.vibrate) navigator.vibrate(200);
+    }catch(_){ /* no vibration on this device: the red carries it */ }
+  }
+  if(!S.paused) clockLvl=lvl;   /* a pause inside five resumes silent */
   boxes.forEach(function(b){
     [15,10,5].forEach(function(n){ b.classList.toggle('clock-warn'+n,lvl===n); });
   });
@@ -22446,7 +22508,8 @@ function clockTick(){
 setInterval(clockTick,60);
 
 window.ClockEscalation={ setClock:function(sec){ S.timer=sec;
-  if(BAC.updateTimerUI) BAC.updateTimerUI(); clockTick(); } };
+  if(BAC.updateTimerUI) BAC.updateTimerUI(); clockTick(); },
+  buzzes:function(){ return clockBuzzes; } };
 })();
 </script>
 </body>
