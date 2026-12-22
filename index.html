@@ -6786,9 +6786,16 @@ function pumpArt(){
          the game that just started — still jumps the queue;
          the rest resumes at aim, where finishRatSetup pumps
          again. Nothing is dropped, it just stops competing
-         with the first roll. */
+         with the first roll. The pull holds it too
+         (2026-12-21, the Buster drag check): aim resumed the
+         trickle, so a first pull could decode paintings
+         under the thumb that was measuring power with them.
+         clearArrowTouch pumps it again when the pull lets
+         go; a bowled pull hands the hold to approach and
+         rolling, and finishRatSetup is the cue after that. */
       if(e.tier>0 && !e.promoted && typeof S!=='undefined' &&
-         (S.phase==='setup'||S.phase==='approach'||S.phase==='rolling'))
+         (S.phase==='setup'||S.phase==='approach'||S.phase==='rolling'||
+          (typeof M!=='undefined' && M.slide)))
         continue;
       if(best<0 || e.tier<artQueue[best].tier ||
          (e.tier===artQueue[best].tier && e.seq<artQueue[best].seq)) best=i;
@@ -12659,7 +12666,8 @@ function resetArrowRoll(){
   M.placed=false; M.moved=false; M.drag=null; M.slide=null;
   M.hookStep=0; M.hookShown=0; M.over=0; S.pullU=0; M.fullBuzzed=false;
 }
-function clearArrowTouch(){ M.drag=null; M.slide=null; M.placed=false; M.over=0; M.fullBuzzed=false; }
+function clearArrowTouch(){ M.drag=null; M.slide=null; M.placed=false; M.over=0; M.fullBuzzed=false;
+  if(typeof pumpArt==='function') pumpArt(); }
 function cueReducedMotion(){
   return !!(window.matchMedia
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -12716,8 +12724,41 @@ function powerPct(power){ return Math.round(power/GOOD_ROLL_POWER*100); }
    power curve below stretched with it, so releasing at
    green still bowls a good roll and the top of the pull
    is a tenth over, not a quarter. */
+/* 100% varies depending where you're aiming (Kenneth,
+   2026-12-21, thinking it through out loud). The correct
+   pull distance isn't one fixed number: aiming at the full
+   rack, 100% is the full-power pull it always was — ten-
+   elevenths of the travel, 110% at the top — and aiming at
+   a corner spare or a soft line, 100% is that shot's own
+   right distance, shorter, with 110% the overpull past it.
+   The leave says which shot this is: how many bottles are
+   standing and how far their middle sits from the pocket.
+   Ten standing is the full rack and reads exactly as it
+   read before; a lone corner bottle is the softest target
+   in the game; a mid leave sits between. The percentage,
+   the fill rising in the dog, and the arrow growing toward
+   the pins all read this one number, so they arrive at
+   their mark together — arrow connecting as the dog goes
+   green, at the aim's own distance, every time. Past a
+   spare's 110% the readout keeps counting honestly: a
+   full-rack pull at a lone corner bottle is well over
+   that shot's hundred and the number says so, dog faded
+   back to red, arrow long since connected. The physics
+   under the pull never moved: the same depth bowls the
+   same cat it always bowled, only the mark it is measured
+   against knows what it's aiming at. */
+function aimTarget(){
+  var standing=(S.sim&&S.phase!=='menu')?standingBottles(S.sim):[];
+  var n=standing.length, tx=0;
+  standing.forEach(function(b){ tx+=b.userData.spotX; });
+  tx=n?tx/n:0;
+  if(n>=10||!n) return { n:10, tx:0, base:1, u100:10/11 };
+  var base=clamp(0.74+0.26*Math.pow((n-1)/9,0.7)
+    -0.05*clamp(Math.abs(tx)/0.457,0,1),0.68,1);
+  return { n:n, tx:tx, base:base, u100:(10/11)*base };
+}
 function pullPct(u){
-  return Math.round(clamp(u,0,1)*110);
+  return Math.round(clamp(u,0,1)/aimTarget().u100*100);
 }
 function powerFillK(pct){
   return pct<=100 ? pct/100 : 1-(pct-100)/10;
@@ -13419,25 +13460,44 @@ var ARROW_ROOT_Z=0.45;   /* meters past the foul line: on the lane, clear of it 
    notch lines it sits between — twenty points lerped,
    never a preview rerun under a moving thumb */
 var hookArrowNotchCache={}, hookArrowNotchKeys=[];
-function hookArrowNotchPath(notch,overQ,stanceQ){
+function hookArrowNotchPath(notch,overQ,stanceQ,powerQ,targetQ){
   var key=[S.dogId,S.catId,stanceQ.toFixed(2),notch,
-           overQ.toFixed(1)].join('|');
-  if(hookArrowNotchCache[key]) return hookArrowNotchCache[key];
-  var add=(DOGS[S.dogId]||{}).powerAdd||0;
+           overQ.toFixed(1),powerQ.toFixed(2),
+           targetQ.toFixed(2)].join('|');
+  if(hookArrowNotchCache[key]){
+    var ki=hookArrowNotchKeys.indexOf(key);
+    if(ki>=0){ hookArrowNotchKeys.splice(ki,1); hookArrowNotchKeys.push(key); }
+    return hookArrowNotchCache[key];
+  }
+  /* the line at the pull's own power, not a fixed good
+     roll (Kenneth, 2026-12-21: aim and power coordinated,
+     set together from where the bowler stands behind the
+     line). A soft pull hooks earlier and the arrow says
+     so; a deep pull drives straighter and the arrow says
+     that instead. Power rides in three buckets — soft,
+     mid, full — so the preview still runs at crossings,
+     never per frame, and the bucket the pull is in is the
+     shot the release would bowl at that depth. The aim
+     color scores against what he's aiming at: the pocket
+     on a full rack, the leave's own middle on a spare, so
+     a perfect corner line reads green instead of being
+     graded against a pocket that isn't there anymore. */
   var shot=shotFromAim({ stance:stanceQ,
     angle:-notch*ANGLE_STEP-overQ*ANGLE_OVER,
-    hook:notch*HOOK_STEP, power:GOOD_ROLL_POWER-add });
+    hook:notch*HOOK_STEP, power:powerQ });
   var pts=previewPath(shot);
   var end=pts.length?pts[pts.length-1]:{ x:stanceQ*PHYS.LANE_HALF, z:0 };
-  var target=(S.dogId==='sarge'?-1:1)*0.09;   /* his pocket, his side */
-  var diff=Math.abs(end.x-target);
+  var diff=Math.abs(end.x-targetQ);
   var aimScore=end.gutter?0:clamp(1-Math.pow(diff/0.55,0.9),0,1);
   var entry={ pts:pts, aim:aimScore, stanceQ:stanceQ,
               gutter:!!end.gutter, endX:end.x };
-  if(hookArrowNotchKeys.length>72){
-    hookArrowNotchCache={}; hookArrowNotchKeys=[];
-  }
   hookArrowNotchCache[key]=entry; hookArrowNotchKeys.push(key);
+  /* evict the oldest line, not the whole cache: clearing
+     all seventy-two at once made the next pull re-preview
+     every notch it crossed, a hitch with no cause the
+     player could see */
+  while(hookArrowNotchKeys.length>96)
+    delete hookArrowNotchCache[hookArrowNotchKeys.shift()];
   return entry;
 }
 function hookArrowXAt(pts,z,fallbackX){
@@ -13465,10 +13525,16 @@ function hookArrowPath(){
      path) it is the notch */
   var bend=(M.slide&&M.slide.bendCont!==undefined)
     ? clamp(M.slide.bendCont,-HOOK_MAX,HOOK_MAX) : M.hookStep;
+  /* power bucket from the pull's depth, target from the
+     leave — the two halves of the coordinated read */
+  var pullPower=arrowPower(M.slide?M.slide.u:0.85);
+  var powerQ=pullPower<0.84?0.80:(pullPower<0.915?0.88:0.95);
+  var at=aimTarget();
+  var targetQ=at.n>=10?(S.dogId==='sarge'?-1:1)*0.09:at.tx;
   var lo=Math.floor(bend), hi=Math.ceil(bend), f=bend-lo;
-  var a=hookArrowNotchPath(lo,overQ,stanceQ);
+  var a=hookArrowNotchPath(lo,overQ,stanceQ,powerQ,targetQ);
   if(f<0.001||lo===hi) return a;
-  var b=hookArrowNotchPath(hi,overQ,stanceQ);
+  var b=hookArrowNotchPath(hi,overQ,stanceQ,powerQ,targetQ);
   var pts=[];
   for(var z=0.8;z<PHYS.HEAD_Z-0.2;z+=0.95){
     pts.push({ x:lerp(hookArrowXAt(a.pts,z,a.endX),
@@ -13480,8 +13546,20 @@ function hookArrowPath(){
            gutter:f<0.5?a.gutter:b.gutter, endX:endX };
 }
 function hookArrowReach(pct){
+  /* The arrow and the fill are the same motion seen twice
+     (Kenneth, 2026-12-21: the aim arrow and the power fill
+     inside the dog should coincide and work together). The
+     fill surface rises linearly with the percentage, so the
+     arrow's reach does too — halfway to 100% the dog is
+     half full and the arrow is halfway to the pins, and
+     both arrive at their mark at 100% together. The old
+     reach eased in behind the fill (at 50% the dog read
+     half and the arrow read thirty-nine), which is the
+     teasing lag Kenneth felt on the pull: two reads of one
+     pull, disagreeing. Colors stay separated by job — arrow
+     hook aim, dog power — timing and reach coincide. */
   var f=clamp(pct/100,0,1);
-  return lerp(ARROW_ROOT_Z+0.80,PHYS.HEAD_Z+0.55,Math.pow(f,1.35));
+  return lerp(ARROW_ROOT_Z+0.80,PHYS.HEAD_Z+0.55,f);
 }
 function drawBendArrow(){
   if(!fadeStage().arrowPreview) return;   /* Park Avenue: no arrow */
@@ -19037,7 +19115,7 @@ function dogSpriteDraw(pose){
    darker — because the painting's own shading was painted for
    straight-on and would otherwise argue with the turn.
 
-   Warping is per-pixel and cached by sprite and tenth of a
+   Warping is per-pixel and cached by sprite and fifth of a
    notch, so the turn animates smoothly between notches and the
    walk-up sprites can carry a fading share of it without
    repainting a body every frame. */
@@ -19090,7 +19168,15 @@ function turnPhi(v,notches){
 }
 var TURN_SRC={}, TURN_CACHE={}, TURN_KEYS=[];
 function turnedSprite(dogId,name,img,ax,notches){
-  var q=Math.round(notches*10)/10;
+  /* fifths of a notch, not tenths (2026-12-21, the Buster
+     drag check): every fresh quantum is a per-pixel warp
+     of the whole painting, and a bend sweep through the
+     windup poses minted them by the dozen under the thumb
+     — Buster's backswing is the widest painting in the
+     game, so he paid the most per warp. A fifth of a notch
+     is 1.8 degrees of turn, under what the eye reads as a
+     step, and it halves the warps a sweep can mint. */
+  var q=Math.round(notches*5)/5;
   if(Math.abs(q)<0.05 || !img) return img;
   name=dogId+':'+name;
   var key=name+'|'+q;
@@ -19287,8 +19373,17 @@ function drawPowerFill(sprite,drawn,u,dogId){
   var w=Math.max(2,Math.ceil(drawn.dispW*SCENE_SS));
   var h=Math.max(2,Math.ceil(drawn.dispH*SCENE_SS));
   if(!fillCanvas) fillCanvas=document.createElement('canvas');
-  if(fillCanvas.width!==w||fillCanvas.height!==h){
-    fillCanvas.width=w; fillCanvas.height=h;
+  /* grow-only, never resized to the frame (2026-12-21, the
+     Buster drag check): his size changes every frame of
+     the pull as he walks back toward the camera, so sizing
+     the canvas to him reallocated its backing store every
+     frame — the widest dog paying the most for it. The
+     canvas keeps the largest size it has needed, the fill
+     paints its corner of it, and the blit below takes that
+     corner only. Same picture, no per-frame allocation. */
+  if(fillCanvas.width<w||fillCanvas.height<h){
+    fillCanvas.width=Math.max(fillCanvas.width,w);
+    fillCanvas.height=Math.max(fillCanvas.height,h);
   }
   var g=fillCanvas.getContext('2d');
   g.setTransform(SCENE_SS,0,0,SCENE_SS,0,0);
@@ -19317,7 +19412,7 @@ function drawPowerFill(sprite,drawn,u,dogId){
   g.fillStyle=mask;
   g.fillRect(0,0,drawn.dispW,drawn.dispH);
   g.globalCompositeOperation='source-over';
-  ctx.drawImage(fillCanvas,drawn.x,drawn.y,drawn.dispW,drawn.dispH);
+  ctx.drawImage(fillCanvas,0,0,w,h,drawn.x,drawn.y,drawn.dispW,drawn.dispH);
 }
 
 function drawDog(){
@@ -20556,7 +20651,18 @@ var lastTs=0, titleCoverEl;
 function loop(ts){
   requestAnimationFrame(loop);
   var rawMs=lastTs?ts-lastTs:16.7;
-  var dt=Math.min(0.033,(ts-lastTs)/1000||0.016); lastTs=ts;
+  /* the frame clock follows the wall clock up to 50 ms
+     (2026-12-21, the Buster drag check). The old 33 ms cap
+     meant any phone painting slower than 30 fps bowled in
+     slow motion — at 25 fps the cat, the walk-up, and the
+     roll all ran at five-sixths speed, teasing exactly the
+     way Kenneth read it, and Buster's full pull is the
+     longest walk to feel it on. Physics is a fixed 240 Hz
+     accumulator, so a longer frame just takes more of the
+     same steps (its own cap is 58 ms of them); nothing
+     retimes, nothing tunnels, and a phone holding 60 fps
+     never sees the difference. */
+  var dt=Math.min(0.05,(ts-lastTs)/1000||0.016); lastTs=ts;
   if(S.paused||S.debugHold) dt=0;   /* Pause freezes the whole game; the clock toggle only holds the clock. The screenshot hold freezes time too, or a held frame of a timed animation is whatever the clock wandered to */
   /* Start-to-ready runs on the wall clock (Kenneth, 2026-12-21:
      from hitting Start to pins set, bowler selectable, zero
@@ -21637,7 +21743,7 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              shotFromAim:shotFromAim, arrowShot:arrowShot, arrowPower:arrowPower,
              arrows:M, fadeStage:fadeStage, headPt:headPt, onHead:onHead,
              GATE_DY:GATE_DY, PULL_FULL_DY:PULL_FULL_DY, COMMIT_U:COMMIT_U, BUMP_DX:BUMP_DX,
-             pullPct:pullPct, powerFillK:powerFillK,
+             pullPct:pullPct, powerFillK:powerFillK, aimTarget:aimTarget,
              hookArrowReach:hookArrowReach, hookArrowPath:hookArrowPath,
              aimPullU:aimPullU, pullSwing:pullSwing, approachSwing:approachSwing, releaseDur:releaseDur,
              onBowler:onBowler, bowlerBlinkAmount:bowlerBlinkAmount,
