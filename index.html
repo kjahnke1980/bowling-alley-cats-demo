@@ -3294,8 +3294,9 @@ window.BACPerf=BACPerf;
      poster behind them is taken away (.to-menu below), so what the
      fold uncovers is the real, live menu and not a copy of it. The
      cat meows on that first fully dark frame. Nothing else is
-     playing then; the crew's last thock was nearly two seconds
-     earlier, and the menu doesn't have music to swell in early.
+     playing then; the crew's last thock ended at 2.92, before
+     the poster even started dimming, and the menu doesn't have
+     music to swell in early.
      On the meow's tail the side thirds swing in toward the viewer on their hinges
      until they're edge-on, and the folded center third — edges
      lit, shadow falling on the menu either side of it — fades out
@@ -4200,7 +4201,7 @@ window.BACPerf=BACPerf;
     <canvas id="titleCanvas" width="720" height="1280" role="img"
       aria-label="Animated title opening: the tap pokes a sleepy cat awake and he trills a little questioning meow, then a bowling lane slides in and milk bottle pins start dropping into place, Buster the bulldog appears with the first of them and doesn't wait for the rack — he gives a little ruff ruff as he twangs like a spring doorstop and releases a curled-up cat while bottles are still falling, the cat meows just before he reaches them, and the crash cuts him off as he strikes them just as the last pin lands. The title Bowling Alley Cats builds itself, The Pin Rats run in the moment their gold star appears and their feet take over halfway in, and after a short hold the title fades to black, a cat meows in the dark, and the black screen folds in thirds and fades into the menu."></canvas>
     <button id="titleTap" type="button">
-      <span class="demo-thanks top">Thanks for taking the time to play this.</span>
+      <span class="demo-thanks top">Thanks for taking the time to play.</span>
       <svg class="paw" viewBox="0 0 100 100" aria-hidden="true">
         <defs>
           <radialGradient id="pawPad" cx="38%" cy="30%" r="85%">
@@ -21387,9 +21388,48 @@ var cv = document.getElementById('titleCanvas'), ctx = cv.getContext('2d');
    because a long hold in the dark would give back the cutting he
    did to get this sequence tight.
 
+   Then Kenneth called the whole thing long (2026-12-21: "work a
+   new open sequence, try to keep the same elements. Or just in
+   line with products on market norm or a little quicker"). The
+   numbers above are the history that got it to 7.12; what follows
+   is the retime that superseded them, and the table below is the
+   current truth. Nothing was dropped — lane, bottle rain back row
+   first, Buster releasing before the rack lands, the cat striking
+   the head pin on its touchdown frame, the title building, the
+   star and the crew, the poster, the fade to black, the full meow
+   alone in the dark, the trifold into the live menu, and every
+   sound joint handing off instead of stacking. The cut came from
+   overlapping beats that used to take turns, not from speeding any
+   single beat past readability: the lane slides and the bottles
+   and Buster start falling and appearing under the tap meow's
+   tail, with the first glass still landing after that meow ends;
+   the title words build through the roll the way they always did,
+   only starting on an earlier release; the crash's tail is
+   trimmed so the star bursts while the wreckage is still flying;
+   the crew streams in as a tighter pack — same run durations,
+   starts 0.08 apart instead of 0.15 — with "featuring" and the
+   billing stamp landing while they skid; the poster's reading
+   time overlaps their arrival instead of following it, so the
+   finished poster only holds 0.22 seconds before it starts
+   dimming; and the fold still rides the dark meow's tail at the
+   same point in the meow as before. The few beats that did get
+   shorter are named: the tap meow 0.62 to 0.54, the lane slide
+   0.78 to 0.68, the roll 0.88 to 0.82, the crash tail 0.92 to
+   0.46, the fade 0.48 to 0.34. Kept exact: each bottle's 0.68
+   drop, the twang's half second, the ruffs' 0.26 spacing in the
+   gaps between clink waves, the head spin's 0.18 with the grin
+   settled 0.22 before the crash, every rat's run duration, and
+   the dark meow's full 0.60 alone. Tap to menu is 4.34 seconds,
+   down from 7.12 — in line with a market title sting, a little
+   quicker than the norm for one carrying this many beats, and
+   Skip still appears the moment the opening starts.
+
    What's still stacked, said plainly rather than tidied quietly.
    The lane's whoosh and thump overlap by 0.04 seconds, because
-   they're one event — the lane arriving. The glass rain and
+   they're one event — the lane arriving — and both ride quietly
+   under the tap meow's tail, the thump softened for it, with the
+   first bottle clink still landing after the meow and the thump
+   are both done. The glass rain and
    Buster's ruffs share the front stretch the way they have since
    the restage: no bark attack lands on a clink attack, but the
    clink tails ring under both barks, and the third wave lands
@@ -21410,35 +21450,35 @@ var cv = document.getElementById('titleCanvas'), ctx = cv.getContext('2d');
    and the cat's soft rolling rumble is what gave way for it. */
 var CAT_ROLL_EASE = 0.82;  /* the roll's easing, shared by the drawing and the meow */
 var T = {
-  tapMeow:   [-0.04, 0.58], // the tap itself, answered: a sleepy trill-chirp starting just before t0 so it feels like the finger did it, done before the bottles start falling at 0.62
-  laneIn:    [0.08, 0.86],  // whoosh 0.08-0.60, thump on arrival at 0.56, decayed by 0.75; overshoot settles silently
-  bottles:   [0.62, 2.02],  // row waves landing 0.87-0.96 / 1.25-1.31 / 1.64-1.67, head pin touching down at 2.02, the strike itself
-  busterIn:  [0.62, 0.92],  // silent, appearing on the frame the bottles start falling; holds the pose 0.22s before the release
-  twang:     [1.14, 1.64],  // half a second long, same speed as approved
-  ruffs:     [1.16, 1.42],  // ruff ruff, on the twang's first two swings and in the gaps between clink waves; tails end 1.72
-  catRoll:   [1.14, 2.02],  // released while the rack is still raining in; no rumble, the barks and the glass own this beat
-  bowling:   [1.14, 1.74],  // silent, and it starts on the release itself
-  alley:     [1.42, 1.92],  // silent, sliding in through the head turn
-  headTurn:  [1.50, 1.68],  // silent: head spins off the lane and onto the viewer, settled by 1.80, grinning 0.22s before the crash
-  cats:      [1.69, 2.25],  // silent; in place as the crash lands, letters settled by 2.33
-  strike:    2.02,          // the head pin lands and the cat hits it in the same frame; crash 2.02-2.94, faded to nothing where the star takes over
-  starPop:   2.94,          // explosion and sparkle from 2.94, cut early at the rats' halfway point (see STAR_SOUND_END below)
-  ratsIn:    [2.94, 4.12],  // running out silent on the star's first frame: Scruffy 2.94-3.86, Bronzo 3.09-3.91, Patch 3.24-3.98, Tiny 3.39-4.05, Inky 3.52-4.12
-  featuring: [3.16, 3.60],  // silent letters, arcing over the star while the crew streams in under it
-  pinRats:   3.73,          // silent stamp, settled by 4.03 while the last rats are still skidding
-  hold:      [4.14, 5.59],  // 1.45 seconds on the finished poster; the cat's dizzy stars fade out early in it
-  fade:      [5.59, 6.07],  // the poster fades to black; the three panels are one sheet here, no seams showing
-  darkMeow:  [6.07, 6.67],  // a full meow, starting on the frame the black finishes and alone in the dark — the first meow above still gets cut off by the crash
-  trifold:   [6.51, 6.95],  // light at the hinges on the meow's tail, then the side thirds fold in on them until they're edge-on
-  menuIn:    [6.82, 7.12],  // the folded center third fades into the live menu, so the middle arrives last
-  end:       7.12
+  tapMeow:   [-0.04, 0.50], // the tap itself, answered: a sleepy trill-chirp starting just before t0 so it feels like the finger did it, done at 0.50 before the first bottle lands at 0.527
+  laneIn:    [0.02, 0.70],  // whoosh 0.02-0.42 under the tap meow, thump on arrival at 0.38, decayed by 0.51; overshoot settles silently
+  bottles:   [0.28, 1.44],  // row waves landing 0.53-0.62 / 0.83-0.89 / 1.14-1.17, head pin touching down at 1.44, the strike itself
+  busterIn:  [0.28, 0.56],  // silent, appearing on the frame the bottles start falling; solid at 0.56, releases at 0.62 while the rack is still raining
+  twang:     [0.62, 1.12],  // half a second long, same speed as approved
+  ruffs:     [0.64, 0.90],  // ruff ruff, on the twang's first two swings and in the gaps between clink waves; tails end 1.20
+  catRoll:   [0.62, 1.44],  // released while the rack is still raining in; no rumble, the barks and the glass own this beat
+  bowling:   [0.62, 1.22],  // silent, and it starts on the release itself
+  alley:     [0.88, 1.36],  // silent, sliding in through the head turn
+  headTurn:  [0.92, 1.10],  // silent: head spins off the lane and onto the viewer, settled by 1.22, grinning 0.22s before the crash
+  cats:      [1.13, 1.69],  // silent; in place as the crash lands, letters settled by 1.77
+  strike:    1.44,          // the head pin lands and the cat hits it in the same frame; crash 1.44-1.90, faded to nothing where the star takes over
+  starPop:   1.90,          // explosion and sparkle from 1.90, cut early at the rats' halfway point (see STAR_SOUND_END below)
+  ratsIn:    [1.90, 2.82],  // running out silent on the star's first frame, a tight pack: Scruffy 1.90-2.82, Bronzo 1.98-2.80, Patch 2.06-2.80, Tiny 2.14-2.80, Inky 2.22-2.82
+  featuring: [2.06, 2.50],  // silent letters, arcing over the star while the crew streams in under it, done by 2.60
+  pinRats:   2.50,          // silent stamp, settled by 2.80 as the last rats plant their feet
+  hold:      [2.82, 3.04],  // 0.22 seconds on the finished poster; its reading time overlapped the crew's arrival, and the fade below is part of the look
+  fade:      [3.04, 3.38],  // the poster fades to black; the three panels are one sheet here, no seams showing
+  darkMeow:  [3.38, 3.98],  // a full meow, starting on the frame the black finishes and alone in the dark — the first meow above still gets cut off by the crash
+  trifold:   [3.82, 4.22],  // light at the hinges on the meow's tail, then the side thirds fold in on them until they're edge-on
+  menuIn:    [4.08, 4.34],  // the folded center third fades into the live menu, so the middle arrives last
+  end:       4.34
 };
 /* The meow starts when the cat is an eighth of his run short of
    the head pin (Kenneth, 2026-12-19). It isn't typed in: catPos
    eases the roll with Math.pow(f, CAT_ROLL_EASE), so this runs
    that easing backward from 7/8 of the distance. Retiming the
    roll or the strike moves the meow with the cat. It lands at
-   1.888, which leaves 0.132 seconds before the crash cuts it. */
+   1.317, which leaves 0.123 seconds before the crash cuts it. */
 T.meow = T.catRoll[0] + Math.pow(1-1/8, 1/CAT_ROLL_EASE) * (T.catRoll[1]-T.catRoll[0]);
 
 var titleOffY=0;   /* sequence units of sky above the 720x1280 on a tall phone */
@@ -21896,8 +21936,8 @@ var BUSTER = { x:214, feetY:1182, h:468 };  /* whole dog on stage, paw to shoe.
    ears flung and the jowls, tongue, and collar tag lagging a beat
    behind the skull, then the knowing grin. The joke needs him
    already looking at you when the strike lands, so the turn runs
-   1.50 to 1.68 and settles by about 1.80, so he's grinning at
-   you 0.22 seconds before the 2.02 crash — and the rack still
+   0.92 to 1.10 and settles by about 1.22, so he's grinning at
+   you 0.22 seconds before the 1.44 crash — and the rack still
    isn't set when he turns, since the head pin doesn't drop in
    until the cat is most of the way there. The turn makes no
    sound. Every frame shares one body below the collar, composited
@@ -21947,7 +21987,7 @@ function drawBuster(t){
   }
   var idle = t>T.strike+0.7 ? Math.sin((t-T.strike)*2.1)*3 : 0;
   /* the head arrives with a little overshoot in the shoulders —
-     a small bounce that dies by about 1.80, so he's settled and
+     a small bounce that dies by about 1.22, so he's settled and
      staring at you before the cat reaches the bottles */
   var settleE = t - T.headTurn[1];
   var settle = (settleE>0 && settleE<0.12)
@@ -22447,10 +22487,10 @@ function drawStarBeat(t){
 var RATS=[
   /* id,       final x, feet y, height, start, dur,  bob Hz, phase */
   { id:'scruffy', x:458, y:674, h:152, at:0.00, dur:0.92, hz:10.5, ph:0.0 },
-  { id:'bronzo',  x:372, y:680, h:148, at:0.15, dur:0.82, hz:9.5,  ph:1.7 },
-  { id:'patch',   x:288, y:674, h:148, at:0.30, dur:0.74, hz:10.0, ph:3.4 },
-  { id:'tiny',    x:212, y:680, h:128, at:0.45, dur:0.66, hz:12.0, ph:5.1 },
-  { id:'inky',    x:112, y:682, h:108, at:0.58, dur:0.60, hz:13.0, ph:2.6 }
+  { id:'bronzo',  x:372, y:680, h:148, at:0.08, dur:0.82, hz:9.5,  ph:1.7 },
+  { id:'patch',   x:288, y:674, h:148, at:0.16, dur:0.74, hz:10.0, ph:3.4 },
+  { id:'tiny',    x:212, y:680, h:128, at:0.24, dur:0.66, hz:12.0, ph:5.1 },
+  { id:'inky',    x:112, y:682, h:108, at:0.32, dur:0.60, hz:13.0, ph:2.6 }
 ];
 function ratRun(f){
   /* run most of the way at full tilt, then skid the last bit */
@@ -22463,14 +22503,16 @@ function ratRun(f){
    2026-12-19: "no scamper noise until after star sound or until
    they're half to their end point then end star sound early and
    scampers begin immediately"). The crew streams in single file,
-   so they don't reach halfway together — Scruffy gets there at
-   3.375 and Inky not until 3.80, by which time Scruffy's already
-   skidding. Scruffy is the rat the eye follows and the first one
+   so they don't reach halfway together. Scruffy is the rat the
+   eye follows and the first one
    on screen, so his halfway point is the joint: Bronzo and Patch
    are on screen behind him, and there's still real running left
    for the taps to score. This runs ratRun backward from half the
    distance rather than typing a number in, so retiming Scruffy's
-   entrance moves the handoff with him. */
+   entrance moves the handoff with him. The pack streams tighter
+   than it used to (starts 0.08 apart, same run durations), so
+   Scruffy's halfway point is 2.335 and Inky's is 2.50, with the
+   whole crew on screen and moving at the joint. */
 var STAR_SOUND_END = T.ratsIn[0] + RATS[0].at
   + 0.72*Math.pow(0.5/0.80, 1/1.12) * RATS[0].dur;
 function ratPose(r,t){
@@ -22634,7 +22676,7 @@ var currentT=0;
 /* The ending, as a pure function of the sequence's clock. The
    sound is scheduled against that same clock, so the meow and the
    first fully black frame can't drift apart, and a debug freeze
-   like ?nostats&title=6.73 shows the fold exactly where a player
+   like ?nostats&title=4.02 shows the fold exactly where a player
    would see it. The poster keeps animating while it dims and
    stops at full black, because nobody can see it after that and
    .to-menu has taken it away in favor of the menu. */
@@ -22831,11 +22873,12 @@ function clink(at,pitch,vol,endAt,out){
 
    It starts a hair before t0, since t0 already sits 50
    milliseconds after the tap and the answer should feel like the
-   finger caused it. The lane whoosh slides in under it quietly —
-   that overlap was already the price of the lane arriving almost
-   on the tap — but the meow is over and gone at 0.58, before the
-   bottles start falling, so it never rings under the glass.
-   Nothing settled moved to make room for it. */
+   finger caused it. The lane whoosh and its softened thump slide
+   in under it quietly, and the bottles and Buster start under
+   its tail too — that overlap is the market-norm retime doing
+   its work — but the meow is over and gone at 0.50, before the
+   first bottle lands at 0.527, so it never rings under the
+   glass. */
 function tapMeow(at,until){
   if(!AC||!master) return;
   var dur=until-at;
@@ -22887,7 +22930,7 @@ function tapMeow(at,until){
 }
 /* The cat sees it coming. This used to be a long complaint from
    the wreckage; Kenneth moved it to an eighth of the run short
-   of the head pin (2026-12-19), which is 0.132 seconds before
+   of the head pin (2026-12-19), which is 0.123 seconds before
    impact, so the synth is a startled yelp now rather than a
    sentence. It reaches full volume in 35 milliseconds with the
    pitch and the formants still climbing — he peaks well before
@@ -22921,7 +22964,7 @@ function meow(at,until){
 }
 /* The meow in the dark (Kenneth, 2026-12-19), and this one gets
    to finish. It's a different animal from the startled yelp
-   above, which still runs 1.888 to 2.02 and still gets cut off
+   above, which still runs 1.317 to 1.44 and still gets cut off
    by the crash — that one is easy to miss precisely because it
    never lands, and a cold tester proved it by needing to be told
    the ball is a cat. This is the same voice with the whole
@@ -22933,7 +22976,7 @@ function meow(at,until){
    thin when there's nothing else in the room.
 
    Nothing else is in the room, and that's the point. The crew's
-   last thock ended at 4.22, the poster held in silence, and the
+   last thock ended at 2.92, the poster held in silence, and the
    menu has no music waiting to swell in. The meow starts on the
    frame the fade to black finishes, has the dark entirely to
    itself while it's loud, and only meets the fold on its tail,
@@ -23047,10 +23090,10 @@ function scheduleRats(t0){
      feet begin on the exact frame it ends (Kenneth, 2026-12-19).
      Starting each moving rat's taps at the joint itself rather
      than at his next random step is what makes that immediate
-     instead of approximate — Scruffy, Bronzo, and Patch are all on
-     screen and moving at 3.375, so all three tap there, at full
-     volume. Tiny and Inky haven't started yet and join when they
-     come on. Every tap still belongs to a rat who is genuinely
+     instead of approximate — Scruffy, Bronzo, Patch, and Tiny are
+     all on screen and moving at 2.335, so they tap there, at full
+     volume. Inky is still coming on and joins when he arrives.
+     Every tap still belongs to a rat who is genuinely
      moving at that moment, and the taps thin out as he skids. */
   RATS.forEach(function(r){
     var start=T.ratsIn[0]+r.at, tt=Math.max(start+0.03,STAR_SOUND_END);
@@ -23130,17 +23173,18 @@ function scheduleSound(t0){
   stopSound();
   master=AC.createGain(); master.gain.value=0.9; master.connect(AC.destination);
   /* The whoosh rides the slide and the thump lands when the lane
-     does, at 0.56, rather than at the end of the settle — the
+     does, at 0.38, rather than at the end of the settle — the
      elastic overshoot after it is silent, and the first bottle
-     clink follows 0.12 seconds after the thump decays out. The
-     whoosh and the thump overlap by 0.04 seconds because they're
-     one event; the timing comment above names that and every
-     other place sounds still share the room. */
+     clink follows once the thump has decayed out at 0.51 and the
+     tap meow has ended at 0.50. The whoosh and the thump overlap
+     by 0.04 seconds because they're one event, and both ride
+     quietly under the tap meow; the timing comment above names
+     that and every other place sounds still share the room. */
   /* the finger pokes a cat awake before anything else happens;
      he's done asking about it before the bottles fall */
   tapMeow(t0+T.tapMeow[0], t0+T.tapMeow[1]);
-  whoosh(t0+T.laneIn[0],0.52,240,900,0.20);
-  thump(t0+T.laneIn[0]+0.48,92,0.5,0.19);
+  whoosh(t0+T.laneIn[0],0.40,240,900,0.18);
+  thump(t0+T.laneIn[0]+0.36,92,0.36,0.13);
   /* a clink on each bottle's first touch of the deck, row by row
      through Buster's ruffs — the rain and the barks share the
      stretch, and the timing comment above says so out loud. The
@@ -23188,7 +23232,7 @@ function scheduleSound(t0){
       var s=AC.createBufferSource(); s.buffer=soundBufs.pin;
       var g=AC.createGain();
       g.gain.setValueAtTime(0.95,at);
-      g.gain.setValueAtTime(0.95,at+0.70);
+      g.gain.setValueAtTime(0.95,at+0.24);
       g.gain.exponentialRampToValueAtTime(0.001,t0+T.starPop-0.01);
       g.gain.linearRampToValueAtTime(0,t0+T.starPop);
       s.connect(g); g.connect(master);
@@ -23197,7 +23241,7 @@ function scheduleSound(t0){
       /* the fallback clatter runs to the same joint, so a missing
          recording doesn't leave a silence before the star */
       for(var i=0;i<11;i++)
-        clink(at+rng(i)*0.55, 900+rng(i+8)*1400, 0.16-i*0.008, t0+T.starPop);
+        clink(at+rng(i)*0.30, 900+rng(i+8)*1400, 0.16-i*0.008, t0+T.starPop);
       thump(at,80,0.7,0.35);
     }
   }, Math.max(0,(t0-AC.currentTime+T.strike-0.15)*1000));
@@ -23205,9 +23249,9 @@ function scheduleSound(t0){
      "no sound effects for words dropping"), so there's nothing to
      schedule for them at all. From the meow on, the chain is four
      sounds butt-joined end to end, and this is the whole of it:
-     the meow runs 1.888 to 2.02 and the crash cuts it, the crash
-     runs 2.02 to 2.94 and fades to nothing, the star runs 2.94 to
-     3.375 and gets cut early, and the feet start at 3.375 with
+     the meow runs 1.317 to 1.44 and the crash cuts it, the crash
+     runs 1.44 to 1.90 and fades to nothing, the star runs 1.90 to
+     2.335 and gets cut early, and the feet start at 2.335 with
      Scruffy halfway in. Each end time here is the next sound's
      start time, passed in rather than typed twice, so a later
      retime can't open a gap or an overlap by editing one side of
@@ -23327,7 +23371,7 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){
    and the raccoon reveal all go straight to the menu. The debug
    params keep working the way they always did, because a probe
    screenshot of frame five shouldn't have to sit through the
-   title first: ?nostats alone skips it, and ?nostats&title=7.0
+   title first: ?nostats alone skips it, and ?nostats&title=4.3
    freezes the sequence at a beat for judging. Reduced motion goes
    straight to the menu too, the way the preview did. */
 if(q.has('nostats') && q.has('title')){
