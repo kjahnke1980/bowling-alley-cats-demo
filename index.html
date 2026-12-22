@@ -32,6 +32,85 @@
    thank-you around "Tap to play" never paints. */
 var DEMO_BUILD=true;
 if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
+/* ================================================================
+   The performance budget (Kenneth, 2026-12-21: "let's keep this
+   from happening again"). The slow beginning had three causes —
+   every image loading at parse, the scene painting under opaque
+   screens, and static art repainting per frame — and the fix
+   for each is now a rule with a number on it, written here so a
+   future build that breaks one says so instead of quietly
+   getting slow again:
+
+     art loads tiered, never all eagerly at parse
+       tier 0 (the first game a cold player can start) is at
+       most 20 images / 2.6 MB; everything else waits for idle
+       or a promotion, a few in flight at a time. The whole
+       queued set is at most 240 images / 27 MB.
+     nothing paints underneath an opaque screen
+       covered paints: zero. The loop counts its skips.
+     static art is cached, not repainted per frame
+       backdrop and pit paint once per venue; cache misses are
+       counted and stay in single digits a session.
+     sprites are pre-scaled once
+       prescale creations are counted; hits are free blits.
+     no per-frame full-screen gradients, blur, or filter passes
+       the vignette, stage wash, and light pool are baked and
+       blitted. Small-area text shadowBlur still exists in a
+       few animated signs and bubbles; it is counted in dev
+       mode and capped, not pretended away.
+     physics doesn't step a parked rack
+       steps stepped while menu/aim/setup: zero, counted.
+     frame time
+       painted-frame p95 at most 34 ms, average at most 20 ms,
+       long frames (>50 ms) at most 2% — measured on the
+       device in hand, with the adaptive resolution standing
+       as the safety net, not the plan.
+
+   The self-check is dev-only: add ?perf to the address and a
+   readout appears with frame times, asset weight, the counters
+   above, and a PASS/WARN/FAIL line per rule. Players never see
+   it and pay nothing for it — the counters are a handful of
+   integer adds a frame, and the expensive instrumentation
+   (gradient/blur/filter counting) only installs under ?perf.
+   BAC.perf() returns the same verdicts as data for a probe. */
+var BACPerf=(function(){
+  var dev=/[?&]perf(=|&|$)/.test(location.search);
+  /* the browser keeps only the last 150 resource timings by
+     default and this game loads more paintings than that; the
+     asset-weight readout needs the whole ledger */
+  try{ if(window.performance&&performance.setResourceTimingBufferSize)
+    performance.setResourceTimingBufferSize(800); }catch(_){}
+  var P={
+    dev:dev, t0:(window.performance&&performance.now)?performance.now():0,
+    budget:{
+      tier0Imgs:20, tier0MB:2.6, artImgs:240, artMB:27,
+      titleImgs:14, titleMB:2.0, menuImgMB:1.3, audioMB:0.15,
+      docMB:1.3, frameAvgMs:20, frameP95Ms:34, longPct:2,
+      staticMisses:12, gradPerFrame:16, shadowPerFrame:4,
+      filterPerFrame:0.5, inFlight:6
+    },
+    counters:{}, art:{}, titleArt:[],
+    rings:{ gameDelta:[], gamePaint:[], titlePaint:[] },
+    longFrames:0, paintedFrames:0,
+    count:function(k,n){ P.counters[k]=(P.counters[k]||0)+(n===undefined?1:n); },
+    frame:function(ring,ms){
+      if(!(ms>=0)||ms>1000) return;
+      var r=P.rings[ring]; if(!r) return;
+      r.push(ms); if(r.length>240) r.shift();
+    },
+    stats:function(ring){
+      var r=P.rings[ring]||[];
+      if(!r.length) return { n:0, avg:0, p95:0, worst:0 };
+      var s=r.slice().sort(function(a,b){ return a-b; });
+      var sum=0; for(var i=0;i<s.length;i++) sum+=s[i];
+      return { n:s.length, avg:sum/s.length,
+               p95:s[Math.min(s.length-1,Math.floor(s.length*0.95))],
+               worst:s[s.length-1] };
+    }
+  };
+  return P;
+})();
+window.BACPerf=BACPerf;
 </script>
 <style>
   * { box-sizing: border-box; }
@@ -605,23 +684,6 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
   .sep-dogs{ --sep-accent:#f0b84a; }
   .sep-rivals{ --sep-accent:#d96a44; }
   .sep-cats{ --sep-accent:#2bb3a3; }
-  .sep-icon{
-    flex:0 0 auto; width:31px; height:31px; border-radius:50%;
-    display:flex; align-items:center; justify-content:center;
-    font-family:"Fredoka",sans-serif; font-weight:700; font-size:12.5px;
-    letter-spacing:.02em; color:#33200a;
-    background:radial-gradient(circle at 35% 30%,#ffd98a,#e0a53c 72%);
-    border:2px solid #6e4d14; box-shadow:0 2px 6px rgba(0,0,0,.5);
-  }
-  .sep-rivals .sep-icon{
-    color:#ffe9c4; border-color:#5c2412;
-    background:radial-gradient(circle at 35% 30%,#e88a5c,#b34a26 72%);
-  }
-  .sep-cats .sep-icon{
-    color:#eafffa; border-color:#0a4f4c;
-    background:radial-gradient(circle at 35% 30%,#4fd8c8,#128578 72%);
-  }
-  .sep-icon svg{ width:20px; height:20px; display:block; fill:currentColor; }
   .select-sep h2{
     margin:0; font-family:"Fredoka",sans-serif; font-weight:700;
     font-size:clamp(15.5px,4.7vw,21px); line-height:1.12; letter-spacing:.04em;
@@ -649,8 +711,6 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
   .rivals-meta .unlock-next{ margin:0; white-space:nowrap; }
   .panel .select-sep{ padding:4px 9px 4px 13px; gap:7px; margin-top:12px; }
   .panel .select-sep h2{ font-size:15.5px; }
-  .panel .sep-icon{ width:26px; height:26px; }
-  .panel .sep-icon svg{ width:17px; height:17px; }
   .panel .sep-note{ font-size:9px; }
   .panel .sep-note b{ font-size:10px; }
   .panel .player-title + .select-sep{ margin-top:0; }
@@ -678,7 +738,6 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     .pts-banner{ font-size:14px; }
     .padlock{ width:30px; }
     .select-sep{ padding:4px 9px 4px 13px; gap:8px; }
-    .sep-icon{ width:28px; height:28px; }
   }
   /* short phones: rivals row shrinks first, then trims the trimmings */
   /* portrait crops aim at each dog, so a short row reads as a bust
@@ -695,8 +754,6 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     .overlay-card{ gap:4px; }
     .wood-sign{ font-size:16px; padding:2px 10px 3px; }
     .select-sep{ padding:3px 8px 3px 12px; gap:7px; }
-    .sep-icon{ width:25px; height:25px; font-size:11px; }
-    .sep-icon svg{ width:16px; height:16px; }
     .select-sep h2{ font-size:15.5px; }
     .sep-note{ font-size:9px; letter-spacing:.1em; }
     .sep-note b{ font-size:10px; }
@@ -964,8 +1021,6 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
   body.over-collapsed .timerbox .tbar{ height:5px; }
   body.over-collapsed .wood-sign{ font-size:16px; padding:2px 10px 3px; }
   body.over-collapsed .select-sep{ padding:3px 8px 3px 12px; gap:7px; }
-  body.over-collapsed .sep-icon{ width:25px; height:25px; font-size:11px; }
-  body.over-collapsed .sep-icon svg{ width:16px; height:16px; }
   body.over-collapsed .select-sep h2{ font-size:15.5px; }
   body.over-collapsed .sep-note{ font-size:9px; letter-spacing:.1em; }
   body.over-collapsed .sep-note b{ font-size:10px; }
@@ -1275,10 +1330,6 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
      from one place and setVenue saves the choice to the profile,
      so the two can't disagree and the alley sticks next launch. */
   .sep-venue{ --sep-accent:#d96a44; }
-  .sep-venue .sep-icon{
-    color:#ffe9c4; border-color:#5c2412;
-    background:radial-gradient(circle at 35% 30%,#e88a5c,#b34a26 72%);
-  }
   .sep-venue h2 span{ color:#ff9a66; }
   .sep-venue .sep-note b{ color:#ffb08a; }
   .overlay .venue-grid{
@@ -1360,8 +1411,6 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     .slot-btn b{ font-size:13.5px; }
     .slot-vs{ width:27px; height:27px; font-size:11px; }
     .overlay .select-sep{ padding:2px 8px 2px 12px; }
-    .overlay .sep-icon{ width:23px; height:23px; }
-    .overlay .sep-icon svg{ width:15px; height:15px; }
     .overlay .unlock-bar{ height:3px; }
     .overlay .venue-card img{ height:28px; }
     .overlay .venue-card .vname{ min-height:18px; }
@@ -1395,8 +1444,6 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
   .slot-btn b{ font-size:13px; white-space:normal; overflow:visible; text-overflow:clip; }
   .slot-vs{ width:27px; height:27px; font-size:11px; }
   .overlay .select-sep{ gap:6px; padding:2px 8px 2px 12px; overflow:visible; }
-  .overlay .sep-icon{ width:24px; height:24px; }
-  .overlay .sep-icon svg{ width:15px; height:15px; }
   .overlay .select-sep h2{
     font-size:clamp(12px,3.4vw,17px); letter-spacing:.015em;
     white-space:normal; min-width:0;
@@ -1513,8 +1560,6 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
   .overlay .tc-btn{ min-height:36px; font-size:12.5px; padding:2px 4px; }
   .mode-btn{ min-height:31px; font-size:12.5px; padding:2px 6px; }
   .overlay .select-sep{ padding:2px 8px 2px 11px; gap:6px; }
-  .overlay .sep-icon{ width:21px; height:21px; }
-  .overlay .sep-icon svg{ width:13px; height:13px; }
   .overlay .select-sep h2{ font-size:clamp(11.5px,3.2vw,15px); }
   .overlay .rivals-meta .profile-line{ font-size:9px; }
   .overlay .rivals-meta .profile-line b{ font-size:11px; }
@@ -2326,8 +2371,6 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
   .overlay .select-sep{ padding:2px 9px 2px 10px; gap:6px; }
   .overlay .select-sep h2,body.over-collapsed .overlay .select-sep h2{
     font-size:clamp(14px,4vw,19px); line-height:1.12; }
-  .overlay .sep-icon{ width:25px; height:25px; }
-  .overlay .sep-icon svg{ width:16px; height:16px; }
   .overlay .rivals-meta .profile-line{ font-size:11px; }
   .overlay .rivals-meta .profile-line b{ font-size:14px; }
   .overlay .rivals-meta .unlock-next{ font-size:10.5px; }
@@ -2924,21 +2967,6 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
   html[data-menu-theme] .overlay .sep-dogs h2 span{ color:var(--mt-dog); }
   html[data-menu-theme] .overlay .sep-cats h2 span{ color:var(--mt-cat); }
   html[data-menu-theme] .overlay .sep-venue h2 span{ color:var(--mt-venue); }
-  html[data-menu-theme] .overlay .sep-icon{
-    color:var(--mt-icon-text); border-color:var(--mt-sep-line);
-    background:radial-gradient(circle at 35% 30%,var(--mt-dog-icon),var(--mt-dog-icon) 72%);
-  }
-  html[data-menu-theme] .overlay .sep-cats .sep-icon{
-    color:var(--mt-icon-text2);
-    background:radial-gradient(circle at 35% 30%,var(--mt-cat-icon),var(--mt-cat-icon) 72%);
-  }
-  html[data-menu-theme] .overlay .sep-venue .sep-icon{
-    color:var(--mt-icon-text);
-    background:radial-gradient(circle at 35% 30%,var(--mt-venue-icon),var(--mt-venue-icon) 72%);
-  }
-  /* the little cut-outs in the glyphs match the medallion they sit on */
-  html[data-menu-theme] .overlay .sep-cats .sep-icon svg [fill]{ fill:var(--mt-cat-icon); }
-  html[data-menu-theme] .overlay .sep-venue .sep-icon svg [fill]{ fill:var(--mt-venue-icon); }
   html[data-menu-theme] .overlay .profile-line{ color:var(--mt-profile); }
   html[data-menu-theme] .overlay .profile-line b{ color:var(--mt-profile-b); }
   html[data-menu-theme] .overlay .unlock-next{ color:var(--mt-profile); }
@@ -3268,8 +3296,7 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
      cat meows on that first fully dark frame. Nothing else is
      playing then; the crew's last thock was nearly two seconds
      earlier, and the menu doesn't have music to swell in early.
-     On the meow's tail a warm seam of light shows at each third,
-     the side thirds swing in toward the viewer on those hinges
+     On the meow's tail the side thirds swing in toward the viewer on their hinges
      until they're edge-on, and the folded center third — edges
      lit, shadow falling on the menu either side of it — fades out
      last, so the middle of the menu is the last thing to arrive.
@@ -3327,14 +3354,6 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
       linear-gradient(180deg, rgba(255,226,170,.10), rgba(255,226,170,0) 34%, rgba(0,0,0,.30) 100%),
       linear-gradient(90deg, rgba(0,0,0,.40), rgba(140,185,215,.16) 14%, rgba(140,185,215,.16) 86%, rgba(0,0,0,.40));
     box-shadow:inset 1px 0 0 rgba(255,236,196,.50), inset -1px 0 0 rgba(255,236,196,.50), inset 0 2px 0 rgba(255,236,196,.34), inset 0 -2px 0 rgba(255,236,196,.22);
-  }
-  /* light along the hinges, just before the wings move — the one
-     visual cue that the black is a board and not a blank screen */
-  .tf-seam{
-    position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; z-index:5;
-    background:linear-gradient(180deg, rgba(255,224,170,0), rgba(255,224,170,.95) 16%, rgba(255,224,170,.95) 84%, rgba(255,224,170,0));
-    box-shadow:0 0 20px 3px rgba(255,198,105,.65), 0 0 46px 8px rgba(255,178,84,.28);
-    opacity:0;
   }
   /* the stage is the sizing reference for the thank-you: its width
      is the phone on a phone, but only a portrait slice of a desktop
@@ -3433,7 +3452,6 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
      button's own gap — the bottom half also has to clear the
      poster's drop shadow */
   #titleTap .demo-thanks.top{ margin-bottom:10px; }
-  #titleTap .demo-thanks.bottom{ margin-top:12px; }
   html[data-build="demo"] #titleTap .demo-thanks{ display:block; }
   /* No skip before the opening (Kenneth, 2026-12-19). The Skip
      button only appears once someone has tapped to play, and it
@@ -3526,32 +3544,24 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     box-shadow:0 -8px 16px rgba(0,0,0,.16);
   }
   .overlay .menu-foot .final-line{ margin:0; }
-  /* the mode banner: the same plank, a size down, with a die in
-     the medallion because VS rolls one. The "VS draws a random
-     dog" note that rode the right end is gone (Kenneth,
-     2026-12-19: "select mode is stepping on it") — the banner's
-     own lettering crowded it, and the reveal card already
-     introduces whoever you drew when it matters. */
+  /* the mode banner: the same plank, a size down. Words only,
+     like every menu label now (Kenneth, 2026-12-21: no little
+     icon left of Choose bowler / Select ball / Pick venue /
+     Select mode — and the die that sat here read as random
+     selection, which he doesn't want yet). The reveal card
+     introduces whoever showed up when it matters. */
   .sep-mode{ --sep-accent:#f0b84a; }
   .sep-mode h2 span{ color:#f0b84a; }
   .overlay .sep-mode{ padding:1px 9px 1px 10px; }
-  .overlay .sep-mode .sep-icon{ width:23px; height:23px; }
-  .overlay .sep-mode .sep-icon svg{ width:15px; height:15px; }
   .overlay .sep-mode h2,body.over-collapsed .overlay .sep-mode h2{
     font-size:clamp(13px,3.8vw,18px);
   }
-  .sep-mode .sep-icon .pip{ fill:#e0a53c; }
   html[data-menu-theme="night"]{ --mt-mode:#ffd166; --mt-mode-icon:#e8a81c; --mt-mode-text:#33200a; }
   html[data-menu-theme="classic"]{ --mt-mode:#f6ecd4; --mt-mode-icon:#f6ecd4; --mt-mode-text:#0d4a46; }
   html[data-menu-theme="plum"]{ --mt-mode:#ffd166; --mt-mode-icon:#e8a81c; --mt-mode-text:#33200a; }
   html[data-menu-theme="blue"]{ --mt-mode:#d96a00; --mt-mode-icon:#f08a1d; --mt-mode-text:#fff; }
   html[data-menu-theme] .overlay .sep-mode{ --sep-accent:var(--mt-mode); }
   html[data-menu-theme] .overlay .sep-mode h2 span{ color:var(--mt-mode); }
-  html[data-menu-theme] .overlay .sep-mode .sep-icon{
-    color:var(--mt-mode-text);
-    background:radial-gradient(circle at 35% 30%,var(--mt-mode-icon),var(--mt-mode-icon) 72%);
-  }
-  html[data-menu-theme] .overlay .sep-mode .sep-icon .pip{ fill:var(--mt-mode-icon); }
   /* mode over start on the left, the store in its usual corner */
   .overlay .menu-end{ display:flex; gap:6px; flex:0 0 auto; min-width:0; }
   .overlay .menu-end-main{
@@ -3672,7 +3682,6 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
   .overlay .sep-mode,body.over-collapsed .overlay .sep-mode{
     padding:2px 4px 2px 10px; gap:6px;
   }
-  .overlay .sep-mode .sep-icon{ width:25px; height:25px; }
   .sep-mode h2{ flex:0 0 auto; }
   .sep-mode .mode-row{
     flex:1 1 auto; min-width:0; max-width:340px;
@@ -3690,7 +3699,6 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     content:""; position:absolute; left:-2px; right:-2px; top:-6px; bottom:-6px;
   }
   .panel .sep-mode{ padding:2px 4px 2px 9px; gap:5px; }
-  .panel .sep-mode .sep-icon{ width:22px; height:22px; }
   .panel .sep-mode .mode-btn{
     position:relative; min-width:0; white-space:nowrap;
     min-height:34px; padding:2px 2px; border-radius:8px; font-size:12.5px;
@@ -4215,15 +4223,12 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
         </g>
       </svg>
       <span class="big" data-text="Tap to play">Tap to play</span>
-      <span class="demo-thanks bottom">It really does mean a lot.</span>
     </button>
   </div>
   <div id="titleTrifold" aria-hidden="true">
     <div class="tf-panel tf-left"><i></i></div>
     <div class="tf-panel tf-center"><i></i></div>
     <div class="tf-panel tf-right"><i></i></div>
-    <div class="tf-seam" style="left:33.3333%"></div>
-    <div class="tf-seam" style="left:66.6666%"></div>
   </div>
   <button id="titleSkip" type="button" aria-label="Skip">
     <span class="skip-pill">Skip</span>
@@ -4258,10 +4263,10 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
       <div class="banner" id="banner" aria-hidden="true"></div>
       <div class="score-pop" id="scorePop" hidden></div>
       <div class="teach-words" id="teachWords" role="status" hidden
-           aria-label="Hold and slide, pull down, bend, let go.">
+           aria-label="Hold and slide, pull down, hook, let go.">
         <span class="tw-line" aria-hidden="true"><span class="tw-arrow tw-left"><svg viewBox="0 0 24 24"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Hold &amp; slide</span><span class="tw-arrow tw-right"><svg viewBox="0 0 24 24" style="transform:rotate(180deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
         <span class="tw-line" aria-hidden="true"><span class="tw-arrow tw-down"><svg viewBox="0 0 24 24" style="transform:rotate(-90deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Pull down</span><span class="tw-arrow tw-down"><svg viewBox="0 0 24 24" style="transform:rotate(-90deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
-        <span class="tw-line" aria-hidden="true"><span class="tw-arrow tw-bend-l"><svg viewBox="0 0 24 24" style="transform:rotate(-45deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Bend</span><span class="tw-arrow tw-bend-r"><svg viewBox="0 0 24 24" style="transform:rotate(-135deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+        <span class="tw-line" aria-hidden="true"><span class="tw-arrow tw-bend-l"><svg viewBox="0 0 24 24" style="transform:rotate(-45deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Hook</span><span class="tw-arrow tw-bend-r"><svg viewBox="0 0 24 24" style="transform:rotate(-135deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
         <span class="tw-line" aria-hidden="true"><span>Let go!</span></span>
       </div>
       <div class="vs-reveal" id="vsReveal" role="status" hidden></div>
@@ -4275,7 +4280,7 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
       <div class="overlay" id="overlay">
         <div class="overlay-card">
           <h1 class="sr-only">Bowling Alley Cats — player select</h1>
-          <div class="rivals-bar select-sep sep-dogs"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.2"/><ellipse cx="4.6" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.6 10.5)"/><ellipse cx="8.6" cy="7.2" rx="2.2" ry="3" transform="rotate(-6 8.6 7.2)"/><ellipse cx="15.4" cy="7.2" rx="2.2" ry="3" transform="rotate(6 15.4 7.2)"/><ellipse cx="19.4" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.4 10.5)"/></svg></span>
+          <div class="rivals-bar select-sep sep-dogs">
             <div class="sep-stack">
               <h2 data-dogs-title>Choose <span>bowler</span></h2>
               <div class="unlock-bar sep-rule" aria-hidden="true"><div id="unlockFill" style="width:0%"></div></div>
@@ -4290,7 +4295,7 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
             <div class="dog-select roster-grid slide-track" role="group" aria-label="Dog roster, slide sideways for more dogs" data-roster></div>
             <button class="slide-arrow next" type="button" aria-label="More dogs, slide forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5 16 12l-7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
-          <div class="select-sep sep-cats"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.4 8.6 6.2a8.6 8.6 0 0 1 6.8 0l3.4-2.8-.7 5.1a7.4 7.4 0 1 1-12.2 0z"/><circle cx="9" cy="13.4" r="1.15" fill="#0a4f4c"/><circle cx="15" cy="13.4" r="1.15" fill="#0a4f4c"/><path d="M11 16.6h2l-1 1.3z" fill="#0a4f4c"/></svg></span><h2>Select <span>ball</span></h2></div>
+          <div class="select-sep sep-cats"><h2>Select <span>ball</span></h2></div>
           <div class="slide-row slide-cats" data-slide="cats">
             <button class="slide-arrow prev" type="button" aria-label="More cats, slide back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <div class="cat-select slide-track" role="group" aria-label="Ball select, slide sideways for more cats" data-cat-grid>
@@ -4302,21 +4307,21 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
              is simply three cats, with no window hinting at a fourth
              ball (Kenneth, 2026-12-19). -->
         <button class="cat-card sel-card" type="button" data-cat="mochi" aria-pressed="false" aria-label="Mochi, 12 pounds. Soft fluffy roll, deflects most.">
-          <span class="card-art"><img src="assets/select/mochi.webp" alt="" draggable="false"><span class="cat-weight">12 LB</span></span>
+          <span class="card-art"><img decoding="async" fetchpriority="low" src="assets/select/mochi.webp" alt="" draggable="false"><span class="cat-weight">12 LB</span></span>
           <span class="card-plate"><span class="cname">Mochi</span><span class="cdesc">Soft roll</span></span>
         </button>
         <button class="cat-card sel-card" type="button" data-cat="pocket" aria-pressed="true" aria-label="Pocket, 14 pounds. Sleek tuxedo, strongest clean hook.">
-          <span class="card-art"><img src="assets/select/pocket.webp" alt="" draggable="false"><span class="cat-weight">14 LB</span></span>
+          <span class="card-art"><img decoding="async" fetchpriority="low" src="assets/select/pocket.webp" alt="" draggable="false"><span class="cat-weight">14 LB</span></span>
           <span class="card-plate"><span class="cname">Pocket</span><span class="cdesc">Clean hook</span></span>
         </button>
         <button class="cat-card sel-card" type="button" data-cat="cheddar" aria-pressed="false" aria-label="Cheddar, 16 pounds. Heavy spherical mass, plows through.">
-          <span class="card-art"><img src="assets/select/cheddar.webp" alt="" draggable="false"><span class="cat-weight">16 LB</span></span>
+          <span class="card-art"><img decoding="async" fetchpriority="low" src="assets/select/cheddar.webp" alt="" draggable="false"><span class="cat-weight">16 LB</span></span>
           <span class="card-plate"><span class="cname">Cheddar</span><span class="cdesc">Plows through</span></span>
         </button>
       </div>
             <button class="slide-arrow next" type="button" aria-label="More cats, slide forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5 16 12l-7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
-          <div class="select-sep sep-venue"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 2.2h3.6v2.6l1.7 2.7c.3.5.5 1 .5 1.6v11a1.7 1.7 0 0 1-1.7 1.7H9.7A1.7 1.7 0 0 1 8 20.1v-11c0-.6.2-1.1.5-1.6l1.7-2.7z"/><rect x="9.6" y="12.4" width="4.8" height="4.6" rx="1" fill="#5c2412"/></svg></span><h2>Pick <span>venue</span></h2></div>
+          <div class="select-sep sep-venue"><h2>Pick <span>venue</span></h2></div>
           <div class="slide-row slide-venues" data-slide="venues">
             <button class="slide-arrow prev" type="button" aria-label="More alleys, slide back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <div class="venue-grid slide-track" id="venueGrid" role="group" aria-label="Venue select, slide sideways for more alleys"></div>
@@ -4324,10 +4329,10 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
           </div>
           <div class="menu-foot">
             <p class="final-line" id="finalLine" role="status" hidden></p>
-            <div class="select-sep sep-mode"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5" transform="rotate(-8 12 12)"/><g class="pip"><circle cx="8.2" cy="8.6" r="1.9"/><circle cx="15.8" cy="7.4" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="8.2" cy="16.6" r="1.9"/><circle cx="15.8" cy="15.4" r="1.9"/></g></svg></span><h2>Select <span>mode</span></h2>
+            <div class="select-sep sep-mode"><h2>Select <span>mode</span></h2>
               <div class="mode-row" role="group" aria-label="Game mode">
                 <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true" aria-label="Single Player">Single</button>
-                <button class="mode-btn mode-vs" type="button" data-mode="versus" aria-pressed="false" aria-label="VS Mode — your opponent is drawn at random when the match starts">VS</button>
+                <button class="mode-btn mode-vs" type="button" data-mode="versus" aria-pressed="false" aria-label="VS Mode — your opponent is introduced when the match starts">VS</button>
               </div>
             </div>
             <div class="menu-end">
@@ -4453,24 +4458,24 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     <div class="side-col">
     <aside class="panel player-panel" aria-label="Player select">
       <h2 class="player-title">Player select</h2>
-      <div class="select-sep sep-dogs"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.2"/><ellipse cx="4.6" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.6 10.5)"/><ellipse cx="8.6" cy="7.2" rx="2.2" ry="3" transform="rotate(-6 8.6 7.2)"/><ellipse cx="15.4" cy="7.2" rx="2.2" ry="3" transform="rotate(6 15.4 7.2)"/><ellipse cx="19.4" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.4 10.5)"/></svg></span><h2 data-dogs-title>Choose <span>bowler</span></h2></div>
+      <div class="select-sep sep-dogs"><h2 data-dogs-title>Choose <span>bowler</span></h2></div>
       <div class="dog-select roster-grid" role="group" aria-label="Dog roster" data-roster></div>
-      <p class="locked-note">Every dog can be your bowler, and every dog you've opened can turn up as your random VS opponent. Shorty, Sarge, and Madame Fifi stay locked until 500 / 2,000 / 5,500 cumulative profile points — then they join both sides.</p>
+      <p class="locked-note">Every dog can be your bowler, and every dog you've opened can turn up as your VS opponent. Shorty, Sarge, and Madame Fifi stay locked until 500 / 2,000 / 5,500 cumulative profile points — then they join both sides.</p>
       <div class="profile-line" id="profileLinePanel">Profile total: <b>0</b> points</div>
       <div class="unlock-bar"><div id="unlockFillPanel" style="width:0%"></div></div>
       <p class="unlock-next" id="unlockNextPanel"></p>
-      <div class="select-sep sep-cats"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.4 8.6 6.2a8.6 8.6 0 0 1 6.8 0l3.4-2.8-.7 5.1a7.4 7.4 0 1 1-12.2 0z"/><circle cx="9" cy="13.4" r="1.15" fill="#0a4f4c"/><circle cx="15" cy="13.4" r="1.15" fill="#0a4f4c"/><path d="M11 16.6h2l-1 1.3z" fill="#0a4f4c"/></svg></span><h2>Select <span>ball</span></h2></div>
+      <div class="select-sep sep-cats"><h2>Select <span>ball</span></h2></div>
       <div class="cat-select" role="group" aria-label="Ball select" data-cat-grid>
         <button class="cat-card sel-card" type="button" data-cat="mochi" aria-pressed="false" aria-label="Mochi, 12 pounds. Soft fluffy roll, deflects most.">
-          <span class="card-art"><img src="assets/select/mochi.webp" alt="" draggable="false"><span class="cat-weight">12 LB</span></span>
+          <span class="card-art"><img decoding="async" fetchpriority="low" src="assets/select/mochi.webp" alt="" draggable="false"><span class="cat-weight">12 LB</span></span>
           <span class="card-plate"><span class="cname">Mochi</span><span class="cdesc">Soft roll</span></span>
         </button>
         <button class="cat-card sel-card" type="button" data-cat="pocket" aria-pressed="true" aria-label="Pocket, 14 pounds. Sleek tuxedo, strongest clean hook.">
-          <span class="card-art"><img src="assets/select/pocket.webp" alt="" draggable="false"><span class="cat-weight">14 LB</span></span>
+          <span class="card-art"><img decoding="async" fetchpriority="low" src="assets/select/pocket.webp" alt="" draggable="false"><span class="cat-weight">14 LB</span></span>
           <span class="card-plate"><span class="cname">Pocket</span><span class="cdesc">Clean hook</span></span>
         </button>
         <button class="cat-card sel-card" type="button" data-cat="cheddar" aria-pressed="false" aria-label="Cheddar, 16 pounds. Heavy spherical mass, plows through.">
-          <span class="card-art"><img src="assets/select/cheddar.webp" alt="" draggable="false"><span class="cat-weight">16 LB</span></span>
+          <span class="card-art"><img decoding="async" fetchpriority="low" src="assets/select/cheddar.webp" alt="" draggable="false"><span class="cat-weight">16 LB</span></span>
           <span class="card-plate"><span class="cname">Cheddar</span><span class="cdesc">Plows through</span></span>
         </button>
       </div>
@@ -4479,13 +4484,13 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
     <aside class="panel">
       <h2>Pick venue</h2>
       <div class="venue-grid" id="venueGridPanel" role="group" aria-label="Venue select"></div>
-      <div class="select-sep sep-mode"><span class="sep-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5" transform="rotate(-8 12 12)"/><g class="pip"><circle cx="8.2" cy="8.6" r="1.9"/><circle cx="15.8" cy="7.4" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="8.2" cy="16.6" r="1.9"/><circle cx="15.8" cy="15.4" r="1.9"/></g></svg></span><h2>Select <span>mode</span></h2>
+      <div class="select-sep sep-mode"><h2>Select <span>mode</span></h2>
         <div class="mode-row" role="group" aria-label="Game mode">
           <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true" aria-label="Single Player">Single</button>
-          <button class="mode-btn mode-vs" type="button" data-mode="versus" aria-pressed="false" aria-label="VS Mode — your opponent is drawn at random when the match starts">VS</button>
+          <button class="mode-btn mode-vs" type="button" data-mode="versus" aria-pressed="false" aria-label="VS Mode — your opponent is introduced when the match starts">VS</button>
         </div>
       </div>
-      <p class="hint">Single Player is you against the lane. VS Mode draws your opponent at random from the dogs you've opened — never your own bowler — and introduces whoever showed up when the match starts, then you alternate frames on the same lane. Every final game score adds to your profile total and climbs the unlock ladder.</p>
+      <p class="hint">Single Player is you against the lane. VS Mode brings one of the dogs you've opened — never your own bowler — and introduces whoever showed up when the match starts, then you alternate frames on the same lane. Every final game score adds to your profile total and climbs the unlock ladder.</p>
 
       <div class="status" id="status" role="status" aria-live="polite">Choose your bowler, ball, venue, and mode — Start Bowling is at the very bottom, Boss.</div>
 
@@ -4494,7 +4499,7 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
         <ul>
           <li><b>Ten frames.</b> Regulation scoring, perfect game 300. The score pops up between frames, so nothing covers the bottles while the dogs bowl.</li>
           <li><b>The clock.</b> Off in the Junkyard, the dogs' own place. Everywhere else you've got 25 seconds to line up each frame, the box gets angrier as they run down, and at five seconds left your phone buzzes. Don't want the buzz? The vibration button under the speaker turns every buzz off, and the clock itself switches off from Pause.</li>
-          <li><b>The dogs.</b> You don't pick your VS opponent; the game draws one at random from the dogs you've opened, never your own bowler, and introduces them at the start of the match. Shorty unlocks with Uptown Bowl at 500 profile points, Sarge with the Theater at 2,000, and Madame Fifi with Park Avenue Alley at 5,500.</li>
+          <li><b>The dogs.</b> You don't pick your VS opponent; the game brings one of the dogs you've opened, never your own bowler, and introduces them at the start of the match. Shorty unlocks with Uptown Bowl at 500 profile points, Sarge with the Theater at 2,000, and Madame Fifi with Park Avenue Alley at 5,500.</li>
           <li><b>The Pin Rats</b> set the rack from their manhole and put on a halftime show after frame five. Tap to skip the show.</li>
           <li><b>Venues and the ladder.</b> The Junkyard plays from the start — the dogs' own place, and the one venue with nobody to chase them out of it. Downtown Dive and Pocket arrive at 100 profile points, Neighborhood Lanes and Cheddar at 200, Uptown Bowl and Shorty at 500, the Fish Market at 1,000, the Theater and Sarge at 2,000, City Club at 3,500, and Park Avenue Alley and Madame Fifi at 5,500 — and the points keep climbing past them, to something unnamed at 8,000. This is the demo, though: tap any shaded dog, cat, or alley and it opens anyway, without touching your points.</li>
         </ul>
@@ -6085,7 +6090,7 @@ function renderVenues(){
         /* the card wears a 360px thumb of the painting, not the
            painting itself — eight full backdrops in the menu
            was four megabytes before the first tap (2026-12-21) */
-        +'<img src="'+v.thumb+'" alt="" decoding="async">'
+        +'<img decoding="async" fetchpriority="low" src="'+v.thumb+'" alt="">'
         +'<span class="venue-level" aria-hidden="true">Level '+v.num+'</span>'
         +(locked?'<span class="demo-shade" aria-hidden="true"><b>DEMO</b>tap to play anyway</span>':'')
         +(locked?'<span class="padlock venue-lock" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="#e8c37a" stroke-width="3"/><rect x="2.5" y="11" width="19" height="15" rx="3" fill="#c99a3f" stroke="#6e4d14" stroke-width="1.6"/><circle cx="12" cy="17.5" r="2.6" fill="#3a2a10"/><rect x="10.8" y="17.5" width="2.4" height="4.6" fill="#3a2a10"/></svg></span>':'')
@@ -6433,7 +6438,7 @@ function renderSetup(){
         +'aria-pressed="'+(unlocked?picked:false)+'"'
         +' aria-label="'+label+'">'
         +badge
-        +'<span class="card-art"><img src="assets/select/'+id+'.webp" alt="" draggable="false">'
+        +'<span class="card-art"><img decoding="async" fetchpriority="low" src="assets/select/'+id+'.webp" alt="" draggable="false">'
         +(demo?'<span class="pts-banner">'+opp.unlock.toLocaleString()+' PTS \u00b7 DEMO</span>':'')
         +(unlocked?'':'<span class="pts-banner">'+opp.unlock.toLocaleString()+' PTS</span>'
                       +'<span class="demo-shade" aria-hidden="true"><b>DEMO</b>tap to play anyway</span>'
@@ -6454,7 +6459,7 @@ function setSetupMode(mode,quiet){
   /* mode lives at the bottom now, so tapping it doesn't scroll
      the dog row around the way the old opponent picker had to */
   setStatus(S.setupMode==='versus'
-    ? 'VS Mode — you don\'t pick the other side. Start Bowling draws your opponent at random from the dogs you\'ve opened, never '+DOGS[S.dogId].name+', and introduces whoever showed up.'
+    ? 'VS Mode — you don\'t pick the other side. Start Bowling brings one of the dogs you\'ve opened, never '+DOGS[S.dogId].name+', and introduces whoever showed up.'
     : 'Single Player — just you and the lane. Start Bowling is right below.');
 }
 
@@ -6481,10 +6486,10 @@ function showVsReveal(){
   vsRevealEl.innerHTML=
     '<span class="vr-kicker">The draw says&hellip;</span>'
     +'<span class="vr-row">'
-    +'<span class="vr-dog"><span class="vr-art"><img src="assets/select/'+S.dogId+'.webp" alt=""></span>'
+    +'<span class="vr-dog"><span class="vr-art"><img decoding="async" fetchpriority="low" src="assets/select/'+S.dogId+'.webp" alt=""></span>'
     +'<span class="vr-name">'+me.name+'</span><span class="vr-side">You</span></span>'
     +'<span class="vr-vs" aria-hidden="true">VS</span>'
-    +'<span class="vr-dog foe"><span class="vr-art"><img src="assets/select/'+opp.dogId+'.webp" alt=""></span>'
+    +'<span class="vr-dog foe"><span class="vr-art"><img decoding="async" fetchpriority="low" src="assets/select/'+opp.dogId+'.webp" alt=""></span>'
     +'<span class="vr-name">'+opp.name+'</span><span class="vr-side">Your opponent</span></span>'
     +'</span>'
     +'<span class="vr-report"><b>'+opp.title+'</b> &middot; bowls '
@@ -6719,16 +6724,34 @@ function resetBall(){ S.catGone=false; S.catGoneT=0; parkBall(S.sim,aim.stance*P
    arrives, it just stops arriving first. */
 var ART={};
 var artQueue=[], artInFlight=0, artIdle=false, artThumbTimer=0;
+var PERF=window.BACPerf||null;
 function artTier(key){
-  if(key==='alley0' || key.indexOf('rat:')===0 ||
+  /* Tier 0 is only what the first screen and the first roll
+     cannot do without (2026-12-21, the budget pass): the
+     Junkyard, Buster's approach poses and card, and the two
+     cats the menu can hand a cold player. The bench cats'
+     loaf/curl paintings and the crew's pinsetter sprites used
+     to sit here too — 2.4 MB of the old 4.65 MB tier, none of
+     it visible until a game starts — so they ride tier 1 now
+     and Start Bowling promotes them to the front (see
+     startNewGame). Their painters already treat a missing
+     painting as "not there yet," never as a hole. */
+  if(key==='alley0' ||
      /^sprite:buster:(stance|stanceR|push|stepA|stepB|backswing|slide|follow)$/.test(key) ||
      key==='busterFront' ||
-     /^(pocket|mochi)(Head|Body|Held)?$/.test(key) ||
-     /(Loaf|Curl)$/.test(key)) return 0;
+     /^(pocket|mochi)(Head|Body|Held)?$/.test(key)) return 0;
   if(/^alley/.test(key) || /^(chase|down|run):/.test(key)) return 2;
   return 1;
 }
 function loadArt(key,src){
+  /* one registration per key, ever: a future build that asks
+     for the same painting twice gets the first one, not a
+     second download racing it (budget guardrail) */
+  if(PERF){
+    if(PERF.art[key]){ PERF.count('artDupes'); return; }
+    PERF.art[key]={ src:src, tier:artTier(key), state:'queued',
+                    promoted:false };
+  }
   artQueue.push({ key:key, src:src, tier:artTier(key),
                   seq:artQueue.length, promoted:false });
   pumpArt();
@@ -6737,22 +6760,52 @@ function promoteArt(test){
   if(!artQueue) return;
   var moved=false;
   artQueue.forEach(function(e){
-    if(!e.promoted && test(e.key)){ e.promoted=true; e.tier=0; moved=true; }
+    if(!e.promoted && test(e.key)){
+      e.promoted=true; e.tier=0; moved=true;
+      if(PERF&&PERF.art[e.key]) PERF.art[e.key].promoted=true;
+    }
   });
   if(moved) pumpArt();
 }
 function pumpArt(){
-  var limit=artIdle?4:6;
+  /* the in-flight cap is a budget line, not a habit: at most
+     six paintings compete with the first screen, four once
+     the trickle is running behind a game */
+  var limit=artIdle?4:((PERF&&PERF.budget.inFlight)||6);
   while(artInFlight<limit && artQueue.length){
     var best=-1;
     for(var i=0;i<artQueue.length;i++){
       var e=artQueue[i];
       if(e.tier>0 && !artIdle && !e.promoted) continue;
+      /* the trickle holds its breath while the crew sets the
+         rack and while the cat rolls (2026-12-21, start-to-
+         ready): a quick Start tap used to decode a hundred
+         paintings through the setup, and every decode landed
+         on the same thread painting the rats. Promoted art —
+         the game that just started — still jumps the queue;
+         the rest resumes at aim, where finishRatSetup pumps
+         again. Nothing is dropped, it just stops competing
+         with the first roll. */
+      if(e.tier>0 && !e.promoted && typeof S!=='undefined' &&
+         (S.phase==='setup'||S.phase==='approach'||S.phase==='rolling'))
+        continue;
       if(best<0 || e.tier<artQueue[best].tier ||
          (e.tier===artQueue[best].tier && e.seq<artQueue[best].seq)) best=i;
     }
     if(best<0) return;
     var entry=artQueue.splice(best,1)[0];
+    /* the tier rule, checked where it could be broken: nothing
+       past tier 0 starts before idle unless a choice promoted
+       it. The pump already enforces this; the counter is how
+       the ?perf readout proves it instead of asserting it. */
+    if(PERF){
+      if(entry.tier>0 && !artIdle && !entry.promoted)
+        PERF.count('tierViolations');
+      if(PERF.art[entry.key]) PERF.art[entry.key].state='loading';
+      PERF.count('artStarted');
+      if(artInFlight+1>(PERF.counters.artPeakInFlight||0))
+        PERF.counters.artPeakInFlight=artInFlight+1;
+    }
     artInFlight++;
     (function(entry){
       var img=new Image();
@@ -6760,12 +6813,15 @@ function pumpArt(){
       try{ img.fetchPriority=entry.tier===0?'high':'low'; }catch(_){}
       img.onload=function(){
         ART[entry.key]=img; artInFlight--;
+        if(PERF&&PERF.art[entry.key]) PERF.art[entry.key].state='loaded';
         /* one thumb redraw for a burst of arrivals, not one each */
         if(!artThumbTimer) artThumbTimer=setTimeout(function(){
           artThumbTimer=0; drawThumbs(); },200);
         pumpArt();
       };
-      img.onerror=function(){ artInFlight--; pumpArt(); };
+      img.onerror=function(){ artInFlight--;
+        if(PERF&&PERF.art[entry.key]) PERF.art[entry.key].state='error';
+        pumpArt(); };
       img.src=entry.src;
     })(entry);
   }
@@ -7390,14 +7446,20 @@ function setPresentation(target){
 var frameEma=16.7, ssCooldown=0;
 function setSceneSS(v){
   if(v===SCENE_SS) return;
+  if(PERF) PERF.count('ssStepDowns');
   SCENE_SS=v;
   sceneCanvas.width=W*SCENE_SS; sceneCanvas.height=H*SCENE_SS;
   ctx.imageSmoothingEnabled=true;
   ctx.imageSmoothingQuality='high';
   canvas.width=W*SCENE_SS;
   canvas.height=PRESENT.target*SCENE_SS;
-  staticLayers={ venue:null, layers:{} };
-  vignetteCanvas=null; stageWashCache={}; stagePoolCanvas=null;
+  /* The baked layers survive a step-down (2026-12-21): they
+     were painted at the higher resolution and every blit
+     already scales them into scene coordinates, so clearing
+     them only bought a rebake hitch in the middle of the
+     start-to-ready stretch — exactly when the step-down
+     fires. A venue change or the fonts landing still clears
+     them the way it always did. */
 }
 function presentScene(){
   displayCtx.setTransform(1,0,0,1,0,0);
@@ -7989,7 +8051,12 @@ function sndBarks(){
    big for the venue, since that one can fire while somebody's
    still browsing, and the held-out bigger one for Start, since
    the send-off only happens once a game. Original voice in that
-   register, not a clone.)
+   register, not a clone. Re-voiced 2026-12-21: both "bowl"s
+   in the Start line read as "bull" to Kenneth, so the line
+   was respelled "bohl" and re-recorded in the same loud,
+   raspy register, trimmed and leveled to the old take's
+   1.33 seconds; "Great choice!" has no bowl in it and its
+   take stands.)
 
    Selection only, never browsing: sliding a row is looking (see
    the sliding-row comment), and these fire from the card and
@@ -8872,6 +8939,11 @@ function finishRatSetup(){
      the frame clock ran through it, which made it a small tax
      on every frame as well as a tap that looked ignored. */
   S.phase='aim'; armInputSoon(0);
+  if(PERF&&PERF.startTapAt){
+    PERF.counters.startReadyMs=Math.round(performance.now()-PERF.startTapAt);
+    PERF.startTapAt=0;
+  }
+  pumpArt();   /* the trickle held through setup; aim is its cue */
   if(isAiTurn()){
     /* rival's frame: no clock, no player input — he bowls
        himself after a short beat (see stepPhysics) */
@@ -10104,11 +10176,19 @@ function stepPhysics(dt){
   var worldIdle=(S.phase==='menu'||S.phase==='aim'||S.phase==='setup');
   /* fixed 240 Hz accumulator: same steps the headless tuning used,
      regardless of display frame rate */
-  if(!worldIdle){
+  if(worldIdle){
+    /* budget counter: a parked rack that gets stepped anyway
+       is exactly the waste this rule exists to catch */
+    if(PERF) PERF.count('parkedFramesSkipped');
+  } else {
     S.physAcc=Math.min((S.physAcc||0)+pdt,PHYS.STEP*14);
     while(S.physAcc>=PHYS.STEP){
       stepLaneSim(S.sim,PHYS.STEP); consumeSimEvents();
       S.physAcc-=PHYS.STEP;
+      if(PERF){
+        PERF.count('physSteps');
+        if(worldIdle) PERF.count('parkedSteps');
+      }
     }
   }
   if(S.phase==='rolling'){
@@ -10272,6 +10352,15 @@ function deckTimeScale(zM,gutter,speedMs,sim){
 }
 
 function drawScene(){
+  /* budget tripwire: the loop never calls this under an opaque
+     screen, so a covered paint counted here means a future
+     build found a new way to waste a frame */
+  if(PERF){
+    if((typeof titleCoverEl!=='undefined' && titleCoverEl &&
+        titleCoverEl.isConnected) ||
+       (!overlayEl.hidden && (S.phase==='menu'||S.phase==='over')))
+      PERF.count('coveredPaints');
+  }
   if(S.phase==='halftime'){ drawHalftime(); drawParticles(); return; }
   if(S.phase==='reveal'){ drawReveal(); drawParticles(); return; }
   drawBackdrop();
@@ -10552,7 +10641,8 @@ function prescaled(img,maxDim){
   if(big<=maxDim) return img;
   var bySize=prescaleCache.get(img);
   if(!bySize){ bySize={}; prescaleCache.set(img,bySize); }
-  if(bySize[maxDim]) return bySize[maxDim];
+  if(bySize[maxDim]){ if(PERF) PERF.count('prescaleHits'); return bySize[maxDim]; }
+  if(PERF) PERF.count('prescaleMade');
   var s=maxDim/big;
   var c=document.createElement('canvas');
   c.width=Math.max(1,Math.round(img.width*s));
@@ -10572,7 +10662,9 @@ function drawStaticLayer(name,x,y,w,h,painter){
   if(staticLayers.venue!==S.venue)
     staticLayers={ venue:S.venue, layers:{} };
   var layer=staticLayers.layers[name];
+  if(layer){ if(PERF) PERF.count('staticHits'); }
   if(!layer){
+    if(PERF) PERF.count('staticMisses');
     layer=document.createElement('canvas');
     layer.width=w*SCENE_SS; layer.height=h*SCENE_SS;
     var g=layer.getContext('2d');
@@ -10590,6 +10682,51 @@ function drawStaticLayer(name,x,y,w,h,painter){
   }
   ctx.drawImage(layer,x,y,w,h);
 }
+/* Warm the caches while the menu sits still (2026-12-21,
+   start-to-ready): the first frame after Start used to bake
+   the backdrop, the pit, the bottle, and a dozen prescales
+   all at once — a several-hundred-millisecond hitch between
+   the tap and the rats. The menu has idle time and the
+   selected venue, bowler, and cat are already known, so the
+   bakes happen there, once per selection, into their caches
+   only — nothing is presented under the menu, the scene
+   canvas is untouched, and Start's first frame is blits.
+   Downtown's pit stays live for its beacons and isn't warmed. */
+var warmSig='';
+function warmSceneCaches(){
+  if(S.phase!=='menu' || document.hidden) return;
+  var sig=S.venue+'|'+S.dogId+'|'+S.catId;
+  if(sig===warmSig) return;
+  if(!ART[curVenue().art]) return;   /* painting hasn't landed; try again next idle */
+  warmSig=sig;
+  var run=function(){
+    if(S.phase!=='menu') return;
+    /* every blit lands in a dummy, never the scene canvas */
+    var dummy=document.createElement('canvas');
+    dummy.width=2; dummy.height=2;
+    var main=ctx; ctx=dummy.getContext('2d');
+    try{
+      drawBackdrop();
+      if(S.venue!=='downtown') drawPit();
+      if(!bottleSprite) drawBottleShape(0,0,1,0,1);
+    } finally { ctx=main; }
+    ['cheddar','pocket','mochi'].forEach(function(id){
+      ['Loaf','Curl'].forEach(function(suf){
+        if(ART[id+suf]) prescaled(ART[id+suf],256);
+      });
+    });
+    ['scruffy','bronzo','patch','tiny','inky'].forEach(function(id){
+      if(ART['rat:'+id]) prescaled(ART['rat:'+id],224);
+    });
+    ['Head','Body','Held'].forEach(function(suf){
+      if(ART[S.catId+suf]) prescaled(ART[S.catId+suf],448);
+    });
+    if(PERF) PERF.count('cacheWarms');
+  };
+  if(window.requestIdleCallback) requestIdleCallback(run,{timeout:1200});
+  else setTimeout(run,60);
+}
+setInterval(warmSceneCaches,1500);
 function drawBackdrop(){
   var art=ART[curVenue().art];
   if(art){
@@ -12573,9 +12710,9 @@ function fadeStage(){
    straightens up between rolls. */
 function resetArrowRoll(){
   M.placed=false; M.moved=false; M.drag=null; M.slide=null;
-  M.hookStep=0; M.hookShown=0; S.pullU=0; M.fullBuzzed=false;
+  M.hookStep=0; M.hookShown=0; M.over=0; S.pullU=0; M.fullBuzzed=false;
 }
-function clearArrowTouch(){ M.drag=null; M.slide=null; M.placed=false; M.fullBuzzed=false; }
+function clearArrowTouch(){ M.drag=null; M.slide=null; M.placed=false; M.over=0; M.fullBuzzed=false; }
 function cueReducedMotion(){
   return !!(window.matchMedia
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -12610,12 +12747,31 @@ function arrowPower(u){
    everybody else uses — dog and cat multipliers, masses, and
    all — so a notch of Pip with Bandit bends like Pip with Bandit
    and a notch of Cash with Mochi barely bends at all. */
+/* Past full hook the shaft used to only resist visually — the
+   notches stopped at four and so did the shot. Kenneth aimed a
+   deliberate gutter ball to hear The Pin Rats laugh and the
+   shot wouldn't gutter: with Cash and Mochi a full bend from
+   the edge entry-read 0.38 m, hook always hauling her back,
+   because angle-out/hook-back was the whole family and no
+   pull could throw her away. Original physics had no such
+   rail. Now over-bend past the full notch keeps adding launch
+   angle (hook stays at four): the normal range, strike lines,
+   and Anthony's mechanics are untouched, and a deliberate
+   extreme pull throws her in the gutter to stay, both sides,
+   every dog and cat. The arrow bows further as you over-pull,
+   so the presentation still says what physics will do. */
+var ANGLE_OVER=0.7;   /* aim.angle units at full over-bend: +3.15 degrees out */
+function overBend(d){
+  var a=Math.abs(d||0);
+  return a<=BEND_FULL?0:(d<0?-1:1)*clamp((a-BEND_FULL)/82,0,1);
+}
 function arrowShot(power){
-  return shotFromAim({ stance:aim.stance, angle:-M.hookStep*ANGLE_STEP,
+  return shotFromAim({ stance:aim.stance,
+                       angle:-M.hookStep*ANGLE_STEP-(M.over||0)*ANGLE_OVER,
                        hook:M.hookStep*HOOK_STEP, power:power });
 }
 function bowlSlide(u){
-  aim.angle=-M.hookStep*ANGLE_STEP; aim.hook=M.hookStep*HOOK_STEP; aim.power=arrowPower(u);
+  aim.angle=-M.hookStep*ANGLE_STEP-(M.over||0)*ANGLE_OVER; aim.hook=M.hookStep*HOOK_STEP; aim.power=arrowPower(u);
   /* letting go doesn't teleport him to the line: the release
      walk starts exactly where the pull walked him back to,
      arm wherever the windup left it, and walks forward
@@ -12856,7 +13012,14 @@ document.addEventListener('pointerdown',function(e){
    of him. The cat stays solid in his paw through the whole
    windup, and the letters come after him, because instruction
    furniture a faded dog can swallow isn't instruction. */
-var PULL_ARROW={ tipY:1088, shaftTop:29, shaftBot:37, head:63, headT:0.74 };
+/* Kenneth, 2026-12-21: the arrow going down the lane doesn't
+   have to be as wide, and it can narrow as it gets to the end.
+   Slimmer shaft tapering toward the tip, head flare cut nearly
+   in half, so it comes to its point instead of covering the
+   boards — the mock's pointer, in the real game. The H-O-O-K
+   letters still fit inside: half-width at the last letter is
+   ~29 against a ~37px glyph with its outline clipped clean. */
+var PULL_ARROW={ tipY:1088, shaftTop:25, shaftBot:19, head:36, headT:0.80 };
 function pullCat(){
   /* The cat's live center and radius, wherever the windup has
      carried her — stance contact at placement, the painted
@@ -12916,7 +13079,7 @@ function arrowGradient(g,alpha){
   gr.addColorStop(1,'rgba(226,48,38,'+alpha+')');
   return gr;
 }
-/* Where B-E-N-D sits along the shaft, now that the letters live
+/* Where H-O-O-K sits along the shaft, now that the letters live
    inside it. The old side letters could start at 0.13 because
    they stood beside the cat; inside, that spot is underneath
    her, and on Shorty's short arrow she's worth better than a
@@ -12926,7 +13089,7 @@ function arrowGradient(g,alpha){
 var PULL_T=[0.23,0.42,0.62,0.83];
 /* the old cat-grab cue retired with the cat-grab; the word
    the bar teaches now is the one inside it */
-function grabWords(){ return 'bend'; }
+function grabWords(){ return 'hook'; }
 
 /* ================================================================
    The bend (Kenneth, 2026-12-21: "Create a unique pull back and
@@ -13080,6 +13243,7 @@ function updateBend(p){
      through buzz(), same as every other buzz. */
   if(sl.u>=1 && !M.fullBuzzed){ M.fullBuzzed=true; buzz(50); }
   sl.bendCont=bendCont(sl.bendD);
+  M.over=overBend(sl.bendD);
   var step=Math.round(sl.bendCont);
   if(step!==M.hookStep){
     M.hookStep=step;
@@ -13211,7 +13375,8 @@ function drawBendArrow(){
   ctx.strokeStyle='rgba(255,251,240,0.96)'; ctx.lineWidth=4; ctx.stroke();
   ctx.restore();
 }
-/* B-E-N-D inside the shaft (Kenneth, 2026-12-21: "put B-E-N-D
+/* H-O-O-K inside the shaft (Kenneth, 2026-12-21: "Maybe hook
+   instead of bend" — the word he picked, replacing B-E-N-D
    inside the pull arrow"). The letters used to stand in two
    columns beside the arrow, which put four letters on the boards
    twice over about a control that was already right there. Now
@@ -13241,7 +13406,7 @@ function drawBendArrow(){
    fade-out didn't move either: frames 1-5 of the Junkyard show
    the letters inside the open bar, and then they retire. */
 function drawBendLetters(g){
-  var letters='BEND';
+  var letters='HOOK';
   ctx.save();
   bendArrowPath(g); ctx.clip();   /* inside the arrow, literally */
   ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
@@ -13258,7 +13423,7 @@ function drawBendLetters(g){
     ctx.rotate(lean);
     ctx.scale(0.65+0.35*ease,0.65+0.35*ease);
     ctx.globalAlpha=ease;
-    ctx.font='700 '+(37+6*t).toFixed(1)+'px Fredoka, sans-serif';
+    ctx.font='700 '+(34+4*t).toFixed(1)+'px Fredoka, sans-serif';
     ctx.lineWidth=8.5; ctx.strokeStyle='rgba(28,14,3,0.92)';
     ctx.strokeText(letters[i],0,0);
     ctx.fillStyle='#fff7e6'; ctx.fillText(letters[i],0,0);
@@ -19647,33 +19812,54 @@ function cbDrawAnimal(g,id,x,y,r,rot,opts){
      spins underneath, which is what Debbie objected to. */
   if(faceAmt>0.01 && cfg.face){
     var fBoost=1+clamp((36-r)/36,0,1)*0.22;
-    var fw=r*1.58*fBoost, fh=r*1.46*fBoost;
+    /* The opening's cat (Kenneth, 2026-12-21): "the cat when
+       it's rolling out of lane it looks like there's kind of a
+       static ring inside of the ball. Before you can see the
+       cat spinning." He was right about the read — the face
+       and body do rotate together, but the ellipse rim this
+       block strokes around the flat face is concentric with
+       the ball, so at opening size the eye locks onto two
+       still circles and the rotation inside them washes out.
+       The game keeps the rim (it seats the face on the sphere
+       at rack size, which is what Debbie's fix asked for);
+       the title passes faceRing:false, a bigger face, and a
+       crop tall enough to keep his ears, so face, ears, and
+       body visibly go around together the way they did before
+       the flat-face change. Same spin, same beats. */
+    var faceScale=opts.faceScale||1, faceTop=opts.faceTop||0;
+    var fw=r*1.58*fBoost*faceScale, fh=r*1.46*fBoost*faceScale;
     var fc=cfg.face;
-    var sx=(fc[0]-fc[2])*head.width, sy=(fc[1]-fc[3])*head.height;
-    var sw=fc[2]*2*head.width, sh=fc[3]*2*head.height;
+    var sx=(fc[0]-fc[2])*head.width,
+        sy=(fc[1]-fc[3]*(1+faceTop))*head.height;
+    var sw=fc[2]*2*head.width, sh=fc[3]*(2+faceTop)*head.height;
+    var fh2=fh*(1+faceTop/2), fy=-r*0.04-fh/2-fh*faceTop/2;
     g.save();
     g.globalAlpha*=faceAmt;
     g.rotate(rot||0);
-    g.beginPath(); g.ellipse(0,-r*0.04,fw/2,fh/2,0,0,6.283); g.clip();
-    g.drawImage(head,sx,sy,sw,sh,-fw/2,-r*0.04-fh/2,fw,fh);
-    var rim=g.createRadialGradient(0,-r*0.04,fw*0.30,0,-r*0.04,fw*0.54);
-    rim.addColorStop(0,'rgba(0,0,0,0)');
-    rim.addColorStop(0.78,'rgba(0,0,0,0)');
-    rim.addColorStop(1,'rgba(20,12,6,0.38)');
-    g.fillStyle=rim; g.fillRect(-fw/2,-r*0.04-fh/2,fw,fh);
+    g.beginPath(); g.ellipse(0,-r*0.04,fw/2,fh2/2,0,0,6.283); g.clip();
+    g.drawImage(head,sx,sy,sw,sh,-fw/2,fy,fw,fh2);
+    if(opts.faceRing!==false){
+      var rim=g.createRadialGradient(0,-r*0.04,fw*0.30,0,-r*0.04,fw*0.54);
+      rim.addColorStop(0,'rgba(0,0,0,0)');
+      rim.addColorStop(0.78,'rgba(0,0,0,0)');
+      rim.addColorStop(1,'rgba(20,12,6,0.38)');
+      g.fillStyle=rim; g.fillRect(-fw/2,fy,fw,fh2);
+    }
     var sheen=g.createRadialGradient(-fw*0.22,-r*0.04-fh*0.24,2,
                                      -fw*0.22,-r*0.04-fh*0.24,fw*0.42);
     sheen.addColorStop(0,'rgba(255,255,255,0.20)');
     sheen.addColorStop(1,'rgba(255,255,255,0)');
-    g.fillStyle=sheen; g.fillRect(-fw/2,-r*0.04-fh/2,fw,fh);
+    g.fillStyle=sheen; g.fillRect(-fw/2,fy,fw,fh2);
     g.restore();
-    g.save();
-    g.globalAlpha*=faceAmt*0.55;
-    g.rotate(rot||0);
-    g.beginPath(); g.ellipse(0,-r*0.04,fw/2,fh/2,0,0,6.283);
-    g.strokeStyle='rgba(24,14,6,0.8)';
-    g.lineWidth=Math.max(1.2,r*0.035); g.stroke();
-    g.restore();
+    if(opts.faceRing!==false){
+      g.save();
+      g.globalAlpha*=faceAmt*0.55;
+      g.rotate(rot||0);
+      g.beginPath(); g.ellipse(0,-r*0.04,fw/2,fh/2,0,0,6.283);
+      g.strokeStyle='rgba(24,14,6,0.8)';
+      g.lineWidth=Math.max(1.2,r*0.035); g.stroke();
+      g.restore();
+    }
   }
   /* ears, in the paw only. They shrink and fade as the
      release animation begins — gone before she leaves the
@@ -19902,6 +20088,20 @@ function loop(ts){
   var rawMs=lastTs?ts-lastTs:16.7;
   var dt=Math.min(0.033,(ts-lastTs)/1000||0.016); lastTs=ts;
   if(S.paused||S.debugHold) dt=0;   /* Pause freezes the whole game; the clock toggle only holds the clock. The screenshot hold freezes time too, or a held frame of a timed animation is whatever the clock wandered to */
+  /* Start-to-ready runs on the wall clock (Kenneth, 2026-12-21:
+     from hitting Start to pins set, bowler selectable, zero
+     drag). The rat setup is a timed beat — 1.75 s of crew work
+     — but dt caps at 33 ms, so on a phone painting 50 ms
+     frames the setup stretched to 2.4 s of real time and the
+     wait felt like drag. The setup clock now takes the real
+     elapsed time (clamped, so a tab switch can't teleport the
+     crew); the rats simply stand where the beat says they
+     stand. Physics, the roll, and every other timer keep the
+     capped dt they were tuned on. */
+  if(S.phase==='setup' && !S.paused && !S.debugHold){
+    var setupExtra=Math.min(rawMs/1000,0.25)-dt;
+    if(setupExtra>0) S.setupT+=setupExtra;
+  }
   S.time+=dt;
   var alphaTo=dogAlphaTarget();
   S.dogAlpha+=(alphaTo-S.dogAlpha)*Math.min(1,dt*(alphaTo>S.dogAlpha?11:7));
@@ -19951,7 +20151,7 @@ function loop(ts){
     titleCoverEl=document.getElementById('titleOpening');
   var covered=(titleCoverEl && titleCoverEl.isConnected) ||
     (!overlayEl.hidden && (S.phase==='menu' || S.phase==='over'));
-  if(covered) return;
+  if(covered){ if(PERF) PERF.count('coveredSkips'); return; }
   /* the adaptive-resolution watch (see setSceneSS): real
      frame time, only while bowling, stepping down between
      rolls if the phone is drowning */
@@ -19971,9 +20171,21 @@ function loop(ts){
   ctx.fillStyle='#1c1208'; ctx.fillRect(0,0,W,H);
   ctx.save();
   if(S.shake>0.2) ctx.translate((Math.random()-0.5)*S.shake,(Math.random()-0.5)*S.shake*0.7);
+  /* the budget's frame clock: paint cost is what the build
+     controls, rAF delta is what the player feels; both are
+     recorded, paused frames are neither */
+  var paintT0=PERF?performance.now():0;
   drawScene();
   ctx.restore();
   presentScene();   /* the finished scene meets the glass; see setPresentation */
+  if(PERF && !S.paused && !S.debugHold){
+    PERF.paintedFrames++;
+    PERF.frame('gamePaint',performance.now()-paintT0);
+    if(rawMs>0 && rawMs<250){
+      PERF.frame('gameDelta',rawMs);
+      if(rawMs>50) PERF.longFrames++;
+    }
+  }
 }
 
 /* unlock audio on the first interaction, wherever it lands */
@@ -20072,6 +20284,7 @@ function returnToMenu(){
   setStatus('Back at the menu — your last picks are still selected. Change anything you like, then Start Bowling.');
 }
 function startNewGame(){
+  if(PERF) PERF.startTapAt=performance.now();   /* start-to-ready clock, see perfReport */
   audio();
   sndMenuVoice('letsBowl',0);
   var wasStarted=S.started;
@@ -20086,11 +20299,14 @@ function startNewGame(){
      newGame says who showed up. */
   newGame(S.setupMode, S.setupMode==='versus' ? drawRandomOpponent() : null);
   /* the game that just started jumps the art queue whole —
-     venue, both bowlers, the cat, the crew's show poses */
+     venue, both bowlers, the cat, the crew, and the bench cats
+     asleep on the backstop (tier 1 since the budget pass, so
+     this promotion is what brings them to the first frame) */
   promoteArt(function(k){
     return k===curVenue().art || k.indexOf('sprite:'+S.dogId+':')===0 ||
       (S.opponent && k.indexOf('sprite:'+S.opponent+':')===0) ||
-      k.indexOf(S.catId)===0 || k.indexOf('rat')===0;
+      k.indexOf(S.catId)===0 || k.indexOf('rat')===0 ||
+      /(Loaf|Curl|Stretch|Startled|Annoyed)$/.test(k);
   });
   /* no bubble with it (Kenneth, 2026-12-19: "Sounds only too no arf arf or meow dialogue box") — the announcer says it, the screen doesn't caption it, and the cat's old "Let's bowl!" bubble went with that rule */
 }
@@ -20273,7 +20489,7 @@ function setPlaced(){
   M.placed=true;
   M.arrowBorn=S.time;
   M.lettersBorn=S.time;
-  setStatus(stanceWords()+'. Pull back — bend for hook. Let go to bowl.');
+  setStatus(stanceWords()+'. Pull back — hook off the line. Let go to bowl.');
 }
 canvas.addEventListener('pointerdown',function(e){
   audio();
@@ -20340,7 +20556,7 @@ canvas.addEventListener('pointermove',function(e){
                 gateX:drag.pullX, startY:drag.startY, grabRight:0,
                 bendD:0, bendCont:0, cancelAt:COMMIT_U };
       buzz(8);
-      setStatus(stanceWords()+'. Pull back — bend for hook. Let go to bowl.');
+      setStatus(stanceWords()+'. Pull back — hook off the line. Let go to bowl.');
       updateBend(p);
       return;
     }
@@ -20434,7 +20650,7 @@ document.addEventListener('click',function(e){
   selectDog(id);
   setStatus(DOG_CARD[id].blurb
     +(S.setupMode==='versus'
-        ? ' VS draws your opponent at random when you start — anyone you\'ve opened, except '+DOGS[id].name+'.'
+        ? ' VS brings one of the dogs you\'ve opened when you start — anyone except '+DOGS[id].name+'.'
         : (S.started && S.phase==='aim' && overlayEl.hidden)
           ? ''
           : (S.started && overlayEl.hidden) ? ' That dog bowls your next roll.' : '')+demoNote);
@@ -20532,7 +20748,7 @@ function renderBallCards(){
       card.setAttribute('data-cat','raccoon');
       card.setAttribute('aria-pressed',String(S.catId==='raccoon'));
       card.setAttribute('aria-label','Bandit the raccoon, bonus ball, 15 pounds, wild hook');
-      card.innerHTML='<span class="card-art raccoon-art"><img src="assets/sprites/raccoon-stand.webp" alt="" draggable="false"><span class="cat-weight">15 LB</span></span>'
+      card.innerHTML='<span class="card-art raccoon-art"><img decoding="async" fetchpriority="low" src="assets/sprites/raccoon-stand.webp" alt="" draggable="false"><span class="cat-weight">15 LB</span></span>'
         +'<span class="card-plate"><span class="cname">Bandit</span>'
         +'<span class="cdesc">Wild hook</span></span>';
       grid.appendChild(card);
@@ -20682,7 +20898,7 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
       if(!M.placed){ setPlaced(); M.arrowBorn=S.time-1; M.lettersBorn=S.time-2; }
       M.slide={ u:clamp(parseFloat(q.get('slide')||'0.6')||0,0,1), id:-1,
                 grabRight:0, bendD:bd, bendCont:bendCont(bd), cancelAt:COMMIT_U };
-      M.hookStep=Math.round(M.slide.bendCont); M.hookShown=M.slide.bendCont;
+      M.hookStep=Math.round(M.slide.bendCont); M.hookShown=M.slide.bendCont; M.over=overBend(bd);
     }
     S.dogAlpha=0.55; S.previewCache=null;
   }
@@ -20697,8 +20913,209 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
 })();
 requestAnimationFrame(loop);
 
+/* ---------- the budget self-check (?perf, dev only) ----------
+   One report, two readers: the on-screen readout under ?perf
+   and BAC.perf() for a probe. Asset weight comes from the
+   browser's own resource timing — decoded size for what the
+   art weighs, transfer size for what the wire carried — so
+   the numbers are this build on this device, not a manifest
+   somebody remembered to update. A rule whose art hasn't
+   landed yet reads PENDING with the weight so far, never a
+   PASS it hasn't earned. */
+function perfReport(){
+  var B=PERF?PERF.budget:{}, C=PERF?PERF.counters:{};
+  var res=(window.performance&&performance.getEntriesByType)
+    ? performance.getEntriesByType('resource') : [];
+  var byPath={}, wire=0, decoded=0, largest=[];
+  res.forEach(function(r){
+    var path=r.name.replace(/^https?:\/\/[^/]+/,'').split('?')[0];
+    var dec=r.decodedBodySize||r.encodedBodySize||0;
+    var tr=r.transferSize||r.encodedBodySize||0;
+    if(!byPath[path]||dec>byPath[path].dec) byPath[path]={ dec:dec, tr:tr, type:r.initiatorType||'' };
+    wire+=tr; decoded+=dec;
+    largest.push({ path:path, dec:dec });
+  });
+  largest.sort(function(a,b){ return b.dec-a.dec; });
+  function bytesFor(src){
+    var hit=null;
+    Object.keys(byPath).forEach(function(p){
+      if(p.slice(-src.length-1)==='/'+src||p===src) hit=byPath[p];
+    });
+    return hit?hit.dec:null;
+  }
+  function mb(n){ return Math.round(n/10485.76)/100; }
+  var tiers=[{n:0,loaded:0,bytes:0,known:0},{n:0,loaded:0,bytes:0,known:0},
+             {n:0,loaded:0,bytes:0,known:0}];
+  var artTotal={ n:0, loaded:0, bytes:0, known:0 };
+  if(PERF) Object.keys(PERF.art).forEach(function(k){
+    var a=PERF.art[k], t=tiers[a.tier], b=bytesFor(a.src);
+    t.n++; artTotal.n++;
+    if(a.state==='loaded'){ t.loaded++; artTotal.loaded++; }
+    if(b!==null){ t.bytes+=b; t.known++; artTotal.bytes+=b; artTotal.known++; }
+  });
+  var titleBytes=0, titleKnown=0;
+  if(PERF) PERF.titleArt.forEach(function(src){
+    var b=bytesFor(src); if(b!==null){ titleBytes+=b; titleKnown++; }
+  });
+  var menuSeen={}, menuBytes=0, menuKnown=0, menuN=0;
+  Array.prototype.forEach.call(document.images||[],function(im){
+    var src=(im.getAttribute('src')||'');
+    if(!src||menuSeen[src]) return; menuSeen[src]=1; menuN++;
+    var b=bytesFor(src); if(b!==null){ menuBytes+=b; menuKnown++; }
+  });
+  var audioBytes=0;
+  Object.keys(byPath).forEach(function(p){
+    if(/\.mp3$/.test(p)) audioBytes+=byPath[p].dec;
+  });
+  var nav=(window.performance&&performance.getEntriesByType)
+    ? (performance.getEntriesByType('navigation')[0]||null) : null;
+  var docBytes=nav?(nav.decodedBodySize||nav.encodedBodySize||0):0;
+  var gd=PERF?PERF.stats('gameDelta'):{n:0,avg:0,p95:0,worst:0};
+  var gp=PERF?PERF.stats('gamePaint'):{n:0,avg:0,p95:0,worst:0};
+  var tp=PERF?PERF.stats('titlePaint'):{n:0,avg:0,p95:0,worst:0};
+  var paints=PERF?PERF.paintedFrames:0;
+  var longPct=gd.n?Math.round(1000*(PERF.longFrames||0)/Math.max(1,paints))/10:0;
+  function perFrame(k){ return paints?Math.round(100*(C[k]||0)/paints)/100:0; }
+  var verdicts=[];
+  function verdict(rule,status,detail){
+    verdicts.push({ rule:rule, status:status, detail:detail });
+  }
+  function weightRule(rule,n,nCap,bytes,known,mbCap){
+    var m=mb(bytes);
+    if(n>nCap) verdict(rule,'FAIL',n+' images over the '+nCap+' cap');
+    else if(m>mbCap) verdict(rule,'FAIL',m+' MB over the '+mbCap+' MB cap ('+n+' images)');
+    else if(known<n) verdict(rule,'PENDING',n+' images, '+m+' MB landed so far of '+mbCap+' MB cap');
+    else verdict(rule,'PASS',n+' images, '+m+' MB of '+mbCap+' MB cap');
+  }
+  weightRule('tier 0 art',tiers[0].n,B.tier0Imgs,tiers[0].bytes,tiers[0].known,B.tier0MB);
+  weightRule('all queued art',artTotal.n,B.artImgs,artTotal.bytes,artTotal.known,B.artMB);
+  weightRule('title art (eager)',PERF?PERF.titleArt.length:0,B.titleImgs,
+             titleBytes,titleKnown,B.titleMB);
+  verdict('menu card images',
+    mb(menuBytes)>B.menuImgMB?'FAIL':(menuKnown<menuN?'PENDING':'PASS'),
+    menuN+' unique, '+mb(menuBytes)+' MB of '+B.menuImgMB+' MB cap, fetchpriority low');
+  verdict('audio weight',mb(audioBytes)>B.audioMB?'FAIL':'PASS',
+    mb(audioBytes)+' MB of '+B.audioMB+' MB cap');
+  verdict('document weight',!docBytes?'PENDING':(mb(docBytes)>B.docMB?'FAIL':'PASS'),
+    mb(docBytes)+' MB of '+B.docMB+' MB cap');
+  verdict('art tier discipline',
+    (C.tierViolations||0)>0?'FAIL':'PASS',
+    (C.tierViolations||0)+' early starts past tier 0, peak in flight '+
+    (C.artPeakInFlight||0)+' of '+B.inFlight+', '+(C.artDupes||0)+' duplicate registrations refused');
+  verdict('nothing paints under an opaque screen',
+    (C.coveredPaints||0)>0?'FAIL':'PASS',
+    (C.coveredPaints||0)+' covered paints, '+(C.coveredSkips||0)+' covered frames skipped');
+  verdict('physics steps a parked rack',
+    (C.parkedSteps||0)>0?'FAIL':'PASS',
+    (C.parkedSteps||0)+' parked steps, '+(C.parkedFramesSkipped||0)+
+    ' parked physics calls skipped, '+(C.physSteps||0)+' live steps');
+  verdict('static art cached',
+    (C.staticMisses||0)>B.staticMisses?'WARN':'PASS',
+    (C.staticMisses||0)+' layer paints (cap '+B.staticMisses+'), '+
+    (C.staticHits||0)+' blits, prescale '+(C.prescaleMade||0)+' made / '+
+    (C.prescaleHits||0)+' hits');
+  if(C.startReadyMs) verdict('start tap to ready to bowl',
+    C.startReadyMs<=2100?'PASS':(C.startReadyMs<=2600?'WARN':'FAIL'),
+    C.startReadyMs+' ms tap to pins set, bowler selectable, input armed'+
+    ' (1,751 ms of it is the crew setting the rack; cap 2,100)');
+  else verdict('start tap to ready to bowl','PENDING','tap Start Bowling');
+  if(gd.n<60) verdict('frame time','PENDING',gd.n+' painted frames sampled, play a roll');
+  else verdict('frame time',
+    (gd.p95>50)?'FAIL':((gd.avg>B.frameAvgMs||gd.p95>B.frameP95Ms||longPct>B.longPct)?'WARN':'PASS'),
+    'delta avg '+gd.avg.toFixed(1)+' ms p95 '+gd.p95.toFixed(1)+
+    ' worst '+gd.worst.toFixed(1)+', paint avg '+gp.avg.toFixed(1)+
+    ' p95 '+gp.p95.toFixed(1)+', long frames '+longPct+'%');
+  if(!PERF||!PERF.dev) verdict('gradient/blur/filter per frame','PENDING',
+    'counted only under ?perf, so players pay nothing for the counting');
+  else if(paints<60) verdict('gradient/blur/filter per frame','PENDING',
+    paints+' painted frames sampled');
+  else verdict('gradient/blur/filter per frame',
+    (perFrame('gradMade')>B.gradPerFrame||perFrame('shadowSets')>B.shadowPerFrame||
+     perFrame('filterSets')>B.filterPerFrame)?'WARN':'PASS',
+    perFrame('gradMade')+' gradients, '+perFrame('shadowSets')+
+    ' shadowBlur sets, '+perFrame('filterSets')+' filter sets, '+
+    perFrame('fsFill')+' full-screen fills per painted frame (caps '+
+    B.gradPerFrame+'/'+B.shadowPerFrame+'/'+B.filterPerFrame+')');
+  return {
+    budget:B, verdicts:verdicts, phase:S.phase, sceneSS:SCENE_SS,
+    ssStepDowns:C.ssStepDowns||0, counters:C,
+    frames:{ delta:gd, paint:gp, titlePaint:tp, painted:paints,
+             longPct:longPct },
+    art:{ tiers:tiers, total:artTotal,
+          queued:artQueue.length, inFlight:artInFlight, idle:artIdle },
+    resources:{ count:res.length, wireMB:mb(wire), decodedMB:mb(decoded),
+                largest:largest.slice(0,5).map(function(x){
+                  return { path:x.path, mb:mb(x.dec) }; }) }
+  };
+}
+/* dev-only instrumentation: counting every gradient, blur, and
+   filter the painters ask for would itself be a per-frame cost
+   in a player's pocket, so it installs only under ?perf */
+if(PERF&&PERF.dev&&window.CanvasRenderingContext2D){
+  (function(){
+    var proto=CanvasRenderingContext2D.prototype;
+    ['createLinearGradient','createRadialGradient'].forEach(function(name){
+      var orig=proto[name];
+      if(!orig) return;
+      proto[name]=function(){ PERF.count('gradMade'); return orig.apply(this,arguments); };
+    });
+    var origFill=proto.fillRect;
+    if(origFill) proto.fillRect=function(x,y,w,h){
+      if(w>=700&&h>=1000) PERF.count('fsFill');
+      return origFill.apply(this,arguments);
+    };
+    [['shadowBlur','shadowSets',function(v){ return v>0; }],
+     ['filter','filterSets',function(v){ return v&&v!=='none'; }]]
+    .forEach(function(spec){
+      try{
+        var desc=Object.getOwnPropertyDescriptor(proto,spec[0]);
+        if(!desc||!desc.set||!desc.configurable) return;
+        Object.defineProperty(proto,spec[0],{
+          configurable:true, enumerable:desc.enumerable,
+          get:desc.get,
+          set:function(v){ if(spec[2](v)) PERF.count(spec[1]); desc.set.call(this,v); }
+        });
+      }catch(_){}
+    });
+  })();
+  var perfEl=document.createElement('pre');
+  perfEl.id='perfReadout';
+  perfEl.setAttribute('aria-hidden','true');
+  perfEl.style.cssText='position:fixed;left:8px;top:8px;z-index:9999;'+
+    'margin:0;padding:10px 12px;max-width:min(92vw,430px);'+
+    'background:rgba(10,14,18,0.88);color:#d8f3dc;border:1px solid #2bb3a3;'+
+    'border-radius:10px;font:11px/1.45 ui-monospace,Menlo,Consolas,monospace;'+
+    'white-space:pre-wrap;pointer-events:none';
+  document.body.appendChild(perfEl);
+  var paintPerf=function(){
+    var r=perfReport(), lines=[];
+    lines.push('PERF BUDGET — dev self-check (?perf)');
+    lines.push('phase '+r.phase+'  sceneSS '+r.sceneSS+
+      '  step-downs '+r.ssStepDowns+'  painted '+r.frames.painted);
+    lines.push('frame delta avg '+r.frames.delta.avg.toFixed(1)+
+      ' p95 '+r.frames.delta.p95.toFixed(1)+' worst '+
+      r.frames.delta.worst.toFixed(1)+' ms · paint avg '+
+      r.frames.paint.avg.toFixed(1)+' p95 '+r.frames.paint.p95.toFixed(1)+
+      ' · title paint p95 '+r.frames.titlePaint.p95.toFixed(1));
+    lines.push('art loaded '+r.art.total.loaded+'/'+r.art.total.n+
+      '  queued '+r.art.queued+'  in flight '+r.art.inFlight+
+      '  idle trickle '+(r.art.idle?'on':'waiting'));
+    lines.push('resources '+r.resources.count+'  wire '+r.resources.wireMB+
+      ' MB  decoded '+r.resources.decodedMB+' MB');
+    r.verdicts.forEach(function(v){
+      lines.push(v.status.padEnd(7)+' '+v.rule+' — '+v.detail);
+    });
+    lines.push('largest: '+r.resources.largest.map(function(x){
+      return x.path.split('/').pop()+' '+x.mb+'MB'; }).join(' · '));
+    perfEl.textContent=lines.join('\n');
+  };
+  paintPerf();
+  setInterval(paintPerf,500);
+}
+
 /* small handle for verification probes */
 window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
+             perf:perfReport, PERF_BUDGET:PERF?PERF.budget:null,
              artPending:function(){ return artQueue.length+artInFlight; },
              sceneSS:function(){ return SCENE_SS; },
              totals:frameTotals, standing:standingCount,
@@ -21082,27 +21499,38 @@ function gradeSprite(img,maxDim){
     return c;
   }catch(e){ return img; }
 }
-['buster-lane','buster-turn1','buster-turn2','buster-viewer','catball','bottle'].forEach(function(n){
-  var i = new Image();
+/* The opening's own art is the one eager set the budget allows
+   (14 images, 2.0 MB — see BACPerf): it is the first screen.
+   It registers itself so the ?perf readout can weigh it, and
+   the crew, who don't run in until the star, ride low priority
+   behind the beats that open the show. */
+var TPERF=window.BACPerf||null;
+function titleArt(src,high){
+  var i=new Image();
   i.decoding='async';
+  try{ i.fetchPriority=high?'high':'low'; }catch(_){}
+  if(TPERF) TPERF.titleArt.push(src);
+  i.src=src;
+  return i;
+}
+['buster-lane','buster-turn1','buster-turn2','buster-viewer','catball','bottle'].forEach(function(n){
+  var i = titleArt('assets/title/'+n+'.webp',true);
   i.onload = function(){ IMG[n]=gradeSprite(i,n==='bottle'?448:900); loaded++; draw(currentT); };
-  i.src = 'assets/title/'+n+'.webp'; IMG[n]=i;
+  IMG[n]=i;
 });
 /* the real crew, straight from the game: Scruffy Grey, Bronzo,
    Patch, Tiny, and Inky in their off-duty show poses */
 /* Cheddar's head, curled body, and crossed-arms body, so the
    title rolls the same animal the game does */
 ['cheddar-head','cheddar-body','cheddar-held'].forEach(function(n){
-  var i = new Image();
-  i.decoding='async';
+  var i = titleArt('assets/'+n+'.webp',true);
   i.onload = function(){ IMG[n]=gradeSprite(i,512); draw(currentT); };
-  i.src = 'assets/'+n+'.webp'; IMG[n]=i;
+  IMG[n]=i;
 });
 ['scruffy','bronzo','patch','tiny','inky'].forEach(function(n){
-  var i = new Image();
-  i.decoding='async';
+  var i = titleArt('assets/sprites/rat-show-'+n+'.webp',false);
   i.onload = function(){ IMG['rat:'+n]=gradeSprite(i,420); draw(currentT); };
-  i.src = 'assets/sprites/rat-show-'+n+'.webp'; IMG['rat:'+n]=i;
+  IMG['rat:'+n]=i;
 });
 
 function clamp(v,a,b){ return v<a?a:v>b?b:v; }
@@ -21624,17 +22052,21 @@ function drawCat(t){
   }
   shadowEllipse(c.x+6, c.y+6, c.r*0.92, 0.34*appear);
   /* The game's own cat ball (Kenneth, 2026-12-20): the body takes
-     the title's spin, wobble and all, the head refuses to go
-     around with it, and the tail trails off the left because this
-     lane runs diagonally and Buster threw him from down there.
-     The crossed arms uncross in the first beat after the release,
-     the strike flings the tail forward over his back, and then he
-     settles glaring under his dizzy stars. The old painting is
-     only a fallback until the head and body land. */
+     the title's spin, wobble and all, and the tail trails off
+     the left because this lane runs diagonally and Buster threw
+     him from down there. The crossed arms uncross in the first
+     beat after the release, the strike flings the tail forward
+     over his back, and then he settles glaring under his dizzy
+     stars. The old painting is only a fallback until the head
+     and body land. Face, ears, and body go around together —
+     no rim ring, a bigger face (see cbDrawAnimal, 2026-12-21:
+     the ring read as a static circle inside the ball and the
+     spin disappeared into it). */
   var drawn=window.CATBALL && IMG['cheddar-head'].width && IMG['cheddar-body'].width
     && window.CATBALL.draw(ctx,'cheddar',c.x,c.y-c.r*0.92,c.r,spin+wobble,{
       head:IMG['cheddar-head'], body:IMG['cheddar-body'],
       heldImg:IMG['cheddar-held'], scale:appear, side:-1, time:t,
+      faceRing:false, faceScale:1.16, faceTop:0.55,
       held:t<T.catRoll[0]+0.20?clamp(1-(t-T.catRoll[0])/0.20,0,1):0,
       rolling:t<T.strike+0.25,
       lift:t<T.strike?0.95*Math.min(1,(t-T.catRoll[0])/0.25)
@@ -22210,8 +22642,7 @@ var tfRoot=document.getElementById('titleTrifold'),
     tfOpening=document.getElementById('titleOpening'),
     tfLeft=tfRoot.querySelector('.tf-left'),
     tfCenter=tfRoot.querySelector('.tf-center'),
-    tfRight=tfRoot.querySelector('.tf-right'),
-    tfSeams=tfRoot.querySelectorAll('.tf-seam');
+    tfRight=tfRoot.querySelector('.tf-right');
 function smoothStep(v){ v=clamp(v,0,1); return v*v*(3-2*v); }
 function endingState(t){
   var foldRaw=seg(t,T.trifold);
@@ -22263,11 +22694,15 @@ function applyTitleEnding(t){
   tfCenter.style.boxShadow=e.fold>0
     ? '0 0 '+(72*e.fold).toFixed(1)+'px rgba(0,0,0,'+(0.52*e.fold).toFixed(3)+')'
     : 'none';
-  var seam=e.black*seg(t,[T.trifold[0]-0.15,T.trifold[0]])
-                  *(1-seg(t,[T.trifold[0]+0.02,T.trifold[0]+0.18]));
-  for(var i=0;i<tfSeams.length;i++) tfSeams[i].style.opacity=seam.toFixed(3);
+  /* No hinge seam light anymore (Kenneth, 2026-12-21: a line
+     like a bar from the top of the screen to the bottom,
+     every time, between the opening and the menu). That was
+     this: a 2px warm line with a 46px glow at each third,
+     lighting up just before the fold. The wings' own lit
+     edges carry the fold read without it. */
 }
 function draw(t){
+  var paintT0=TPERF?performance.now():0;
   currentT=t;
   t=Math.min(t,T.fade[1]);   /* the poster stops at full black; the ending below runs on the real clock */
   ctx.clearRect(0,-titleOffY-2,W,H+titleOffY*2+4);
@@ -22302,6 +22737,7 @@ function draw(t){
   drawRats(t);
   drawGrade();
   applyTitleEnding(currentT);
+  if(TPERF) TPERF.frame('titlePaint',performance.now()-paintT0);
 }
 
 /* Sound. Buster gets his ruff ruff, the cat meows when he sees
