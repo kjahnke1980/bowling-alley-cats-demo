@@ -3858,6 +3858,24 @@ window.BACPerf=BACPerf;
       0 5px 14px rgba(0,0,0,.65);
   }
   .teach-words[hidden]{ display:none; }
+  /* Full teaching through frames 1-3, then the words slowly
+     taper off after them (Kenneth's settled shape,
+     2026-12-22): frame 4 keeps the two beats that carry the
+     shot — power and hook — smaller and lighter, frame 5 is
+     one faint summary line, frame 6 is nothing. The taper
+     starts after the three full frames, never inside them,
+     and tap-to-dismiss is instant in any frame. The
+     container carries the frame's strength; the lines keep
+     their own breath inside it. */
+  .teach-words[data-frame="4"]{ opacity:.72;
+    font-size:clamp(17px,5vw,24px); }
+  .teach-words[data-frame="5"]{ opacity:.52;
+    font-size:clamp(15px,4.4vw,21px); }
+  .teach-words[data-frame="4"] .tw-line.tw-full,
+  .teach-words[data-frame="5"] .tw-line.tw-full,
+  .teach-words[data-frame="5"] .tw-line.tw-mid{ display:none; }
+  .teach-words .tw-line.tw-last{ display:none; }
+  .teach-words[data-frame="5"] .tw-line.tw-last{ display:flex; }
   .teach-words .tw-line{
     display:flex; align-items:center; justify-content:center; gap:.42em;
     animation:teachFlash 1.9s ease-in-out infinite;
@@ -4266,11 +4284,12 @@ window.BACPerf=BACPerf;
       <div class="banner" id="banner" aria-hidden="true"></div>
       <div class="score-pop" id="scorePop" hidden></div>
       <div class="teach-words" id="teachWords" role="status" hidden
-           aria-label="Hold and slide, pull down, hook, let go.">
-        <span class="tw-line" aria-hidden="true"><span class="tw-arrow tw-left"><svg viewBox="0 0 24 24"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Hold &amp; slide</span><span class="tw-arrow tw-right"><svg viewBox="0 0 24 24" style="transform:rotate(180deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
-        <span class="tw-line" aria-hidden="true"><span class="tw-arrow tw-down"><svg viewBox="0 0 24 24" style="transform:rotate(-90deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Pull down</span><span class="tw-arrow tw-down"><svg viewBox="0 0 24 24" style="transform:rotate(-90deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
-        <span class="tw-line" aria-hidden="true"><span class="tw-arrow tw-bend-l"><svg viewBox="0 0 24 24" style="transform:rotate(-45deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Hook</span><span class="tw-arrow tw-bend-r"><svg viewBox="0 0 24 24" style="transform:rotate(-135deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
-        <span class="tw-line" aria-hidden="true"><span>Let go!</span></span>
+           aria-label="Slide him on the line, pull back for power, bend for hook, let go to bowl. Tap anywhere to put these words away.">
+        <span class="tw-line tw-full" aria-hidden="true"><span class="tw-arrow tw-left"><svg viewBox="0 0 24 24"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Slide him on the line</span><span class="tw-arrow tw-right"><svg viewBox="0 0 24 24" style="transform:rotate(180deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+        <span class="tw-line tw-mid" aria-hidden="true"><span class="tw-arrow tw-down"><svg viewBox="0 0 24 24" style="transform:rotate(-90deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Pull back for power</span><span class="tw-arrow tw-down"><svg viewBox="0 0 24 24" style="transform:rotate(-90deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+        <span class="tw-line tw-mid" aria-hidden="true"><span class="tw-arrow tw-bend-l"><svg viewBox="0 0 24 24" style="transform:rotate(-45deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Bend for hook</span><span class="tw-arrow tw-bend-r"><svg viewBox="0 0 24 24" style="transform:rotate(-135deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+        <span class="tw-line tw-full" aria-hidden="true"><span>Let go to bowl!</span></span>
+        <span class="tw-line tw-last" aria-hidden="true"><span class="tw-arrow tw-down"><svg viewBox="0 0 24 24" style="transform:rotate(-90deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Pull back, bend, let go</span></span>
       </div>
       <div class="vs-reveal" id="vsReveal" role="status" hidden></div>
       <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound on. Tap to mute." title="Sound">
@@ -4520,7 +4539,8 @@ window.BACPerf=BACPerf;
           <li><b>Ball rolling:</b> a synthesized rumble generated in the browser — filtered noise, no recording, so it can never clack or chug like a train.</li>
           <li><b>Dog howl:</b> a real dog, not a synth — &ldquo;Dog single howl&rdquo; by <a href="https://freesound.org/people/Jace/sounds/155322/">Jace on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed to 1.7s and normalized for the game).</li>
           <li><b>Pin crash:</b> real bowling pins, not glass — &ldquo;Bowling Strike&rdquo; by <a href="https://freesound.org/people/SieuAmThanh/sounds/514385/">SieuAmThanh on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed and normalized for the game).</li>
-          <li><b>Barks:</b> a real dog at the core of every one — &ldquo;Dog bark 2&rdquo; by <a href="https://freesound.org/people/Sadiquecat/sounds/850823/">Sadiquecat on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; twice per strike, pitched by bowler size). The runaway voices shape that recording differently for each dog — cadence, length, filtering, and a little synthesized chest, breath, or bay underneath — so you can tell who's bolting without looking.</li>
+          <li><b>Barks:</b> a real dog at the core of every one — &ldquo;Dog bark 2&rdquo; by <a href="https://freesound.org/people/Sadiquecat/sounds/850823/">Sadiquecat on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; twice per strike, pitched by bowler size). The runaway voices are rendered from that recording differently for each dog — cadence, length, filtering, chest, breath, or bay baked in — so you can tell who's bolting without looking.</li>
+          <li><b>Cat meows:</b> rendered for the game — a sleepy trill, a startled yelp, and the full meow in the dark of the opening, each shaped to its beat.</li>
           <li><b>The announcer:</b> &ldquo;Great choice!&rdquo; when you pick an alley and &ldquo;Let&rsquo;s bowl!&rdquo; at Start, performed for the game &mdash; one excitable sportscaster, an original voice in that register rather than a clone of anybody. The menu&rsquo;s selection click and its padlock rattle are synthesized in the browser.</li>
           <li><b>Physics:</b> <a href="https://github.com/pmndrs/cannon-es">cannon-es</a> v0.20.0, vendored into this page (no CDN). Game logic (10-frame scoring, arrow controls) is original code modeled on MIT-licensed bowling games.</li>
           <li><b>cannon-es license (MIT):</b> Copyright (c) 2015 cannon.js Authors. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</li>
@@ -7036,8 +7056,8 @@ loadArt('raccoonWatch','assets/sprites/raccoon-watch.webp');
    print the cannon used to fire is gone entirely. */
 loadArt('shirtSheet','assets/sprites/halftime-shirts.webp');
 /* The chosen cat, walking (Kenneth, 2026-12-22: after player
-   select, a short video of the cat walking through the Junkyard
-   before the dog jumps out and grabs her). One 2x2 sheet of
+   select, a short video of the cat walking through the chosen
+   venue before the dog jumps out and grabs her). One 2x2 sheet of
    side-profile walkers — Mochi, Pocket, Cheddar, Bandit, each
    in her own collar — tier 1 like the show poses, promoted at
    Start so the intro never waits on it. One file, one decode,
@@ -7746,9 +7766,30 @@ var audioLog=[];
 var SND_FILES={ pin:'assets/pin-crash.mp3', howl:'assets/dog-howl.mp3',
                 bark:'assets/dog-bark.mp3',
                 greatChoice:'assets/great-choice.mp3',
-                letsBowl:'assets/lets-bowl.mp3' };   /* roll is synthesized, see above */
-var sndBufs={}, sndLoading={}, sndEls={};
+                letsBowl:'assets/lets-bowl.mp3',
+                meowTap:'assets/cat-meow-tap.mp3',
+                meowYelp:'assets/cat-meow-yelp.mp3',
+                meowDark:'assets/cat-meow-dark.mp3',
+                chaseBuster:'assets/chase-bark-buster.mp3',
+                chasePip:'assets/chase-bark-pip.mp3',
+                chaseCash:'assets/chase-bark-cash.mp3',
+                chaseShorty:'assets/chase-bark-shorty.mp3',
+                chaseShortySnort:'assets/chase-bark-shorty-snort.mp3',
+                chaseSarge:'assets/chase-bark-sarge.mp3',
+                chaseFifi:'assets/chase-bark-fifi.mp3' };
+/* audio tiers, the way the art tiers: the sounds the opening
+   and the first roll need load at the first unlock; the chase
+   voices — nobody hears one until an intruder shows up, which
+   is never the first thing that happens — wait for idle, so
+   start-to-ready never pays for a chase that may not come.
+   The title meows fetch with the title (see its loader) and
+   decode into this same buffer table. */
+var SND_DEFERRED={ chaseBuster:1, chasePip:1, chaseCash:1,
+                   chaseShorty:1, chaseShortySnort:1,
+                   chaseSarge:1, chaseFifi:1 };
+var sndBufs={}, sndLoading={}, sndEls={}, sndDeferredStarted=false;
 Object.keys(SND_FILES).forEach(function(k){
+  if(SND_DEFERRED[k]) return;   /* no preload fetch for the chase tier */
   try{ sndEls[k]=new Audio(SND_FILES[k]); sndEls[k].preload='auto'; }catch(e){}
 });
 function audio(){
@@ -7758,20 +7799,32 @@ function audio(){
   loadSounds(AC);
   return AC;
 }
+function loadSoundKey(ac,k){
+  if(sndBufs[k]||sndLoading[k]||!ac||!window.fetch) return;
+  sndLoading[k]=true;
+  fetch(SND_FILES[k]).then(function(r){ return r.arrayBuffer(); })
+    .then(function(bytes){
+      return new Promise(function(resolve,reject){
+        var p=ac.decodeAudioData(bytes,resolve,reject);
+        if(p&&p.then) p.then(resolve,reject);
+      });
+    })
+    .then(function(buf){ sndBufs[k]=buf; })
+    .catch(function(){ sndLoading[k]=false; });
+}
 function loadSounds(ac){
   Object.keys(SND_FILES).forEach(function(k){
-    if(sndBufs[k]||sndLoading[k]||!ac||!window.fetch) return;
-    sndLoading[k]=true;
-    fetch(SND_FILES[k]).then(function(r){ return r.arrayBuffer(); })
-      .then(function(bytes){
-        return new Promise(function(resolve,reject){
-          var p=ac.decodeAudioData(bytes,resolve,reject);
-          if(p&&p.then) p.then(resolve,reject);
-        });
-      })
-      .then(function(buf){ sndBufs[k]=buf; })
-      .catch(function(){ sndLoading[k]=false; });
+    if(!SND_DEFERRED[k]) loadSoundKey(ac,k);
   });
+  if(!sndDeferredStarted){
+    sndDeferredStarted=true;
+    var go=function(){
+      if(!AC) return;
+      Object.keys(SND_DEFERRED).forEach(function(k){ loadSoundKey(AC,k); });
+    };
+    if(window.requestIdleCallback) requestIdleCallback(go,{timeout:4000});
+    else setTimeout(go,2500);
+  }
 }
 function tone(freq0,freq1,dur,type,vol,when){
   var ac=audio(); if(!ac) return;
@@ -8335,7 +8388,7 @@ function newGame(mode,opponentId){
   S.frames=[[],[],[],[],[],[],[],[],[],[]];
   S.aiFrames=[[],[],[],[],[],[],[],[],[],[]];
   S.frame=0; S.turn='player'; S.aiAim=null; S.aiTimer=0;
-  M.teachFrame=-1;   /* a new game in the Junkyard teaches frames 1-3 again */
+  M.teachFrame=-1;   /* a new game in the Junkyard teaches again, full then taper */
   S.profileCounted=false; S.powerBonus=0;
   S.paused=false;
   /* the frame-clock toggle is a preference now, not a per-game
@@ -9467,6 +9520,29 @@ function runawayBarkPlan(dogId,catcher){
   }
   return times;
 }
+/* The chase voices are rendered files now (Kenneth,
+   2026-12-22: "create new sound for old chases and meows").
+   Each dog's bark was rendered offline from the same real
+   recording the strike uses — his slice, his pitch, his
+   filtering, his chest and breath and bay baked in, with a
+   harder alarm edge on the attack — into a small mp3 beside
+   the bark, one per dog (two for Shorty: the pair's second
+   bark carries the snort, the first doesn't). The live synth
+   layers that used to shape every bark in the browser — the
+   growl oscillator, the bay formants, the squeak, the breath
+   noise — are gone; what stays live is the schedule and the
+   performance: cadence, grouping, accents, the pitch sag
+   inside each bark, Buster tiring, Cash hurrying his bay for
+   the catcher, and the pan following him across the alley.
+   Levels are baked at each profile's old volume, so the
+   chase sits exactly where it sat against the yelling.
+   If a chase file hasn't decoded yet — they load on idle,
+   after the opening's sounds — the recorded bark's slice
+   plays plain through the dog's filters, same pitch and
+   length, so an early chase is still his voice and never a
+   synth stand-in. */
+var CHASE_FILES={ buster:'chaseBuster', pip:'chasePip', cash:'chaseCash',
+                  shorty:'chaseShorty', sarge:'chaseSarge', fifi:'chaseFifi' };
 function runawayBark(pd,pan,delay,index){
   if(!S.sound) return;
   var ac=audio(); if(!ac||ac.state!=='running') return;
@@ -9476,132 +9552,53 @@ function runawayBark(pd,pan,delay,index){
   var step=v.steps[i%v.steps.length];
   var accent=v.accents[i%v.accents.length];
   /* Buster is the only one who gets tired audibly */
-  var rate=v.rate*step*(1-(v.fatigue||0)*i)
-           *(1+(Math.random()*2-1)*v.pitchJitter);
-  var vol=v.vol*accent*(pd.catcher?1.05:1);
-  function env(g,at,peak,attack,holdAt,endAt){
-    g.gain.setValueAtTime(0,at);
-    g.gain.linearRampToValueAtTime(peak,at+attack);
-    g.gain.setValueAtTime(peak,at+Math.max(attack,holdAt));
-    g.gain.exponentialRampToValueAtTime(0.001,at+endAt);
-  }
-  function noise(at,dur,hz,q,peak,type){
-    var len=Math.max(1,ac.sampleRate*dur|0);
-    var buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
-    for(var n=0;n<len;n++){
-      var u=n/len;
-      d[n]=(Math.random()*2-1)*Math.sin(Math.PI*Math.min(1,u*1.08));
-    }
-    var src=ac.createBufferSource(); src.buffer=buf;
-    var f=ac.createBiquadFilter(); f.type=type||'bandpass';
-    f.frequency.value=hz; f.Q.value=q;
-    var g=ac.createGain(); g.gain.value=peak;
-    src.connect(f).connect(g).connect(live.gain);
-    src.start(at); live.srcs.push(src);
-  }
-  if(sndBufs.bark){
-    var src=ac.createBufferSource(); src.buffer=sndBufs.bark;
-    var realDur=v.slice/(rate*(1+v.glide)/2);
+  var fatigue=1-(v.fatigue||0)*i;
+  var jitter=1+(Math.random()*2-1)*v.pitchJitter;
+  var key=CHASE_FILES[pd.dogId];
+  if(pd.dogId==='shorty' && v.breath && i%v.breath.mod===v.breath.only)
+    key='chaseShortySnort';
+  if(key&&sndBufs[key]){
+    var src=ac.createBufferSource(); src.buffer=sndBufs[key];
+    /* the file already carries his pitch; what stays live is
+       the step, the fatigue, the jitter — and the sag, or the
+       lack of one: Buster and Cash fall a long way inside the
+       bark, Sarge barely moves. Cash's bay hurries a hair for
+       the catcher, the way it always did. */
+    var rate=step*fatigue*jitter
+             *((pd.catcher&&pd.dogId==='cash')?1.087:1);
+    var dur=sndBufs[key].duration/rate;
     src.playbackRate.setValueAtTime(rate,t);
-    /* the sag, or the lack of one: Buster and Cash fall a long
-       way inside the bark, Sarge barely moves */
     src.playbackRate.exponentialRampToValueAtTime(
-      Math.max(0.2,rate*v.glide),t+realDur);
+      Math.max(0.2,rate*v.glide),t+dur);
+    var g=ac.createGain();
+    g.gain.value=accent*(pd.catcher?1.05:1);
+    src.connect(g).connect(live.gain);
+    src.start(t);
+    live.srcs.push(src);
+  } else if(sndBufs.bark){
+    /* the chase tier hasn't landed: his slice of the real
+       bark, plain, at his pitch and length */
+    var rate2=v.rate*step*fatigue*jitter;
+    var realDur=v.slice/(rate2*(1+v.glide)/2);
+    var src2=ac.createBufferSource(); src2.buffer=sndBufs.bark;
+    src2.playbackRate.setValueAtTime(rate2,t);
+    src2.playbackRate.exponentialRampToValueAtTime(
+      Math.max(0.2,rate2*v.glide),t+realDur);
     var hp=ac.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=v.hp;
     var lp=ac.createBiquadFilter(); lp.type='lowpass';
     lp.frequency.value=v.lp; lp.Q.value=0.5;
     var peak=ac.createBiquadFilter(); peak.type='peaking';
     peak.frequency.value=v.peakHz; peak.Q.value=0.9; peak.gain.value=v.peakGain;
-    var g=ac.createGain();
-    env(g,t,vol,v.attack,realDur*v.hold,realDur);
-    src.connect(hp).connect(lp).connect(peak).connect(g).connect(live.gain);
-    src.start(t,v.offset,v.slice+0.02);
-    live.srcs.push(src);
-  } else {
-    /* recording hasn't landed yet: a rough synth bark that
-       still keeps the dog's pitch, length, and grouping, so
-       an early chase doesn't hand everybody the same voice */
-    var dur=v.slice/rate, base=(v.bodyHz||150)*step;
-    [[1,'sawtooth',0.55],[2,'square',0.18]].forEach(function(h){
-      var o=ac.createOscillator(), og=ac.createGain();
-      var f=ac.createBiquadFilter(); f.type='bandpass';
-      f.frequency.value=v.peakHz; f.Q.value=0.8;
-      o.type=h[1];
-      o.frequency.setValueAtTime(base*h[0]*1.6,t);
-      o.frequency.exponentialRampToValueAtTime(base*h[0]*1.6*v.glide,t+dur);
-      env(og,t,vol*h[2],v.attack,dur*v.hold,dur);
-      o.connect(f).connect(og).connect(live.gain);
-      o.start(t); o.stop(t+dur+0.05); live.srcs.push(o);
-    });
-    noise(t,0.05,v.peakHz,0.7,vol*0.25);
+    var g2=ac.createGain();
+    g2.gain.setValueAtTime(0,t);
+    g2.gain.linearRampToValueAtTime(v.vol*accent*(pd.catcher?1.05:1),t+v.attack);
+    g2.gain.setValueAtTime(v.vol*accent*(pd.catcher?1.05:1),
+                           t+Math.max(v.attack,realDur*v.hold));
+    g2.gain.exponentialRampToValueAtTime(0.001,t+realDur);
+    src2.connect(hp).connect(lp).connect(peak).connect(g2).connect(live.gain);
+    src2.start(t,v.offset,v.slice+0.02);
+    live.srcs.push(src2);
   }
-  /* chest underneath, for the dogs who have one. Buster's is
-     amplitude-modulated at a growl's rate, so it rumbles
-     instead of humming; Shorty's and Sarge's just add weight. */
-  if(v.bodyHz){
-    var bo=ac.createOscillator(), bg=ac.createGain();
-    var bf=ac.createBiquadFilter(); bf.type='lowpass';
-    bf.frequency.value=v.bodyLp; bf.Q.value=0.6;
-    bo.type='sawtooth';
-    bo.frequency.setValueAtTime(v.bodyHz*step,t);
-    bo.frequency.exponentialRampToValueAtTime(
-      v.bodyHz*step*(v.growlHz?0.88:0.95),t+v.bodyDur);
-    env(bg,t,v.bodyVol*accent,0.012,v.bodyDur*0.45,v.bodyDur);
-    bo.connect(bf).connect(bg).connect(live.gain);
-    bo.start(t); bo.stop(t+v.bodyDur+0.05); live.srcs.push(bo);
-    if(v.growlHz){
-      var lfo=ac.createOscillator(), lg=ac.createGain();
-      lfo.type='sine'; lfo.frequency.value=v.growlHz;
-      lg.gain.value=v.bodyVol*0.42;
-      lfo.connect(lg); lg.connect(bg.gain);
-      lfo.start(t); lfo.stop(t+v.bodyDur+0.05); live.srcs.push(lfo);
-    }
-  }
-  /* Cash's bay: the bark is only the front of it, and this is
-     the long nasal tail falling away behind him */
-  if(v.bay){
-    var bt=t+0.05, bd=v.bay.dur*(pd.catcher?0.92:1);
-    var bgain=ac.createGain();
-    bgain.gain.setValueAtTime(0,bt);
-    bgain.gain.linearRampToValueAtTime(v.bay.vol*accent,bt+0.07);
-    bgain.gain.setValueAtTime(v.bay.vol*accent*0.9,bt+bd*0.45);
-    bgain.gain.exponentialRampToValueAtTime(0.001,bt+bd);
-    bgain.connect(live.gain);
-    var vib=ac.createOscillator(), vibG=ac.createGain();
-    vib.frequency.value=5.5; vibG.gain.value=16;
-    vib.connect(vibG); vib.start(bt); vib.stop(bt+bd+0.05);
-    live.srcs.push(vib);
-    [[520,1],[1080,0.5],[240,0.65]].forEach(function(fm){
-      var f=ac.createBiquadFilter(); f.type='bandpass';
-      f.frequency.setValueAtTime(fm[0],bt);
-      f.frequency.exponentialRampToValueAtTime(fm[0]*0.88,bt+bd);
-      f.Q.value=1.6;
-      var fg=ac.createGain(); fg.gain.value=fm[1];
-      f.connect(fg).connect(bgain);
-      var o=ac.createOscillator(); o.type='sawtooth';
-      o.frequency.setValueAtTime(v.bay.hz*step,bt);
-      o.frequency.exponentialRampToValueAtTime(v.bay.endHz*step,bt+bd);
-      vibG.connect(o.detune);
-      o.connect(f); o.start(bt); o.stop(bt+bd+0.05); live.srcs.push(o);
-    });
-  }
-  /* Pip's squeak edge, the part that makes a yap a yap */
-  if(v.squeak){
-    var so=ac.createOscillator(), sg=ac.createGain();
-    so.type='triangle';
-    so.frequency.setValueAtTime(v.squeak.hz*step,t);
-    so.frequency.exponentialRampToValueAtTime(v.squeak.hz*step*0.72,t+v.squeak.dur);
-    env(sg,t,v.squeak.vol,0.004,v.squeak.dur*0.3,v.squeak.dur);
-    so.connect(sg).connect(live.gain);
-    so.start(t); so.stop(t+v.squeak.dur+0.04); live.srcs.push(so);
-  }
-  /* breath, which is character as much as the bark is:
-     Buster pants harder the longer he runs, Shorty snorts
-     after each pair, Fifi huffs through her nose, Sarge
-     doesn't breathe audibly at all */
-  if(v.breath && (!v.breath.mod || i%v.breath.mod===v.breath.only))
-    noise(t+v.breath.at,v.breath.dur,v.breath.hz,v.breath.q,
-          v.breath.vol*(v.fatigue?1+0.16*i:1)*accent);
   audioLog.push((pd.catcher?'scared-bark:':'yip:')+pd.dogId+'#'+i);
 }
 function stepPowerDown(dt){
@@ -12747,9 +12744,9 @@ function releaseDur(){ return S.releaseDur||RELEASE_T; }
    last level); the stacked Press / & / Hold came off his
    skull, and flashing words with little arrows — no window,
    after Kenneth cut the popup's box out later the same day —
-   do the teaching in level 1 frames 1-3 only (see
-   syncTeachWords).
-   From frame 4 the blinking bowler carries placement alone.
+   do the teaching in level 1 — full through frames 1-3,
+   tapering through 4 and 5, gone at 6 (see syncTeachWords).
+   From frame 6 the blinking bowler carries placement alone.
    Later still, the down-pointing pull bar itself went
    (Kenneth, bowling it: "the arrow still behind foul line
    facing down and bowler is not filling up") and the power
@@ -12763,11 +12760,13 @@ function releaseDur(){ return S.releaseDur||RELEASE_T; }
    stretches honestly, in one place only: the middle got
    longer. Plainly, level by level:
    - Level 1, the Junkyard, frames 1-3: the flashing words
-     and arrows until the screen is touched, H-O-O-K standing
-     along the hook arrow once the pull opens it, the arrow
-     growing from the foul line toward the pins, the bowler
-     filling with power, the blinking bowler on the line.
-   - Level 1, frames 4-5: words gone, letters still teaching
+     and arrows at full strength until the screen is touched,
+     H-O-O-K standing along the hook arrow once the pull opens
+     it, the arrow growing from the foul line toward the pins,
+     the bowler filling with power, the blinking bowler on
+     the line.
+   - Level 1, frames 4-5: the words taper — power and hook in
+     4, one faint summary line in 5 — letters still teaching
      along the arrow, arrow and fill and blinking bowler.
    - Level 1, frames 6-10: letters retired, arrow and fill
      and the blinking bowler only.
@@ -13140,7 +13139,8 @@ function bowlerBlinkAmount(){
   if(cueReducedMotion()) return 0.38;
   return Math.pow(0.5+0.5*Math.sin(S.time*6.283/1.6),1.5);
 }
-/* The teaching words, level 1 frames 1-3 only — bare words and
+/* The teaching words, level 1 frames 1-5 — full through
+   frame 3, tapering after — bare words and
    little arrows on the screen, no text window (Kenneth,
    2026-12-21: "little pop up directions flashing words and
    little arrows only that disappears when screen touching no
@@ -13150,31 +13150,39 @@ function bowlerBlinkAmount(){
    the screen is touched — anywhere on it, not only on the
    bowler. M.teachFrame remembers which frame spent them, so
    they don't come back that frame, second ball included, and
-   the next frame honestly does, through frame 3. From frame 4
-   the blinking bowler carries placement alone, and levels 2-8
+   the next frame honestly does. Full teaching through frames
+   1-3, then the taper: frame 4 keeps power and hook, frame 5
+   one faint summary line, frame 6 nothing. Levels 2-8
    never see them. Nothing times them out: a player who never
    touches the screen keeps the words for that roll, which is
    the player who needs them most. The Junkyard's clock is
    off, so staying costs them nothing either.
 
-   The wording is the builder's, cut to the fewest words that
-   teach the foul-line gesture and flagged for Kenneth to
-   overrule — he called for flashing words and arrows, not for
-   these four lines: "Hold & slide / Pull down / Bend /
-   Let go!", arrows left and right on the slide, down on the
-   pull, down-and-out on the bend. */
+   The wording names each beat of the gesture plainly —
+   "Slide him on the line / Pull back for power / Bend for
+   hook / Let go to bowl!", arrows left and right on the
+   slide, down on the pull, down-and-out on the bend. And
+   after the three full frames the words slowly taper off
+   (Kenneth's settled shape, 2026-12-22): gradually less
+   prominent frame by frame — fewer words, lighter, smaller —
+   until gone at frame 6, with tap-to-dismiss instant in any
+   frame. No window, no OK button, ever. The H-O-O-K letters
+   keep their own frames 1-5 schedule along the arrow; that
+   is separate teaching and neither schedule touches the
+   other. */
 function teachWordsWanted(){
   return !!(S.started && S.phase==='aim' && !S.paused && !isAiTurn()
-    && curVenue().num===1 && S.frame<3 && M.teachFrame!==S.frame
+    && curVenue().num===1 && S.frame<5 && M.teachFrame!==S.frame
     && !M.placed && !M.drag && !M.slide);
 }
 var teachWordsShown=null;
 function syncTeachWords(){
   var want=teachWordsWanted();
-  if(want===teachWordsShown) return;
-  teachWordsShown=want;
+  var key=want?('f'+(S.frame+1)):false;
+  if(key===teachWordsShown) return;
+  teachWordsShown=key;
   var el=document.getElementById('teachWords');
-  if(el) el.hidden=!want;
+  if(el){ el.hidden=!want; if(want) el.dataset.frame=String(S.frame+1); }
 }
 /* One touch spends the words for the frame. Buttons keep their
    own taps — muting the speaker or pausing isn't a bowling
@@ -16586,26 +16594,79 @@ function drawShirtSplat(t){
    The walk-in (Kenneth, 2026-12-22: "after player select show a
    short video of the cat you chose walking thru the junkyard,
    then dog I chose jump out and grab the cat then gameplay
-   screen loads"). Two and a half seconds, tap to skip: the
-   chosen cat walks the dirt path in side profile, the chosen
-   dog jumps out from behind the couch — back to camera, arms
-   up, the way he lands everything — grabs her, and holds her
-   curled in his paw for one beat before the gameplay screen
-   loads and the Pin Rats set frame one. Whichever cat and dog
-   were picked: the walkers ride one sheet, the dog is his own
-   jump and stance paintings, the held cat is the same curled
-   ball and grip paw the lane uses. Sound hands off in order —
-   bark on the jump, a soft grab, then the announcer's "Let's
-   bowl!" as the setup starts — never stacked. Art was promoted
-   at the Start tap, so the walk doubles as the loading screen
-   and start-to-ready after it is the setup beat it always was.
+   screen loads" — and later that day: "the animation for the
+   dog hops out and grabs the cat needs to match the venue
+   that's being played. And you know fix it up, make it look
+   nice"). Two and a half seconds, tap to skip, in whichever
+   alley was picked: the chosen cat walks in side profile
+   across that venue's own ground, the chosen dog rises behind
+   the bench every alley keeps on its right (the stage door at
+   the Theater), hops out back-to-camera the way he lands
+   everything, grabs her, and holds her curled in his paw for
+   one beat before the gameplay screen loads and the Pin Rats
+   set frame one. Whichever cat and dog were picked: the
+   walkers ride one sheet, the dog is his own jump and stance
+   paintings, the held cat is the same curled ball and grip paw
+   the lane uses. Each room stages them its own way — feet on
+   that ground, scale for that alley's width, a pool of that
+   place's light under them, shadows in that ground's tone, and
+   a wash of the room's air over both of them so a bright
+   painting doesn't stand in a dark club at noon. Sound hands
+   off in order — bark on the jump, a soft grab, then the
+   announcer's "Let's bowl!" as the setup starts — never
+   stacked. Art was promoted at the Start tap, so the walk
+   doubles as the loading screen and start-to-ready after it is
+   the setup beat it always was; the plate is one blit, the
+   bench he hides behind is the same plate blitted again inside
+   its own silhouette, and the light gradients are cached per
+   venue, so the polish costs no frame the guard would notice.
    ================================================================ */
 var INTRO_DUR=2.6, INTRO_JUMP=1.15, INTRO_GRAB=1.60;
 var INTRO_WALK_CELL={ mochi:0, pocket:1, cheddar:2, raccoon:3 };
+/* per-venue staging: feet on the ground that room actually
+   has, the bench (or stage door) he hops out from behind as a
+   silhouette in scene pixels, and the room's light. Daylight
+   alleys get a pale pool and no wash; the night rooms wash the
+   pair down into their own air. */
+var INTRO_STAGE={
+  junkyard:    { feet:905, dogH:430, catW:322, land:578, hide:832, catEnd:388,
+                 pool:'255,150,64', poolA:0.18, grade:'rgba(70,32,8,0.07)',
+                 shadow:'38,18,4', dust:'#c98a4e',
+                 bench:[[712,625],[900,545],[900,1125],[742,1125],[718,700]] },
+  downtown:    { feet:912, dogH:428, catW:318, land:575, hide:805, catEnd:385,
+                 pool:'255,120,70', poolA:0.18, grade:'rgba(40,16,34,0.09)',
+                 shadow:'30,16,10', dust:'#b98a5e',
+                 bench:[[653,613],[900,675],[900,1125],[700,1125],[662,660]] },
+  neighborhood:{ feet:902, dogH:438, catW:330, land:582, hide:812, catEnd:392,
+                 pool:'255,236,180', poolA:0.13, grade:'rgba(120,160,200,0.03)',
+                 shadow:'40,46,36', dust:'#c9b18a',
+                 bench:[[648,540],[900,560],[900,1125],[695,1125],[655,652]] },
+  uptown:      { feet:906, dogH:424, catW:314, land:572, hide:856, catEnd:382,
+                 pool:'255,176,96', poolA:0.20, grade:'rgba(34,20,52,0.10)',
+                 shadow:'28,16,12', dust:'#a98a68',
+                 bench:[[734,613],[900,520],[900,1125],[762,1125],[740,752]] },
+  fishmarket:  { feet:910, dogH:426, catW:316, land:575, hide:805, catEnd:385,
+                 pool:'110,230,205', poolA:0.16, grade:'rgba(10,44,52,0.10)',
+                 shadow:'16,30,30', dust:'#9db3a4',
+                 bench:[[657,602],[900,675],[900,1125],[702,1125],[665,650]] },
+  theater:     { feet:900, dogH:420, catW:310, land:568, hide:878, catEnd:378,
+                 pool:'255,170,90', poolA:0.22, grade:'rgba(52,14,20,0.10)',
+                 shadow:'32,14,10', dust:'#b08a62',
+                 bench:[[798,285],[900,270],[900,1125],[806,1125],[802,560]] },
+  city:        { feet:906, dogH:422, catW:312, land:572, hide:802, catEnd:382,
+                 pool:'255,150,80', poolA:0.24, grade:'rgba(16,12,40,0.10)',
+                 shadow:'8,6,16', dust:'#7a6a72',
+                 bench:[[653,600],[900,565],[900,1125],[700,1125],[660,660]] },
+  park:        { feet:900, dogH:436, catW:328, land:582, hide:856, catEnd:392,
+                 pool:'255,240,200', poolA:0.12, grade:'rgba(150,180,220,0.03)',
+                 shadow:'46,50,44', dust:'#d8c9a8',
+                 bench:[[729,560],[900,520],[900,1125],[758,1125],[740,682]] }
+};
+function introStage(){ return INTRO_STAGE[S.venue]||INTRO_STAGE.junkyard; }
 function startIntro(mode,opponentId){
   S.intro={ t:0, cued:{}, mode:mode, opponentId:opponentId };
   S.phase='intro'; S.bubble=null;
-  setStatus(CATS[S.catId].name+' is out in the Junkyard. Tap to skip.');
+  setStatus(CATS[S.catId].name+' is out in '+curVenue().name+'. Tap to skip.');
 }
 function finishIntro(){
   if(S.phase!=='intro'||!S.intro) return;
@@ -16623,60 +16684,144 @@ function stepIntro(dt){
   cue('grab',INTRO_GRAB,function(){
     tone(180,420,0.22,'sine',0.14); sndThud(0.5);
     if(S.vibration) buzz(25);
+    /* landing dust in that ground's own color, kicked sideways
+       off his shoes — the grab lands somewhere real */
+    var st=introStage();
+    for(var i=0;i<16;i++) S.particles.push({
+      x:st.land+(Math.random()-0.5)*150, y:st.feet-2-Math.random()*8,
+      vx:(Math.random()-0.5)*230, vy:-(14+Math.random()*55), g:150,
+      r:2.2+Math.random()*4.2, life:0.45+Math.random()*0.35, t:0,
+      color:st.dust });
   });
   if(it.t>=INTRO_DUR) finishIntro();
 }
-function introDogSprite(name,x,feetY,h){
+function introDogSprite(name,x,feetY,h,squash){
   var img=spriteImg(S.dogId,name);
   if(!img) return null;
   var meta=(SPRITE_META[S.dogId]||{}).poses||{};
   var ax=(meta[name]&&meta[name].ax)||0.5;
-  var dispH=h*img.height/((SPRITE_META[S.dogId]||{}).stanceH||img.height);
-  var dispW=img.width*dispH/img.height;
+  var sy=squash||1, sx=1+(1-sy)*0.55;
+  var dispH=h*img.height/((SPRITE_META[S.dogId]||{}).stanceH||img.height)*sy;
+  var dispW=img.width*(dispH/sy)/img.height*sx;
   var left=x-ax*dispW, top=feetY-dispH;
   ctx.drawImage(prescaled(img,640),left,top,dispW,dispH);
   return { left:left, top:top, w:dispW, h:dispH,
            paw:(meta[name]&&meta[name].paw)||[0.9,0.28] };
 }
+/* the venue plate, or — if the painting is still on its way —
+   the menu thumb of the same alley, which the select screen
+   already fetched. A blurry right room beats a sharp wrong
+   one, and the plate swaps in the frame it lands. */
+var introThumb={ venue:null, img:null };
+function introPlate(){
+  var plate=ART[curVenue().art];
+  if(plate) return plate;
+  if(introThumb.venue!==S.venue){
+    introThumb.venue=S.venue;
+    introThumb.img=new Image();
+    introThumb.img.src=curVenue().thumb;
+  }
+  return (introThumb.img&&introThumb.img.complete&&introThumb.img.naturalWidth)
+    ? introThumb.img : null;
+}
+/* the room's light pool, cached per venue: one radial gradient
+   squashed into the ground plane, painted once */
+var introPool={ venue:null, grad:null };
+function drawIntroPool(st){
+  if(introPool.venue!==S.venue){
+    introPool.venue=S.venue;
+    var g=ctx.createRadialGradient(485,st.feet+12,30,485,st.feet+12,470);
+    g.addColorStop(0,'rgba('+st.pool+','+st.poolA+')');
+    g.addColorStop(0.55,'rgba('+st.pool+','+(st.poolA*0.45)+')');
+    g.addColorStop(1,'rgba('+st.pool+',0)');
+    introPool.grad=g;
+  }
+  ctx.save();
+  ctx.translate(485,st.feet+12); ctx.scale(1,0.36); ctx.translate(-485,-(st.feet+12));
+  ctx.fillStyle=introPool.grad;
+  ctx.beginPath(); ctx.arc(485,st.feet+12,470,0,6.283); ctx.fill();
+  ctx.restore();
+}
+function introShadow(x,feetY,rx,alpha,st){
+  ellipse(x,feetY+6,rx,rx*0.16,'rgba('+st.shadow+','+(alpha*0.55)+')');
+  ellipse(x,feetY+5,rx*0.62,rx*0.11,'rgba('+st.shadow+','+alpha+')');
+}
 function drawIntro(){
   var it=S.intro; if(!it) return;
-  var t=it.t;
-  /* the Junkyard plate whole, no lane over it — she's walking
-     through the yard, not down the boards */
-  var plate=ART.alley0;
+  var t=it.t, st=introStage(), feetY=st.feet;
+  /* this venue's plate whole, no lane over it — she's walking
+     through the alley itself, not down the boards yet */
+  var plate=introPlate();
   if(plate) ctx.drawImage(plate,0,0,W,H);
-  else { ctx.fillStyle='#7a4a26'; ctx.fillRect(0,0,W,H); }
-  var feetY=905;
-  /* the cat's walk: left to right across the dirt, stride bob
-     and a whisper of rock; she stops where the grab finds her */
-  var walkU=smooth(0,INTRO_GRAB,t);
-  var catX=lerp(80,405,walkU);
-  var bob=t<INTRO_GRAB?Math.abs(Math.sin(t*9.5))*7:0;
+  else { ctx.fillStyle='#5e4630'; ctx.fillRect(0,0,W,H); }
+  drawIntroPool(st);
+  /* the cat's walk: left to right across the ground, stride bob
+     tied to her pace so she settles as she stops where the
+     grab finds her */
+  var u=clamp(t/INTRO_GRAB,0,1);
+  var walkU=0.35*u+0.65*smooth(0,1,u);
+  var catX=lerp(58,st.catEnd,walkU);
+  var pace=Math.sin(Math.PI*clamp(u*1.08,0,1));
+  var bob=t<INTRO_GRAB?Math.abs(Math.sin(walkU*15))*6.5*pace:0;
   var grabU=smooth(INTRO_GRAB,INTRO_GRAB+0.22,t);
-  /* the dog jumps out from behind the couch on the right */
-  var dog=null;
-  if(t>=INTRO_JUMP&&t<INTRO_GRAB){
+  /* the dog: a rise behind the bench first — head and shoulders
+     up over it, crouched — then the hop out, back to camera,
+     arcing over the bench end and landing in front of it with
+     a squash where the grab happens */
+  var dog=null, dogX=st.land, dogFeet=feetY, airH=0;
+  if(t>=INTRO_JUMP-0.17&&t<INTRO_JUMP){
+    var pu=smooth(INTRO_JUMP-0.17,INTRO_JUMP,t);
+    dogX=st.hide; dogFeet=feetY+lerp(195,16,pu);
+    dog=introDogSprite('stance',dogX,dogFeet,st.dogH,0.94);
+  } else if(t>=INTRO_JUMP&&t<INTRO_GRAB){
     var ju=smooth(INTRO_JUMP,INTRO_GRAB,t);
-    var dogX=lerp(815,600,ju);
-    var dogFeet=feetY-Math.sin(ju*Math.PI)*205;
-    ellipse(dogX,feetY+8,86,15,'rgba(40,20,6,0.35)');
-    dog=introDogSprite('jump',dogX,dogFeet,430);
+    dogX=lerp(st.hide,st.land,ju);
+    airH=Math.sin(Math.PI*Math.pow(ju,0.92))*208;
+    dogFeet=feetY-airH;
+    introShadow(dogX,feetY,96*(1-airH/760),0.52*(1-airH/680),st);
+    dog=introDogSprite('jump',dogX,dogFeet,st.dogH,1+0.035*Math.sin(Math.PI*ju));
   } else if(t>=INTRO_GRAB){
-    /* landed back-view, holding her, one settle bounce */
-    var settle=Math.exp(-(t-INTRO_GRAB)*7)*Math.sin((t-INTRO_GRAB)*16)*7;
-    ellipse(600,feetY+8,92,16,'rgba(40,20,6,0.38)');
-    dog=introDogSprite('stance',600,feetY+settle,430);
+    var dtg=t-INTRO_GRAB;
+    var squash=1-0.075*Math.exp(-dtg*7)*Math.cos(dtg*18);
+    dogFeet=feetY+5*Math.exp(-dtg*7);
+    introShadow(st.land,feetY,96,0.54,st);
+    dog=introDogSprite('stance',st.land,dogFeet,st.dogH,squash);
+  }
+  /* the bench he came out from behind, repainted over him from
+     the same plate inside its own silhouette, so the rise and
+     the first half of the hop happen behind real furniture.
+     It lets go as he lands in front of it — a fifth of a
+     second of fade while he's moving fastest past its end. */
+  if(plate&&t<INTRO_GRAB+0.02){
+    var benchA=1-smooth(INTRO_GRAB-0.12,INTRO_GRAB,t);
+    if(benchA>0){
+      ctx.save();
+      ctx.globalAlpha=benchA;
+      ctx.beginPath();
+      st.bench.forEach(function(p,i){ i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); });
+      ctx.closePath(); ctx.clip();
+      ctx.drawImage(plate,0,0,W,H);
+      ctx.restore();
+    }
+  }
+  /* where the held cat will sit, so the walking cat shrinks
+     into his paw and not into his chest */
+  var held=null;
+  if(dog&&t>=INTRO_GRAB){
+    var side=dog.paw[0]>0.5?1:-1;
+    var pawX=dog.left+dog.paw[0]*dog.w, pawY=dog.top+dog.paw[1]*dog.h;
+    held={ x:pawX+side*40, y:pawY+54, side:side };
   }
   if(grabU<1){
     /* still walking (and shrinking into the grab) */
     var sheet=ART.catWalkSheet;
-    var cw=lerp(325,150,grabU), ch=cw*540/560;
-    var cx=lerp(catX,dog?600:405,grabU);
-    var cy=feetY-bob+grabU*-120;
-    ellipse(cx,feetY+8,cw*0.34*(1-grabU*0.5),13,'rgba(40,20,6,0.36)');
+    var cw=lerp(st.catW,148,grabU), ch=cw*540/560;
+    var cx=lerp(catX,held?held.x:st.catEnd,grabU);
+    var cy=lerp(feetY-bob,held?held.y+ch*0.32:feetY-120,grabU);
+    if(grabU<0.6) introShadow(cx,feetY,cw*0.36*(1-grabU*0.5),0.50*(1-grabU),st);
     ctx.save();
-    ctx.globalAlpha=1-grabU;
-    ctx.translate(cx,cy); ctx.rotate(Math.sin(t*9.5)*0.018*(1-grabU));
+    ctx.globalAlpha=(1-grabU)*(1-grabU);
+    ctx.translate(cx,cy); ctx.rotate(Math.sin(walkU*15)*0.018*pace*(1-grabU));
     if(sheet){
       var cell=INTRO_WALK_CELL[S.catId]|0;
       ctx.drawImage(sheet,(cell%2)*560,Math.floor(cell/2)*540,560,540,
@@ -16688,17 +16833,20 @@ function drawIntro(){
     }
     ctx.restore();
   }
-  if(grabU>0&&dog){
-    /* grabbed: curled in his paw, grip over her, tail and all */
-    var side=dog.paw[0]>0.5?1:-1;
-    var pawX=dog.left+dog.paw[0]*dog.w, pawY=dog.top+dog.paw[1]*dog.h;
-    var r=64*grabU;
-    var hx=pawX+side*r*0.62, hy=pawY+r*0.85;
-    ctx.save(); ctx.globalAlpha=grabU;
-    drawCatSprite(hx,hy,r,0,S.catId,{ held:1, side:side });
-    drawGripPaw(S.dogId,hx,hy,r,'stance',grabU);
+  if(grabU>0&&held){
+    /* grabbed: curled in his paw, grip over her, tail and all,
+       with a little overshoot as she lands in the grip */
+    var bu=grabU-1;
+    var back=1+2.0*bu*bu*bu+1.0*bu*bu;
+    var r=64*Math.max(0,back);
+    ctx.save(); ctx.globalAlpha=smooth(0.12,1,grabU);
+    drawCatSprite(held.x,held.y,r,0,S.catId,{ held:1, side:held.side });
+    drawGripPaw(S.dogId,held.x,held.y,r,'stance',grabU);
     ctx.restore();
   }
+  /* the room's air over the pair of them, so they stand in
+     this light and not in the light they were painted in */
+  ctx.fillStyle=st.grade; ctx.fillRect(0,0,W,H);
   if(t<INTRO_DUR-0.35){
     ctx.font='700 24px Fredoka, sans-serif'; ctx.textAlign='center';
     ctx.lineWidth=6; ctx.strokeStyle='rgba(20,10,3,0.85)';
@@ -21216,8 +21364,8 @@ function startNewGame(){
      asleep on the backstop (tier 1 since the budget pass, so
      this promotion is what brings them to the first frame).
      It happens now, before the intro, so the walk through the
-     Junkyard is also the loading screen and the setup after
-     it doesn't drag. */
+     chosen alley is also the loading screen and the setup
+     after it doesn't drag. */
   promoteArt(function(k){
     return k===curVenue().art || k==='catWalkSheet' ||
       k.indexOf('sprite:'+S.dogId+':')===0 ||
@@ -21230,8 +21378,10 @@ function startNewGame(){
   /* Kenneth, 2026-12-22: "after player select show a short
      video of the cat you chose walking thru the junkyard, then
      dog I chose jump out and grab the cat then gameplay screen
-     loads." The announcer waits for the grab to land — sounds
-     hand off, they don't stack (see finishIntro). */
+     loads" — and the grab matches the venue being played, so
+     she walks whichever alley was picked. The announcer waits
+     for the grab to land — sounds hand off, they don't stack
+     (see finishIntro). */
   startIntro(S.setupMode,opponentId);
   /* no bubble with it (Kenneth, 2026-12-19: "Sounds only too no arf arf or meow dialogue box") — the announcer says it, the screen doesn't caption it, and the cat's old "Let's bowl!" bubble went with that rule */
 }
@@ -23835,7 +23985,9 @@ var AC=null, master=null, NB=null;
    would be cutting the first one close on a phone. */
 var soundBufs=(window.BAC && window.BAC.soundBuffers) || {};
 var soundBytes={};
-[['pin','assets/pin-crash.mp3'],['bark','assets/dog-bark.mp3']].forEach(function(pair){
+[['pin','assets/pin-crash.mp3'],['bark','assets/dog-bark.mp3'],
+ ['meowTap','assets/cat-meow-tap.mp3'],['meowYelp','assets/cat-meow-yelp.mp3'],
+ ['meowDark','assets/cat-meow-dark.mp3']].forEach(function(pair){
   soundBytes[pair[0]]=fetch(pair[1])
     .then(function(r){ return r.ok ? r.arrayBuffer() : null; })
     .catch(function(){ return null; });
@@ -23847,7 +23999,7 @@ function initAudio(){
                   : new (window.AudioContext||window.webkitAudioContext)();
   }catch(e){ AC=null; }
   if(!AC) return;
-  ['pin','bark'].forEach(function(k){
+  ['pin','bark','meowTap','meowYelp','meowDark'].forEach(function(k){
     soundBytes[k].then(function(b){
       return (b && !soundBufs[k]) ? AC.decodeAudioData(b) : null;
     }).then(function(buf){ if(buf && !soundBufs[k]) soundBufs[k]=buf; })
@@ -23894,171 +24046,61 @@ function clink(at,pitch,vol,endAt,out){
     o.stop(endAt ? Math.min(at+0.4,endAt) : at+0.4);
   });
 }
-/* The tap gets answered (Kenneth, 2026-12-19: "When tap play,
-   add a unique cat's meow"), and unique is the operative word —
-   the opening already has two meows, the startled yelp the crash
-   cuts off and the full one that owns the dark, so this third one
-   isn't either of them at a different pitch. It's the first sound
-   anybody hears, because the tap is what unlocks the audio, and
-   it's answering the player's own finger, so it's the sound a cat
-   makes when a finger pokes him awake: a closed-mouth trill,
-   "mrrp," with the throat fluttering the way a half-asleep cat's
-   does, and then the mouth comes open into a short questioning
-   "ow?" that ends pointing up. The yelp climbs because he's
-   scared and the dark meow falls because he's finished; this one
-   trills and asks, which is a different mood from both.
-
-   It starts a hair before t0, since t0 already sits 50
-   milliseconds after the tap and the answer should feel like the
-   finger caused it. The lane whoosh and its softened thump slide
-   in under it quietly, and the bottles and Buster start under
-   its tail too — that overlap is the market-norm retime doing
-   its work — but the meow is over and gone at 0.50, before the
-   first bottle lands at 0.527, so it never rings under the
-   glass. */
-function tapMeow(at,until){
+/* The title meows are rendered files now (Kenneth,
+   2026-12-22: "create new sound for old chases and meows").
+   The three synth voices — sawtooth through two bandpasses —
+   are gone. In their place, three small mp3s beside the
+   bark, rendered offline from a fuller model of the same
+   cat: a glottal pulse source with jitter and roughness,
+   four moving formants, breath through the vowel, a chest
+   under it, and a whisper of alley room. Same three moods,
+   same contours, same joints — the tap's sleepy trill into
+   a question, done before the first bottle lands; the
+   startled yelp climbing and cut off by the crash, nothing
+   of him left under it; and the full meow that gets the
+   dark to itself, starting on the frame the fade finishes
+   and handing off to the fold on its tail. Levels are baked
+   into the files in the game's register: the dark meow
+   peaks under the howl and the strike barks, the tap and
+   the yelp under that, all of them well over the roll.
+   The files fetch with the title and decode into the game's
+   own buffer table at the tap; if one somehow hasn't landed,
+   a plain audio element plays it on a timer pinned to the
+   same joint, so the beat is never empty and never synth. */
+var MEOW_FILES={ meowTap:'assets/cat-meow-tap.mp3',
+                 meowYelp:'assets/cat-meow-yelp.mp3',
+                 meowDark:'assets/cat-meow-dark.mp3' };
+var meowEls={};
+function playMeow(key,at,until){
   if(!AC||!master) return;
-  var dur=until-at;
-  var o=AC.createOscillator(); o.type='sawtooth';
-  /* low and sleepy through the trill, then up into the question,
-     with the last little uptick that makes it a question */
-  o.frequency.setValueAtTime(372,at);
-  o.frequency.exponentialRampToValueAtTime(448,at+dur*0.30);
-  o.frequency.setValueAtTime(468,at+dur*0.38);
-  o.frequency.exponentialRampToValueAtTime(688,at+dur*0.78);
-  o.frequency.exponentialRampToValueAtTime(762,until-0.03);
-  /* the trill: the throat flutters about 27 times a second while
-     the mouth is still closed, and the flutter dies as it opens */
-  var am=AC.createGain(); am.gain.value=1;
-  var trill=AC.createOscillator(), tg=AC.createGain();
-  trill.frequency.value=27;
-  tg.gain.setValueAtTime(0.58,at);
-  tg.gain.setValueAtTime(0.58,at+dur*0.24);
-  tg.gain.linearRampToValueAtTime(0,at+dur*0.42);
-  trill.connect(tg); tg.connect(am.gain);
-  var g=AC.createGain();
-  /* formants take most of the sawtooth away, same as the other two
-     meows, so these run past 1 on purpose; the trill stays quiet
-     and the question is the loud part */
-  g.gain.setValueAtTime(0,at);
-  g.gain.linearRampToValueAtTime(0.62,at+0.035);      /* mrrp */
-  g.gain.setValueAtTime(0.62,at+dur*0.26);
-  g.gain.linearRampToValueAtTime(0.30,at+dur*0.36);   /* the mouth deciding */
-  g.gain.linearRampToValueAtTime(1.28,at+dur*0.62);   /* ow? */
-  g.gain.setValueAtTime(1.14,at+dur*0.82);
-  g.gain.linearRampToValueAtTime(0,until);
-  [[480,560,1240,780,6,1],[1350,1500,2680,1900,8,0.30]].forEach(function(fm){
-    var f=AC.createBiquadFilter(); f.type='bandpass'; f.Q.value=fm[4];
-    f.frequency.setValueAtTime(fm[0],at);
-    f.frequency.exponentialRampToValueAtTime(fm[1],at+dur*0.36);
-    f.frequency.exponentialRampToValueAtTime(fm[2],at+dur*0.68);
-    f.frequency.exponentialRampToValueAtTime(fm[3],until);
-    var fg=AC.createGain(); fg.gain.value=fm[5];
-    o.connect(f); f.connect(fg); fg.connect(am);
-  });
-  /* a little chest under it, less than the dark meow gets — this
-     cat is barely awake and close to the glass */
-  var body=AC.createBiquadFilter(); body.type='lowpass'; body.frequency.value=720;
-  var bg=AC.createGain(); bg.gain.value=0.16;
-  o.connect(body); body.connect(bg); bg.connect(am);
-  am.connect(g); g.connect(master);
-  o.start(at); trill.start(at);
-  o.stop(until+0.02); trill.stop(until+0.02);
+  var dur=Math.max(0.03,until-at);
+  if(soundBufs[key]){
+    var s=AC.createBufferSource(); s.buffer=soundBufs[key];
+    var g=AC.createGain();
+    /* the yelp's file runs a hair past its joint so the crash
+       can cut it: gain to nothing in the last 12ms, landing
+       on silence exactly as the crash starts */
+    g.gain.setValueAtTime(1,at);
+    g.gain.setValueAtTime(1,Math.max(at,until-0.012));
+    g.gain.linearRampToValueAtTime(0,until);
+    s.connect(g); g.connect(master);
+    s.start(at,0,dur+0.02);
+    return;
+  }
+  var delayMs=Math.max(0,(at-AC.currentTime)*1000);
+  setTimeout(function(){
+    if(!master) return;
+    try{
+      var el=meowEls[key]||(meowEls[key]=new Audio(MEOW_FILES[key]));
+      el.pause(); el.currentTime=0; el.volume=0.9;
+      var pr=el.play(); if(pr&&pr.catch) pr.catch(function(){});
+      setTimeout(function(){ try{ el.pause(); }catch(e){} },dur*1000);
+    }catch(e){}
+  },delayMs);
 }
-/* The cat sees it coming. This used to be a long complaint from
-   the wreckage; Kenneth moved it to an eighth of the run short
-   of the head pin (2026-12-19), which is 0.123 seconds before
-   impact, so the synth is a startled yelp now rather than a
-   sentence. It reaches full volume in 35 milliseconds with the
-   pitch and the formants still climbing — he peaks well before
-   the pins do — and then the gain goes to zero in the last 12
-   milliseconds, landing on nothing exactly as the crash starts.
-   The crash cuts him off mid-meow, and nothing of him is left
-   under it. */
-function meow(at,until){
-  if(!AC) return;
-  var dur=until-at;
-  var o=AC.createOscillator(); o.type='sawtooth';
-  o.frequency.setValueAtTime(500,at);
-  o.frequency.exponentialRampToValueAtTime(780,at+dur*0.38);
-  o.frequency.exponentialRampToValueAtTime(960,until-0.012);
-  var vib=AC.createOscillator(), vg=AC.createGain();
-  vib.frequency.value=30; vg.gain.value=7; vib.connect(vg); vg.connect(o.frequency);
-  var g=AC.createGain();
-  g.gain.setValueAtTime(0,at);
-  g.gain.linearRampToValueAtTime(0.68,at+0.035);
-  g.gain.setValueAtTime(0.68,until-0.012);
-  g.gain.linearRampToValueAtTime(0,until);
-  [[720,1380,7,1],[1900,2750,9,0.35]].forEach(function(fm){
-    var f=AC.createBiquadFilter(); f.type='bandpass'; f.Q.value=fm[2];
-    f.frequency.setValueAtTime(fm[0],at);
-    f.frequency.exponentialRampToValueAtTime(fm[1],until-0.012);
-    var fg=AC.createGain(); fg.gain.value=fm[3];
-    o.connect(f); f.connect(fg); fg.connect(g);
-  });
-  g.connect(master);
-  o.start(at); vib.start(at); o.stop(until); vib.stop(until);
-}
-/* The meow in the dark (Kenneth, 2026-12-19), and this one gets
-   to finish. It's a different animal from the startled yelp
-   above, which still runs 1.317 to 1.44 and still gets cut off
-   by the crash — that one is easy to miss precisely because it
-   never lands, and a cold tester proved it by needing to be told
-   the ball is a cat. This is the same voice with the whole
-   sentence: six tenths of a second, a quiet closed "m" before
-   the mouth opens, formants climbing into the vowel, a little
-   roughness in the middle the way a real cat's throat has, and
-   the pitch falling away as he closes it. A lowpassed path under
-   the formants gives it a chest, because bandpasses alone read
-   thin when there's nothing else in the room.
-
-   Nothing else is in the room, and that's the point. The crew's
-   last thock ended at 2.92, the poster held in silence, and the
-   menu has no music waiting to swell in. The meow starts on the
-   frame the fade to black finishes, has the dark entirely to
-   itself while it's loud, and only meets the fold on its tail,
-   when the hinges light up. Sounds hand off instead of stacking,
-   and this one hands off to silence and a menu. */
-function closingMeow(at,until){
-  if(!AC||!master) return;
-  var dur=until-at;
-  var o=AC.createOscillator(); o.type='sawtooth';
-  o.frequency.setValueAtTime(520,at);
-  o.frequency.exponentialRampToValueAtTime(700,at+dur*0.20);
-  o.frequency.exponentialRampToValueAtTime(765,at+dur*0.38);
-  o.frequency.exponentialRampToValueAtTime(615,at+dur*0.72);
-  o.frequency.exponentialRampToValueAtTime(465,until);
-  var vib=AC.createOscillator(), vg=AC.createGain();
-  vib.frequency.value=24;
-  vg.gain.setValueAtTime(0,at);
-  vg.gain.linearRampToValueAtTime(7,at+dur*0.35);
-  vg.gain.linearRampToValueAtTime(3,until);
-  vib.connect(vg); vg.connect(o.frequency);
-  var g=AC.createGain();
-  /* these numbers look large because the formants take most of the
-     sawtooth away: rendered offline, the finished meow peaks a
-     little above the startled yelp it answers, which is where a cat
-     with the whole screen to himself ought to sit */
-  g.gain.setValueAtTime(0,at);
-  g.gain.linearRampToValueAtTime(0.36,at+0.05);       /* the closed "m" */
-  g.gain.linearRampToValueAtTime(1.55,at+dur*0.28);   /* mouth open */
-  g.gain.setValueAtTime(1.42,at+dur*0.52);
-  g.gain.linearRampToValueAtTime(0.80,at+dur*0.84);
-  g.gain.linearRampToValueAtTime(0,until);
-  [[650,1150,620,6,1],[1700,2500,1450,8,0.32]].forEach(function(fm){
-    var f=AC.createBiquadFilter(); f.type='bandpass'; f.Q.value=fm[3];
-    f.frequency.setValueAtTime(fm[0],at);
-    f.frequency.exponentialRampToValueAtTime(fm[1],at+dur*0.38);
-    f.frequency.exponentialRampToValueAtTime(fm[2],until);
-    var fg=AC.createGain(); fg.gain.value=fm[4];
-    o.connect(f); f.connect(fg); fg.connect(g);
-  });
-  var body=AC.createBiquadFilter(); body.type='lowpass'; body.frequency.value=850;
-  var bg=AC.createGain(); bg.gain.value=0.20;
-  o.connect(body); body.connect(bg); bg.connect(g);
-  g.connect(master);
-  o.start(at); vib.start(at); o.stop(until+0.02); vib.stop(until+0.02);
-}
+function tapMeow(at,until){ playMeow('meowTap',at,until); }
+function meow(at,until){ playMeow('meowYelp',at,until); }
+function closingMeow(at,until){ playMeow('meowDark',at,until); }
 /* The star, cut early on purpose. The explosion and its sparkle
    arpeggio run through one bus, the arpeggio keeps climbing right
    up to the joint instead of dying away before it, and the bus
