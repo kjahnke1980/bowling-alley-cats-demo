@@ -45,7 +45,9 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
        tier 0 (the first game a cold player can start) is at
        most 20 images / 2.6 MB; everything else waits for idle
        or a promotion, a few in flight at a time. The whole
-       queued set is at most 240 images / 27 MB.
+       queued set is at most 244 images / 27 MB (2026-12-22:
+       the halftime shirt sheet and the cat-walk sheet joined
+       tier 1 as one file each; tier 0 did not move).
      nothing paints underneath an opaque screen
        covered paints: zero. The loop counts its skips.
      static art is cached, not repainted per frame
@@ -83,7 +85,7 @@ var BACPerf=(function(){
   var P={
     dev:dev, t0:(window.performance&&performance.now)?performance.now():0,
     budget:{
-      tier0Imgs:20, tier0MB:2.6, artImgs:240, artMB:27,
+      tier0Imgs:20, tier0MB:2.6, artImgs:244, artMB:27,
       titleImgs:14, titleMB:2.0, menuImgMB:1.3, audioMB:0.15,
       docMB:1.3, frameAvgMs:20, frameP95Ms:34, longPct:2,
       staticMisses:12, gradPerFrame:16, shadowPerFrame:4,
@@ -4919,10 +4921,84 @@ var LANE_PATTERNS={
   park:        { oilEnd:14.00, dryAt:16.85, muDry:0.260 }
 };
 var lanePattern=LANE_PATTERNS.junkyard;
-function laneFrictionAt(z){
+/* Oil transition (Kenneth, 2026-12-22: "Oil transition go").
+   The pattern belongs to the lane and the venue, and it breaks
+   down where the player keeps rolling within that match: every
+   roll carries a little oil off the boards she actually
+   travelled, board by board, so the track she keeps using
+   dries, hooks earlier, and the same stance, hook, and power
+   slowly stops striking — she chases the line a board at a
+   time into fresh oil, the way a real house lane moves. Fresh
+   pattern every match and every venue; it never follows him
+   unchanged lane to lane. No script and no punishment shot:
+   wear is only ever where a cat really rolled, capped well
+   short of a desert, and a strike line always exists a board
+   or two over, so 300 stays possible. The arrow preview and
+   the rivals run this same friction, so the line shown is the
+   line she takes on a worn lane too. The boards tell on
+   themselves: the worn track loses its sheen (drawOilSheen),
+   so it reads as the lane moved, never as the game turning
+   inconsistent under his thumb. */
+var OIL_BOARDS=39;
+var OIL={ wear:new Float32Array(OIL_BOARDS), rolls:0, version:0, venue:'junkyard' };
+var OIL_BOOST=0.025, OIL_RATE=0.003;
+   /* measured headless (?nostats&oiltest=1, Junkyard, a fresh
+      strike line repeated identical): entry walks about 3 mm
+      a shot toward the hook side, a full board by shot eleven,
+      strikes early and corner leaves by the back half — and
+      moving stance one board back puts entry back on the fresh
+      pocket, two boards strikes again. Slow enough to learn,
+      fast enough to matter inside one match. */
+function oilReset(venue){
+  OIL.wear=new Float32Array(OIL_BOARDS);
+  OIL.rolls=0; OIL.version++; OIL.venue=venue||OIL.venue;
+  if(typeof S!=='undefined') S.previewCache=null;
+}
+function oilWearAt(x){
+  var u=(x/PHYS.LANE_HALF*0.5+0.5)*(OIL_BOARDS-1);
+  if(u<=0) return OIL.wear[0];
+  if(u>=OIL_BOARDS-1) return OIL.wear[OIL_BOARDS-1];
+  var i=Math.floor(u), f=u-i;
+  return OIL.wear[i]*(1-f)+OIL.wear[i+1]*f;
+}
+function laneFrictionAt(z,x){
   var t=(z-lanePattern.oilEnd)/(lanePattern.dryAt-lanePattern.oilEnd);
   t=t<0?0:(t>1?1:t); t=t*t*(3-2*t);
-  return PHYS.MU_OIL + (lanePattern.muDry-PHYS.MU_OIL)*t;
+  var mu=PHYS.MU_OIL + (lanePattern.muDry-PHYS.MU_OIL)*t;
+  if(x!==undefined && OIL.rolls>0){
+    /* the dry track: friction the fresh pattern doesn't have,
+       strongest through the heads and the breakpoint where the
+       oil used to hold her off, fading on the back end that
+       was dry already */
+    var env=smooth(2.5,lanePattern.oilEnd,z)*
+            (1-0.75*smooth(lanePattern.oilEnd+0.5,lanePattern.dryAt+1.2,z));
+    mu+=oilWearAt(x)*OIL_BOOST*env;
+  }
+  return mu;
+}
+/* one roll's worth of breakdown, laid along the path she
+   actually took: a gaussian a few boards wide, diminishing as
+   a board dries out, gutter balls wearing nothing */
+function applyOilWear(path){
+  if(!path||path.length<2) return;
+  var boardW=2*PHYS.LANE_HALF/OIL_BOARDS, sigma=1.7*boardW;
+  for(var i=1;i<path.length;i++){
+    var a=path[i-1], b=path[i];
+    if(b.z<0.8||b.z>lanePattern.dryAt) continue;
+    if(Math.abs(b.x)>PHYS.LANE_HALF) continue;
+    var dz=Math.abs(b.z-a.z);
+    if(dz<=0) continue;
+    var center=(b.x/PHYS.LANE_HALF*0.5+0.5)*(OIL_BOARDS-1);
+    var lo=Math.max(0,Math.floor(center-5)), hi=Math.min(OIL_BOARDS-1,Math.ceil(center+5));
+    for(var j=lo;j<=hi;j++){
+      var bx=(j/(OIL_BOARDS-1)-0.5)*2*PHYS.LANE_HALF;
+      var d=(bx-b.x)/sigma;
+      var inc=OIL_RATE*dz*Math.exp(-d*d);
+      OIL.wear[j]+=(1-OIL.wear[j])*inc;
+    }
+  }
+  OIL.rolls++; OIL.version++;
+  if(typeof S!=='undefined') S.previewCache=null;
 }
 function applyBallInertia(b,rg){
   /* cannon's sphere inertia is a hollow shell (2/3 mR^2); a real
@@ -5245,7 +5321,7 @@ function parkBall(sim,stanceM){
 function stepLaneSim(sim,dt){
   /* oil-to-dry friction follows the cat down the lane */
   var b0=sim.ball;
-  sim.ballLane.friction=laneFrictionAt(b0.position.z);
+  sim.ballLane.friction=laneFrictionAt(b0.position.z,b0.position.x);
   /* Hook: contact-patch friction from the cat's side-spin.
      cannon-es contact friction alone syncs lateral slip almost
      instantly (no skid phase), so the patch force is applied
@@ -5261,7 +5337,7 @@ function stepLaneSim(sim,dt){
      to zero in ~0.1 s, far faster than a real ball loses axis. */
   if(sim.released && Math.abs(b0.position.x)<PHYS.LANE_HALF &&
      b0.position.y<PHYS.BALL_R+0.035 && b0.position.z<PHYS.HEAD_Z){
-    var mu=laneFrictionAt(b0.position.z);
+    var mu=laneFrictionAt(b0.position.z,b0.position.x);
     var slip=b0.velocity.x + b0.angularVelocity.z*PHYS.BALL_R;
     var aHook=-Math.tanh(slip/0.6)*mu*9.81;
     var hf=HOOK_F||(HOOK_F=new window.CANNON.Vec3()),
@@ -6052,6 +6128,7 @@ function setVenue(id){
   if(!venueUnlocked(v)) return false;
   promoteArt(function(k){ return k===v.art; });
   if(S.venue!==v.id) S.cameo=null;   /* a cameo spot belongs to its own venue */
+  if(S.venue!==v.id) oilReset(v.id);   /* fresh pattern, this venue's own */
   S.venue=v.id;
   lanePattern=LANE_PATTERNS[v.id]||LANE_PATTERNS.junkyard;
   S.previewCache=null;
@@ -6947,6 +7024,25 @@ loadArt('raccoonSneak','assets/sprites/raccoon-sneak.webp');
 loadArt('raccoonClimbDown','assets/sprites/raccoon-climb-down.webp');
 loadArt('raccoonClimbUp','assets/sprites/raccoon-climb-up.webp');
 loadArt('raccoonWatch','assets/sprites/raccoon-watch.webp');
+/* The halftime giveaway shirts (Kenneth, 2026-12-22: "Let's use
+   those shirts randomly and get rid of the one being used").
+   The four concept designs he picked from — Pin Rats cannon,
+   vintage league, I Survived Halftime, The Cat Is The Ball —
+   ride as one 2x2 sheet of prints, tier 1 like the show poses:
+   nothing on the first screen needs them, the trickle brings
+   them in long before frame five ends, and startHalftime
+   promotes the sheet if the cannon show comes up early. One
+   file, one decode, four shirts. The old cream Downtown Dive
+   print the cannon used to fire is gone entirely. */
+loadArt('shirtSheet','assets/sprites/halftime-shirts.webp');
+/* The chosen cat, walking (Kenneth, 2026-12-22: after player
+   select, a short video of the cat walking through the Junkyard
+   before the dog jumps out and grabs her). One 2x2 sheet of
+   side-profile walkers — Mochi, Pocket, Cheddar, Bandit, each
+   in her own collar — tier 1 like the show poses, promoted at
+   Start so the intro never waits on it. One file, one decode,
+   every combination of cat and dog covered. */
+loadArt('catWalkSheet','assets/sprites/cat-walk-sheet.webp');
 /* painterly bowler pose sprites, painted in the approved frame's
    style (ink outlines, textured fur/shirt, warm alley light) */
 var POSE_NAMES=['stance','stanceR','push','stepA','stepB','backswing',
@@ -8234,6 +8330,7 @@ function newGame(mode,opponentId){
      so a rematch is one tap and a mode change is a deliberate one */
   S.setupMode=S.mode;
   if(S.opponent) S.setupOpponentId=S.opponent.id;
+  oilReset(S.venue);   /* a fresh pattern for the match, worn only by this match */
   S.scoreHalf=0;
   S.frames=[[],[],[],[],[],[],[],[],[],[]];
   S.aiFrames=[[],[],[],[],[],[],[],[],[],[]];
@@ -8250,7 +8347,7 @@ function newGame(mode,opponentId){
   S.approachT=0; S.followT=0; S.reactT=0; S.howlViaFollow=false;
   S.pendingNext=null; S.mouse=null; S.forceMouse=false;
   S.ratMock=null; S.rackStillFresh=false;
-  S.halftime=null; S.halftimeDone=false; S.afterHalftime=null;
+  S.halftime=null; S.halftimeDone=false; S.afterHalftime=null; S.intro=null;
   S.reveal=null; S.pendingReveal=0;
   S.cameo=null; S.cameoNext=nextCameoDelay();
   S.powerDown=null; S.pendingPowerDown=null;
@@ -8308,7 +8405,7 @@ function launchAI(){
 function releaseCat(){
   launchShot(S.sim,S.shot);
   S.phase='rolling'; S.rollT=0; S.settleT=0; S.followT=0; S.howled=false; S.catRot=0;
-  S.catGone=false; S.catGoneT=0;
+  S.catGone=false; S.catGoneT=0; S.oilPath=[];
   S.dogMood='follow';
   setStatus('Cat away…');
   pinCrash=null; rollDone=false; S.catStartleDone=false;
@@ -8556,6 +8653,9 @@ function strikeStreak(frames){
 }
 function finishRoll(){
   rollSoundStop();
+  /* the lane remembers that roll: breakdown laid where she
+     travelled, before the next aim reads the arrow */
+  applyOilWear(S.oilPath); S.oilPath=null;
   /* the one count: taken here, after physics settles, and every
      reader below — score, status line, rats, spare leave — uses
      it instead of looking at the rack again */
@@ -10130,8 +10230,9 @@ function consumeSimEvents(){
    on the deck, or partway down the gutter. It stays visible
    to the END of the lane — through the bottles into the pit,
    or rolling in the gutter (early, late, or deflected in off
-   the bottles) all the way to the barrier — and only
-   drops/fades there. If it truly stops in the deck or gutter
+   the bottles) all the way to the barrier — and disappears
+   the instant she touches the backstop (Kenneth, 2026-12-22).
+   If she truly stops in the deck or gutter
    it stays in view until the Pin Rats/reset take it. Purely
    visual: the body keeps simulating and scoring resolves on
    the settled physics. */
@@ -10144,6 +10245,7 @@ function maybeCatGone(){
 }
 function stepPhysics(dt){
   if(S.debugHold) return;
+  if(S.phase==='intro'){ stepIntro(dt); return; }
   if(S.phase==='halftime'){ stepHalftime(dt); return; }
   if(S.phase==='powerdown'){ stepPowerDown(dt); return; }
   if(S.phase==='reveal'){ stepReveal(dt); return; }
@@ -10222,6 +10324,8 @@ function stepPhysics(dt){
       if(S.followT>1.05) setMood('watch');
     }
     S.rollT+=dt;
+    if(S.oilPath && S.sim.ball.position.z<PHYS.HEAD_Z)
+      S.oilPath.push({ x:S.sim.ball.position.x, z:S.sim.ball.position.z });
     stepMouse(pdt);
     var b=S.sim.ball;
     S.catRot+=b.velocity.z/PHYS.BALL_R*pdt*0.5;
@@ -10370,6 +10474,39 @@ function deckTimeScale(zM,gutter,speedMs,sim){
   return 1-(1-minTs)*smooth(PHYS.HEAD_Z-0.2,PHYS.HEAD_Z+0.5,zM);
 }
 
+/* The sheen tells on the pattern (Kenneth, 2026-12-22): where
+   the cat keeps rolling, the boards go matte and pale against
+   the gloss around them, a track a few boards wide that deepens
+   as the match wears it. Subtle on purpose — it is there when
+   he looks for why the line moved, not a meter to bowl by, and
+   Park Avenue gets the same quiet boards with no words over
+   them, same as its silence everywhere else. A handful of
+   tapered quads for the worn boards only; a fresh lane draws
+   nothing at all. */
+function drawOilSheen(){
+  if(!OIL.rolls) return;
+  var boardW=2*PHYS.LANE_HALF/OIL_BOARDS;
+  var zTop=lanePattern.oilEnd+2.2;
+  for(var j=0;j<OIL_BOARDS;j++){
+    var w=OIL.wear[j];
+    if(w<0.03) continue;
+    var bx=(j/(OIL_BOARDS-1)-0.5)*2*PHYS.LANE_HALF;
+    ctx.beginPath();
+    var started=false;
+    for(var z=0.8;z<=zTop;z+=1.6){
+      var p=lanePoint(bx-boardW*0.78,z);
+      if(!started){ ctx.moveTo(p.x,p.y); started=true; }
+      else ctx.lineTo(p.x,p.y);
+    }
+    for(var z2=zTop;z2>=0.8;z2-=1.6){
+      var p2=lanePoint(bx+boardW*0.78,z2);
+      ctx.lineTo(p2.x,p2.y);
+    }
+    ctx.closePath();
+    ctx.fillStyle='rgba(255,240,205,'+(w*0.21).toFixed(3)+')';
+    ctx.fill();
+  }
+}
 function drawScene(){
   /* budget tripwire: the loop never calls this under an opaque
      screen, so a covered paint counted here means a future
@@ -10380,9 +10517,11 @@ function drawScene(){
        (!overlayEl.hidden && (S.phase==='menu'||S.phase==='over')))
       PERF.count('coveredPaints');
   }
+  if(S.phase==='intro'){ drawIntro(); drawParticles(); return; }
   if(S.phase==='halftime'){ drawHalftime(); drawParticles(); return; }
   if(S.phase==='reveal'){ drawReveal(); drawParticles(); return; }
   drawBackdrop();
+  drawOilSheen();   /* the worn track, losing its gloss board by board */
   drawPit();
   drawManhole();    /* the crew's door, right of the lane at the end */
   drawCameo();      /* somebody small, watching from the edges */
@@ -13463,7 +13602,7 @@ var hookArrowNotchCache={}, hookArrowNotchKeys=[];
 function hookArrowNotchPath(notch,overQ,stanceQ,powerQ,targetQ){
   var key=[S.dogId,S.catId,stanceQ.toFixed(2),notch,
            overQ.toFixed(1),powerQ.toFixed(2),
-           targetQ.toFixed(2)].join('|');
+           targetQ.toFixed(2),S.venue,OIL.version].join('|');
   if(hookArrowNotchCache[key]){
     var ki=hookArrowNotchKeys.indexOf(key);
     if(ki>=0){ hookArrowNotchKeys.splice(ki,1); hookArrowNotchKeys.push(key); }
@@ -15448,6 +15587,17 @@ function startHalftime(setupArgs,forceId){
      number they had, and nothing about the show itself got
      longer or later relative to itself. */
   S.halftime={ show:show, t:-HALFTIME_ANNOUNCE, beat:0, nextBeat:0.55, cued:{}, vocalIdx:0 };
+  /* the giveaway shirt is dealt when the show starts, not when
+     the cannon fires (Kenneth, 2026-12-22: the four new designs
+     in random rotation) — one pick, stored here, so the shirt
+     that flies at the player and the shirt that splats across
+     his face are the same shirt. The sheet jumps the art queue
+     now, which still leaves the announcement and the wind-up
+     for it to land before the 3.15s shot. */
+  if(show.id==='tshirt'){
+    S.halftime.shirt=Math.floor(Math.random()*SHIRT_DESIGNS.length);
+    promoteArt(function(k){ return k==='shirtSheet'; });
+  }
   S.afterHalftime=setupArgs||null;
   S.phase='halftime'; S.rats=null; S.bubble=null;
   /* frames 1-5 get a short beat over the lane before the show
@@ -16324,62 +16474,88 @@ function drawShowTshirt(t,show){
     var sc=lerp(0.16,2.6,fly*fly);
     var sx=lerp(canX,CX,fly)+Math.sin(fly*9)*26*(1-fly);
     var sy=lerp(canY-140,470,fly)-Math.sin(fly*Math.PI)*90;
-    drawShirt(sx,sy,sc,fly*5.2,1);
+    drawShirt(sx,sy,sc,fly*5.2,1,S.halftime?S.halftime.shirt:0);
   }
 }
-/* one shirt, drawn big: body, sleeves, collar, the print */
-function drawShirt(x,y,sc,rot,alpha){
+/* The giveaway shirts (Kenneth, 2026-12-22). Four designs, one
+   dealt at random per cannon show in startHalftime: the Pin Rats
+   in purple and gold firing their cannon on black, the cream
+   vintage league shirt, I Survived Halftime on black, and The
+   Cat Is The Ball on purple. The prints are Kenneth's concept
+   art, cropped to the print and packed 2x2 in one sheet; the
+   shirt around each print is drawn here in the design's own
+   color, so the print's shirt-colored edges melt into the body
+   and the sleeves stay plain like the concept shirts. Each
+   design is rendered once to its own canvas the first time it
+   is dealt and blitted after that — the flight and the splat
+   pay one drawImage a frame, no gradient, clip, or print
+   repaint rebuilt under the animation. If the sheet somehow
+   hasn't landed by the shot, the shirt still flies in its
+   design's color, printless for a beat; the old Downtown Dive
+   shirt does not come back as a fallback. */
+var SHIRT_DESIGNS=[
+  { id:'pinrats',  base:'#171717', shade:'#000000', collar:'#333333' },
+  { id:'league',   base:'#f0e2cc', shade:'#c9ae83', collar:'#e0cda6' },
+  { id:'survived', base:'#161616', shade:'#000000', collar:'#323232' },
+  { id:'catball',  base:'#54287c', shade:'#33154f', collar:'#6d3a9e' }
+];
+var shirtCache=[null,null,null,null];
+function shirtPath(c){
+  c.beginPath();
+  c.moveTo(-74,-96);
+  c.lineTo(-142,-48); c.lineTo(-110,18); c.lineTo(-76,-4);
+  c.lineTo(-76,118); c.quadraticCurveTo(0,132,76,118);
+  c.lineTo(76,-4); c.lineTo(110,18); c.lineTo(142,-48);
+  c.lineTo(74,-96);
+  c.quadraticCurveTo(0,-64,-74,-96);
+  c.closePath();
+}
+function shirtSprite(i){
+  if(shirtCache[i]) return shirtCache[i];
+  var sheet=ART.shirtSheet;
+  if(!sheet) return null;
+  var d=SHIRT_DESIGNS[i], k=2;
+  var cv=document.createElement('canvas');
+  cv.width=284*k; cv.height=228*k;
+  var c=cv.getContext('2d');
+  c.translate(142*k,96*k); c.scale(k,k);
+  shirtPath(c); c.fillStyle=d.base; c.fill();
+  /* the print fills the body chest-to-hem, clipped to the shirt */
+  c.save(); shirtPath(c); c.clip();
+  c.drawImage(sheet,(i%2)*600,Math.floor(i/2)*750,600,750,
+              -76,-68,152,190);
+  /* wrinkles over the print, faint, so it reads as cloth */
+  c.strokeStyle='rgba(0,0,0,0.13)'; c.lineWidth=3; c.lineCap='round';
+  [[-52,-40,-40,70],[48,-46,38,64],[-10,30,2,112]].forEach(function(w){
+    c.beginPath(); c.moveTo(w[0],w[1]);
+    c.quadraticCurveTo(w[0]+8,(w[1]+w[3])/2,w[2],w[3]); c.stroke();
+  });
+  c.restore();
+  /* collar and sleeve hems in the shirt's own trim */
+  c.beginPath(); c.ellipse(0,-84,36,17,0,0.12*Math.PI,0.88*Math.PI);
+  c.strokeStyle=d.collar; c.lineWidth=6; c.stroke();
+  c.strokeStyle=d.collar; c.lineWidth=4;
+  [[-134,-40,-104,12],[134,-40,104,12]].forEach(function(w){
+    c.beginPath(); c.moveTo(w[0],w[1]); c.lineTo(w[2],w[3]); c.stroke();
+  });
+  shirtPath(c);
+  c.strokeStyle=d.shade; c.lineWidth=3.4; c.stroke();
+  shirtCache[i]=cv;
+  return cv;
+}
+function drawShirt(x,y,sc,rot,alpha,design){
+  var i=(design|0); if(i<0||i>=SHIRT_DESIGNS.length) i=0;
   ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.scale(sc,sc);
-  ctx.globalAlpha=alpha;
-  ctx.beginPath();
-  ctx.moveTo(-62,-96);
-  ctx.lineTo(-128,-52); ctx.lineTo(-96,16); ctx.lineTo(-64,-2);
-  ctx.lineTo(-64,118); ctx.quadraticCurveTo(0,132,64,118);
-  ctx.lineTo(64,-2); ctx.lineTo(96,16); ctx.lineTo(128,-52);
-  ctx.lineTo(62,-96);
-  ctx.quadraticCurveTo(0,-64,-62,-96);
-  ctx.closePath();
-  var g=ctx.createLinearGradient(-110,-100,110,130);
-  g.addColorStop(0,'#fdf6e3'); g.addColorStop(0.55,'#f3e5c2');
-  g.addColorStop(1,'#e2cd9c');
-  ctx.fillStyle=g; ctx.fill();
-  ctx.strokeStyle='rgba(90,64,30,0.75)'; ctx.lineWidth=3.4; ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(0,-84,34,17,0,0.15*Math.PI,0.85*Math.PI);
-  ctx.strokeStyle='rgba(90,64,30,0.8)'; ctx.lineWidth=5; ctx.stroke();
-  /* wrinkles */
-  ctx.strokeStyle='rgba(150,120,70,0.4)'; ctx.lineWidth=3; ctx.lineCap='round';
-  [[-44,-30,-30,60],[40,-36,30,54],[-8,20,4,96]].forEach(function(w){
-    ctx.beginPath(); ctx.moveTo(w[0],w[1]);
-    ctx.quadraticCurveTo(w[0]+8,(w[1]+w[3])/2,w[2],w[3]); ctx.stroke();
-  });
-  /* the print: Downtown Dive, cat ball, milk bottles */
-  ctx.textAlign='center';
-  ctx.fillStyle='#b0402a'; ctx.font='700 27px Fredoka, sans-serif';
-  ctx.fillText('DOWNTOWN',0,-26);
-  ctx.fillStyle='#0f7a72'; ctx.font='700 34px Fredoka, sans-serif';
-  ctx.fillText('DIVE',0,8);
-  ctx.save(); ctx.translate(0,52);
-  ellipse(0,0,30,30,'#2b2b33');
-  ctx.strokeStyle='rgba(90,60,30,0.8)'; ctx.lineWidth=2.6;
-  ctx.beginPath(); ctx.ellipse(0,0,30,30,0,0,6.283); ctx.stroke();
-  ellipse(-9,-6,4.6,6,'#ffd34d'); ellipse(10,-6,4.6,6,'#ffd34d');
-  ellipse(-9,-6,1.8,4,'#14100c'); ellipse(10,-6,1.8,4,'#14100c');
-  ctx.strokeStyle='#f6ecd4'; ctx.lineWidth=2.4;
-  ctx.beginPath(); ctx.moveTo(-7,10); ctx.quadraticCurveTo(0,15,7,10); ctx.stroke();
-  [-52,52].forEach(function(bx){
-    ctx.save(); ctx.translate(bx,4);
-    ctx.beginPath();
-    ctx.moveTo(-9,24); ctx.quadraticCurveTo(-10,-2,-4,-12);
-    ctx.lineTo(-3,-24); ctx.lineTo(3,-24); ctx.lineTo(4,-12);
-    ctx.quadraticCurveTo(10,-2,9,24); ctx.closePath();
-    ctx.fillStyle='#fffdf4'; ctx.fill();
-    ctx.strokeStyle='rgba(90,60,30,0.8)'; ctx.lineWidth=2.2; ctx.stroke();
-    ctx.fillStyle='#d93a3a'; ctx.fillRect(-4.5,-17,9,4.5);
-    ctx.restore();
-  });
-  ctx.restore();
-  ctx.fillStyle='#7a4a26'; ctx.font='700 16px Fredoka, sans-serif';
-  ctx.fillText('BOWLING ALLEY CATS',0,108);
+  ctx.globalAlpha*=alpha;
+  var spr=shirtSprite(i);
+  if(spr) ctx.drawImage(spr,-142,-96,284,228);
+  else{
+    shirtPath(ctx);
+    ctx.fillStyle=SHIRT_DESIGNS[i].base; ctx.fill();
+    ctx.strokeStyle=SHIRT_DESIGNS[i].shade; ctx.lineWidth=3.4; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0,-84,36,17,0,0.12*Math.PI,0.88*Math.PI);
+    ctx.strokeStyle=SHIRT_DESIGNS[i].collar; ctx.lineWidth=6; ctx.stroke();
+  }
   ctx.restore();
 }
 /* the splat: shirt plastered across the player's face. Tap it
@@ -16394,7 +16570,7 @@ function drawShirtSplat(t){
   ctx.save();
   ctx.globalAlpha=on*(1-slide*0.25);
   drawShirt(CX+Math.sin(t*1.3)*7*(1-slide),
-            452+slide*(H*0.78),3.05,-0.07+slide*0.35,1);
+            452+slide*(H*0.78),3.05,-0.07+slide*0.35,1,h.shirt);
   if(!h.shirtOff&&t>4.15&&t<5.55){
     ctx.font='700 27px Fredoka, sans-serif'; ctx.textAlign='center';
     var pulse=0.72+0.28*Math.sin(S.time*5);
@@ -16404,6 +16580,138 @@ function drawShirtSplat(t){
     ctx.fillText('tap it off!',CX,1016);
   }
   ctx.restore();
+}
+
+/* ================================================================
+   The walk-in (Kenneth, 2026-12-22: "after player select show a
+   short video of the cat you chose walking thru the junkyard,
+   then dog I chose jump out and grab the cat then gameplay
+   screen loads"). Two and a half seconds, tap to skip: the
+   chosen cat walks the dirt path in side profile, the chosen
+   dog jumps out from behind the couch — back to camera, arms
+   up, the way he lands everything — grabs her, and holds her
+   curled in his paw for one beat before the gameplay screen
+   loads and the Pin Rats set frame one. Whichever cat and dog
+   were picked: the walkers ride one sheet, the dog is his own
+   jump and stance paintings, the held cat is the same curled
+   ball and grip paw the lane uses. Sound hands off in order —
+   bark on the jump, a soft grab, then the announcer's "Let's
+   bowl!" as the setup starts — never stacked. Art was promoted
+   at the Start tap, so the walk doubles as the loading screen
+   and start-to-ready after it is the setup beat it always was.
+   ================================================================ */
+var INTRO_DUR=2.6, INTRO_JUMP=1.15, INTRO_GRAB=1.60;
+var INTRO_WALK_CELL={ mochi:0, pocket:1, cheddar:2, raccoon:3 };
+function startIntro(mode,opponentId){
+  S.intro={ t:0, cued:{}, mode:mode, opponentId:opponentId };
+  S.phase='intro'; S.bubble=null;
+  setStatus(CATS[S.catId].name+' is out in the Junkyard. Tap to skip.');
+}
+function finishIntro(){
+  if(S.phase!=='intro'||!S.intro) return;
+  var it=S.intro; S.intro=null;
+  /* the announcer gets his line as the gameplay screen loads,
+     after the bark and the grab — a handoff, not a pile-up */
+  sndMenuVoice('letsBowl',0);
+  newGame(it.mode,it.opponentId);
+}
+function stepIntro(dt){
+  var it=S.intro; if(!it){ return; }
+  it.t+=dt;
+  function cue(name,at,fn){ if(!it.cued[name]&&it.t>=at){ it.cued[name]=true; fn(); } }
+  cue('bark',INTRO_JUMP,function(){ sndBarks(); });
+  cue('grab',INTRO_GRAB,function(){
+    tone(180,420,0.22,'sine',0.14); sndThud(0.5);
+    if(S.vibration) buzz(25);
+  });
+  if(it.t>=INTRO_DUR) finishIntro();
+}
+function introDogSprite(name,x,feetY,h){
+  var img=spriteImg(S.dogId,name);
+  if(!img) return null;
+  var meta=(SPRITE_META[S.dogId]||{}).poses||{};
+  var ax=(meta[name]&&meta[name].ax)||0.5;
+  var dispH=h*img.height/((SPRITE_META[S.dogId]||{}).stanceH||img.height);
+  var dispW=img.width*dispH/img.height;
+  var left=x-ax*dispW, top=feetY-dispH;
+  ctx.drawImage(prescaled(img,640),left,top,dispW,dispH);
+  return { left:left, top:top, w:dispW, h:dispH,
+           paw:(meta[name]&&meta[name].paw)||[0.9,0.28] };
+}
+function drawIntro(){
+  var it=S.intro; if(!it) return;
+  var t=it.t;
+  /* the Junkyard plate whole, no lane over it — she's walking
+     through the yard, not down the boards */
+  var plate=ART.alley0;
+  if(plate) ctx.drawImage(plate,0,0,W,H);
+  else { ctx.fillStyle='#7a4a26'; ctx.fillRect(0,0,W,H); }
+  var feetY=905;
+  /* the cat's walk: left to right across the dirt, stride bob
+     and a whisper of rock; she stops where the grab finds her */
+  var walkU=smooth(0,INTRO_GRAB,t);
+  var catX=lerp(80,405,walkU);
+  var bob=t<INTRO_GRAB?Math.abs(Math.sin(t*9.5))*7:0;
+  var grabU=smooth(INTRO_GRAB,INTRO_GRAB+0.22,t);
+  /* the dog jumps out from behind the couch on the right */
+  var dog=null;
+  if(t>=INTRO_JUMP&&t<INTRO_GRAB){
+    var ju=smooth(INTRO_JUMP,INTRO_GRAB,t);
+    var dogX=lerp(815,600,ju);
+    var dogFeet=feetY-Math.sin(ju*Math.PI)*205;
+    ellipse(dogX,feetY+8,86,15,'rgba(40,20,6,0.35)');
+    dog=introDogSprite('jump',dogX,dogFeet,430);
+  } else if(t>=INTRO_GRAB){
+    /* landed back-view, holding her, one settle bounce */
+    var settle=Math.exp(-(t-INTRO_GRAB)*7)*Math.sin((t-INTRO_GRAB)*16)*7;
+    ellipse(600,feetY+8,92,16,'rgba(40,20,6,0.38)');
+    dog=introDogSprite('stance',600,feetY+settle,430);
+  }
+  if(grabU<1){
+    /* still walking (and shrinking into the grab) */
+    var sheet=ART.catWalkSheet;
+    var cw=lerp(325,150,grabU), ch=cw*540/560;
+    var cx=lerp(catX,dog?600:405,grabU);
+    var cy=feetY-bob+grabU*-120;
+    ellipse(cx,feetY+8,cw*0.34*(1-grabU*0.5),13,'rgba(40,20,6,0.36)');
+    ctx.save();
+    ctx.globalAlpha=1-grabU;
+    ctx.translate(cx,cy); ctx.rotate(Math.sin(t*9.5)*0.018*(1-grabU));
+    if(sheet){
+      var cell=INTRO_WALK_CELL[S.catId]|0;
+      ctx.drawImage(sheet,(cell%2)*560,Math.floor(cell/2)*540,560,540,
+                    -cw/2,-ch,cw,ch);
+    } else {
+      /* the sheet hasn't landed: she walks as her curled self
+         rather than not at all */
+      drawCatSprite(0,-cw*0.32,cw*0.32,0,S.catId,{ held:1 });
+    }
+    ctx.restore();
+  }
+  if(grabU>0&&dog){
+    /* grabbed: curled in his paw, grip over her, tail and all */
+    var side=dog.paw[0]>0.5?1:-1;
+    var pawX=dog.left+dog.paw[0]*dog.w, pawY=dog.top+dog.paw[1]*dog.h;
+    var r=64*grabU;
+    var hx=pawX+side*r*0.62, hy=pawY+r*0.85;
+    ctx.save(); ctx.globalAlpha=grabU;
+    drawCatSprite(hx,hy,r,0,S.catId,{ held:1, side:side });
+    drawGripPaw(S.dogId,hx,hy,r,'stance',grabU);
+    ctx.restore();
+  }
+  if(t<INTRO_DUR-0.35){
+    ctx.font='700 24px Fredoka, sans-serif'; ctx.textAlign='center';
+    ctx.lineWidth=6; ctx.strokeStyle='rgba(20,10,3,0.85)';
+    ctx.strokeText('tap to skip',CX,1032);
+    ctx.fillStyle='rgba(255,243,214,0.92)';
+    ctx.fillText('tap to skip',CX,1032);
+  }
+  /* fade into the gameplay screen */
+  var fade=smooth(INTRO_DUR-0.32,INTRO_DUR,t);
+  if(fade>0){
+    ctx.fillStyle='rgba(8,4,2,'+fade+')';
+    ctx.fillRect(0,0,W,H);
+  }
 }
 
 /* The dance squad owns uniforms now (Kenneth, 2026-12-20:
@@ -20504,15 +20812,18 @@ function drawCatBall(){
      channel instead of floating at lane level (Kenneth,
      2026-12-17). Visual only — the body never changed. */
   var heightPx=(b.position.y-PHYS.BALL_R)*pxM;
-  /* at the back cushion: drop and fade out right there */
-  var goneP=S.catGone?clamp(S.catGoneT/0.28,0,1):0;
-  if(goneP>=1) return;
-  var shScale=(1-clamp(Math.max(0,heightPx)/130,0,0.55))*(1-goneP);
+  /* at the backstop she is simply gone (Kenneth, 2026-12-22:
+     "when cat hits backstop disappear immediately"). No drop,
+     no fade, no bounce-back read — the drawn cat ends at the
+     cushion the frame she reaches it. The body keeps
+     simulating behind the backstop and pin action and scoring
+     settle exactly as they did; only her presence ends. */
+  if(S.catGone) return;
+  var shScale=(1-clamp(Math.max(0,heightPx)/130,0,0.55));
   if(shScale>0.02)
     ellipse(p.x,p.y-Math.min(0,heightPx)+catR*0.16,catR*0.92*shScale,catR*0.26*shScale,
             'rgba(40,24,8,'+(0.40*shScale)+')');
-  var cy=p.y-heightPx-catR+goneP*catR*1.15;
-  catR=catR*(1-goneP*0.22);
+  var cy=p.y-heightPx-catR;
   if(S.phase==='rolling' && b.position.y>PHYS.BALL_R+0.04){
     ctx.strokeStyle='rgba(255,255,255,0.55)'; ctx.lineWidth=3; ctx.lineCap='round';
     for(var i=0;i<3;i++){
@@ -20520,7 +20831,7 @@ function drawCatBall(){
       ctx.beginPath(); ctx.moveTo(p.x-catR*1.7,yy); ctx.lineTo(p.x-catR*1.05,yy+5); ctx.stroke();
     }
   }
-  ctx.save(); ctx.globalAlpha=1-goneP;
+  ctx.save();
   drawCatSprite(p.x,cy,catR,S.phase==='rolling'?S.catRot:Math.sin(S.time*1.6)*0.05,null,
     { side:displayDogId()==='sarge'?-1:1,
       /* ears already gone in the walk-up; the face is on the
@@ -20872,7 +21183,7 @@ function returnToMenu(){
   /* the abandoned game stops where it stands: phase 'menu' means
      no clock, no AI turn, no roll resolving behind the menu */
   S.phase='menu'; S.paused=false;
-  S.halftime=null; S.reveal=null; S.pendingReveal=0;
+  S.halftime=null; S.reveal=null; S.pendingReveal=0; S.intro=null;
   S.powerDown=null; S.pendingPowerDown=null;
   S.pendingNext=null; S.mouse=null; S.aiTimer=0; S.bubble=null;
   exitPlayLayout();
@@ -20888,10 +21199,10 @@ function returnToMenu(){
 function startNewGame(){
   if(PERF) PERF.startTapAt=performance.now();   /* start-to-ready clock, see perfReport */
   audio();
-  sndMenuVoice('letsBowl',0);
   var wasStarted=S.started;
   S.started=true; overlayEl.hidden=true;
   setPaused(false,true);
+  enterPlayLayout();
   /* Start Bowling starts what the menu says it starts — your
      bowler, ball, venue, and mode, in that order. In VS the
      opponent is drawn right here, at the start (Kenneth,
@@ -20899,19 +21210,29 @@ function startNewGame(){
      a rematch is a fresh draw and changing your bowler on the
      menu can never deal you yourself. The reveal card in
      newGame says who showed up. */
-  newGame(S.setupMode, S.setupMode==='versus' ? drawRandomOpponent() : null);
+  var opponentId=S.setupMode==='versus' ? drawRandomOpponent() : null;
   /* the game that just started jumps the art queue whole —
      venue, both bowlers, the cat, the crew, and the bench cats
      asleep on the backstop (tier 1 since the budget pass, so
-     this promotion is what brings them to the first frame) */
+     this promotion is what brings them to the first frame).
+     It happens now, before the intro, so the walk through the
+     Junkyard is also the loading screen and the setup after
+     it doesn't drag. */
   promoteArt(function(k){
-    return k===curVenue().art || k.indexOf('sprite:'+S.dogId+':')===0 ||
+    return k===curVenue().art || k==='catWalkSheet' ||
+      k.indexOf('sprite:'+S.dogId+':')===0 ||
       k==='grip:'+S.dogId ||
-      (S.opponent && (k.indexOf('sprite:'+S.opponent+':')===0 ||
-                      k==='grip:'+S.opponent)) ||
+      (opponentId && (k.indexOf('sprite:'+opponentId+':')===0 ||
+                      k==='grip:'+opponentId)) ||
       k.indexOf(S.catId)===0 || k.indexOf('rat')===0 ||
       /(Loaf|Curl|Stretch|Startled|Annoyed)$/.test(k);
   });
+  /* Kenneth, 2026-12-22: "after player select show a short
+     video of the cat you chose walking thru the junkyard, then
+     dog I chose jump out and grab the cat then gameplay screen
+     loads." The announcer waits for the grab to land — sounds
+     hand off, they don't stack (see finishIntro). */
+  startIntro(S.setupMode,opponentId);
   /* no bubble with it (Kenneth, 2026-12-19: "Sounds only too no arf arf or meow dialogue box") — the announcer says it, the screen doesn't caption it, and the cat's old "Let's bowl!" bubble went with that rule */
 }
 document.querySelectorAll('[data-action]').forEach(function(btn){
@@ -21030,6 +21351,7 @@ document.addEventListener('keydown',function(e){
   var k=e.key.toLowerCase();
   if(k==='p'&&document.activeElement.tagName!=='INPUT'){ setPaused(!S.paused); return; }
   if(k==='t'&&document.activeElement.tagName!=='INPUT'){ setTimerStopped(!S.timerStopped); return; }
+  if(S.phase==='intro'&&(k===' '||k==='enter')){ e.preventDefault(); finishIntro(); return; }
   if(S.phase==='halftime'&&(k===' '||k==='enter')){ e.preventDefault(); finishHalftime(); return; }
   if(S.phase==='reveal'&&(k===' '||k==='enter')){ e.preventDefault(); finishReveal(); return; }
   if(!S.started||S.phase!=='aim'||isAiTurn()||S.paused) return;
@@ -21097,6 +21419,7 @@ function setPlaced(){
 }
 canvas.addEventListener('pointerdown',function(e){
   audio();
+  if(S.phase==='intro'){ finishIntro(); return; }
   if(S.phase==='halftime'){
     var hh=S.halftime;
     if(hh && hh.show.id==='tshirt' && hh.t>3.8 && !hh.shirtOff){
@@ -21427,6 +21750,7 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
       PHYS.BALL_R-0.055, parseFloat(q.get('z')||'7'));
     else S.sim.ball.position.set(parseFloat(q.get('x')||'0.08')||0,
       PHYS.BALL_R,parseFloat(q.get('z')||'9.5'));
+    maybeCatGone();   /* a staged backstop frame reads gone, same as live */
   }
   if(q.has('rats')){
     go();
@@ -21449,6 +21773,7 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
     S.frames=[[10],[9,1],[8,1],[10],[7,2],[],[],[],[],[]];
     freshRack(false);
     startHalftime(null,q.get('halftime'));
+    if(q.has('shirt')) S.halftime.shirt=clamp(parseInt(q.get('shirt'),10)||0,0,3);
     S.halftime.t=t;
   }
   if(q.has('cameo')){
@@ -21530,6 +21855,85 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
     S.dogAlpha=0.55; S.previewCache=null;
   }
   if(q.has('aim')){ go(); enterPlayLayout(); S.phase='aim'; freshRack(false); S.dogMood='stance'; }
+  if(q.has('intro')){
+    go(); enterPlayLayout();
+    if(q.has('cat')) S.catId=q.get('cat');
+    startIntro('solo',null);
+    S.intro.t=t;
+  }
+  if(q.has('oiltest')){
+    /* identical strike shots on a wearing lane, measured: the
+       breakdown rate is a number, not a feeling (Kenneth,
+       2026-12-22). ?nostats&oiltest=1&venue=junkyard */
+    var sim=createLaneSim(true);
+    function runShot(aimObj){
+      var shot=shotFromAim(aimObj,'buster','cheddar');
+      resetRack(sim,false); launchShot(sim,shot);
+      var path=[], settle=0;
+      for(var tt=0;tt<10;tt+=PHYS.STEP){
+        stepLaneSim(sim,PHYS.STEP); sim.events.length=0;
+        if(sim.ball.position.z<PHYS.HEAD_Z)
+          path.push({ x:sim.ball.position.x, z:sim.ball.position.z });
+        if(simSettled(sim)){ settle+=PHYS.STEP; if(settle>0.5) break; }
+        else settle=0;
+      }
+      var standing=lockRollVerdict(sim).standingIds;
+      return { knocked:10-standing.length, standing:standing,
+               entry:sim.entry?{ x:+sim.entry.x.toFixed(4),
+                 deg:+(sim.entry.angleDeg||0).toFixed(2) }:null,
+               gutter:sim.gutter, path:path };
+    }
+    if(q.has('oilrate')) OIL_RATE=parseFloat(q.get('oilrate'))||OIL_RATE;
+    if(q.has('oilboost')) OIL_BOOST=parseFloat(q.get('oilboost'))||OIL_BOOST;
+    oilReset(S.venue);
+    var base={ stance:-0.30, angle:0.80, hook:-0.39, power:0.86 };
+    /* find a true strike line on the fresh pattern first */
+    var best=null;
+    for(var ga=-0.16;ga<=0.161;ga+=0.08)
+      for(var gh=-0.16;gh<=0.161;gh+=0.08){
+        oilReset(S.venue);
+        var cand={ stance:base.stance, angle:base.angle+ga,
+                   hook:base.hook+gh, power:base.power };
+        var cr=runShot(cand);
+        if(!best||cr.knocked>best.knocked) best={ aim:cand, knocked:cr.knocked, entry:cr.entry };
+        if(cr.knocked===10){ ga=9; break; }
+      }
+    base=best.aim;
+    oilReset(S.venue);
+    var rows=[];
+    for(var i=0;i<14;i++){
+      var r=runShot(base);
+      var maxWear=0; OIL.wear.forEach(function(w){ if(w>maxWear) maxWear=w; });
+      rows.push({ shot:i+1, knocked:r.knocked, standing:r.standing,
+                  entry:r.entry, wearBefore:+maxWear.toFixed(3) });
+      applyOilWear(r.path);
+    }
+    var wornWear=Float32Array.from(OIL.wear), wornRolls=OIL.rolls;
+    var board=2*PHYS.LANE_HALF/OIL_BOARDS/PHYS.LANE_HALF; /* one board in stance units */
+    var adjust={};
+    [-2,-1,1,2].forEach(function(b){
+      OIL.wear=Float32Array.from(wornWear); OIL.rolls=wornRolls;
+      var a2={ stance:base.stance+b*board, angle:base.angle,
+               hook:base.hook, power:base.power };
+      var r2=runShot(a2);
+      adjust['stance'+(b>0?'+':'')+b+'board']=
+        { knocked:r2.knocked, standing:r2.standing, entry:r2.entry };
+    });
+    var out={ venue:S.venue, rate:OIL_RATE, boost:OIL_BOOST, base:base, freshBest:best, rows:rows, adjust:adjust };
+    var pre=document.createElement('pre'); pre.id='oiltest';
+    pre.textContent=JSON.stringify(out);
+    document.body.appendChild(pre);
+    document.title='OILTEST '+JSON.stringify(rows.map(function(r){return r.knocked;}));
+  }
+  if(q.has('wear')){
+    /* stage a worn track for the sheen screenshot */
+    var amt=parseFloat(q.get('wear'))||0.7;
+    for(var wi=0;wi<OIL_BOARDS;wi++){
+      var wd=(wi-24)/3.2;
+      OIL.wear[wi]=amt*Math.exp(-wd*wd);
+    }
+    OIL.rolls=9; OIL.version++;
+  }
   if(q.has('hold')) S.debugHold=true;
   renderScoreboard(); updateTimerUI();
   if(q.has('bare')){   /* canvas only, for screenshots */
@@ -21642,9 +22046,11 @@ function perfReport(){
     (C.staticHits||0)+' blits, prescale '+(C.prescaleMade||0)+' made / '+
     (C.prescaleHits||0)+' hits');
   if(C.startReadyMs) verdict('start tap to ready to bowl',
-    C.startReadyMs<=2100?'PASS':(C.startReadyMs<=2600?'WARN':'FAIL'),
+    C.startReadyMs<=4700?'PASS':(C.startReadyMs<=5200?'WARN':'FAIL'),
     C.startReadyMs+' ms tap to pins set, bowler selectable, input armed'+
-    ' (1,751 ms of it is the crew setting the rack; cap 2,100)');
+    ' (2,600 ms is Kenneth\'s walk-in intro, tap-skippable, and '+
+    '1,751 ms is the crew setting the rack; cap 4,700 — the '+
+    'setup beat itself did not get longer)');
   else verdict('start tap to ready to bowl','PENDING','tap Start Bowling');
   if(gd.n<60) verdict('frame time','PENDING',gd.n+' painted frames sampled, play a roll');
   else verdict('frame time',
@@ -21793,7 +22199,9 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              startRatSweep:startRatSweep, startRatSetup:startRatSetup,
              startRatMock:startRatMock, ratMockPose:ratMockPose, RAT_MOCK_T:RAT_MOCK_T,
              finishRatSetup:finishRatSetup, ratDoors:RAT_DOORS, ratJobPose:ratJobPose,
-             startHalftime:startHalftime, finishHalftime:finishHalftime, applyNext:applyNext, profileAddScore:profileAddScore,
+             startHalftime:startHalftime, finishHalftime:finishHalftime,
+             startIntro:startIntro, finishIntro:finishIntro,
+             oil:OIL, oilReset:oilReset, applyOilWear:applyOilWear, laneFrictionAt:laneFrictionAt, applyNext:applyNext, profileAddScore:profileAddScore,
              strikeStreak:strikeStreak, rollIsStrike:rollIsStrike, rollIsSpare:rollIsSpare, rollSymbol:rollSymbol, TURKEY_DUR:TURKEY_DUR, startleBenchCats:startleBenchCats, maybeStartleBenchCats:maybeStartleBenchCats, CAT_STARTLE:CAT_STARTLE, drawManhole:drawManhole, MANHOLE:MANHOLE,
              HALFTIME_SHOWS:HALFTIME_SHOWS, RAT_CREW:RAT_CREW,
              startReveal:startReveal, finishReveal:finishReveal,
