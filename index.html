@@ -12810,7 +12810,7 @@ var GATE_DY=48, PULL_FULL_DY=336, BUMP_DX=10, COMMIT_U=0.055;
    is open; M.placed is that same fact for the painters, and
    the keyboard/debug path parks him at an ordinary pull. */
 function aimPullU(){
-  if(M.slide) return clamp(M.slide.u,0,1);
+  if(M.slide) return clamp(M.slide.u,0,pullCapU());
   return M.placed ? 0.47 : 0;
 }
 /* The windup timeline the pull walks through: stance, push,
@@ -12957,7 +12957,12 @@ var SLIDE_POWER=[[0,0.44],[66,0.54],[115,0.69],[160,0.82],
    Park Avenue shows no percentage at all, during the pull
    or after it (see the fade schedule). */
 var GOOD_ROLL_POWER=0.95;
-function powerPct(power){ return Math.round(power/GOOD_ROLL_POWER*100); }
+/* 110% is the maximum everywhere (Kenneth, 2026-12-22: "110%
+   max all frames," then "all rolls"): no percentage the game
+   shows ever counts past it, on any roll, frame, or leave. */
+function powerPct(power){
+  return Math.min(110,Math.round(power/GOOD_ROLL_POWER*100));
+}
 /* The clean separation (Kenneth, 2026-12-21, from the power
    fill mock he approved, then bowling the real game: "the
    arrow still behind foul line facing down and bowler is not
@@ -13000,14 +13005,18 @@ function powerPct(power){ return Math.round(power/GOOD_ROLL_POWER*100); }
    the fill rising in the dog, and the arrow growing toward
    the pins all read this one number, so they arrive at
    their mark together — arrow connecting as the dog goes
-   green, at the aim's own distance, every time. Past a
-   spare's 110% the readout keeps counting honestly: a
-   full-rack pull at a lone corner bottle is well over
-   that shot's hundred and the number says so, dog faded
-   back to red, arrow long since connected. The physics
-   under the pull never moved: the same depth bowls the
-   same cat it always bowled, only the mark it is measured
-   against knows what it's aiming at. */
+   green, at the aim's own distance, every time. And
+   110% is the maximum everywhere (Kenneth, 2026-12-22:
+   "No 110% max all frames," then "all rolls... every
+   roll, every frame, every leave, no exceptions"): the
+   pull itself stops at the aim's own 110% — a corner
+   spare's pull ends at its 110%, shorter than the full
+   rack's — and the readout never counts past 110, not
+   on spares, not on corner leaves, not anywhere. The
+   dog fades back to red at that cap and the arrow is
+   long since connected; pulling further down the glass
+   buys nothing, exactly as pulling past the bottom
+   always did on a full rack. */
 function aimTarget(){
   var standing=(S.sim&&S.phase!=='menu')?standingBottles(S.sim):[];
   var n=standing.length, tx=0;
@@ -13018,10 +13027,22 @@ function aimTarget(){
     -0.05*clamp(Math.abs(tx)/0.457,0,1),0.68,1);
   return { n:n, tx:tx, base:base, u100:(10/11)*base };
 }
+/* The pull's own ceiling: 110% of the aim's 100% distance,
+   every roll. Full rack that is the whole travel (u=1); a
+   corner spare it is that shot's shorter road (u=base).
+   updateBend clamps the thumb's u here, bowlSlide clamps
+   again for the keyboard and probe paths, and pullPct
+   caps the readout at 110 even if a u past the cap is
+   handed to it — the cap holds from every direction. */
+function pullCapU(){
+  return Math.min(1,aimTarget().u100*1.10);
+}
 function pullPct(u){
-  return Math.round(clamp(u,0,1)/aimTarget().u100*100);
+  return Math.min(110,
+    Math.round(clamp(u,0,1)/aimTarget().u100*100));
 }
 function powerFillK(pct){
+  pct=Math.min(pct,110);
   return pct<=100 ? pct/100 : 1-(pct-100)/10;
 }
 /* one spectrum, two separate measurements read on it:
@@ -13110,12 +13131,15 @@ function arrowShot(power){
                        hook:M.hookStep*HOOK_STEP, power:power });
 }
 function bowlSlide(u){
+  /* 110% max, every roll: the shot itself caps at the aim's
+     own 110%, whatever depth the release came from */
+  u=clamp(u,0,pullCapU());
   aim.angle=-M.hookStep*ANGLE_STEP-(M.over||0)*ANGLE_OVER; aim.hook=M.hookStep*HOOK_STEP; aim.power=arrowPower(u);
   /* letting go doesn't teleport him to the line: the release
      walk starts exactly where the pull walked him back to,
      arm wherever the windup left it, and walks forward
      through the shot. A longer pull is a longer walk. */
-  S.pullU=clamp(u,0,1); S.approachFromPull=true;
+  S.pullU=u; S.approachFromPull=true;
   S.releaseDur=clamp(0.32+0.40*S.pullU,0.36,0.72);
   clearArrowTouch(); S.previewCache=null;
   launch({ kind:'arrow' });
@@ -13556,12 +13580,19 @@ function updateBend(p,snap){
   if(sl.gateX===undefined){
     /* a probe-built slide in the old shaft coordinates */
     var a=arrowU(p);
-    sl.u=clamp(a.t,0,1);
+    sl.u=clamp(a.t,0,pullCapU());
     sl.bendD=clamp((-a.off)-(sl.grabRight||0),-190,190);
   } else {
     /* down past the gate is power, sideways from the gate is
-       bend, right-positive the way the notches talk */
-    sl.u=clamp((p.y-sl.startY-GATE_DY)/PULL_FULL_DY,0,1);
+       bend, right-positive the way the notches talk. The
+       pull area ends at the aim's 110% (Kenneth, 2026-12-22:
+       "make sure the area matches 110% max and aim is only
+       110 max and both still work together like has been"):
+       no area beyond it, so the thumb's travel past the cap
+       moves nothing — dog, fill, arrow, and readout all
+       stop at the same 110% point, still coinciding at
+       every depth on the way there */
+    sl.u=clamp((p.y-sl.startY-GATE_DY)/PULL_FULL_DY,0,pullCapU());
     var rawBend=clamp(p.x-sl.gateX,-190,190);
     /* a light hand on the bend: thumb jitter shouldn't flicker
        the notch, the tick, or the arrow's color, but a real
@@ -13574,7 +13605,8 @@ function updateBend(p,snap){
      2026-12-21, exact: "Quick half vibe when full power first
      reached every roll unless fully reset like if you let off
      a little then put full you don't vibrate again"). Full is
-     the top of the pull, u at 1 — not the 100% readout, which
+     the top of the pull, the aim's 110% cap — u at 1 on a
+     full rack, sooner on a spare — not the 100% readout, which
      pays its quiet bonus unannounced and stays that way. The
      latch holds through any dip and return; only a full reset
      re-arms it — easing back up to placement, letting go
@@ -13583,7 +13615,7 @@ function updateBend(p,snap){
      duration says it — well past the notch's 8ms tick, well
      under the clock's 200. The vibration toggle governs it
      through buzz(), same as every other buzz. */
-  if(sl.u>=1 && !M.fullBuzzed){ M.fullBuzzed=true; buzz(50); }
+  if(sl.u>=pullCapU()-1e-9 && !M.fullBuzzed){ M.fullBuzzed=true; buzz(50); }
   sl.bendCont=bendCont(sl.bendD);
   M.over=overBend(sl.bendD);
   /* notch hysteresis: the step changes only once the bend is
@@ -13611,7 +13643,7 @@ function bendSpine(g,t){
   var bend=bendElastic(sl.bendD||0);
   var D=(sl.grabRight||0)+bend;      /* the grip, off the painted line */
   if(!D && !bend) return {x:x,y:y,off:0};
-  var u=Math.max(sl.u,0.012), off;
+  var u=Math.max(Math.min(sl.u,pullCapU()),0.012), off;
   if(t<=u){
     var f=t/u;
     /* a short pull hasn't got the length to bow much, and a
@@ -13797,7 +13829,7 @@ function hookArrowPath(){
     ? clamp(M.slide.bendCont,-HOOK_MAX,HOOK_MAX) : M.hookStep;
   /* power bucket from the pull's depth, target from the
      leave — the two halves of the coordinated read */
-  var pullPower=arrowPower(M.slide?M.slide.u:0.85);
+  var pullPower=arrowPower(M.slide?aimPullU():0.85);
   var powerQ=pullPower<0.84?0.80:(pullPower<0.915?0.88:0.95);
   var at=aimTarget();
   var targetQ=at.n>=10?(S.dogId==='sarge'?-1:1)*0.09:at.tx;
@@ -22182,7 +22214,7 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
       var bd=parseFloat(q.get('bend')||'0')||0;
       var applySlide=function(){
         if(!M.placed){ setPlaced(); M.arrowBorn=S.time-1; M.lettersBorn=S.time-2; }
-        M.slide={ u:clamp(parseFloat(q.get('slide')||'0.6')||0,0,1), id:-1,
+        M.slide={ u:clamp(parseFloat(q.get('slide')||'0.6')||0,0,pullCapU()), id:-1,
                   grabRight:0, bendD:bd, bendCont:bendCont(bd), cancelAt:COMMIT_U };
         M.hookStep=Math.round(M.slide.bendCont); M.hookShown=M.slide.bendCont; M.over=overBend(bd);
       };
@@ -22526,7 +22558,8 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              shotFromAim:shotFromAim, arrowShot:arrowShot, arrowPower:arrowPower,
              arrows:M, fadeStage:fadeStage, headPt:headPt, onHead:onHead,
              GATE_DY:GATE_DY, PULL_FULL_DY:PULL_FULL_DY, COMMIT_U:COMMIT_U, BUMP_DX:BUMP_DX,
-             pullPct:pullPct, powerFillK:powerFillK, aimTarget:aimTarget,
+             pullPct:pullPct, powerPct:powerPct, pullCapU:pullCapU,
+             powerFillK:powerFillK, aimTarget:aimTarget,
              hookArrowReach:hookArrowReach, hookArrowPath:hookArrowPath,
              aimPullU:aimPullU, pullSwing:pullSwing, approachSwing:approachSwing, releaseDur:releaseDur,
              onBowler:onBowler, bowlerBlinkAmount:bowlerBlinkAmount,
