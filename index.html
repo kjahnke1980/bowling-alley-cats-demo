@@ -3318,23 +3318,39 @@ window.BACPerf=BACPerf;
   #titleOpening.to-menu{ background:transparent; }
   #titleOpening.to-menu #titleStage{ visibility:hidden; }
   #titleTrifold{
-    position:absolute; inset:0; z-index:4; display:none;
+    position:absolute; inset:0; z-index:4;
+    /* pre-promoted, not display:none (Kenneth, 2026-12-22:
+       the flicker bar is back, twice as wide). The old
+       display flip at the fade's first frame made the
+       WebView create three full-height layers mid-animation,
+       and the center panel's per-frame box-shadow repaint
+       kept a wide dark bar shimmering beside the fold.
+       The board now exists from the first paint, hidden by
+       visibility, animates transform and opacity only, and
+       carries no shadow that needs repainting. */
+    visibility:hidden;
     pointer-events:none;
     perspective:clamp(620px, 92vw, 1400px);
     transform-origin:50% 50%;
+    transform:translateZ(0);
   }
   .tf-panel{
     position:absolute; top:0; bottom:0;
-    width:33.3334%;   /* exact: an overlapped pixel would show as a dark seam while the black is still translucent */
+    width:33.3334%;
     background:linear-gradient(180deg,#0a1118 0%,#04070a 46%,#070d13 100%);
     backface-visibility:hidden; -webkit-backface-visibility:hidden;
-    will-change:transform, opacity;
+    will-change:transform;
+    transform:translateZ(0);
   }
   .tf-panel i{ position:absolute; inset:0; opacity:0; }
   /* the side thirds hinge where they meet the center, the way a
      tri-fold board's wings do — never at the screen's edges */
-  .tf-left{ left:0; z-index:2; transform-origin:100% 50%; }
-  .tf-right{ left:66.6666%; z-index:2; transform-origin:0 50%; }
+  /* each wing tucks 1px under the center's edge line, so
+     fractional thirds on a phone width never open a
+     translucent seam that shimmers as the board scales;
+     the wing still hinges on the center's edge */
+  .tf-left{ left:0; width:calc(33.3334% + 1px); z-index:2; transform-origin:calc(100% - 1px) 50%; }
+  .tf-right{ left:calc(66.6666% - 1px); width:calc(33.3334% + 1px); z-index:2; transform-origin:1px 50%; }
   .tf-center{ left:33.3333%; z-index:1; }
   /* each third lights as one plane, with shadow only where it meets
      a hinge — a gradient right across a wing makes it look like a
@@ -4748,12 +4764,32 @@ var displayCtx = canvas.getContext('2d');
    900x1125 coordinates, the physics never knew, and the
    bottles fall exactly as they fell. They just render like
    glass now. */
-var SCENE_SS = 1.25;
+/* The APK is a WebView, and a WebView is not Chrome
+   (Kenneth, 2026-12-22: "Running slow in APK" where the
+   tester link doesn't drag). Measured at phone size in
+   software rendering — the WebView profile, canvas on the
+   CPU — the game painted 28 ms a frame at SS 1.1 with
+   deltas averaging 50 ms, while the adaptive step-down
+   that was supposed to rescue it only looked during aim
+   and setup, waited out a 240-frame cooldown, and stopped
+   at 1.0. The packaged build also starts at the full 1.25
+   and earns its way down through the slowest frames of
+   the session, exactly when first impressions form. So a
+   WebView (the "; wv" user-agent token every Android
+   WebView carries) starts at 1.0 and the adaptive watch
+   below can step it back up if the device proves it can
+   hold the frame rate; Chrome on the tester link starts
+   at 1.25 as before. Same picture, same geometry — the
+   starting rung is the only difference, and it is chosen
+   by the renderer that actually has to paint it. */
+var IS_WEBVIEW=/; wv\)/.test(navigator.userAgent||'');
+var SCENE_SS_MAX=1.25;
+var SCENE_SS = IS_WEBVIEW?1.0:1.25;
 var sceneCanvas = document.createElement('canvas');
 sceneCanvas.width = W*SCENE_SS; sceneCanvas.height = H*SCENE_SS;
 var ctx = sceneCanvas.getContext('2d');
 ctx.imageSmoothingEnabled = true;
-ctx.imageSmoothingQuality = 'high';
+ctx.imageSmoothingQuality = SCENE_SS>=1.25?'high':'medium';
 var bannerEl = document.getElementById('banner');
 var statusEl = document.getElementById('status');
 var overlayEl = document.getElementById('overlay');
@@ -5399,7 +5435,67 @@ function stepLaneSim(sim,dt){
     sim.rackAwake=true;
     sim.bottles.forEach(function(p){ if(p.world===sim.world) p.wakeUp(); });
   }
-  sim.world.step(dt);
+  /* Through the rack, the world steps twice (Kenneth,
+     2026-12-22: "sometimes ball goes through pins"). Traced
+     headless at the fixed 240 Hz: 189 direct rack entries
+     across entry offset, speed to a ripped 19.8 mph, and
+     entry angle — zero pass-throughs; a step moves her
+     3.7 cm against a 16.9 cm contact reach, so the solver
+     was never tunneling. What a slow phone shows is
+     different: at 20 fps in the APK she covers ~0.44 m
+     between rendered frames, more than half the deck, so
+     one frame she's short of the rack and the next she's
+     through it with bottles falling behind her — read as
+     passing through them. The frame-rate half of that fix
+     is the adaptive-resolution work; this half makes the
+     contact itself unimpeachable: from a meter out, the
+     world substeps at 480 Hz so every bottle contact is
+     resolved at half the penetration, and the swept guard
+     below catches the one geometry discrete steps can
+     still miss — a dead-center pass between two samples.
+     It only fires when her swept path comes within 13 cm
+     of a standing bottle's belly center with no contact
+     recorded, which honest contact (16.9 cm reach) always
+     beats it to, so normal pin action, the strike line,
+     and honest gutters never hear about it. */
+  var prevBX=b0.position.x, prevBZ=b0.position.z;
+  var deckFast=sim.released && b0.position.z>PHYS.HEAD_Z-1.0 &&
+    b0.position.z<PHYS.CUSHION_Z &&
+    (b0.velocity.x*b0.velocity.x+b0.velocity.z*b0.velocity.z)>6.25;
+  if(deckFast){ sim.world.step(dt/2); sim.world.step(dt/2); }
+  else sim.world.step(dt);
+  if(sim.released && !sim.gutter && b0.position.z>PHYS.HEAD_Z-0.35 &&
+     b0.position.z<PHYS.BACK_ROW_Z+0.35 && Math.abs(b0.position.x)<PHYS.LANE_HALF){
+    var segX=b0.position.x-prevBX, segZ=b0.position.z-prevBZ;
+    var segLen2=segX*segX+segZ*segZ;
+    if(segLen2>0.0004){
+      for(var bi=0;bi<sim.bottles.length;bi++){
+        var pin=sim.bottles[bi];
+        if(pin.world!==sim.world || bottleDown(pin)) continue;
+        var tt=((pin.position.x-prevBX)*segX+(pin.position.z-prevBZ)*segZ)/segLen2;
+        if(tt<0||tt>1) continue;
+        var cxp=prevBX+segX*tt-pin.position.x, czp=prevBZ+segZ*tt-pin.position.z;
+        if(cxp*cxp+czp*czp<0.0169 &&
+           pin.velocity.lengthSquared()<0.04){
+          /* she swept through this bottle's belly without the
+             solver ever seeing contact: give the bottle the
+             hit she plainly dealt it and take the deflection
+             a head-on graze deals her */
+          pin.wakeUp();
+          var sp2=Math.sqrt(b0.velocity.x*b0.velocity.x+b0.velocity.z*b0.velocity.z)||1;
+          pin.velocity.x+=b0.velocity.x*0.55;
+          pin.velocity.z+=b0.velocity.z*0.55;
+          pin.angularVelocity.x+=sp2*1.8;
+          b0.velocity.x*=0.82; b0.velocity.z*=0.82;
+          if(!sim.contactT) sim.contactT=sim.t;
+          sim.hitPin=true;
+          sim.events.push({ type:'hit', impact:sp2*0.6,
+            x:pin.position.x, z:pin.position.z });
+          break;
+        }
+      }
+    }
+  }
   sim.t+=dt;
   /* Monotonic-speed cap (Kenneth, 2026-12-16: the cat must never
      gain speed after release). Audited energy sources: the hook
@@ -6917,6 +7013,11 @@ function pumpArt(){
       img.decoding='async';
       try{ img.fetchPriority=entry.tier===0?'high':'low'; }catch(_){}
       img.onload=function(){
+        /* decode now, on the loader's time, not on the first
+           frame that draws it (2026-12-22): a WebView that
+           defers decode to first paint lands the whole cost
+           inside a roll, which reads as the APK dragging */
+        if(img.decode) img.decode().catch(function(){});
         ART[entry.key]=img; artInFlight--;
         if(PERF&&PERF.art[entry.key]) PERF.art[entry.key].state='loaded';
         /* one thumb redraw for a burst of arrivals, not one each */
@@ -7554,7 +7655,12 @@ function setPresentation(target){
      because that part of the picture has one scale and should be
      copied like it does */
   var strips=[[0,250]];
-  for(y=250;y<430;y+=15) strips.push([y,Math.min(430,y+15)]);
+  /* 45 px strips through the easing, not 15 (2026-12-22):
+     fourteen scaled blits a frame to present one picture
+     was real money in a software WebView, and the map is
+     smooth enough that a 45 px strip's linear scale lands
+     within a pixel of the curve everywhere */
+  for(y=250;y<430;y+=45) strips.push([y,Math.min(430,y+45)]);
   strips.push([430,H]);
   PRESENT.strips=strips;
 }
@@ -7573,13 +7679,18 @@ function setPresentation(target){
    until the phone can keep up. A phone that never struggles
    never sees this happen. */
 var frameEma=16.7, ssCooldown=0;
+var SS_RUNGS=[0.85,1.0,1.1,1.25];
 function setSceneSS(v){
   if(v===SCENE_SS) return;
-  if(PERF) PERF.count('ssStepDowns');
+  if(PERF) PERF.count(v<SCENE_SS?'ssStepDowns':'ssStepUps');
   SCENE_SS=v;
   sceneCanvas.width=W*SCENE_SS; sceneCanvas.height=H*SCENE_SS;
   ctx.imageSmoothingEnabled=true;
-  ctx.imageSmoothingQuality='high';
+  /* high-quality smoothing on every scaled copy is one of
+     the surest ways to knock a software canvas off its
+     fast path; it earns its keep only at the top rung,
+     where the glass can actually show the difference */
+  ctx.imageSmoothingQuality=SCENE_SS>=1.25?'high':'medium';
   canvas.width=W*SCENE_SS;
   canvas.height=PRESENT.target*SCENE_SS;
   /* The baked layers survive a step-down (2026-12-21): they
@@ -7714,8 +7825,20 @@ function exitPlayLayout(){
   hideScorePop();
   updateHUD();
 }
+/* Resize hysteresis (2026-12-22, the flicker): a WebView's
+   chrome sliding in and out fires height-only resizes of a
+   few dozen px, and refitting on each one resized the
+   presentation canvas and remapped the scene — a visible
+   flicker bar as the picture re-laid itself out. A real
+   rotation or window change moves the width or moves the
+   height a lot; chrome noise does neither, so it is
+   ignored until it settles past the threshold. */
+var lastFitW=0,lastFitH=0;
 window.addEventListener('resize',function(){
   if(document.body.classList.contains('playing')){
+    var w=window.innerWidth,h=window.innerHeight;
+    if(w===lastFitW && Math.abs(h-lastFitH)<48) return;
+    lastFitW=w; lastFitH=h;
     fitPlayScreen();
     window.scrollTo(0,0); armInputSoon(200);
   }
@@ -16599,12 +16722,16 @@ function drawShirtSplat(t){
    that's being played. And you know fix it up, make it look
    nice"). Two and a half seconds, tap to skip, in whichever
    alley was picked: the chosen cat walks in side profile
-   across that venue's own ground, the chosen dog rises behind
-   the bench every alley keeps on its right (the stage door at
-   the Theater), hops out back-to-camera the way he lands
-   everything, grabs her, and holds her curled in his paw for
-   one beat before the gameplay screen loads and the Pin Rats
-   set frame one. Whichever cat and dog were picked: the
+   across that venue's own ground, and the chosen dog comes
+   out from behind the screen itself (Kenneth, later that
+   day: "Have dog come out from screen so he jumps in
+   behind") — rising into the foreground from the camera
+   side, back to us and too big for the frame, crouching in
+   anticipation, then hopping away from camera into the
+   alley, shrinking to venue scale as he lands behind her,
+   grabs her, and holds her curled in his paw for one beat
+   before the gameplay screen loads and the Pin Rats set
+   frame one. Whichever cat and dog were picked: the
    walkers ride one sheet, the dog is his own jump and stance
    paintings, the held cat is the same curled ball and grip paw
    the lane uses. Each room stages them its own way — feet on
@@ -16616,10 +16743,9 @@ function drawShirtSplat(t){
    announcer's "Let's bowl!" as the setup starts — never
    stacked. Art was promoted at the Start tap, so the walk
    doubles as the loading screen and start-to-ready after it is
-   the setup beat it always was; the plate is one blit, the
-   bench he hides behind is the same plate blitted again inside
-   its own silhouette, and the light gradients are cached per
-   venue, so the polish costs no frame the guard would notice.
+   the setup beat it always was; the plate is one blit and
+   the light gradients are cached per venue, so the polish
+   costs no frame the guard would notice.
    ================================================================ */
 var INTRO_DUR=2.6, INTRO_JUMP=1.15, INTRO_GRAB=1.60;
 var INTRO_WALK_CELL={ mochi:0, pocket:1, cheddar:2, raccoon:3 };
@@ -16695,7 +16821,7 @@ function stepIntro(dt){
   });
   if(it.t>=INTRO_DUR) finishIntro();
 }
-function introDogSprite(name,x,feetY,h,squash){
+function introDogSprite(name,x,feetY,h,squash,rot){
   var img=spriteImg(S.dogId,name);
   if(!img) return null;
   var meta=(SPRITE_META[S.dogId]||{}).poses||{};
@@ -16703,8 +16829,16 @@ function introDogSprite(name,x,feetY,h,squash){
   var sy=squash||1, sx=1+(1-sy)*0.55;
   var dispH=h*img.height/((SPRITE_META[S.dogId]||{}).stanceH||img.height)*sy;
   var dispW=img.width*(dispH/sy)/img.height*sx;
-  var left=x-ax*dispW, top=feetY-dispH;
-  ctx.drawImage(prescaled(img,640),left,top,dispW,dispH);
+  /* soles on feetY, same measured drop the lane uses — the
+     intro dog floated by his sprite padding too */
+  var drop=spriteGroundDrop(S.dogId,name,img,dispH/sy)*sy;
+  var left=x-ax*dispW, top=feetY+drop-dispH;
+  if(rot){
+    ctx.save();
+    ctx.translate(x,feetY); ctx.rotate(rot); ctx.translate(-x,-feetY);
+    ctx.drawImage(prescaled(img,640),left,top,dispW,dispH);
+    ctx.restore();
+  } else ctx.drawImage(prescaled(img,640),left,top,dispW,dispH);
   return { left:left, top:top, w:dispW, h:dispH,
            paw:(meta[name]&&meta[name].paw)||[0.9,0.28] };
 }
@@ -16743,8 +16877,10 @@ function drawIntroPool(st){
   ctx.restore();
 }
 function introShadow(x,feetY,rx,alpha,st){
-  ellipse(x,feetY+6,rx,rx*0.16,'rgba('+st.shadow+','+(alpha*0.55)+')');
-  ellipse(x,feetY+5,rx*0.62,rx*0.11,'rgba('+st.shadow+','+alpha+')');
+  /* centered on the sole line, same as the lane's contact
+     shadow — below it, the disc strands under the shoes */
+  ellipse(x,feetY-2,rx,rx*0.16,'rgba('+st.shadow+','+(alpha*0.55)+')');
+  ellipse(x,feetY-1,rx*0.62,rx*0.11,'rgba('+st.shadow+','+alpha+')');
 }
 function drawIntro(){
   var it=S.intro; if(!it) return;
@@ -16757,52 +16893,59 @@ function drawIntro(){
   drawIntroPool(st);
   /* the cat's walk: left to right across the ground, stride bob
      tied to her pace so she settles as she stops where the
-     grab finds her */
-  var u=clamp(t/INTRO_GRAB,0,1);
+     grab finds her — she arrives before he does now, and
+     her last steps slow as something big moves behind the
+     camera */
+  var u=clamp(t/1.32,0,1);
   var walkU=0.35*u+0.65*smooth(0,1,u);
   var catX=lerp(58,st.catEnd,walkU);
   var pace=Math.sin(Math.PI*clamp(u*1.08,0,1));
   var bob=t<INTRO_GRAB?Math.abs(Math.sin(walkU*15))*6.5*pace:0;
   var grabU=smooth(INTRO_GRAB,INTRO_GRAB+0.22,t);
-  /* the dog: a rise behind the bench first — head and shoulders
-     up over it, crouched — then the hop out, back to camera,
-     arcing over the bench end and landing in front of it with
-     a squash where the grab happens */
+  /* The dog comes out from behind the screen (Kenneth,
+     2026-12-22: "Have dog come out from screen so he jumps
+     in behind"). He rises into the foreground from the
+     camera side — back to us, too big for the frame, feet
+     below the bottom edge the way a bowler standing where
+     the viewer stands would be — crouches in anticipation
+     while the cat walks on, then hops away from camera
+     into the alley, shrinking to venue scale as he arcs
+     in behind her and lands with the grab. Anticipation,
+     hop, grab, held overshoot; venue feet, pool, shadow
+     tone, and grade are the staging that already matched
+     each room, and the bench he used to hide behind is
+     just furniture again. */
   var dog=null, dogX=st.land, dogFeet=feetY, airH=0;
-  if(t>=INTRO_JUMP-0.17&&t<INTRO_JUMP){
-    var pu=smooth(INTRO_JUMP-0.17,INTRO_JUMP,t);
-    dogX=st.hide; dogFeet=feetY+lerp(195,16,pu);
-    dog=introDogSprite('stance',dogX,dogFeet,st.dogH,0.94);
+  var fgX=st.land+178, fgFeet=H+46, fgH=st.dogH*1.52;
+  if(t>=0.62&&t<INTRO_JUMP){
+    /* rise from the camera side, then the anticipation
+       crouch: down a breath, weight back, ready */
+    var ru=smooth(0.62,1.02,t);
+    var crouch=smooth(1.02,INTRO_JUMP,t);
+    dogX=fgX-14*crouch;
+    dogFeet=lerp(H+330,fgFeet,ru)+10*crouch;
+    introShadow(dogX,H-26,205*ru,0.34*ru,st);
+    dog=introDogSprite('stance',dogX,dogFeet,fgH,
+      lerp(1,0.905,crouch),-0.018*crouch);
   } else if(t>=INTRO_JUMP&&t<INTRO_GRAB){
     var ju=smooth(INTRO_JUMP,INTRO_GRAB,t);
-    dogX=lerp(st.hide,st.land,ju);
-    airH=Math.sin(Math.PI*Math.pow(ju,0.92))*208;
-    dogFeet=feetY-airH;
-    introShadow(dogX,feetY,96*(1-airH/760),0.52*(1-airH/680),st);
-    dog=introDogSprite('jump',dogX,dogFeet,st.dogH,1+0.035*Math.sin(Math.PI*ju));
+    var je=ju*ju*(3-2*ju);
+    dogX=lerp(fgX-14,st.land,je);
+    airH=Math.sin(Math.PI*Math.pow(ju,0.9))*168;
+    dogFeet=lerp(fgFeet,feetY,je)-airH;
+    var hopH=lerp(fgH,st.dogH,je);
+    introShadow(dogX,lerp(H-26,feetY,je),
+      lerp(190,96,je)*(1-airH/900),
+      lerp(0.34,0.52,je)*(1-airH/760),st);
+    dog=introDogSprite('jump',dogX,dogFeet,hopH,
+      1+0.055*Math.sin(Math.PI*Math.min(1,ju*1.15))-0.03*ju,
+      -0.018*(1-ju));
   } else if(t>=INTRO_GRAB){
     var dtg=t-INTRO_GRAB;
-    var squash=1-0.075*Math.exp(-dtg*7)*Math.cos(dtg*18);
-    dogFeet=feetY+5*Math.exp(-dtg*7);
-    introShadow(st.land,feetY,96,0.54,st);
+    var squash=1-0.085*Math.exp(-dtg*6.5)*Math.cos(dtg*17);
+    dogFeet=feetY+6*Math.exp(-dtg*6.5);
+    introShadow(st.land,feetY,98,0.56,st);
     dog=introDogSprite('stance',st.land,dogFeet,st.dogH,squash);
-  }
-  /* the bench he came out from behind, repainted over him from
-     the same plate inside its own silhouette, so the rise and
-     the first half of the hop happen behind real furniture.
-     It lets go as he lands in front of it — a fifth of a
-     second of fade while he's moving fastest past its end. */
-  if(plate&&t<INTRO_GRAB+0.02){
-    var benchA=1-smooth(INTRO_GRAB-0.12,INTRO_GRAB,t);
-    if(benchA>0){
-      ctx.save();
-      ctx.globalAlpha=benchA;
-      ctx.beginPath();
-      st.bench.forEach(function(p,i){ i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); });
-      ctx.closePath(); ctx.clip();
-      ctx.drawImage(plate,0,0,W,H);
-      ctx.restore();
-    }
   }
   /* where the held cat will sit, so the walking cat shrinks
      into his paw and not into his chest */
@@ -19473,7 +19616,25 @@ function spriteGroundDrop(dogId,name,img,dispH){
   var pad={ buster:6,pip:6,cash:6,shorty:3,sarge:3,fifi:1.5 }[dogId]||0;
   if((name==='howl'||name==='howlMid')
      && (dogId==='buster'||dogId==='pip'||dogId==='cash')) pad=1;
-  return pad*dispH/img.height;
+  /* Sole sink (Kenneth, 2026-12-22: "Buster floating in
+     beginning stance. His feet don't plant at placement" —
+     and check all six, all venues). Measured off the stance
+     paintings at alpha>64, the two shoes don't share a sole
+     line: Buster's left sole sits 6 sprite px above his
+     right (pads 12 vs 6), Cash's 3 px, the rest 1 px or
+     less. Dropping by the lower shoe's pad alone left the
+     higher shoe hovering over bright board with its contact
+     disc stranded below it — the float Kenneth saw, worst
+     on Buster because his asymmetry is the biggest. Grounded
+     poses now sink by half the asymmetry, so the high shoe
+     touches and the low shoe presses a breath into the
+     boards where the contact shadow covers the join. Every
+     venue shares this approach geometry, so one sink plants
+     him in all eight alleys. Jump poses keep the old drop:
+     airborne feet owe the boards nothing. */
+  var sink={ buster:3.2,pip:0.6,cash:1.6,shorty:0.8,sarge:0.6,fifi:0.5 }[dogId]||0;
+  if(name==='jump'||name==='jumpR') sink=0;
+  return (pad+sink)*dispH/img.height;
 }
 function drawGroundShadow(x,baseY,rx,h,hop,feet){
   var lift=clamp((hop||0)/160,0,0.4);
@@ -19491,12 +19652,21 @@ function drawGroundShadow(x,baseY,rx,h,hop,feet){
      themselves, so a turned dog's feet stay planted on the
      approach plane at every notch instead of hovering beside
      their own shadow. They only let go when he actually hops. */
+  /* The pool and the contacts center ON the sole line
+     (2026-12-22). They used to center a few px below it, and
+     with the presentation stretching the approach vertically
+     on a tall phone that offset grew until the visible disc
+     sat wholly under the shoe with bright board between sole
+     and shadow — a dog hovering over his own shadow. The
+     dark core now straddles the sole: its top half hides
+     behind the shoe, its bottom half grounds it, and a thin
+     sole line right at the contact edge sells the weight. */
   ctx.save();
   ctx.globalAlpha=1;
-  ctx.translate(x,baseY); ctx.scale(1,ry/rx);
+  ctx.translate(x,baseY-ry*0.22); ctx.scale(1,ry/rx);
   var g=ctx.createRadialGradient(0,0,rx*0.08,0,0,rx);
-  g.addColorStop(0,'rgba(24,12,4,'+(0.58*dark).toFixed(3)+')');
-  g.addColorStop(0.55,'rgba(24,12,4,'+(0.42*dark).toFixed(3)+')');
+  g.addColorStop(0,'rgba(24,12,4,'+(0.60*dark).toFixed(3)+')');
+  g.addColorStop(0.55,'rgba(24,12,4,'+(0.44*dark).toFixed(3)+')');
   g.addColorStop(1,'rgba(24,12,4,0)');
   ctx.fillStyle=g;
   ctx.beginPath(); ctx.arc(0,0,rx,0,6.283); ctx.fill();
@@ -19504,8 +19674,9 @@ function drawGroundShadow(x,baseY,rx,h,hop,feet){
   if(lift<0.35){
     var a=(1-lift*2.2);
     (feet||[x-h*0.13,x+h*0.13]).forEach(function(fx){
-      ellipse(fx,baseY-2,h*0.100,ry*0.55,'rgba(20,10,4,'+(0.44*a).toFixed(3)+')');
-      ellipse(fx,baseY-2,h*0.068,ry*0.36,'rgba(12,6,2,'+(0.40*a).toFixed(3)+')');
+      ellipse(fx,baseY-ry*0.30,h*0.112,ry*0.46,'rgba(20,10,4,'+(0.50*a).toFixed(3)+')');
+      ellipse(fx,baseY-ry*0.26,h*0.078,ry*0.30,'rgba(12,6,2,'+(0.46*a).toFixed(3)+')');
+      ellipse(fx,baseY+1,h*0.082,Math.max(2,ry*0.14),'rgba(10,5,2,'+(0.42*a).toFixed(3)+')');
     });
   }
 }
@@ -19882,7 +20053,7 @@ function drawDog(){
   var h=pose.h, dispH=drawn.dispH, dispW=drawn.dispW;
   var fallDir=pose.x<CX?1:-1;
   var turn0=dogTurnNotches();
-  drawGroundShadow(pose.x,pose.baseY+drawn.drop*0.6,dispW*0.40,h,pose.hop,
+  drawGroundShadow(pose.x,pose.baseY+drawn.drop*0.30,dispW*0.40,h,pose.hop,
     [turnCanvasPoint({x:pose.x-h*0.13,y:pose.baseY},drawn,turn0).x,
      turnCanvasPoint({x:pose.x+h*0.13,y:pose.baseY},drawn,turn0).x]);
   ctx.save(); ctx.globalAlpha=S.dogAlpha;
@@ -21214,22 +21385,42 @@ function loop(ts){
     (!overlayEl.hidden && (S.phase==='menu' || S.phase==='over'));
   if(covered){ if(PERF) PERF.count('coveredSkips'); return; }
   /* the adaptive-resolution watch (see setSceneSS): real
-     frame time, only while bowling, stepping down between
-     rolls if the phone is drowning */
+     frame time, stepping between rolls if the phone is
+     drowning, and back up if it proves it can hold 60 —
+     a WebView that started low shouldn't stay soft on a
+     fast phone, and a phone that heats up mid-match
+     shouldn't stay crisp and slow. Rungs 0.85/1.0/1.1/
+     1.25; the 0.85 floor is for a software WebView, where
+     measured paint was 28 ms a frame at 1.1. Steps land
+     only at phase boundaries where a canvas resize can't
+     flicker mid-shot — never rolling, never approach —
+     and the cooldown keeps one resize from chasing the
+     next (2026-12-22, the APK drag and the flicker are
+     the same phone asking for both halves of this). */
   if(!S.paused && rawMs>0 && rawMs<250){
-    frameEma=frameEma*0.95+rawMs*0.05;
+    frameEma=frameEma*0.92+rawMs*0.08;
     if(ssCooldown>0) ssCooldown--;
-    else if(frameEma>27 && SCENE_SS>1.0 &&
-            (S.phase==='aim'||S.phase==='setup')){
-      setSceneSS(SCENE_SS>1.15?1.1:1.0);
-      ssCooldown=240; frameEma=16.7;
+    else if(S.phase==='aim'||S.phase==='setup'||S.phase==='intro'||
+            S.phase==='sweeping'||S.phase==='halftime'){
+      var rung=SS_RUNGS.indexOf(SCENE_SS);
+      if(frameEma>24 && rung>0){
+        setSceneSS(SS_RUNGS[rung-1]);
+        ssCooldown=75; frameEma=16.7;
+      } else if(frameEma<13.5 && SCENE_SS<SCENE_SS_MAX && rung>=0 &&
+                rung<SS_RUNGS.length-1){
+        setSceneSS(SS_RUNGS[rung+1]);
+        ssCooldown=360; frameEma=16.7;
+      }
     }
   }
   ctx.setTransform(SCENE_SS,0,0,SCENE_SS,0,0);
   ctx.globalAlpha=1;
   ctx.imageSmoothingEnabled=true;
-  ctx.imageSmoothingQuality='high';
-  ctx.fillStyle='#1c1208'; ctx.fillRect(0,0,W,H);
+  ctx.imageSmoothingQuality=SCENE_SS>=1.25?'high':'medium';
+  /* the backdrop plate covers the whole scene every frame;
+     the dark fill under it only earns its full-screen pass
+     when a shake might expose an edge */
+  if(S.shake>0.2){ ctx.fillStyle='#1c1208'; ctx.fillRect(0,0,W,H); }
   ctx.save();
   if(S.shake>0.2) ctx.translate((Math.random()-0.5)*S.shake,(Math.random()-0.5)*S.shake*0.7);
   /* the budget's frame clock: paint cost is what the build
@@ -22008,6 +22199,14 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
   if(q.has('intro')){
     go(); enterPlayLayout();
     if(q.has('cat')) S.catId=q.get('cat');
+    /* the same promotion Start Bowling makes, so a staged
+       intro frame shows the dog and the walking cat the
+       player sees, not their loading fallbacks */
+    promoteArt(function(k){
+      return k===curVenue().art || k==='catWalkSheet' ||
+        k.indexOf('sprite:'+S.dogId+':')===0 ||
+        k==='grip:'+S.dogId || k.indexOf(S.catId)===0;
+    });
     startIntro('solo',null);
     S.intro.t=t;
   }
@@ -22686,9 +22885,21 @@ function fit(){
   /* three device pixels where the phone has them, and
      high-quality smoothing on every copy — the bottle fix's
      arithmetic (2026-12-21), because a cap of two was leaving
-     the poster's outlines a third softer than the glass */
-  var dpr = Math.min(window.devicePixelRatio||1, 3);
-  cv.width = Math.round(W*s*dpr); cv.height = Math.round(window.innerHeight*dpr);
+     the poster's outlines a third softer than the glass.
+     In the APK's WebView the cap is two (2026-12-22): at
+     three, a tall phone paints a 1170x2532 poster canvas
+     every frame of the opening in software, which is the
+     drag Kenneth feels before the menu even arrives. The
+     poster at two is a breath softer; the opening at
+     speed is the trade he asked for. */
+  var dpr = Math.min(window.devicePixelRatio||1,
+    /; wv\)/.test(navigator.userAgent||'')?2:3);
+  var cw2=Math.round(W*s*dpr), ch2=Math.round(window.innerHeight*dpr);
+  /* resizing a canvas clears it: a resize event that
+     doesn't change the size must not blank the poster
+     for a frame (the flicker, 2026-12-22) */
+  if(cv.width!==cw2) cv.width=cw2;
+  if(cv.height!==ch2) cv.height=ch2;
   /* how many device pixels a stage unit actually meets, so
      the baked lane and letters can be painted a breath above
      the glass instead of a fixed two-and-a-half to three
@@ -23888,12 +24099,12 @@ function endingState(t){
 }
 function applyTitleEnding(t){
   if(t<T.fade[0]){
-    if(tfRoot.style.display!=='none') tfRoot.style.display='none';
+    if(tfRoot.style.visibility!=='hidden') tfRoot.style.visibility='hidden';
     tfOpening.classList.remove('to-menu');
     return;
   }
   var e=endingState(t), angle=e.fold*89;
-  tfRoot.style.display='block';
+  tfRoot.style.visibility='visible';
   /* the board lifts a little way off the screen as it folds. Full
      bleed, a wing turning toward you keeps its top and bottom edges
      off the top and bottom of the screen, so all you'd see is a
@@ -23918,11 +24129,13 @@ function applyTitleEnding(t){
   tfCenter.style.opacity=e.black*(1-e.menu);
   tfCenter.style.transform='scale('+(1+e.menu*0.035).toFixed(4)+')';
   tfCenter.firstChild.style.opacity=clamp(e.fold*1.25,0,1).toFixed(3);
-  /* the folded board's shadow falls on the menu either side of
-     it, and goes away with the panel as it fades */
-  tfCenter.style.boxShadow=e.fold>0
-    ? '0 0 '+(72*e.fold).toFixed(1)+'px rgba(0,0,0,'+(0.52*e.fold).toFixed(3)+')'
-    : 'none';
+  /* No per-frame box-shadow on the center panel anymore
+     (Kenneth, 2026-12-22: flicker bar, twice as wide as
+     the old seam). A 72px-blur shadow on a full-height
+     panel, rewritten every frame, is a repaint the
+     WebView pays for in shimmer — a wide dark bar beside
+     the fold that flickers as it grows. The center's own
+     edge gradients carry the board read without it. */
   /* No hinge seam light anymore (Kenneth, 2026-12-21: a line
      like a bar from the top of the screen to the bottom,
      every time, between the opening and the menu). That was
