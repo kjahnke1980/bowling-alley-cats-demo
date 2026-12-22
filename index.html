@@ -4513,7 +4513,7 @@ window.BACPerf=BACPerf;
       <details class="how">
         <summary>Credits &amp; licenses</summary>
         <ul>
-          <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Cash, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet, with their purple-and-gold dance squad uniforms painted onto those same poses, and painterly chase sprites for the power-down grades, the dog catcher, and every bowler down on all fours, painted from his power-down concept sheet, the Fish Market alley and its fishmonger swinging a whole fish by its tail, and the Theater stage-door alley and its silent usher, flashlight first, both carried in from their power-up mocks.</li>
+          <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Cash, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, the padded underside of the paw holding the cat painted per bowler in the same style, the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet, with their purple-and-gold dance squad uniforms painted onto those same poses, and painterly chase sprites for the power-down grades, the dog catcher, and every bowler down on all fours, painted from his power-down concept sheet, the Fish Market alley and its fishmonger swinging a whole fish by its tail, and the Theater stage-door alley and its silent usher, flashlight first, both carried in from their power-up mocks.</li>
           <li><b>The Pin Rats:</b> their pitter-patter feet while they're getting pins, and their singing — the barbershop quartet, the punk band, and Patch's stadium number — are synthesized in the browser, note by note, one voice per rat, and so are the drum rolls and rim shots under seven of the shows. No rats were recorded.</li>
           <li><b>Ball rolling:</b> a synthesized rumble generated in the browser — filtered noise, no recording, so it can never clack or chug like a train.</li>
           <li><b>Dog howl:</b> a real dog, not a synth — &ldquo;Dog single howl&rdquo; by <a href="https://freesound.org/people/Jace/sounds/155322/">Jace on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed to 1.7s and normalized for the game).</li>
@@ -6739,7 +6739,7 @@ function artTier(key){
      painting as "not there yet," never as a hole. */
   if(key==='alley0' ||
      /^sprite:buster:(stance|stanceR|push|stepA|stepB|backswing|slide|follow)$/.test(key) ||
-     key==='busterFront' ||
+     key==='busterFront' || key==='pawpad:buster' ||
      /^(pocket|mochi)(Head|Body|Held)?$/.test(key)) return 0;
   if(/^alley/.test(key) || /^(chase|down|run):/.test(key)) return 2;
   return 1;
@@ -6952,6 +6952,10 @@ var POSE_NAMES=['stance','stanceR','push','stepA','stepB','backswing',
   POSE_NAMES.forEach(function(p){
     loadArt('sprite:'+id+':'+p,'assets/sprites/'+id+'-'+p+'.webp');
   });
+  /* the underside of the paw holding the cat, pads to the screen
+     (Kenneth, 2026-12-21) — one small painting per bowler, drawn
+     over the cat at the grip in every holding pose */
+  loadArt('pawpad:'+id,'assets/sprites/pawpad-'+id+'.webp');
 });
 /* ================================================================
    Power-down grades (Kenneth, 2026-12-19)
@@ -9931,9 +9935,12 @@ function drawPowerDown(){
   }
 
   /* in the paw the cat paints last, face showing, exactly as
-     drawDog does it in normal play */
-  if(catInPaw) drawCatSprite(catX,catY,catHeld.r,catRot,pd.catId,
-    { side:pd.dogId==='sarge'?-1:1, held:1 });
+     drawDog does it in normal play — padded underside and all */
+  if(catInPaw){
+    drawCatSprite(catX,catY,catHeld.r,catRot,pd.catId,
+      { side:pd.dogId==='sarge'?-1:1, held:1 });
+    drawPaddedPaw(pd.dogId,catX,catY,catHeld.r,'stance',1);
+  }
 }
 
 /* Game over collapses to player select by itself (Kenneth,
@@ -18402,6 +18409,56 @@ function stanceContact(dogId,h){
   return { dx:(held.contact[0]-meta.ax)*dispW,
            dy:-(1-held.contact[1])*dispH };
 }
+/* The bottom of the paw, padded side facing the screen
+   (Kenneth, 2026-12-21: "Dog's front paw that's holding the
+   ball should be the bottom of the paw, you know padded side
+   facing screen"). The pose paintings show the back of the
+   fist, and the cat paints over most of that fist anyway, so
+   repainting pads into forty-two sprites would have buried
+   them behind her. Instead each bowler has one small painting
+   of his own paw's underside — his fur, his pads, Buster's
+   brace under his, Madame Fifi's pom edge — and it draws over
+   the cat at the grip in every pose where the paw holds her:
+   placement, the pull's windup, the walk-up, and the slide
+   into release. Toes up at stance, tipping out as the arm
+   swings back, sideways at the slide, mirrored for left-pawed
+   Sarge (and for Shorty's backswing, the one right-pawed pose
+   painted across his body). Backs to camera stand; only the
+   holding paw turns over. One drawImage a frame, no gradients,
+   no filters — the performance guard never notices it. It
+   rides nearer the camera than the faded dog, in front of the
+   solid cat, so it holds a floor of solidity the arm slice
+   behind the cat doesn't get; the pads are the point of the
+   painting and they have to read at phone size. */
+var PAWPAD_ROT={ stance:0, stanceR:0, push:18, stepA:26, stepB:26,
+                 backswing:58, slide:88 };
+function drawPaddedPaw(dogId,catCx,catCy,r,poseName,alpha){
+  var side=(dogId==='sarge'||(dogId==='shorty'&&poseName==='backswing'))?-1:1;
+  var rot=(PAWPAD_ROT[poseName]||0)*Math.PI/180;
+  var gx=catCx+side*r*(0.16+0.36*Math.sin(rot));
+  var gy=catCy+r*(0.66-0.30*Math.sin(rot));
+  var pw=r*1.82, ph=pw*420/360;
+  var img=ART['pawpad:'+dogId];
+  ctx.save();
+  ctx.globalAlpha=clamp(alpha,0,1);
+  ctx.translate(gx,gy); ctx.rotate(side*rot); ctx.scale(side,1);
+  if(img){
+    ctx.drawImage(img,-pw/2,-ph/2,pw,ph);
+  } else {
+    /* the painting hasn't landed yet: the same paw in flat
+       shapes, pads and all, never a bare fist */
+    var st=DOG_STYLE[dogId]||DOG_STYLE.buster;
+    ellipse(0,ph*0.04,pw*0.40,ph*0.34,st.fur);
+    ctx.strokeStyle='rgba(58,36,20,0.85)';
+    ctx.lineWidth=Math.max(1.4,r*0.035);
+    ctx.beginPath(); ctx.ellipse(0,ph*0.04,pw*0.40,ph*0.34,0,0,6.283); ctx.stroke();
+    [[-0.315,-0.20],[-0.110,-0.26],[0.110,-0.26],[0.315,-0.20]].forEach(function(t){
+      ellipse(t[0]*pw,t[1]*ph,pw*0.055,ph*0.075,'#4a3226');
+    });
+    ellipse(0,ph*0.03,pw*0.20,ph*0.14,'#4a3226');
+  }
+  ctx.restore();
+}
 function pawOffset(dogId,name,h){
   if(!SPRITE_META[dogId]) return null;   /* no sprites for this bowler */
   var meta=SPRITE_META[dogId].poses[name], img=spriteImg(dogId,name);
@@ -19010,6 +19067,11 @@ function drawDog(){
       }
       ctx.restore();
     }
+    /* and over all of it, the underside of the paw itself,
+       pads facing the screen (see drawPaddedPaw) — every pose
+       that holds her, not only stance, and it blinks with him */
+    drawPaddedPaw(pose.dogId,catCx,catCy,r,sp.name,
+      Math.max(S.dogAlpha,0.85)+blink*0.15);
   }
   if(S.bubble && S.bubbleT>0 && S.bubble.who==='dog'){
     var headX=pose.x;
@@ -19256,13 +19318,9 @@ function drawDogRig(){
       ? smooth(0,0.20,clamp(S.approachT/releaseDur(),0,1)) : 0;
     drawCatSprite(pose.cat.x,pose.cat.y,pose.cat.r,pose.cat.rot,null,
       { side:pose.dogId==='sarge'?-1:1, held:1-faceAmtV, face:faceAmtV });
-    ctx.globalAlpha=S.dogAlpha;   /* the paw fades with the dog, same as the painted slice */
-    ellipse(pose.cat.x+pose.cat.r*0.52,pose.cat.y+pose.cat.r*0.78,
-            pose.cat.r*0.30,pose.cat.r*0.24,st.fur);
-    ctx.strokeStyle='rgba(58,36,20,0.65)'; ctx.lineWidth=Math.max(1.3,h*0.005);
-    ctx.beginPath();
-    ctx.ellipse(pose.cat.x+pose.cat.r*0.52,pose.cat.y+pose.cat.r*0.78,
-                pose.cat.r*0.30,pose.cat.r*0.24,0,0,6.283); ctx.stroke();
+    /* the padded underside, same as the painted bowler wears */
+    drawPaddedPaw(pose.dogId,pose.cat.x,pose.cat.y,pose.cat.r,'stance',
+      Math.max(S.dogAlpha,0.85));
   }
   ctx.restore();
   if(S.bubble && S.bubbleT>0 && S.bubble.who==='dog'){
@@ -20305,7 +20363,9 @@ function startNewGame(){
      this promotion is what brings them to the first frame) */
   promoteArt(function(k){
     return k===curVenue().art || k.indexOf('sprite:'+S.dogId+':')===0 ||
-      (S.opponent && k.indexOf('sprite:'+S.opponent+':')===0) ||
+      k==='pawpad:'+S.dogId ||
+      (S.opponent && (k.indexOf('sprite:'+S.opponent+':')===0 ||
+                      k==='pawpad:'+S.opponent)) ||
       k.indexOf(S.catId)===0 || k.indexOf('rat')===0 ||
       /(Loaf|Curl|Stretch|Startled|Annoyed)$/.test(k);
   });
@@ -20628,7 +20688,7 @@ function selectDog(dogId){
   S.dogId=dogId;
   promoteArt(function(k){ return k.indexOf('sprite:'+dogId+':')===0 ||
     k.indexOf('chase:'+dogId+':')===0 || k.indexOf('down:'+dogId+':')===0 ||
-    k===dogId+'Front'; });
+    k==='pawpad:'+dogId || k===dogId+'Front'; });
   renderSetup();
   scrollRowTo('dogs','[data-dog="'+dogId+'"]',true);
   syncAimState();
