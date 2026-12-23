@@ -5044,7 +5044,7 @@ var PHYS = {
   BALL_RG: 0.0635,             /* radius of gyration 2.5 in */
   PIN_R: 0.0605,               /* 4.766 in belly */
   PIN_H: 0.381,                /* 15 in */
-  PIN_MASS: 0.85,              /* milk bottles, not maple pins (Kenneth, 2026-12-23: "the ball is not going through all the pins. Just it's like there's a wall there. Fix the pins"). At a regulation pin's 1.58 kg she entered ~16 mph and left the back row at 3-4.6 mph into the gutter, dead center she stopped in the rack. The original game's bottles were 0.6 kg; at 0.85 she drives through 1-3-5-9 and exits the back row at 6-8.5 mph near the middle (Kenneth again, same day: "it's stopping too soon" — 1.05 still bled her to 2.6-5.5 mph at the back row on pocket lines), a light hit still leaves the left side, heavy still splits, and the pocket carries */
+  PIN_MASS: 0.65,              /* milk bottles, not maple pins (Kenneth, 2026-12-23: "the ball is not going through all the pins. Just it's like there's a wall there. Fix the pins", then "it's stopping too soon", then "pin crashing physics is off. Fix the crash — ball drives through the rack, bottles scatter and chain, no wall, no stopping too soon"). Measured headless on a 35-entry grid (offset x angle at 15.5 mph): at 0.85 kg she left the back row at 6.5 mph average and dead center spent 883 ms in the rack exiting at 0.8 mph — the wall he felt. At 0.65 she exits at 8.6-8.8 mph average, dead center drives through in ~200 ms and still splits, the pocket carries, a light hit still leaves the left side, and bottles scatter farther. An empty glass milk bottle is nearer 0.4 kg than a maple pin's 1.58; 0.65 keeps the strike earned — straight entries strike less than angled ones — while the crash finally reads as a crash */
   PIN_CG: 0.1453,              /* center of gravity 5.72 in up */
   /* Skid-hook-roll, reshaped 2026-12-18 (Kenneth: "the whole
      ball mechanic... a little bit of both"): longer, flatter
@@ -7471,19 +7471,27 @@ loadArt('alley7','assets/theater-alley.jpg');
    own sprite, seated, waving, reins in paw, and bearded
    (Kenneth, 2026-12-23: "Santa Rat needs a beard"): a full
    white Santa beard framing his muzzle and flowing to his
-   belt, same rat under it, grin and buck teeth showing */
+   belt, same rat under it — and softened the same day
+   ("Santa Rat does not need to look so menacing"): kind
+   round eyes, rosy cheeks, a gentle smile with his buck
+   teeth just peeking, relaxed waving paw, jolly while he
+   tosses presents at rat scale */
 loadArt('ratSanta','assets/sprites/rat-santa.webp');
 ['rudy','buster','pip','cash','shorty','sarge','fifi'].forEach(function(id){
   loadArt(id+'Front','assets/'+id+'-front.png');   /* select/rival cards; in game the bowler is a pose rig */
 });
 ['cheddar','pocket','mochi','raccoon'].forEach(function(id){
   loadArt(id,'assets/'+id+'.png');
-  /* the ears-and-tail ball: a head that stays up and one plain
-     curled ball of fur, in the paw and rolling alike (Kenneth,
+  /* the plain ball: a head that stays up and one plain curled
+     ball of fur, in the paw and rolling alike (Kenneth,
      2026-12-23: "Just a plain cat form like a ball like it
-     always has been"). No crossed arms, no paws baked into
-     her — the only paw on her is the bowler's. The tail
-     itself is simulated — see the cat ball block by drawCatSprite */
+     always has been", and later that day, of the tail hanging
+     off her side: "get rid of the cat's tail hanging off the
+     side. I think we've established that it's a cat"). No
+     crossed arms, no grip paw baked into her, no tail hanging
+     off her — her own front paws cross inside the ball so she
+     looks annoyed, and the only hand on her is the bowler's.
+     See the cat ball block by drawCatSprite */
   loadArt(id+'Head','assets/'+id+'-head.webp');
   loadArt(id+'Body','assets/'+id+'-ball.webp');
 });
@@ -9206,7 +9214,8 @@ var DOG_LINES={
   cash:  { strike:'Alley rules.', spare:'Quiet money.' },
   shorty:{ strike:'SMALL DOG, BIG LANE!', spare:'I did it? I DID IT!' },
   sarge: { strike:'Objective complete.', spare:'Mop-up done.' },
-  fifi:  { strike:'Naturally.', spare:'You may applaud.' }
+  fifi:  { strike:'Naturally.', spare:'You may applaud.' },
+  rudy:  { strike:'NOSE KNOWS!', spare:'Wrapped it up.' }
 };
 function strikeStreak(frames){
   /* every ball in order, judged by the scoring code's own test:
@@ -10432,12 +10441,10 @@ function drawPowerDown(){
   var catInPaw=t<T.drop;
   if(!catInPaw&&catAlpha>0.01){
     ctx.save(); ctx.globalAlpha=catAlpha;
-    /* dropped and glaring — the disgust survives the fall, and
-       the tail flings and settles with the bounce instead of
-       hanging there */
+    /* dropped and glaring — the disgust survives the fall,
+       plain ball, no tail hanging off her */
     drawCatSprite(catX,catY,catHeld.r,catRot,pd.catId,
       { side:pd.dogId==='sarge'?-1:1, held:1, lift:0.12,
-        fling:Math.exp(-(t-T.drop)*1.7)*Math.sin((t-T.drop)*8.5)*0.85,
         sway:Math.exp(-(t-T.drop)*1.7)*0.35 });
     ctx.restore();
   }
@@ -12838,50 +12845,109 @@ function xmasSnowPile(x,y,w,h,opts){
   var rnd=xmasRng(opts.seed||31);
   var dirty=opts.dirty||0;
   function mix(a,b,t){ return Math.round(lerp(a,b,t)); }
-  var top='rgb('+mix(252,196,dirty)+','+mix(253,198,dirty)+','+mix(255,196,dirty)+')';
-  var mid='rgb('+mix(232,168,dirty)+','+mix(240,172,dirty)+','+mix(248,170,dirty)+')';
-  var low='rgb('+mix(186,128,dirty)+','+mix(204,132,dirty)+','+mix(226,130,dirty)+')';
+  var top='rgb('+mix(252,204,dirty)+','+mix(253,205,dirty)+','+mix(255,202,dirty)+')';
+  var mid='rgb('+mix(230,166,dirty)+','+mix(239,170,dirty)+','+mix(248,168,dirty)+')';
+  var low='rgb('+mix(178,112,dirty)+','+mix(198,116,dirty)+','+mix(224,114,dirty)+')';
   h=h*0.54;   /* a drift banked against something, never a dome */
   var lean=(opts.lean||(x<CX?-1:1));   /* peak toward the prop it piles against */
-  ellipse(x,y+3,w*0.56,h*0.30,'rgba(30,44,60,0.22)');
+  /* contact shadow, deepest where she banks against the prop */
+  ellipse(x+lean*w*0.10,y+3,w*0.58,h*0.32,'rgba(28,40,56,0.26)');
+  ellipse(x-lean*w*0.22,y+4,w*0.40,h*0.20,'rgba(28,40,56,0.14)');
+  /* the silhouette is three or four wind-packed lobes merged,
+     not one sine dome (Kenneth, 2026-12-23: "fix those piles
+     of snow to look more natural"): a main bank against the
+     prop, a shoulder lobe, and a long shallow tail feathering
+     away, with real dips between them where the wind cut in */
+  var lobes=[
+    { c:lean*0.30, r:0.34, hh:1.00 },
+    { c:lean*0.02, r:0.30, hh:0.72+rnd()*0.16 },
+    { c:-lean*0.30, r:0.34, hh:0.44+rnd()*0.14 },
+    { c:-lean*0.58, r:0.26, hh:0.20+rnd()*0.10 }
+  ];
+  function profAt(u){   /* u: -0.62..0.62 across the drift */
+    var p=0;
+    lobes.forEach(function(L){
+      var d=(u-L.c)/L.r;
+      if(Math.abs(d)<1) p=Math.max(p,L.hh*Math.pow(Math.cos(d*Math.PI/2),0.8));
+    });
+    return p;
+  }
   var g=ctx.createLinearGradient(0,y-h,0,y+4);
   g.addColorStop(0,top); g.addColorStop(0.55,mid); g.addColorStop(1,low);
-  /* lumpy wind-packed top: seeded bumps, long tail away from the prop */
-  var bumps=[]; for(var bi=0;bi<=8;bi++) bumps.push(0.72+rnd()*0.38);
   ctx.beginPath();
-  ctx.moveTo(x-w*0.58,y+2);
-  for(var bk=0;bk<=8;bk++){
-    var bu=bk/8, bx=x-w*0.58+w*1.16*bu;
-    var prof=Math.sin(Math.PI*Math.pow(bu,lean<0?0.72:1.38));
-    var by=y+2-h*prof*bumps[bk];
-    if(bk===0) ctx.lineTo(bx,by);
-    else ctx.quadraticCurveTo(bx-w*0.07,by-h*0.16,bx,by);
+  ctx.moveTo(x-w*0.62,y+2);
+  var N=26;
+  for(var i=0;i<=N;i++){
+    var u=-0.62+1.24*i/N;
+    var jitter=(i===0||i===N)?0:(rnd()-0.5)*h*0.05;
+    ctx.lineTo(x+u*w,y+2-h*profAt(u)+jitter);
   }
-  ctx.quadraticCurveTo(x,y+h*0.34,x-w*0.58,y+2);
+  /* feathered toe: the base edge scallops out thin instead
+     of closing in one hard arc */
+  for(var j=N;j>=0;j-=2){
+    var u2=-0.62+1.24*j/N;
+    ctx.quadraticCurveTo(x+(u2+0.035)*w,y+3.5+rnd()*2.5,
+                         x+u2*w,y+2.5+rnd()*1.5);
+  }
   ctx.closePath(); ctx.fillStyle=g; ctx.fill();
-  ctx.strokeStyle='rgba(120,150,180,'+(0.22+dirty*0.18)+')';
-  ctx.lineWidth=1.3; ctx.stroke();
-  /* wind crust lines and sparkle */
-  ctx.strokeStyle='rgba(255,255,255,'+(0.75-dirty*0.4)+')';
-  ctx.lineWidth=2; ctx.lineCap='round';
-  ctx.beginPath();
-  ctx.moveTo(x-w*0.30,y-h*0.55);
-  ctx.quadraticCurveTo(x-w*0.05,y-h*0.78,x+w*0.24,y-h*0.58);
-  ctx.stroke();
-  if(dirty<0.6){
-    ctx.fillStyle='rgba(255,255,255,0.95)';
-    for(var i=0;i<7;i++){
-      var sx=x+(rnd()-0.5)*w*0.8, sy=y-h*(0.25+rnd()*0.6);
-      ctx.beginPath(); ctx.arc(sx,sy,1.4+rnd()*1.3,0,6.283); ctx.fill();
+  /* no outline — snow doesn't have one. Shadow pockets sit
+     in the dips between lobes and low on the lee side, in
+     the blue-grey the venue light actually gives it */
+  ctx.save(); ctx.clip();
+  lobes.forEach(function(L,li){
+    if(li===0) return;
+    var dipX=x+(L.c+lean*0.16)*w, dipY=y-h*L.hh*0.72;
+    ellipse(dipX,dipY,w*0.13,h*0.30,
+      'rgba('+mix(140,96,dirty)+','+mix(168,104,dirty)+','+
+      mix(205,110,dirty)+',0.35)');
+  });
+  ellipse(x-lean*w*0.34,y-h*0.10,w*0.30,h*0.34,
+    'rgba('+mix(150,100,dirty)+','+mix(178,108,dirty)+','+
+    mix(214,112,dirty)+',0.28)');
+  /* crest light catching the main bank */
+  ellipse(x+lean*w*0.26,y-h*0.88,w*0.20,h*0.20,
+    'rgba(255,255,255,'+(0.55-dirty*0.30)+')');
+  /* wind crust: broken contour strokes following the lobes,
+     never one smooth arc over the whole pile */
+  ctx.lineCap='round';
+  for(var c2=0;c2<5;c2++){
+    var cu=(rnd()-0.5)*0.85, cw2=w*(0.10+rnd()*0.16);
+    var cy2=y-h*profAt(cu)*(0.55+rnd()*0.35);
+    ctx.strokeStyle='rgba(255,255,255,'+(0.50-dirty*0.28)+')';
+    ctx.lineWidth=1.6+rnd()*1.2;
+    ctx.beginPath();
+    ctx.moveTo(x+cu*w-cw2/2,cy2+h*0.05);
+    ctx.quadraticCurveTo(x+cu*w,cy2-h*0.07,x+cu*w+cw2/2,cy2+h*0.04);
+    ctx.stroke();
+  }
+  if(dirty>0.25){
+    /* slush and grit worked in low, where boots and tires
+       throw it: brown-grey blotches at the toe, darker the
+       lower the rung, and a wet band along the base */
+    var blotches=Math.round(4+dirty*7);
+    for(var b2=0;b2<blotches;b2++){
+      var bx2=x+(rnd()-0.5)*w*1.05, by2=y-h*rnd()*0.34;
+      ellipse(bx2,by2,w*(0.05+rnd()*0.10),h*(0.10+rnd()*0.14),
+        'rgba(96,80,62,'+(0.10+dirty*0.22)+')');
     }
-  } else {
-    /* grit and gravel worked into the slush */
-    ctx.fillStyle='rgba(90,76,60,0.8)';
-    for(var j=0;j<9;j++){
-      var gx=x+(rnd()-0.5)*w*0.85, gy=y-h*rnd()*0.55;
-      ctx.beginPath(); ctx.arc(gx,gy,1.6+rnd()*2,0,6.283); ctx.fill();
+    ctx.fillStyle='rgba(70,60,48,'+(dirty*0.35)+')';
+    ctx.fillRect(x-w*0.62,y-h*0.10,w*1.24,h*0.14);
+    ctx.fillStyle='rgba(84,70,54,0.85)';
+    for(var j2=0;j2<Math.round(6+dirty*10);j2++){
+      var gx=x+(rnd()-0.5)*w*1.05, gy=y-h*Math.pow(rnd(),1.6)*0.6;
+      ctx.beginPath(); ctx.arc(gx,gy,1.2+rnd()*1.8,0,6.283); ctx.fill();
     }
   }
+  if(dirty<0.6){
+    /* clean snow sparkles, up on the crest where light hits */
+    ctx.fillStyle='rgba(255,255,255,0.95)';
+    for(var i2=0;i2<8;i2++){
+      var su=(rnd()-0.5)*0.9;
+      var sx=x+su*w, sy=y-h*profAt(su)*(0.75+rnd()*0.25);
+      ctx.beginPath(); ctx.arc(sx,sy,1.1+rnd()*1.2,0,6.283); ctx.fill();
+    }
+  }
+  ctx.restore();
 }
 function xmasBone(x,y,s,rot){
   ctx.save(); ctx.translate(x,y); ctx.rotate(rot||0);
@@ -15492,7 +15558,11 @@ var DOG_HEAD={
   cash:  { dx:0.020, up:0.895, rx:0.135, ry:0.125, sl:-0.13, sr:0.13, sup:0.73 },
   shorty:{ dx:0.000, up:0.865, rx:0.200, ry:0.155, sl:-0.18, sr:0.17, sup:0.70 },
   sarge: { dx:0.028, up:0.860, rx:0.125, ry:0.155, sl:-0.14, sr:0.17, sup:0.70 },
-  fifi:  { dx:0.000, up:0.880, rx:0.135, ry:0.135, sl:-0.10, sr:0.09, sup:0.73 }
+  fifi:  { dx:0.000, up:0.880, rx:0.135, ry:0.135, sl:-0.10, sr:0.09, sup:0.73 },
+  /* Rudy was missing here and fell back to Buster's skull
+     (2026-12-23 mechanics pass): his head sits lower under
+     the antlers and narrower than the bulldog's */
+  rudy:  { dx:0.000, up:0.845, rx:0.130, ry:0.125, sl:-0.12, sr:0.11, sup:0.72 }
 };
 function headGeom(pose){
   var d=DOG_HEAD[pose.dogId]||DOG_HEAD.buster;
@@ -19483,7 +19553,7 @@ function drawIntro(){
     ctx.restore();
   }
   if(grabU>0&&held){
-    /* grabbed: curled in his paw, tail and all, with a little
+    /* grabbed: curled in his paw, plain ball, with a little
        overshoot as she lands in it — plain ball, no hand on her */
     var bu=grabU-1;
     var back=1+2.0*bu*bu*bu+1.0*bu*bu;
@@ -21511,13 +21581,11 @@ function drawReveal(){
     var x2=CX+120+Math.sin(u*Math.PI*2)*190;
     var bounce=Math.abs(Math.sin(u*Math.PI*4))*22;
     ellipse(x2,canY+10,64,10,'rgba(0,0,0,0.4)');
-    /* regulation ball vs his standing height, ringed tail out:
-       he's showing you the goods, so the tail lags behind the
-       lap he's rolling himself */
+    /* regulation ball vs his standing height, plain curled
+       ball like every cat: he's showing you the goods */
     drawCatSprite(x2,canY-58-bounce,64,(x2-CX)/64,'raccoon',
       { lift:0.55, rolling:true,
-        sway:-Math.cos(u*Math.PI*2)*0.55,
-        fling:Math.abs(Math.sin(u*Math.PI*4))*0.35 });
+        sway:-Math.cos(u*Math.PI*2)*0.55 });
   }
   showConfetti(t,2.55,CX,560,90,6500,1.2);
   ctx.save(); ctx.textAlign='center';
@@ -23186,7 +23254,13 @@ function drawDog(){
        Shorty's backswing is the other left-pawed pose. */
     var pawMeta=SPRITE_META[pose.dogId].poses[sp.name];
     var pawSide=(pawMeta&&pawMeta.paw&&pawMeta.paw[0]<0.5)?-1:1;
-    var pawCx=pose.x+sp.paw.dx-pawSide*r*0.38;
+    /* inboard a touch, not a third of her width (2026-12-23
+       mechanics pass): at 0.38r the solid cat swallowed the
+       faded hand whole through the walk-up and she read as
+       floating beside the arm, worst on Sarge and Pip. At
+       0.20r the painted hand peeks outboard under her edge
+       the whole swing, still cupped under her, never on her */
+    var pawCx=pose.x+sp.paw.dx-pawSide*r*0.20;
     var swingX=pawCx;
     /* resting on the stance contact only at placement; once
        the pull swings the arm back she rides the painted paw,
@@ -23204,7 +23278,7 @@ function drawDog(){
     }
     var contact=stanceContact(pose.dogId,pose.h);
     var catCx=swingX,
-        catCy=pose.baseY-pose.hop+walkBob+drawn.drop+sp.paw.dy-r*0.48;
+        catCy=pose.baseY-pose.hop+walkBob+drawn.drop+sp.paw.dy-r*0.60;
     if(contact&&rest>0){
       /* resting IN the paw, not above it: center sunk toward
          the contact point (HELD_CAT sink) and a touch toward
@@ -23534,7 +23608,8 @@ function heldCatR(pose){
 }
 
 /* ================================================================
-   The cat ball, ears and tail (Kenneth, 2026-12-20, off a
+   The cat ball, ears and (until 2026-12-23) tail (Kenneth,
+   2026-12-20, off a
    playtester who bowled five frames of the newest build on
    Kenneth's own phone and never noticed the ball was a cat):
    "pointy ears protruding from head, so it looks like two little
@@ -23602,9 +23677,20 @@ function heldCatR(pose){
    the bench beside it aren't places a floating tail should drag
    through, and a tail clipping the furniture looks worse than no
    tail at all.
+
+   Then Kenneth, 2026-12-23: "get rid of the cat's tail hanging
+   off the side. I think we've established that it's a cat."
+   The simulated tail is retired whole — curve, springs, fling,
+   gutter tuck, and painter — for every animal, Bandit
+   included, in the paw, on the walk-up, and rolling. What is
+   left is the plain curled ball: head up with ears in the
+   paw, ears gone as the walk-up begins, face flat on the
+   ball and rolling around with her, front paws crossed
+   inside the ball so she looks annoyed. The history above stays
+   because it is how she got here; the tail does not draw.
    ================================================================ */
-var CB={ sway:0, swayV:0, lift:0, liftV:0, fling:0, flingV:0,
-         tilt:0, tiltV:0, tuck:0, tuckV:0, lastTime:-1, lastVz:0, flingCool:0 };
+var CB={ sway:0, swayV:0, lift:0, liftV:0,
+         tilt:0, tiltV:0, lastTime:-1 };
 function cbSpring(cur,vel,target,k,c,dt){
   var a=(target-cur)*k-vel*c; vel+=a*dt; cur+=vel*dt; return [cur,vel];
 }
@@ -23612,364 +23698,153 @@ function cbStep(){
   var dt=(CB.lastTime<0)?0.016:clamp(S.time-CB.lastTime,0,0.05);
   CB.lastTime=S.time;
   if(dt<=0) return;
-  var vx=0,vz=0,speed=0,tuck=0;
+  var vx=0,speed=0;
   if(S.phase==='rolling' && S.sim && S.sim.ball){
-    vx=S.sim.ball.velocity.x; vz=S.sim.ball.velocity.z;
-    speed=clamp(Math.abs(vz)/7.2,0,1.15);
-    /* off the boards, the tail comes up and in — see above */
-    tuck=clamp((Math.abs(S.sim.ball.position.x)-PHYS.LANE_HALF*0.92)
-               /(PHYS.LANE_HALF*0.22),0,1);
-    /* the rack: a sudden loss of lane speed throws the tail
-       forward, the way a loose thing in a crash keeps going */
-    CB.flingCool-=dt;
-    if(CB.flingCool<=0 && CB.lastVz-vz>1.6 && CB.lastVz>2.5){
-      CB.flingV+=clamp((CB.lastVz-vz)*1.15,1.4,4.2); CB.flingCool=0.9;
-    }
-    CB.lastVz=vz;
+    vx=S.sim.ball.velocity.x;
+    speed=clamp(Math.abs(S.sim.ball.velocity.z)/7.2,0,1.15);
   } else if(S.phase==='approach'){
     var u=clamp(S.approachT/releaseDur(),0,1);
-    speed=u*0.45; vx=Math.sin(u*9)*0.35; CB.lastVz=0;
-  } else CB.lastVz=0;
+    speed=u*0.45; vx=Math.sin(u*9)*0.35;
+  }
   var r;
   r=cbSpring(CB.sway,CB.swayV,clamp(-vx*0.62,-0.85,0.85),30,4.6,dt); CB.sway=r[0]; CB.swayV=r[1];
   r=cbSpring(CB.lift,CB.liftV,speed,16,4.2,dt); CB.lift=r[0]; CB.liftV=r[1];
-  r=cbSpring(CB.fling,CB.flingV,0,46,5.2,dt); CB.fling=r[0]; CB.flingV=r[1];
   r=cbSpring(CB.tilt,CB.tiltV,clamp(vx*0.14,-0.22,0.22),36,6.5,dt); CB.tilt=r[0]; CB.tiltV=r[1];
-  r=cbSpring(CB.tuck,CB.tuckV,tuck,22,6.0,dt); CB.tuck=clamp(r[0],0,1); CB.tuckV=r[1];
 }
-/* the resting S, in ball radii from the body center: out of her
-   rear flank, away to the side, then curling up and back in over
-   itself. No droop in it anywhere. This is the curve after
-   Kenneth's "just a bit long" — the demo's first cut came down
-   about fifteen percent around its base, a bit and not a lot,
-   which kept every proportion of the S instead of trimming the
-   curl off the end and leaving a stub. The motion offsets scaled
-   by the same fifteen percent, because leaving them full size on
-   a shorter tail would have flattened the curl when she streams.
-   Timing, spring stiffness, fling angle, thickness, and the white
-   tip's share of the length are all the demo's, untouched. */
-var CB_TAIL=[[0.55,0.40],[1.12,0.59],[1.68,0.55],[2.00,0.25],[2.04,-0.14],
-             [1.78,-0.47],[1.54,-0.76],[1.61,-1.08],[1.89,-1.28]];
-/* Bandit's isn't Pocket's curve recolored. A raccoon's tail is
-   bushier and shorter against the body than a cat's, so his S
-   runs about 2.9 ball radii against the cats' 3.45, curls a
-   little tighter and more upright, and stays thick nearly to
-   the tip instead of tapering away. The rings do the rest —
-   they're the most recognizable thing about him, and at the rack
-   they'll read before his mask does. */
-/* Mochi's own curve (Kenneth, 2026-12-20: "mochi's tail is too
-   long and looks like a rat tail"). He was right, and the length
-   was only half of it — she was wearing Pocket's sleek tuxedo
-   curve in dark brown, thin and smooth with a hard outline, so
-   at phone size it read as a cord curling up off a fluffy pale
-   cat. Hers runs about a quarter shorter than the other cats'
-   now, scaled around its base the way Pocket's trim was, so the
-   S keeps its proportions and the float, lag, and fling Kenneth
-   approved this morning don't change their timing at all. The
-   plume itself lives in her animal config and the tail painter:
-   thicker, bulging through the middle the way a long-haired
-   tail does, a soft translucent edge instead of a hard ink
-   line, and real fur strokes standing off both sides. Pocket
-   keeps the approved demo numbers exactly, and Cheddar and
-   Bandit weren't touched — Cheddar's stripes and cream tip
-   already break the cord read, and Bandit's is short, thick,
-   and ringed. Mochi was the one with nothing to break it. */
-var CB_TAIL_MOCHI=[[0.55,0.40],[0.98,0.54],[1.41,0.51],[1.65,0.29],
-                   [1.68,-0.01],[1.48,-0.26],[1.30,-0.48],[1.36,-0.72],
-                   [1.57,-0.88]];
-/* Pocket's own curve, at last (Kenneth, 2026-12-20, the same
-   evening Mochi got her plume: "Pockets tail doesn't match by
-   by ratty"). She was the approved demo, so nobody had touched
-   her — and that's exactly how she ended up the odd one out.
-   The demo tail was drawn before anybody knew what a cord
-   looked like at phone size: thin, smooth, hard ink outline,
-   and a glossy blue-gray stripe down the middle that isn't
-   anywhere on her body, which is matte black with a slate
-   sheen. Next to Mochi's plume it read as a hose with a white
-   cap, and Kenneth knows this cat — Pocket looks just like
-   Charlie, his own, so a tail that doesn't belong to her
-   wasn't going to slide.
-
-   The curve itself only comes in about eight percent around
-   its base, because he already shortened it once today and
-   this complaint was about the match, not the motion. The S
-   keeps its proportions, and the float, lag, overshoot, gutter
-   tuck, and pin-hit fling keep every timing and spring they
-   had — those numbers live in cbStep and cbTailPoints and
-   nothing here touches them. What changed is the animal:
-   short black fur with some body to it, a soft edge instead of
-   ink, hair lying along the curve, and the small warm-white
-   tip her select painting and her paws have. She's sleeker
-   than Mochi on purpose — a tuxedo isn't a longhair, and the
-   two tails shouldn't read as the same tail in two colors.
-   Cheddar and Bandit weren't touched. Cheddar's thin tail is
-   still Kenneth's open call, and he hasn't called it. */
-var CB_TAIL_POCKET=[[0.55,0.40],[1.07,0.58],[1.59,0.54],[1.88,0.26],
-                    [1.92,-0.10],[1.68,-0.40],[1.46,-0.67],[1.53,-0.96],
-                    [1.78,-1.15]];
-var CB_TAIL_RACCOON=[[0.52,0.38],[1.02,0.56],[1.42,0.50],[1.66,0.20],
-                     [1.65,-0.16],[1.42,-0.46],[1.18,-0.68],[1.22,-0.94],
-                     [1.47,-1.08]];
+/* Head placement, the flat-face crop, and her own leg and paw
+   colors for the crossed front paws, per animal. No tail
+   hangs off her side (Kenneth, 2026-12-23); the paws are
+   crossed inside the ball instead, so she looks annoyed
+   about the whole arrangement. */
+/* leg, paw, and fur tones sampled off each animal's own
+   paintings (Kenneth, 2026-12-23: "fix the cat's paws to
+   match. Crossed front paws inside the ball, same style,
+   scale, and fur as each cat, annoyed read, no mismatch
+   between paws and body"): Pocket's matte black legs and
+   warm-white paws, Mochi's cream legs darkening to her
+   brown points, Cheddar's striped orange and cream paws,
+   Bandit's grizzled grey-brown and dark raccoon hands */
 var CB_ANIMALS={
-  /* Pocket: matte black, sampled off her own held painting
-     rather than invented — the body sits around #26292d with a
-     slate sheen that never gets near the old tail's blue-gray
-     gloss, and her white is the warm #faf0e4 of her paws, not
-     paper white. Short fur, so the fluff and the hair are both
-     about half of Mochi's; the tip is small, the way her select
-     painting has it, and the hair changes color where the tip
-     starts so the boundary is fur meeting fur instead of a cap
-     painted over a cord. See CB_TAIL_POCKET. */
-  pocket:{ headW:1.54, headY:-0.50, face:[0.500,0.555,0.335,0.300], curve:CB_TAIL_POCKET, w0:0.36, w1:0.21,
-    fluff:0.30, furLen:0.62,
-    soft:'rgba(24,26,31,0.28)', soft2:'rgba(28,30,36,0.14)',
-    outline:'rgba(10,11,14,0.92)', fur:'#24272c',
-    hi:[['rgba(86,92,104,0.28)',0.52,-0.06],['rgba(122,128,140,0.18)',0.22,-0.11]],
-    tick:'rgba(12,13,17,0.88)', tickHi:'rgba(74,80,92,0.60)',
-    tip:{ from:0.88, fur:'#f3ead9', hi:'#fdf7ec' },
-    tipTick:'rgba(206,193,172,0.92)', tipTickHi:'rgba(255,250,238,0.95)' },
-  /* Mochi's tail is the dark brown plume she sleeps behind, and
-     it's doing real work here: she's pale, her ball painting had
-     to be strengthened once already because she read as a blank
-     ball at phone size, and a dark tail plus the dark mask and
-     ears put contrast on three sides of her. It's a proper
-     plume now rather than a little bushier — see CB_TAIL_MOCHI,
-     because a little bushier still read as a rat. */
-  mochi:{ headW:1.46, headY:-0.48, face:[0.500,0.525,0.345,0.305], curve:CB_TAIL_MOCHI, w0:0.40, w1:0.23,
-    fluff:0.58, soft:'rgba(72,48,32,0.26)', soft2:'rgba(80,56,40,0.13)',
-    outline:'rgba(32,20,12,0.90)', fur:'#46301e',
-    hi:[['rgba(116,84,60,0.50)',0.54,-0.06],['rgba(148,116,88,0.38)',0.24,-0.11]],
-    tick:'rgba(58,40,26,0.85)', tickHi:'rgba(92,68,48,0.80)',
-    tip:{ from:0.88, fur:'#3d2817', hi:'#6b4a30' } },
-  /* Cheddar keeps his stripes on the tail and the cream tip his
-     bench paintings have; the highlights go translucent so the
-     bands still show through them */
-  cheddar:{ headW:1.60, headY:-0.50, face:[0.500,0.520,0.365,0.320], curve:CB_TAIL, w0:0.30, w1:0.15,
-    outline:'rgba(74,36,8,0.95)', fur:'#d97616',
-    rings:{ color:'#9a4c07', at:[[0.16,0.27],[0.40,0.51],[0.64,0.75]] },
-    hi:[['rgba(255,198,138,0.34)',0.58,-0.055],
-        ['rgba(255,224,182,0.42)',0.24,-0.10]],
-    tick:'rgba(96,48,10,0.5)',
-    tip:{ from:0.87, fur:'#f6e3c2', hi:'#fff6e2' } },
-  /* four dark rings counting the tip, gray between them, and the
-     rings are wide on purpose — thin ones would mush into gray
-     at the rack, which is exactly where they need to work */
-  raccoon:{ headW:1.64, headY:-0.52, face:[0.500,0.525,0.355,0.325], curve:CB_TAIL_RACCOON, w0:0.44, w1:0.30,
-    outline:'rgba(22,18,14,0.97)', fur:'#9a8d7a',
-    rings:{ color:'#2b2620',
-            at:[[0.04,0.17],[0.29,0.44],[0.56,0.72],[0.85,1.01]] },
-    hi:[['rgba(238,228,210,0.38)',0.56,-0.07],
-        ['rgba(250,244,228,0.45)',0.22,-0.13]],
-    tick:'rgba(26,20,14,0.55)' }
+  pocket:{ headW:1.54, headY:-0.50, face:[0.500,0.555,0.335,0.300],
+    leg:'#26292d', legDark:'#14161a', paw:'#f3ead9',
+    pawShade:'#d8cbb2', pawLine:'rgba(10,11,14,0.55)',
+    legHi:'rgba(122,128,140,0.40)' },
+  mochi:{ headW:1.46, headY:-0.48, face:[0.500,0.525,0.345,0.305],
+    leg:'#ecd6a8', legDark:'#a87c42', paw:'#4a3421',
+    pawShade:'#33220f', pawLine:'rgba(32,20,12,0.50)',
+    legHi:'rgba(255,244,214,0.55)' },
+  cheddar:{ headW:1.60, headY:-0.50, face:[0.500,0.520,0.365,0.320],
+    leg:'#e07f1a', legDark:'#a85408', paw:'#f6e3c2',
+    pawShade:'#e0c491', pawLine:'rgba(74,36,8,0.55)',
+    legHi:'rgba(255,205,145,0.55)' },
+  raccoon:{ headW:1.64, headY:-0.52, face:[0.500,0.525,0.355,0.325],
+    leg:'#97866e', legDark:'#5f5240', paw:'#332c24',
+    pawShade:'#1e1a15', pawLine:'rgba(22,18,14,0.55)',
+    legHi:'rgba(240,230,212,0.45)' }
 };
-function cbTailPoints(cfg,m){
-  var curve=cfg.curve, pts=[], base=curve[0];
-  for(var i=0;i<curve.length;i++){
-    var u=i/(curve.length-1);
-    var x=curve[i][0], y=curve[i][1];
-    /* speed streams it back toward the camera, but only partway:
-       the curl loosens, it never pulls straight */
-    y+=m.lift*u*u*0.49; x-=m.lift*u*u*0.085;
-    /* lateral lag and overshoot, growing toward the tip. Sway is
-       a screen direction, so it doesn't mirror with the tail */
-    x+=m.side*m.sway*Math.pow(u,1.4)*0.81;
-    y+=Math.abs(m.sway)*u*u*0.10;
-    /* the drift: a slow wave traveling out along the tail, each
-       segment late to its own motion. This is the space part. */
-    x+=Math.sin(m.time*3.4-u*5.2)*0.085*u*(0.45+m.lift*0.7);
-    y+=Math.cos(m.time*2.7-u*4.4)*0.068*u*(0.45+m.lift*0.6);
-    /* the gutter tuck: in toward the body and up off the lip,
-       most of it at the tip, so the S closes instead of shrinking */
-    if(m.tuck>0.002){
-      x=base[0]+(x-base[0])*(1-0.40*m.tuck*Math.pow(u,0.7));
-      y-=0.34*m.tuck*u;
+/* The crossed front paws (Kenneth, 2026-12-23: "put the front
+   paws crossed in front of the cat again, inside the ball
+   frame, inside the ball — so they look annoyed"). Two
+   forearms folded across her chest under her chin, paw ends
+   tucked out to opposite sides, drawn over the body and the
+   flat face and clipped to the ball's own circle so nothing
+   ever hangs outside her outline — no tail, no stray paw.
+   They rotate at the body's rot, painted on the ball like
+   the face, in the paw, on the walk-up, and rolling alike.
+   These are her paws, folded; the only hand holding her is
+   still the bowler's cup under her. Bold shapes on purpose:
+   at rack size she is ~25 px across on a phone and the cross
+   has to read in one glance. */
+function cbDrawCrossedPaws(g,cfg,r,rot){
+  g.save();
+  g.rotate(rot||0);
+  g.beginPath(); g.arc(0,0,r*0.985,0,6.283); g.clip();
+  g.lineCap='round'; g.lineJoin='round';
+  function arm(dir,over){
+    /* folded low across her belly, under the chin — the
+       first cut crossed at her mouth and read as straps;
+       at cat scale a forearm is slimmer than the strap it
+       was drawn as, and the paw tucks out at her side */
+    var sx=dir*r*0.86, sy=r*0.34,
+        cx=dir*r*0.26, cy=r*0.58,
+        ex=-dir*r*0.40, ey=r*0.76;
+    /* tapered, the way a forearm actually is: full at the
+       shoulder where it leaves her body, slim at the wrist
+       where the paw tucks — a constant-width stroke read
+       as a tube or a strap on every cat */
+    function ptAt(t,dy){
+      var mt=1-t;
+      return [mt*mt*sx+2*mt*t*cx+t*t*ex,
+              mt*mt*(sy+dy)+2*mt*t*(cy+dy)+t*t*(ey+dy)];
     }
-    /* the fling rotates the whole loose curve around its base */
-    if(Math.abs(m.fling)>0.002){
-      var a=-m.fling*0.55*(0.25+0.75*u), dx=x-base[0], dy=y-base[1];
-      x=base[0]+dx*Math.cos(a)-dy*Math.sin(a);
-      y=base[1]+dx*Math.sin(a)+dy*Math.cos(a);
-    }
-    y=Math.min(y,0.90);   /* floating means floating: it never drags the boards */
-    pts.push([x*m.side,y,u]);
-  }
-  return pts;
-}
-function cbDrawTail(g,cfg,r,m){
-  var raw=cbTailPoints(cfg,m), pts=[];
-  for(var s2=0;s2<raw.length-1;s2++){
-    var p0=raw[Math.max(0,s2-1)],p1=raw[s2],p2=raw[s2+1],p3=raw[Math.min(raw.length-1,s2+2)];
-    for(var k=0;k<6;k++){
-      var t=k/6,t2=t*t,t3=t2*t;
-      pts.push([0.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),
-                0.5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3),
-                lerp(p1[2],p2[2],t)]);
-    }
-  }
-  pts.push(raw[raw.length-1]);
-  function thickAt(u){
-    var t=r*lerp(cfg.w0,cfg.w1,u);
-    /* a plume isn't a tapered tube: it's slimmest where it leaves
-       the body, fullest through the middle, and still has fur at
-       the tip instead of coming to a point */
-    if(cfg.fluff) t*=1+cfg.fluff*Math.pow(Math.sin(Math.PI*clamp(u,0,1)),1.15)*(1-u*0.22);
-    return t;
-  }
-  function ringed(u){
-    if(!cfg.rings) return false;
-    for(var i=0;i<cfg.rings.at.length;i++)
-      if(u>=cfg.rings.at[i][0]&&u<cfg.rings.at[i][1]) return true;
-    return false;
-  }
-  /* The tube used to stroke every spline segment on its own —
-     nine passes over forty-eight segments, plus a fill per fur
-     clump and a stroke per hair: over five hundred path ops for
-     one tail, every frame, and measured at phone size it was
-     half the aiming frame all by itself (2026-12-21). The tail
-     didn't need five hundred strokes; it needed nine tapered
-     ribbons. Segments now run together into one path per pass,
-     broken only where the color changes (a ring, the tip) or
-     the taper has thinned by a visible step, with round joins
-     doing the work the overlapping round caps used to. Same
-     curve, same widths, same colors — the silhouette is the
-     one Kenneth approved, it just isn't repainted segment by
-     segment to get there. */
-  function tube(list,wMul,dy,colorOf){
-    var runColor=null, runWidth=0, open=false;
-    function flush(){
-      if(!open) return;
-      g.strokeStyle=runColor; g.lineWidth=runWidth; g.stroke();
-      open=false;
-    }
-    for(var i=0;i<list.length-1;i++){
-      var u=list[i][2];
-      var color=colorOf(u);
-      var width=Math.max(m.floor,thickAt(u))*wMul;
-      if(open && (color!==runColor || Math.abs(width-runWidth)>0.9)){
-        /* carry the joint into the next run so the taper never
-           shows a seam where the width stepped */
-        g.lineTo(list[i][0]*r,(list[i][1]+dy)*r);
-        flush();
-      }
-      if(!open){
-        runColor=color; runWidth=width; open=true;
-        g.beginPath();
-        g.moveTo(list[i][0]*r,(list[i][1]+dy)*r);
-      }
-      g.lineTo(list[i+1][0]*r,(list[i+1][1]+dy)*r);
-    }
-    flush();
-  }
-  g.save(); g.lineCap='round'; g.lineJoin='round';
-  /* tapered tube in passes: dark outline, fur with whatever
-     markings the animal actually has, then a lighter top edge.
-     Thickness has a floor in screen pixels so the tail is still
-     a tail at the rack. */
-  /* the soft edge first, for the one animal who has one: two
-     translucent passes wider than the tail itself, so the
-     silhouette dissolves into fur instead of ending at ink */
-  if(cfg.fluff){
-    tube(pts,1.42,0,function(){ return cfg.soft2; });
-    tube(pts,1.24,0,function(){ return cfg.soft; });
-    /* clumps of fur along both edges, seeded still, so the
-       silhouette is scalloped instead of a smooth tube */
-    var clumpPaths={};
-    for(var cj=1;cj<pts.length-1;cj+=2){
-      var cu=pts[cj][2];
-      var cdx=pts[cj+1][0]-pts[cj-1][0], cdy=pts[cj+1][1]-pts[cj-1][1];
-      var cdl=Math.hypot(cdx,cdy)||1; cdx/=cdl; cdy/=cdl;
-      var chalf=thickAt(cu)*0.5;
-      for(var cs=-1;cs<=1;cs+=2){
-        var ch=Math.sin(cj*53.1+cs*7.7)*43758.5, cr=ch-Math.floor(ch);
-        /* the clumps belong to whichever fur they're standing in,
-           so a white tip doesn't grow black scallops */
-        var clumpColor=(cfg.tipTick&&cfg.tip&&cu>cfg.tip.from)?cfg.tip.fur:cfg.fur;
-        if(!clumpPaths[clumpColor]) clumpPaths[clumpColor]=[];
-        clumpPaths[clumpColor].push([
-          pts[cj][0]*r-cdy*cs*chalf*0.82, pts[cj][1]*r+cdx*cs*chalf*0.82,
-          chalf*(0.42+cr*0.30)]);
+    function stroke(w0,w1,style,dy){
+      g.strokeStyle=style;
+      var SEG=9, prev=ptAt(0,dy);
+      for(var si=1;si<=SEG;si++){
+        var t=si/SEG, pt=ptAt(t,dy);
+        g.lineWidth=r*lerp(w0,w1,(t-0.5/SEG));
+        g.beginPath(); g.moveTo(prev[0],prev[1]);
+        g.lineTo(pt[0],pt[1]); g.stroke();
+        prev=pt;
       }
     }
-    Object.keys(clumpPaths).forEach(function(color){
-      g.fillStyle=color; g.beginPath();
-      clumpPaths[color].forEach(function(c){
-        g.moveTo(c[0]+c[2],c[1]); g.arc(c[0],c[1],c[2],0,6.283);
-      });
-      g.fill();
-    });
-  }
-  tube(pts,cfg.fluff?1.13:1.34,0,function(){ return cfg.outline; });
-  tube(pts,1.00,0,function(u){
-    return ringed(u)?cfg.rings.color:cfg.fur; });
-  cfg.hi.forEach(function(h){
-    tube(pts,h[1],h[2],function(){ return h[0]; }); });
-  /* the tip, last stretch only, outlined so a white or cream one
-     survives the pale boards. Bandit doesn't get one — his last
-     ring is the tip. A furry animal gets hers before the hair,
-     so strokes can cross the boundary in both colors the way a
-     real marking does; a smooth one keeps the old order, where
-     the tip simply covers the ticks under it. */
-  function drawTip(){
-    if(!cfg.tip) return;
-    var tip=pts.filter(function(q){ return q[2]>cfg.tip.from; });
-    tube(tip,cfg.tipTick?1.16:1.30,0,function(){ return cfg.outline; });
-    tube(tip,0.96,0,function(){ return cfg.tip.fur; });
-    tube(tip,0.45,0,function(){ return cfg.tip.hi; });
-  }
-  if(cfg.tipTick) drawTip();
-  /* fur ticks along the top edge, cheap and they keep it from
-     reading as a rope. A plume gets the real treatment: strokes
-     standing off both sides along the curve's own normal, longer
-     where the tail is fullest, dark and pale mixed, seeded by
-     index so they don't shimmer between frames. That's most of
-     what separates fur from a cord at phone size. */
-  if(cfg.fluff){
-    /* hair lying along the tail, swept toward the tip the way fur
-       actually lies — strokes standing straight out read as a
-       caterpillar, which is worse than the rat we started with */
-    g.lineCap='round';
-    /* the hair strokes share four styles between them, so they
-       travel as four paths instead of forty-odd strokes */
-    var hairPaths={};
-    for(var j=2;j<pts.length-2;j+=2){
-      var uu=pts[j][2];
-      var dx=pts[j+1][0]-pts[j-1][0], dy=pts[j+1][1]-pts[j-1][1];
+    if(over) stroke(0.34,0.26,'rgba(24,14,6,0.30)',r*0.05);
+    /* soft painted edge, not an ink tube: a translucent
+       dark pass a breath wider than the leg, then the fur */
+    stroke(0.325,0.235,cfg.pawLine,0);
+    stroke(0.285,0.20,cfg.leg,0);
+    /* shading under, light over, the way her body painting
+       is lit — the forearm sits in the same light */
+    stroke(0.14,0.10,cfg.legDark,r*0.06);
+    g.strokeStyle=cfg.legHi; g.lineWidth=r*0.075;
+    g.beginPath(); g.moveTo(sx,sy-r*0.065);
+    g.quadraticCurveTo(cx,cy-r*0.065,ex+dir*r*0.12,ey-r*0.065);
+    g.stroke();
+    /* fur lying along the forearm toward the paw, seeded
+       still so it doesn't shimmer — short strokes in her
+       own light and dark tones, the painterly grain the
+       body has and a flat tube doesn't */
+    for(var i=0;i<9;i++){
+      var t=0.10+i*0.10, mt=1-t;
+      var px=mt*mt*sx+2*mt*t*cx+t*t*ex,
+          py=mt*mt*sy+2*mt*t*cy+t*t*ey;
+      var dx=2*mt*(cx-sx)+2*t*(ex-cx), dy=2*mt*(cy-sy)+2*t*(ey-cy);
       var dl=Math.hypot(dx,dy)||1; dx/=dl; dy/=dl;
-      var half=thickAt(uu)*0.5;
-      for(var sd=-1;sd<=1;sd+=2){
-        var hsh=Math.sin(j*37.7+sd*11.3)*43758.5, rr=hsh-Math.floor(hsh);
-        var len=r*(0.16+0.14*Math.sin(Math.PI*clamp(uu,0,1)))*(0.7+rr*0.6)
-                *(cfg.furLen||1);
-        var bx=pts[j][0]*r-dy*sd*half*0.78, by=pts[j][1]*r+dx*sd*half*0.78;
-        var pale=(j+((sd+1)/2))%3===0;
-        var hairColor=(cfg.tipTick&&cfg.tip&&uu>cfg.tip.from)
-          ? (pale?cfg.tipTickHi:cfg.tipTick)
-          : (pale?cfg.tickHi:cfg.tick);
-        if(!hairPaths[hairColor]) hairPaths[hairColor]=[];
-        hairPaths[hairColor].push([bx,by,
-          bx+dx*len*0.55-dy*sd*len*0.30, by+dy*len*0.55+dx*sd*len*0.30,
-          bx+dx*len-dy*sd*len*0.34, by+dy*len+dx*sd*len*0.34]);
-      }
+      var hsh=Math.sin(i*37.7+dir*11.3)*43758.5, rr=hsh-Math.floor(hsh);
+      var off=(rr-0.5)*r*0.13, len=r*(0.10+rr*0.07);
+      g.strokeStyle=(i%3===0)?cfg.legHi:cfg.legDark;
+      g.globalAlpha*=0.55; g.lineWidth=Math.max(0.8,r*0.028);
+      g.beginPath();
+      g.moveTo(px-dy*off,py+dx*off);
+      g.quadraticCurveTo(px+dx*len*0.55-dy*(off+r*0.012),
+                         py+dy*len*0.55+dx*(off+r*0.012),
+                         px+dx*len-dy*off,py+dy*len+dx*off);
+      g.stroke(); g.globalAlpha/=0.55;
     }
-    g.lineWidth=Math.max(m.floor*0.5,r*0.046);
-    Object.keys(hairPaths).forEach(function(color){
-      g.strokeStyle=color; g.beginPath();
-      hairPaths[color].forEach(function(h){
-        g.moveTo(h[0],h[1]); g.quadraticCurveTo(h[2],h[3],h[4],h[5]);
-      });
+    /* the paw itself, tucked at the end of the fold at her
+       own scale, shaded like her body and toe-grooved so
+       it reads as a paw and not a mitten */
+    var ang=Math.atan2(ey-cy,ex-cx);
+    g.save(); g.translate(ex,ey); g.rotate(ang);
+    var pg=g.createRadialGradient(-r*0.05,-r*0.06,r*0.02,
+                                  0,0,r*0.20);
+    pg.addColorStop(0,cfg.paw); pg.addColorStop(1,cfg.pawShade);
+    g.fillStyle=pg; g.strokeStyle=cfg.pawLine;
+    g.lineWidth=Math.max(1,r*0.035);
+    g.beginPath(); g.ellipse(0,0,r*0.21,r*0.16,0,0,6.283);
+    g.fill(); g.stroke();
+    g.strokeStyle=cfg.pawLine; g.lineWidth=Math.max(0.9,r*0.032);
+    [-0.45,0,0.45].forEach(function(off){
+      g.beginPath();
+      g.moveTo(r*0.21*Math.cos(off),r*0.16*Math.sin(off));
+      g.quadraticCurveTo(r*0.145*Math.cos(off),r*0.115*Math.sin(off),
+                         r*0.095*Math.cos(off),r*0.075*Math.sin(off));
       g.stroke();
     });
-  } else {
-    g.strokeStyle=cfg.tick; g.lineWidth=Math.max(m.floor*0.4,r*0.035);
-    g.beginPath();
-    for(var j2=4;j2<pts.length;j2+=5){
-      var uu2=pts[j2][2], len2=r*(0.16-0.06*uu2);
-      g.moveTo(pts[j2][0]*r,pts[j2][1]*r-r*0.10);
-      g.lineTo(pts[j2][0]*r+len2*0.5*m.side,pts[j2][1]*r-r*0.10-len2);
-    }
-    g.stroke();
+    g.restore();
   }
-  if(!cfg.tipTick) drawTip();
+  arm(-1,false);   /* her right forearm, under */
+  arm(1,true);     /* her left folded over it */
   g.restore();
 }
 /* One routine for every surface that shows a rolled-up animal:
@@ -23989,9 +23864,7 @@ function cbDrawAnimal(g,id,x,y,r,rot,opts){
           time:(opts.time!==undefined?opts.time:S.time),
           lift:(opts.lift!==undefined?opts.lift:CB.lift),
           sway:(opts.sway!==undefined?opts.sway:CB.sway),
-          fling:(opts.fling!==undefined?opts.fling:CB.fling),
           tilt:(opts.tilt!==undefined?opts.tilt:CB.tilt),
-          tuck:(opts.tuck!==undefined?opts.tuck:CB.tuck),
           floor:opts.floor||2.6,
           rolling:(opts.rolling!==undefined?opts.rolling:S.phase==='rolling') };
   /* Debbie's feedback, 2026-12-21 — "I dont like this cat
@@ -24005,15 +23878,15 @@ function cbDrawAnimal(g,id,x,y,r,rot,opts){
      is painted on the ball itself, rotating at catRot with
      the body, readable at the rack because it's most of the
      ball. The head-refuses-to-roll model from yesterday is
-     retired by his mom's eyes; the latest word wins. The
-     tail stays simulated, untouched. faceAmt 0 is the paw,
+     retired by his mom's eyes; the latest word wins.
+     faceAmt 0 is the paw,
      1 is the ball; callers pass the approach blend. */
   var faceAmt=clamp(opts.face!==undefined?opts.face:(m.rolling?1:0),0,1);
-  /* the tail is already out in the dog's paw: the joke has to
-     land before the throw, not during it */
+  /* no tail hanging off her side, in the paw, on the walk-up,
+     or rolling (Kenneth, 2026-12-23): the plain ball is the
+     whole animal here, every cat and Bandit alike */
   g.save(); g.translate(x,y);
   if(opts.scale) g.scale(opts.scale,opts.scale);
-  cbDrawTail(g,cfg,r,m);
   /* body rolls exactly as the old sprite did, furry edge a touch
      past the physics circle, with a faint squash as she goes */
   g.save();
@@ -24024,11 +23897,12 @@ function cbDrawAnimal(g,id,x,y,r,rot,opts){
      2026-12-23: "it looks like there's a paw holding it before
      there is one holding it. Just a plain cat form like a ball
      like it always has been. Redo all the balls/cats"). The
-     crossed-arm held paintings and the paws baked into the old
-     rolling bodies are retired: every cat, Bandit included, is
-     one smooth ball of fur with her head on top and her tail
-     out, so the only hand on her is the bowler's own cup under
-     her — one hand, setting in the ball correctly. */
+     crossed-arm held paintings and the grip paws baked into
+     the old rolling bodies are retired: every cat, Bandit
+     included, is one smooth ball of fur with her head on top
+     and her front paws crossed inside the ball (2026-12-23,
+     annoyed), so the only hand on her is the bowler's own
+     cup under her — one hand, setting in the ball correctly. */
   g.drawImage(body,-bd/2,-bh/2,bd,bh);
   g.restore();
   /* the face, flat on the ball, going around with the roll.
@@ -24090,6 +23964,10 @@ function cbDrawAnimal(g,id,x,y,r,rot,opts){
       g.restore();
     }
   }
+  /* front paws crossed inside the ball, under her chin, in
+     the paw, on the walk-up, and rolling — annoyed the whole
+     way, nothing outside her outline */
+  cbDrawCrossedPaws(g,cfg,r,rot);
   /* ears, in the paw only. They shrink and fade as the
      release animation begins — gone before she leaves the
      hand, not popped off at release. */
@@ -24103,16 +23981,14 @@ function cbDrawAnimal(g,id,x,y,r,rot,opts){
     g.globalAlpha*=1-faceAmt;
     g.translate(-r*0.06*m.side+m.sway*r*0.06,
                 r*cfg.headY*boost+bob-faceAmt*r*0.30);
-    g.rotate(m.tilt+Math.sin(m.time*3.1)*0.025-m.fling*0.10);
+    g.rotate(m.tilt+Math.sin(m.time*3.1)*0.025);
     g.drawImage(head,-hw/2,-hh/2,hw,hh);
     g.restore();
   }
   g.restore();
   return true;
 }
-window.CATBALL={ draw:cbDrawAnimal, animals:CB_ANIMALS, state:CB,
-                 tailPoints:function(id,m){
-                   return cbTailPoints(CB_ANIMALS[id],m); } };
+window.CATBALL={ draw:cbDrawAnimal, animals:CB_ANIMALS, state:CB };
 
 function drawCatSprite(x,y,r,rot,catId,opts){
   cbStep();
@@ -24133,15 +24009,15 @@ function drawCatSprite(x,y,r,rot,catId,opts){
 /* The rolling cat cheats perspective (Kenneth, playing it,
    2026-12-22: "Ball gets too small rolling down lane"). Honest
    projection took her from ~89 canvas px across at release to
-   ~34 at the head bottle — about 17 px on a phone, face and
-   tail both gone to mush exactly where the shot is decided.
+   ~34 at the head bottle — about 17 px on a phone, face
+   gone to mush exactly where the shot is decided.
    Same cheat family as the backstop cats, sized for a ball:
    they run a little over twice honest because they sit still
    above the rack, but she has to travel through it, so she
    takes less — nothing at release, where she already reads
    and where the paw hands her over, growing smoothly down
    the lane to 1.46x honest at the head bottle (~49 canvas
-   px, ~25 on a phone, face and tail still themselves), and
+   px, ~25 on a phone, face still itself), and
    holding that through the deck and pit instead of shrinking
    away behind the bottles. Diameter still falls the whole
    way — 89 at release, ~68 mid-lane, ~49 at the pins — so
@@ -24150,8 +24026,8 @@ function drawCatSprite(x,y,r,rot,catId,opts){
    never hear about it, her bottom stays planted on the
    boards at the projected contact point (cy below reads the
    cheated radius, heightPx stays honest), and once she's
-   into the deck the bottles still depth-sort over her, tail
-   included, so the bigger cat never covers the leave. */
+   into the deck the bottles still depth-sort over her, so
+   the bigger cat never covers the leave. */
 function catBallCheat(zM){
   /* 1.46 down to 1.32 at the rack (2026-12-23): at 1.46 the
      drawn cat overlapped a bottle several centimeters before
@@ -25116,6 +24992,305 @@ if(!setVenue(S.profile.venue||'junkyard')) setVenue('junkyard');   /* a save can
 promoteArt(function(k){ return k==='catWalkSheet'; });
 requestAnimationFrame(function(){ scrollRowsToSelected(false); });
 
+/* ================================================================
+   The mechanics regression check (Kenneth, 2026-12-23: "fix
+   whatever mechanics need repair... Regression check that
+   runs every build and fails the build if hands, ball, or
+   physics break"). Two tiers, because a phone shouldn't pay
+   for a physics matrix to open the menu:
+   - Every load, cheap and silent unless broken: every
+     bowler's hand anchors, head geometry, lines, and style
+     present; every cat's ball config present; pull, bend,
+     and power math monotonic with their caps; scoring exact
+     including the 300. A failure is a console.error, which
+     the build audit treats as a broken page — that is the
+     build failing.
+   - The ball itself, once her paintings land: each cat and
+     Bandit drawn held and face-flat to an offscreen canvas
+     and sampled — no tail outside her outline, crossed paws
+     inside it in her own paw color, ears up held and gone
+     face-flat. Also console.error on failure.
+   - The full physics suite under ?nostats&regression=1 (or
+     BAC.regression()): rack-entry crash per cat, dead
+     center drive-through, straight pocket, honest gutters,
+     corner spares, a strike line found and bowled in all
+     nine venues, and a reachable pocket entry for every
+     bowler x cat. It prints its report on the page, sets
+     the title PASS/FAIL, and console.errors any failure.
+   Nothing here touches the counters, the profile, or the
+   live rack: it runs its own sims and restores the lane
+   pattern and oil it borrowed.
+   ================================================================ */
+var REGRESSION={ cheap:null, ball:null, full:null };
+function regressionCheap(){
+  var fails=[], n=0;
+  function ok(cond,name){ n++; if(!cond) fails.push(name); }
+  Object.keys(DOGS).forEach(function(id){
+    ok(!!HELD_CAT[id],'hand anchor '+id);
+    ok(!!(SPRITE_META[id]&&SPRITE_META[id].poses),'sprite meta '+id);
+    if(SPRITE_META[id]) ['stance','push','stepA','stepB','backswing','slide']
+      .forEach(function(p){
+        var m=SPRITE_META[id].poses[p];
+        ok(!!(m&&m.paw),'paw anchor '+id+'/'+p);
+      });
+    ok(!!DOG_HEAD[id],'head geometry '+id);
+    ok(!!DOG_LINES[id],'lines '+id);
+    ok(!!DOG_STYLE[id],'style '+id);
+  });
+  Object.keys(CATS).forEach(function(id){
+    var c=CB_ANIMALS[id];
+    ok(!!(c&&c.face&&c.leg&&c.paw),'ball config '+id);
+  });
+  ok(bendCont(0)===0&&bendCont(BEND_DEAD)===0,'bend dead zone');
+  ok(bendCont(BEND_FULL)===HOOK_MAX&&bendCont(-BEND_FULL)===-HOOK_MAX,
+     'bend full both ways');
+  var mono=true, prev=-99;
+  for(var d=-140;d<=140;d+=7){ var bc=bendCont(d);
+    if(bc<prev-1e-9) mono=false; prev=bc; }
+  ok(mono,'bend monotonic');
+  ok(Math.abs(bendCont(bendNotchD(2))-2)<0.01,'bend notch inverse');
+  ok(powerPct(0.95)===100&&powerPct(9)===110,'power pct cap 110');
+  ok(pullPct(9)<=110,'pull pct cap 110');
+  ok(arrowPower(0)<arrowPower(0.5)&&arrowPower(0.5)<arrowPower(1),
+     'pull power monotonic');
+  var perfect=frameTotals([[10],[10],[10],[10],[10],[10],[10],[10],[10],[10,10,10]]);
+  ok(perfect[9]===300,'300 possible in scoring: '+perfect[9]);
+  ok(rollSymbol(9,1,[[],[],[],[],[],[],[],[],[],[0,10,10]])==='/',
+     'tenth gutter-then-ten is a spare');
+  ok(rollSymbol(9,2,[[],[],[],[],[],[],[],[],[],[10,10,10]])==='X',
+     'tenth third strike is X');
+  REGRESSION.cheap={ n:n, fails:fails };
+  if(fails.length)
+    console.error('REGRESSION FAIL (hands/ball/math): '+fails.join('; '));
+  return REGRESSION.cheap;
+}
+function regressionBall(){
+  var ids=Object.keys(CATS);
+  var ready=ids.every(function(id){
+    return ART[id+'Head']&&ART[id+'Head'].width&&
+           ART[id+'Body']&&ART[id+'Body'].width; });
+  if(!ready) return null;
+  var fails=[], n=0;
+  function hexRGB(hx){ return [parseInt(hx.slice(1,3),16),
+    parseInt(hx.slice(3,5),16),parseInt(hx.slice(5,7),16)]; }
+  ids.forEach(function(id){
+    [0,1].forEach(function(face){
+      var c=document.createElement('canvas'); c.width=c.height=200;
+      var g=c.getContext('2d');
+      var drew=cbDrawAnimal(g,id,100,100,60,0,
+        { face:face, side:1, time:0, lift:0, sway:0, tilt:0,
+          rolling:!!face });
+      n++; if(!drew){ fails.push(id+' did not draw face='+face); return; }
+      var px=g.getImageData(0,0,200,200).data;
+      function alphaAt(x,y){ return px[((y|0)*200+(x|0))*4+3]; }
+      function rgbAt(x,y){ var i=((y|0)*200+(x|0))*4;
+        return [px[i],px[i+1],px[i+2]]; }
+      /* no tail: nothing opaque outside her outline below
+         the head, either side, held or rolling */
+      var stray=0;
+      for(var y=78;y<196;y+=3) for(var x=2;x<198;x+=3){
+        var dx=x-100, dy=y-100;
+        if(dx*dx+dy*dy>64*64&&alphaAt(x,y)>24) stray++;
+      }
+      n++; if(stray>0) fails.push(id+' face='+face+
+        ' pixels outside ball outline: '+stray+' (tail?)');
+      /* crossed paws inside, in her own paw color */
+      var paw=hexRGB(CB_ANIMALS[id].paw), pawHits=0;
+      [[76,146],[124,146]].forEach(function(pt){
+        var rgb=rgbAt(pt[0],pt[1]);
+        var dist=Math.abs(rgb[0]-paw[0])+Math.abs(rgb[1]-paw[1])+
+                 Math.abs(rgb[2]-paw[2]);
+        if(alphaAt(pt[0],pt[1])>200&&dist<150) pawHits++;
+      });
+      n++; if(pawHits<2) fails.push(id+' face='+face+
+        ' crossed paws not found inside ball ('+pawHits+'/2)');
+      if(face===1){
+        n++; if(alphaAt(100,32)>24)
+          fails.push(id+' ears still up face-flat');
+      } else {
+        n++; if(alphaAt(100,100)<200)
+          fails.push(id+' held ball missing at center');
+      }
+    });
+  });
+  REGRESSION.ball={ n:n, fails:fails };
+  if(fails.length)
+    console.error('REGRESSION FAIL (ball): '+fails.join('; '));
+  return REGRESSION.ball;
+}
+function regressionRackEntry(x,angDeg,mph,catId){
+  var sim=createLaneSim(true), cat=CATS[catId];
+  var sp=mph*0.44704, a=angDeg*Math.PI/180, b=sim.ball;
+  b.mass=cat.massKg; b.updateMassProperties();
+  applyBallInertia(b,cat.rg);
+  b.position.set(x-Math.sin(a)*0.7,PHYS.BALL_R,PHYS.HEAD_Z-0.7);
+  b.velocity.set(Math.sin(a)*sp,0,Math.cos(a)*sp);
+  b.angularVelocity.set(sp/PHYS.BALL_R,0,-6);
+  sim.released=true; sim.t=0; sim.prevHoriz=sp; sim.prevSpeed=sp;
+  var exit=null, settle=0, contacts=0, near={};
+  for(var t=0;t<6;t+=PHYS.STEP){
+    stepLaneSim(sim,PHYS.STEP); sim.events.length=0;
+    contacts|=sim.contactMask|sim.guardMask;
+    if(exit===null&&b.position.z>=PHYS.BACK_ROW_Z)
+      exit=Math.hypot(b.velocity.x,b.velocity.z)/0.44704;
+    if(b.position.z>PHYS.HEAD_Z-0.55&&b.position.z<PHYS.DECK_END)
+      sim.bottles.forEach(function(pin){
+        if(bottleDown(pin)) return;
+        var d=Math.hypot(b.position.x-pin.position.x,
+                         b.position.z-pin.position.z);
+        if(near[pin.userData.id]===undefined||d<near[pin.userData.id])
+          near[pin.userData.id]=d;
+      });
+    if(simSettled(sim)){ settle+=PHYS.STEP; if(settle>0.4) break; }
+    else settle=0;
+  }
+  var v=lockRollVerdict(sim), pass=[];
+  v.standingIds.forEach(function(id){
+    if(near[id]!==undefined&&near[id]<0.145&&!(contacts&(1<<id)))
+      pass.push(id);
+  });
+  return { knocked:10-v.standingIds.length, standing:v.standingIds,
+           exitMph:exit, passThrough:pass, ballZ:b.position.z };
+}
+function runRegression(done){
+  if(!REGRESSION.ball&&!runRegression._waited){
+    runRegression._waited=true;
+    promoteArt(function(k){
+      return /(Head|Body)$/.test(k); });
+    var tries=0;
+    var iv=setInterval(function(){
+      tries++;
+      if(regressionBall()||tries>24){
+        clearInterval(iv); runRegression(done);
+      }
+    },400);
+    return null;
+  }
+  var fails=[], lines=[], n=0;
+  function ok(cond,name,detail){
+    n++; lines.push((cond?'PASS ':'FAIL ')+name+
+      (detail?' — '+detail:''));
+    if(!cond) fails.push(name);
+  }
+  var savedPattern=lanePattern, savedVenue=OIL.venue,
+      savedRolls=OIL.rolls, savedWear=Float32Array.from(OIL.wear);
+  var cheap=regressionCheap();
+  ok(!cheap.fails.length,'hands/ball/math tables',
+     cheap.n+' checks'+(cheap.fails.length?': '+cheap.fails.join('; '):''));
+  var ball=regressionBall();
+  if(ball) ok(!ball.fails.length,'ball drawn: no tail, crossed paws, ears',
+     ball.n+' checks'+(ball.fails.length?': '+ball.fails.join('; '):''));
+  else lines.push('SKIP ball drawn — paintings not landed yet');
+  /* crash, per cat: pocket entry drives through and chains */
+  lanePattern=LANE_PATTERNS.junkyard; oilReset('junkyard');
+  Object.keys(CATS).forEach(function(id){
+    var r=regressionRackEntry(0.065,-3.5,15.5,id);
+    ok(r.knocked>=8&&r.exitMph!==null&&r.exitMph>=4.5&&
+       !r.passThrough.length,
+       'crash pocket '+id,
+       'knocked '+r.knocked+' exit '+
+       (r.exitMph===null?'never':r.exitMph.toFixed(1)+' mph')+
+       ' standing ['+r.standing+']'+
+       (r.passThrough.length?' pass-through '+r.passThrough:''));
+  });
+  var dead=regressionRackEntry(0,0,15.5,'pocket');
+  ok(dead.exitMph!==null&&dead.exitMph>=2.5&&dead.knocked<=8,
+     'dead center drives through, no wall, no free strike',
+     'knocked '+dead.knocked+' exit '+
+     (dead.exitMph===null?'never':dead.exitMph.toFixed(1)+' mph'));
+  var straight=regressionRackEntry(0.065,0,15.5,'pocket');
+  ok(straight.knocked>=7&&straight.exitMph>=4,
+     'straight pocket drives through',
+     'knocked '+straight.knocked+' exit '+
+     (straight.exitMph||0).toFixed(1)+' mph');
+  var corner7=regressionRackEntry(-0.457,1.5,14.5,'pocket');
+  ok(corner7.standing.indexOf(7)<0,'corner 7 spare reachable',
+     'standing ['+corner7.standing+']');
+  var corner10=regressionRackEntry(0.457,-1.5,14.5,'pocket');
+  ok(corner10.standing.indexOf(10)<0,'corner 10 spare reachable',
+     'standing ['+corner10.standing+']');
+  /* honest gutter: a full shot thrown away stays away */
+  lanePattern=LANE_PATTERNS.junkyard; oilReset('junkyard');
+  var gut=simulateShotCannon(shotFromAim(
+    { stance:0.9, angle:0.6, hook:0.2, power:0.9 },'buster','pocket'));
+  ok(gut.gutter&&gut.knocked===0,'honest gutter',
+     'knocked '+gut.knocked);
+  /* every bowler x cat can reach a pocket entry */
+  var reachFails=[];
+  Object.keys(DOGS).forEach(function(dogId){
+    Object.keys(CATS).forEach(function(catId){
+      lanePattern=LANE_PATTERNS.junkyard; oilReset('junkyard');
+      var best=1e9;
+      for(var si=0;si<7;si++) for(var hi2=0;hi2<5;hi2++){
+        var aimObj={ stance:-0.55+si*0.11, angle:0.8,
+                     hook:-0.50+hi2*0.11, power:0.9 };
+        var pts=previewPath(shotFromAim(aimObj,dogId,catId));
+        var ex=previewEntryX(pts), deg=previewEntryDeg(pts);
+        if(ex!==null&&!(pts[pts.length-1]||{}).gutter)
+          best=Math.min(best,Math.abs(ex-0.065)+
+                        Math.max(0,deg+2.5)*0.02);
+      }
+      if(best>0.09) reachFails.push(dogId+'/'+catId);
+    });
+  });
+  ok(!reachFails.length,'pocket entry reachable, every bowler x cat',
+     reachFails.length?reachFails.join(', '):'28 combos');
+  /* a strike line exists and carries in all nine venues:
+     stance/hook searched on the preview, then bowled for
+     real through the full sim */
+  Object.keys(LANE_PATTERNS).forEach(function(venue){
+    lanePattern=LANE_PATTERNS[venue]; oilReset(venue);
+    var bestAim=null, bestScore=1e9;
+    for(var si2=0;si2<13;si2++) for(var hi=0;hi<7;hi++){
+      var aim2={ stance:-0.56+si2*0.07, angle:0.8,
+                 hook:-0.56+hi*0.09, power:0.9 };
+      var pts2=previewPath(shotFromAim(aim2,'buster','pocket'));
+      var ex2=previewEntryX(pts2), deg2=previewEntryDeg(pts2);
+      if(ex2===null||(pts2[pts2.length-1]||{}).gutter) continue;
+      var score=Math.abs(ex2-0.065)+Math.abs(deg2+3.6)*0.025;
+      if(score<bestScore){ bestScore=score; bestAim=aim2; }
+    }
+    lanePattern=LANE_PATTERNS[venue]; oilReset(venue);
+    var r2=bestAim?simulateShotCannon(
+      shotFromAim(bestAim,'buster','pocket')):null;
+    ok(!!r2&&r2.knocked>=9,'strike line '+venue,
+       r2?('knocked '+r2.knocked+' entry '+
+         (r2.entry?r2.entry.x.toFixed(3)+'m '+
+          r2.entry.angleDeg.toFixed(1)+'deg':'none')):'no line found');
+  });
+  lanePattern=savedPattern; OIL.venue=savedVenue;
+  OIL.rolls=savedRolls; OIL.wear=savedWear; OIL.version++;
+  S.previewCache=null;
+  REGRESSION.full={ n:n, fails:fails, lines:lines };
+  var report='REGRESSION '+(fails.length?'FAIL':'PASS')+
+    ' '+(n-fails.length)+'/'+n+'\n'+lines.join('\n');
+  var pre=document.getElementById('regressionReport');
+  if(!pre){ pre=document.createElement('pre');
+    pre.id='regressionReport'; document.body.appendChild(pre); }
+  pre.style.cssText='position:fixed;left:8px;top:8px;z-index:99999;'+
+    'margin:0;padding:10px 12px;max-width:min(94vw,560px);'+
+    'max-height:92vh;overflow:auto;background:rgba(10,14,18,0.94);'+
+    'color:#d8f3dc;border:2px solid '+(fails.length?'#c1271b':'#2bb3a3')+';'+
+    'border-radius:10px;font:11px/1.5 ui-monospace,Menlo,Consolas,monospace;'+
+    'white-space:pre-wrap';
+  pre.textContent=report;
+  document.title='REGRESSION '+(fails.length?'FAIL':'PASS')+
+    ' '+(n-fails.length)+'/'+n;
+  if(fails.length) console.error(report);
+  if(done) done(REGRESSION.full);
+  return REGRESSION.full;
+}
+/* the cheap tier runs every load; the ball tier as soon as
+   her paintings land (promoted art, not a timer race) */
+regressionCheap();
+(function(){
+  var tries=0;
+  var iv=setInterval(function(){
+    tries++;
+    if(regressionBall()||tries>40) clearInterval(iv);
+  },500);
+})();
+
 /* ---------- debug URL params, ?nostats only ----------
    Verification hooks that can never touch the playtest counters
    or the saved profile: everything here requires ?nostats, and
@@ -25383,6 +25558,7 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
     }
     OIL.rolls=9; OIL.version++;
   }
+  if(q.has('regression')) setTimeout(function(){ runRegression(); },50);
   if(q.has('hold')) S.debugHold=true;
   renderScoreboard(); updateTimerUI();
   if(q.has('bare')){   /* canvas only, for screenshots */
@@ -25597,6 +25773,7 @@ if(PERF&&PERF.dev&&window.CanvasRenderingContext2D){
 
 /* small handle for verification probes */
 window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
+             regression:runRegression, REGRESSION:REGRESSION,
              perf:perfReport, PERF_BUDGET:PERF?PERF.budget:null,
              artPending:function(){ return artQueue.length+artInFlight; },
              sceneSS:function(){ return SCENE_SS; },
@@ -26630,11 +26807,10 @@ function drawCat(t){
   }
   shadowEllipse(c.x+6, c.y+6, c.r*0.92, 0.34*appear);
   /* The game's own cat ball (Kenneth, 2026-12-20): the body takes
-     the title's spin, wobble and all, and the tail trails off
-     the left because this lane runs diagonally and Buster threw
-     him from down there. The strike flings the tail forward
-     over his back, and then he settles glaring under his dizzy
-     stars. The old painting is only a fallback until the head
+     the title's spin, wobble and all, plain curled ball with
+     no tail hanging off him (2026-12-23), and after the strike
+     he settles glaring under his dizzy stars. The old
+     painting is only a fallback until the head
      and body land. Face, ears, and body go around together —
      no rim ring, a bigger face (see cbDrawAnimal, 2026-12-21:
      the ring read as a static circle inside the ball and the
@@ -26648,9 +26824,7 @@ function drawCat(t){
       lift:t<T.strike?0.95*Math.min(1,(t-T.catRoll[0])/0.25)
                       :0.95*Math.exp(-(t-T.strike)*2.4),
       sway:t<T.strike?-0.30*Math.sin(clamp(c.f,0,1)*Math.PI):0,
-      fling:t>T.strike?Math.exp(-(t-T.strike)*2.2)
-                        *Math.sin((t-T.strike)*7.5)*1.1:0,
-      tilt:wobble*0.7, tuck:0 });
+      tilt:wobble*0.7 });
   if(!drawn && im.width){
     ctx.save();
     ctx.translate(c.x, c.y-c.r*0.92);
