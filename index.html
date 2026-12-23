@@ -5225,10 +5225,16 @@ function createLaneSim(withBottles){
 
   var sim={ world:world, ball:ball, bottles:bottles, ballLane:ballLane,
             events:[], t:0, released:false, landed:false, gutter:false,
-            entry:null, shot:null };
+            entry:null, shot:null, contactMask:0, guardMask:0 };
   ball.addEventListener('collide',function(e){
     var other=(e.body===ball)?e.target:e.body;
     var impact=Math.abs(e.contact.getImpactVelocityAlongNormal());
+    /* every bottle the solver actually touched this step, soft
+       grazes included — the swept guard below reads this so it
+       only ever fires on a contact the solver truly missed,
+       never as a second helping on a graze it already dealt */
+    if(other.material===matPin && other.userData)
+      sim.contactMask|=1<<other.userData.id;
     if(other.material===matPin && impact>0.4){
       if(!sim.hitPin) sim.contactT=sim.t;
       sim.hitPin=true;
@@ -5418,6 +5424,7 @@ function launchShot(sim,shot){
   sim.t=0; sim.released=true; sim.landed=false; sim.gutter=false; sim.hitPin=false;
   sim.contactT=null;
   sim.entry=null; sim.shot=shot; sim.events.length=0; sim.rackAwake=false;
+  sim.contactMask=0; sim.guardMask=0;
   /* horizontal speed at release: the ceiling it may never exceed
      again (see the monotonic-speed cap in stepLaneSim) */
   sim.prevHoriz=speed;
@@ -5483,11 +5490,17 @@ function stepLaneSim(sim,dt){
      is awake with real mass for the first hit and the chain
      reaction (a sleeping bottle solves as infinite mass), far
      too short for any visible pre-contact motion. A gutter cat
-     never wakes the rack at all; if it somehow re-enters the
-     lane this late, the on-lane check wakes the rack then. */
+     settled in the channel never wakes the rack at all; one
+     still riding the lane edge (within 9 cm of the boards,
+     close enough for her shoulder to reach the corner bottle)
+     does, because that corner has to be awake with real mass
+     if she clips it — the channel center sits 12 cm past that
+     line, so a deliberate gutter still rolls by a sleeping
+     rack. If she somehow re-enters this late, the same check
+     wakes the rack then. */
   if(sim.released && !sim.rackAwake &&
      b0.position.z>PHYS.HEAD_Z-0.55 &&
-     Math.abs(b0.position.x)<PHYS.LANE_HALF){
+     Math.abs(b0.position.x)<PHYS.LANE_HALF+0.09){
     sim.rackAwake=true;
     sim.bottles.forEach(function(p){ if(p.world===sim.world) p.wakeUp(); });
   }
@@ -5513,15 +5526,66 @@ function stepLaneSim(sim,dt){
      of a standing bottle's belly center with no contact
      recorded, which honest contact (16.9 cm reach) always
      beats it to, so normal pin action, the strike line,
-     and honest gutters never hear about it. */
+     and honest gutters never hear about it.
+
+     Kenneth, 2026-12-22, on the build with that fix in it:
+     "Ball still going through some pins." He was right, and
+     this time it traced in the physics itself. She wasn't
+     tunneling — she was climbing. Ball-bottle friction on a
+     cat spinning at full roll rate works like a tire on a
+     curb: traced headless, a dead-center entry at ripped
+     speed rode up the head bottle (vy past 2 m/s), sailed
+     over the whole rack with her center 42 cm up, and landed
+     in the pit having touched only the 1 and the 2, with
+     the 8 still standing untouched under her flight path.
+     Pocket entries climbed to 25 cm and flew over the 5-8-9
+     she was supposed to drive through; in a 220-entry sweep
+     across offset, angle, speed, and the lightest and
+     heaviest cats, 45 entries topped 18 cm and two passed
+     clean over a standing bottle with no contact at all.
+     Drawn at deck scale that flight overlaps the bottle
+     tops, so it reads exactly as Kenneth said: through the
+     pins. A real ball can hop in the rack; it does not sail
+     over it, because the deck and the bottles' own weight
+     keep it down. So the deck gets a soft ceiling, in the
+     same family as the spin stabilizer and the speed cap
+     above: upward velocity is allowed to die as she rises,
+     reaching zero about 4.5 cm of lift over her rolling
+     height. She can still hop off a bottle; she cannot
+     climb one. Horizontal velocity, pin action, and the
+     strike line are untouched — measured on the same sweep,
+     pass-throughs went 2 to 0, the highest flight 42 cm to
+     22 (that one a pit bounce past the deck), average
+     bottles per entry 4.12 to 4.07, strikes unchanged, and
+     every rival's tuned line in all nine venues moved by at
+     most one bottle. The gutter and the pit keep their
+     drops: only upward speed in the deck is capped, and a
+     settled gutter cat is below the ceiling to begin with. */
+  if(sim.released && b0.position.z>PHYS.HEAD_Z-0.45 &&
+     b0.position.z<PHYS.DECK_END+0.05 &&
+     Math.abs(b0.position.x)<PHYS.GUTTER_OUT){
+    var vyCap=Math.max(0,Math.min(0.5,(PHYS.BALL_R+0.045-b0.position.y)*6));
+    if(b0.velocity.y>vyCap) b0.velocity.y=vyCap;
+  }
   var prevBX=b0.position.x, prevBZ=b0.position.z;
   var deckFast=sim.released && b0.position.z>PHYS.HEAD_Z-1.0 &&
     b0.position.z<PHYS.CUSHION_Z &&
     (b0.velocity.x*b0.velocity.x+b0.velocity.z*b0.velocity.z)>6.25;
+  sim.contactMask=0;
   if(deckFast){ sim.world.step(dt/2); sim.world.step(dt/2); }
   else sim.world.step(dt);
-  if(sim.released && !sim.gutter && b0.position.z>PHYS.HEAD_Z-0.35 &&
-     b0.position.z<PHYS.BACK_ROW_Z+0.35 && Math.abs(b0.position.x)<PHYS.LANE_HALF){
+  /* the swept guard, widened to the geometries the first
+     version waved through: a corner bottle clipped from the
+     gutter edge (her center past the boards, so the old
+     on-lane bound never looked), a standing bottle already
+     creeping from a chain nudge, and the full deck depth.
+     It still only fires on a deep belly pass — 13 cm against
+     a 16.9 cm contact reach — with no solver contact on that
+     bottle this step and no earlier guard hit on it, so a
+     settled gutter cat (25 cm from the corner center) and
+     every honest graze stay exactly as they were. */
+  if(sim.released && b0.position.z>PHYS.HEAD_Z-0.55 &&
+     b0.position.z<PHYS.DECK_END && Math.abs(b0.position.x)<PHYS.GUTTER_OUT){
     var segX=b0.position.x-prevBX, segZ=b0.position.z-prevBZ;
     var segLen2=segX*segX+segZ*segZ;
     if(segLen2>0.0004){
@@ -5532,11 +5596,14 @@ function stepLaneSim(sim,dt){
         if(tt<0||tt>1) continue;
         var cxp=prevBX+segX*tt-pin.position.x, czp=prevBZ+segZ*tt-pin.position.z;
         if(cxp*cxp+czp*czp<0.0169 &&
-           pin.velocity.lengthSquared()<0.04){
+           pin.velocity.lengthSquared()<0.36 &&
+           !(sim.contactMask&(1<<pin.userData.id)) &&
+           !(sim.guardMask&(1<<pin.userData.id))){
           /* she swept through this bottle's belly without the
              solver ever seeing contact: give the bottle the
              hit she plainly dealt it and take the deflection
              a head-on graze deals her */
+          sim.guardMask|=1<<pin.userData.id;
           pin.wakeUp();
           var sp2=Math.sqrt(b0.velocity.x*b0.velocity.x+b0.velocity.z*b0.velocity.z)||1;
           pin.velocity.x+=b0.velocity.x*0.55;
@@ -10491,7 +10558,8 @@ function stepPhysics(dt){
   var tsTarget=(S.phase==='rolling')
     ? deckTimeScale(S.sim.ball.position.z,S.sim.gutter,
         Math.sqrt(S.sim.ball.velocity.x*S.sim.ball.velocity.x+
-                  S.sim.ball.velocity.z*S.sim.ball.velocity.z),S.sim) : 1;
+                  S.sim.ball.velocity.z*S.sim.ball.velocity.z),S.sim,
+        S.frameDt) : 1;
   /* engage directly with depth (a lagged ease let the surge
      through before the slow-motion arrived); recover gently,
      but snap up to the post-rack tumble fast-forward */
@@ -10677,14 +10745,46 @@ function lanePoint(xM,zM){
    slow-motion (mouse-chase ~0.16x, wedged ~0.28x) until it
    reaches the end, then 1.3x. Physics trajectory, scoring and
    contact sync are untouched — same steps, fed at a different
-   rate. */
-function deckTimeScale(zM,gutter,speedMs,sim){
+   rate.
+
+   The frame-rate half (Kenneth, 2026-12-22: "Ball still going
+   through some pins," on the build whose deck substeps were
+   supposed to settle it). The solver never missed the contact;
+   the paint did. Presentation time ran at a fixed 0.72x in the
+   rack whatever the phone's frame rate, so the distance she
+   covered between two painted frames grew as the phone slowed:
+   at 60 fps a ripped cat moves about 10 cm a paint and every
+   contact gets its frame, but at 20 fps she moves 32 cm — wider
+   than the contact reach itself — so one paint has her short of
+   the rack and the next has her past the head bottle with it
+   already falling behind her. No frame ever shows the hit.
+   So the rack slow-down now answers to the frame interval the
+   loop actually measured: through the deck she may cover at
+   most about 10 cm per paint, however slow the phone, and the
+   ease-in starts a full paint's travel before the head bottle
+   so the cap is already engaged when she arrives. A phone
+   holding 60 fps sees the same 0.72x it always did; a phone at
+   20 fps gets a deeper slow-motion through the rack instead of
+   a jump cut through it. Same steps, fed slower — the shot,
+   the leave, and the score cannot tell. */
+function deckTimeScale(zM,gutter,speedMs,sim,frameDt){
   if(sim && sim.hitPin &&
      (zM>PHYS.DECK_END-0.05 || (zM>PHYS.HEAD_Z && speedMs<0.35)))
     return 1.55;
   if(sim && gutter && zM>PHYS.DECK_END-0.05) return 1.3;
   var minTs=gutter?clamp(1.25/Math.max(2,speedMs||4.5),0.15,0.30):0.72;
-  return 1-(1-minTs)*smooth(PHYS.HEAD_Z-0.2,PHYS.HEAD_Z+0.5,zM);
+  var rampStart=PHYS.HEAD_Z-0.2, rampEnd=PHYS.HEAD_Z+0.5;
+  if(frameDt>0.02 && speedMs>0){
+    /* a slow phone only: the cap must be fully engaged
+       before she reaches the head bottle, or the ramp itself
+       is the jump — so the ease-in starts a paint's travel
+       out and completes just short of the rack. At 50 fps
+       and up nothing here changes at all. */
+    minTs=Math.min(minTs,Math.max(0.10,0.10/(speedMs*frameDt)));
+    rampStart=PHYS.HEAD_Z-0.45-speedMs*frameDt;
+    rampEnd=PHYS.HEAD_Z-0.05;
+  }
+  return 1-(1-minTs)*smooth(rampStart,rampEnd,zM);
 }
 
 /* The sheen tells on the pattern (Kenneth, 2026-12-22): where
@@ -11135,7 +11235,6 @@ function drawScene(){
   if(S.phase==='reveal'){ drawReveal(); drawParticles(); return; }
   drawBackdrop();
   drawOilSheen();   /* the worn track, losing its gloss board by board */
-  drawSlideTrack(); /* the quiet slide track on the line, teaching frames only */
   drawPit();
   drawManhole();    /* the crew's door, right of the lane at the end */
   drawCameo();      /* somebody small, watching from the edges */
@@ -11144,13 +11243,30 @@ function drawScene(){
     drawBottles(); drawManholeFront(); drawPowerDown(); drawSleigh(); drawParticles();
     return;
   }
-  /* once the cat is into the deck it is behind the bottles it is
-     knocking down, so it depth-sorts under them and settles into
-     the pit behind the rack instead of riding over the top */
-  var ballDeep=S.sim && S.sim.ball.position.z>PHYS.HEAD_Z-0.10 &&
+  /* The cat depth-sorts among the bottles, one bottle at a
+     time (Kenneth, 2026-12-22: "Ball still going through
+     some pins"). The old rule flipped her under the whole
+     rack at once, 10 cm short of the head bottle: from that
+     paint on, every bottle painted over her — including the
+     standing back row she hadn't reached yet, which at deck
+     scale stands 59 px tall over 11 px row spacing, so she
+     vanished behind bottles still in front of her flight
+     path and emerged past them. That is passing through
+     pins, whatever the physics did. Now she takes her place
+     in the rack's own back-to-front order by her center
+     depth: bottles farther downlane paint first and she
+     covers them, bottles nearer the camera paint over her,
+     and each bottle crosses her exactly when she crosses
+     it. The sort starts a third of a meter out, while she
+     is still in front of every bottle and the order is the
+     one the old rule already painted, so nothing pops at
+     the handoff; the dog and mouse still paint after, as
+     they did when she was deep, and neither reaches the
+     deck to argue with her there. */
+  var ballDeep=S.sim && S.sim.ball.position.z>PHYS.HEAD_Z-0.35 &&
                !dogPose().cat;
-  if(ballDeep) drawCatBall();
-  drawBottles();
+  if(ballDeep) drawBottles(S.sim.ball.position.z);
+  else drawBottles();
   drawRats();
   drawManholeFront();
   /* no canvas rotation anywhere near the dog: the turn lives in
@@ -12803,86 +12919,6 @@ function drawFoulMarker(){
     var tx=CX+side*(HALF_FOUL+9);
     ctx.beginPath(); ctx.moveTo(tx,FOUL_Y-7); ctx.lineTo(tx,FOUL_Y+7); ctx.stroke();
   });
-  ctx.restore();
-}
-/* The slide track (Kenneth, 2026-12-22): sliding him left
-   and right at placement was getting overlooked, so the line
-   he slides on shows itself — a quiet track at his toes
-   spanning exactly the stance range, little chevrons at its
-   ends and flanking his spot, no text, never loud. It sits
-   ON the alley, not over it: a thin worn groove and a cream
-   center line with the approach boards, board seams, lane
-   arrows, dots, and gutters all reading through and around
-   it, in every venue's own light, because the lane surface
-   and its lines stay a real bowling alley's. Teaching
-   furniture only, on the teaching words' schedule: full
-   (still quiet) on the first bowl, lighter through frames
-   2-3, fading with the taper in 4-5, gone from frame 6 and
-   in every later alley. The moment he's placed — the gate
-   opens and the pull takes over — it fades out under him;
-   easing back to placement brings it back the same way.
-   While a thumb is sliding him along it, it stays: that's
-   the moment it is for. */
-var slideTrackAlpha=0, slideTrackT=-1;
-function slideTrackTarget(){
-  if(!S.started||S.phase!=='aim'||isAiTurn()) return 0;
-  if(curVenue().num!==1||S.frame>=5||M.placed) return 0;
-  return [1,0.82,0.82,0.55,0.35][S.frame];
-}
-function drawSlideTrack(){
-  var now=S.time;
-  var dt=(slideTrackT<0||now<slideTrackT)?0.016
-        :Math.min(0.05,now-slideTrackT);
-  slideTrackT=now;
-  var target=slideTrackTarget();
-  var rate=target>slideTrackAlpha?4.5:7.5;
-  slideTrackAlpha+=(target-slideTrackAlpha)*(1-Math.exp(-rate*dt));
-  if(slideTrackAlpha<0.012){ slideTrackAlpha=target?slideTrackAlpha:0;
-    if(!target) return; }
-  var a=slideTrackAlpha;
-  var still=cueReducedMotion();
-  var pulse=still?1:0.9+0.1*Math.sin(now*2.4);
-  var nudge=still?0:3*Math.sin(now*2.4);
-  var y=FOUL_Y+16;
-  var x0=CX-0.7*HALF_FOUL, x1=CX+0.7*HALF_FOUL;
-  ctx.save();
-  ctx.lineCap='round'; ctx.lineJoin='round';
-  /* worn groove in the approach boards, then the cream center
-     line inside it — both translucent, boards showing through */
-  ctx.strokeStyle='rgba(84,48,20,'+(0.38*a).toFixed(3)+')';
-  ctx.lineWidth=10;
-  ctx.beginPath(); ctx.moveTo(x0,y); ctx.lineTo(x1,y); ctx.stroke();
-  ctx.strokeStyle='rgba(255,244,214,'+(0.62*a*pulse).toFixed(3)+')';
-  ctx.lineWidth=3.4;
-  ctx.beginPath(); ctx.moveTo(x0,y); ctx.lineTo(x1,y); ctx.stroke();
-  /* approach dots along the track, dark inlay like a real
-     alley's, so the stops along the slide read at a glance */
-  for(var i=-4;i<=4;i++){
-    ellipse(CX+i*0.175*HALF_FOUL,y,4.2,2.3,
-            'rgba(84,48,20,'+(0.38*a).toFixed(3)+')');
-  }
-  /* little chevrons: the track's ends, pointing out where he
-     can go, nudging gently that way */
-  function chevron(x,dir,alpha,w,h,lw){
-    if(alpha<=0.01) return;
-    ctx.strokeStyle='rgba(240,184,74,'+alpha.toFixed(3)+')';
-    ctx.lineWidth=lw;
-    ctx.beginPath();
-    ctx.moveTo(x-dir*w,y-h);
-    ctx.lineTo(x+dir*w,y);
-    ctx.lineTo(x-dir*w,y+h);
-    ctx.stroke();
-  }
-  chevron(x0+4-nudge,-1,0.9*a*pulse,7.5,12,5);
-  chevron(x1-4+nudge, 1,0.9*a*pulse,7.5,12,5);
-  /* and a smaller pair flanking his own spot, so the move
-     reads where his feet are; each fades as he nears that
-     end of the track, where that way runs out */
-  var sx=CX+aim.stance*HALF_FOUL;
-  var roomL=clamp((aim.stance+0.7)/0.25,0,1);
-  var roomR=clamp((0.7-aim.stance)/0.25,0,1);
-  chevron(sx-92-nudge*0.7,-1,0.92*a*pulse*roomL,6.5,10.5,4.5);
-  chevron(sx+92+nudge*0.7, 1,0.92*a*pulse*roomR,6.5,10.5,4.5);
   ctx.restore();
 }
 function drawBackdrop(){
@@ -16285,7 +16321,10 @@ function paintBottleShape(wrap){
   rr(-9,-h-1,18,10,3); ctx.fillStyle='#f3e6c8'; ctx.fill();
   ctx.strokeStyle='rgba(120,90,40,0.85)'; ctx.lineWidth=2.2; ctx.stroke();
 }
-function drawBottles(){
+function drawBottles(catZ){
+  /* catZ, when given, is the loose cat's center depth: she
+     paints inside this back-to-front order at her own depth
+     (see drawScene), never under or over the whole rack */
   var sorted=S.sim.bottles.filter(function(b){
       if(b.world!==S.sim.world) return false;
       if((S.phase==='aim'||S.phase==='menu') && b.userData.down) return false;
@@ -16313,7 +16352,11 @@ function drawBottles(){
       return true; })
     .sort(function(a,b){ return b.position.z-a.position.z; });
   var up=new window.CANNON.Vec3();
+  var catPainted=false;
   sorted.forEach(function(b){
+    if(catZ!==undefined && !catPainted && b.position.z<catZ){
+      drawCatBall(); catPainted=true;
+    }
     var p=lanePoint(b.position.x,b.position.z);
     var pxM=p.half/PHYS.LANE_HALF;
     var spawnP=clamp((S.rackSpawnT-b.userData.id*0.045)*2.2,0,1);
@@ -16327,6 +16370,7 @@ function drawBottles(){
     /* belly exactly 4.766 in at the lane's px/meter at this depth */
     drawBottleShape(p.x,yBase,(PHYS.PIN_R*2*pxM)/37,rot,squash,b.userData.id);
   });
+  if(catZ!==undefined && !catPainted) drawCatBall();
 }
 var RAT_SCALE={ scruffy:1.0, bronzo:1.15, patch:1.28, tiny:1.20, inky:0.85 };
 /* Rat choreography, screen space: every job starts by climbing
@@ -21307,8 +21351,21 @@ function dogPose(){
     if(mood==='follow'){
       var f=clamp(S.followT/0.45,0,1);
       p.slide=lerp(1,0.85,f); p.crouch=lerp(0.38,0.20,f); p.lean=lerp(0.10,-0.03,f);
-      p.armR={x:hs*0.42,y:-hs*lerp(0.96,0.84,f)};
-      p.armL={x:-hs*0.40,y:-hs*0.60};
+      /* the finish is the bowling arm's, held: right paw high
+         for the right-handers, and Sarge — the lefty, cat in
+         his left paw all the way through the walk-up and
+         release — finishes with his left (Kenneth,
+         2026-12-22: "Sarge finishes his throw like he's right
+         handed. Finish with his left."). The sprite painting
+         was rebuilt to match; this rig is the fallback and
+         the arm anchors, so it holds the same side. */
+      if(dogId==='sarge'){
+        p.armL={x:-hs*0.42,y:-hs*lerp(0.96,0.84,f)};
+        p.armR={x:hs*0.40,y:-hs*0.60};
+      } else {
+        p.armR={x:hs*0.42,y:-hs*lerp(0.96,0.84,f)};
+        p.armL={x:-hs*0.40,y:-hs*0.60};
+      }
       p.wagSpeed=8; p.wagAmp=0.65;
     } else {
       p.slide=0.55; p.crouch=0.08; p.lean=Math.sin(S.time*2.2)*0.02;
@@ -21489,11 +21546,23 @@ var SPRITE_META={
     slide:{ax:0.46,paw:[0.94,0.62]}, follow:{ax:0.47},
     wag:{ax:0.50}, wagR:{ax:0.50}, jump:{ax:0.50}, jumpR:{ax:0.50},
     howl:{ax:0.50}, howlMid:{ax:0.50} } },
+  /* Sarge's slide and follow were repainted left-handed
+     (Kenneth, 2026-12-22: "Sarge finishes his throw like
+     he's right handed. Finish with his left."): the old
+     follow raised his right arm, and the old slide trailed
+     his right leg like a right-hander's. Now the left arm
+     releases low and finishes held high, the right foot
+     slides, the left leg trails, tail out to his left in
+     the finish, SARGE readable and unmirrored — the same
+     left side the stance, push, steps, and backswing
+     already bowled from. Anchors re-read off the new
+     paintings: spine right of center in the finish because
+     the raised arm owns the left of the frame. */
   sarge:{ stanceH:660, poses:{
     stance:{ax:0.52,paw:[0.08,0.24]}, stanceR:{ax:0.52,paw:[0.08,0.24]},
     push:{ax:0.55,paw:[0.05,0.48]}, stepA:{ax:0.52,paw:[0.10,0.44]},
     stepB:{ax:0.52,paw:[0.09,0.44]}, backswing:{ax:0.55,paw:[0.06,0.08]},
-    slide:{ax:0.55,paw:[0.04,0.66]}, follow:{ax:0.48},
+    slide:{ax:0.52,paw:[0.04,0.68]}, follow:{ax:0.54},
     wag:{ax:0.52}, wagR:{ax:0.52}, jump:{ax:0.50}, jumpR:{ax:0.50},
     howl:{ax:0.50}, howlMid:{ax:0.50} } },
   /* Madame Fifi, cut from her painterly sheet: stance cradles the
@@ -22484,8 +22553,14 @@ function drawDogRig(){
   footL.x+=amp*h*0.02*Math.cos(ph); footR.x-=amp*h*0.02*Math.cos(ph);
   if(pose.slide>0){
     var s=pose.slide;
-    footL.x=lerp(footL.x,-h*0.055,s); footL.y=lerp(footL.y,-h*0.030,s);
-    footR.x=lerp(footR.x,h*0.205,s);  footR.y=lerp(footR.y,h*0.014,s);
+    if(pose.dogId==='sarge'){
+      /* lefty's slide: right foot slides, left leg trails */
+      footR.x=lerp(footR.x,h*0.055,s);  footR.y=lerp(footR.y,-h*0.030,s);
+      footL.x=lerp(footL.x,-h*0.205,s); footL.y=lerp(footL.y,h*0.014,s);
+    } else {
+      footL.x=lerp(footL.x,-h*0.055,s); footL.y=lerp(footL.y,-h*0.030,s);
+      footR.x=lerp(footR.x,h*0.205,s);  footR.y=lerp(footR.y,h*0.014,s);
+    }
   }
   if(pose.tuck>0){
     footL.y-=pose.tuck*h*0.11; footR.y-=pose.tuck*h*0.13;
@@ -22507,8 +22582,11 @@ function drawDogRig(){
   var shoulderY=-h*(0.76-pose.crouch*0.04);
   var catHand=pose.cat?{x:pose.cat.x+(pose.dogId==='sarge'?-1:1)*pose.cat.r*0.45,
                         y:pose.cat.y+pose.cat.r*0.80}:null;
-  /* Sarge holds her in his left paw, rig included */
-  var handR=(pose.dogId==='sarge')?pose.armL:(catHand||pose.armR);
+  /* Sarge holds her in his left paw, rig included — and
+     finishes with that same left paw held high, so the rig's
+     hands are simply his hands: left where his left arm is,
+     right where his right arm is, cat in the bowling one */
+  var handR=(pose.dogId==='sarge')?pose.armR:(catHand||pose.armR);
   var handL=(pose.dogId==='sarge')?(catHand||pose.armL):pose.armL;
   /* arms behind the shirt, sleeves at the shoulders */
   [[-1,handL],[1,handR]].forEach(function(arm){
@@ -22521,8 +22599,9 @@ function drawDogRig(){
     ctx.strokeStyle='rgba(58,36,20,0.75)'; ctx.lineWidth=Math.max(1.4,h*0.006);
     ctx.beginPath(); ctx.ellipse(shX+side*h*0.012,shoulderY+h*0.012,h*0.088*width,h*0.098,0,0,6.283); ctx.stroke();
   });
-  if(st.brace && handR){
-    ctx.save(); ctx.translate(handR.x-h*0.012,handR.y-h*0.045); ctx.rotate(-0.5);
+  var braceHand=(pose.dogId==='sarge')?handL:handR;
+  if(st.brace && braceHand){
+    ctx.save(); ctx.translate(braceHand.x-h*0.012,braceHand.y-h*0.045); ctx.rotate(-0.5);
     ctx.fillStyle='#3a3f45'; rr(-h*0.045,-h*0.030,h*0.09,h*0.075,h*0.018); ctx.fill();
     ctx.strokeStyle='rgba(20,20,24,0.9)'; ctx.lineWidth=Math.max(1.3,h*0.005); ctx.stroke();
     ctx.restore();
@@ -23603,6 +23682,7 @@ function loop(ts){
   if(S.bubbleT>0){ S.bubbleT-=dt; if(S.bubbleT<=0) S.bubble=null; }
   S.shake=Math.max(0,S.shake-dt*26);
   /* physics substeps so fast cats don't tunnel through bottles */
+  S.frameDt=dt;   /* the paint interval deckTimeScale caps travel against */
   var steps=4;
   for(var i=0;i<steps;i++) stepPhysics(dt/steps);
   stepParticles(dt);
@@ -24805,8 +24885,6 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              aimPullU:aimPullU, pullSwing:pullSwing, approachSwing:approachSwing, releaseDur:releaseDur,
              onBowler:onBowler, bowlerBlinkAmount:bowlerBlinkAmount,
              teachWordsWanted:teachWordsWanted, syncTeachWords:syncTeachWords,
-             slideTrackTarget:slideTrackTarget,
-             slideTrackAlpha:function(){ return slideTrackAlpha; },
              bendSpine:bendSpine, bendPerp:bendPerp, pullHalf:pullHalf, PULL_T:PULL_T,
              dogSpriteDraw:dogSpriteDraw,
              pullCat:pullCat, pullArrowGeom:pullArrowGeom, arrowU:arrowU,
