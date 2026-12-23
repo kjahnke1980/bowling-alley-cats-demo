@@ -3333,16 +3333,19 @@ window.BACPerf=BACPerf;
     perspective:clamp(620px, 92vw, 1400px);
     transform-origin:50% 50%;
     transform:translateZ(0);
+    will-change:transform;
   }
   .tf-panel{
     position:absolute; top:0; bottom:0;
     width:33.3334%;
     background:linear-gradient(180deg,#0a1118 0%,#04070a 46%,#070d13 100%);
     backface-visibility:hidden; -webkit-backface-visibility:hidden;
-    will-change:transform;
+    /* opacity animates with the transform; both promoted, so
+       the fold composites instead of repainting (2026-12-22) */
+    will-change:transform,opacity;
     transform:translateZ(0);
   }
-  .tf-panel i{ position:absolute; inset:0; opacity:0; }
+  .tf-panel i{ position:absolute; inset:0; opacity:0; will-change:opacity; }
   /* the side thirds hinge where they meet the center, the way a
      tri-fold board's wings do — never at the screen's edges */
   /* each wing tucks 1px under the center's edge line, so
@@ -7901,7 +7904,8 @@ var SND_FILES={ pin:'assets/pin-crash.mp3', howl:'assets/dog-howl.mp3',
                 chaseShorty:'assets/chase-bark-shorty.mp3',
                 chaseShortySnort:'assets/chase-bark-shorty-snort.mp3',
                 chaseSarge:'assets/chase-bark-sarge.mp3',
-                chaseFifi:'assets/chase-bark-fifi.mp3' };
+                chaseFifi:'assets/chase-bark-fifi.mp3',
+                santaRat:'assets/santa-rat-hohoho.mp3' };
 /* audio tiers, the way the art tiers: the sounds the opening
    and the first roll need load at the first unlock; the chase
    voices — nobody hears one until an intruder shows up, which
@@ -7911,7 +7915,7 @@ var SND_FILES={ pin:'assets/pin-crash.mp3', howl:'assets/dog-howl.mp3',
    decode into this same buffer table. */
 var SND_DEFERRED={ chaseBuster:1, chasePip:1, chaseCash:1,
                    chaseShorty:1, chaseShortySnort:1,
-                   chaseSarge:1, chaseFifi:1 };
+                   chaseSarge:1, chaseFifi:1, santaRat:1 };
 var sndBufs={}, sndLoading={}, sndEls={}, sndDeferredStarted=false;
 Object.keys(SND_FILES).forEach(function(k){
   if(SND_DEFERRED[k]) return;   /* no preload fetch for the chase tier */
@@ -8509,6 +8513,7 @@ function newGame(mode,opponentId){
   S.setupMode=S.mode;
   if(S.opponent) S.setupOpponentId=S.opponent.id;
   oilReset(S.venue);   /* a fresh pattern for the match, worn only by this match */
+  sleighResetSchedule();   /* Santa Rat picks his moments fresh each game */
   S.scoreHalf=0;
   S.frames=[[],[],[],[],[],[],[],[],[],[]];
   S.aiFrames=[[],[],[],[],[],[],[],[],[],[]];
@@ -10629,6 +10634,425 @@ function drawOilSheen(){
     ctx.fill();
   }
 }
+/* ================================================================
+   Santa Rat (Kenneth, 2026-12-22): "a little Santa rat and
+   flying mice pulling the sleigh come across the screen and
+   airdrop presents down to The Pin Rats in the manhole," then
+   "come through a couple times a game, and it just does it
+   without slowing anything down or stopping," snow trailing
+   from the first mouse all the way back to the sleigh, and a
+   ho ho ho in exactly the voice a rat-sized Santa would have.
+
+   Ambient, all of it. The flyby schedule is random inside a
+   game — first pass somewhere in the opening frames, another
+   later, a third only if the game runs long — never on a beat
+   anybody can set a watch by. Nothing pauses, nothing locks
+   input, the frame clock doesn't care. He crosses high in the
+   venue's sky, presents parachute down beside the rack (never
+   over it — the drop line is the manhole, right of the deck),
+   and the crew pops out of their door to receive them. The
+   rig is baked once into two wing-flap frames and blitted;
+   the snow is one capped particle pool drawn in four alpha
+   buckets. The ho ho ho is a rendered recording like the
+   barks and meows (assets/santa-rat-hohoho.mp3), deferred
+   tier, and it hands off: if a roll is in flight when he'd
+   call out, he waits for a quieter stretch of sky or keeps
+   it to himself that pass.
+   Scale is the crew's scale: Santa Rat seated is a Pin Rat
+   sitting down, the mice are smaller than the rat, and the
+   presents are rat-sized.
+   ================================================================ */
+var SLEIGH={ t:-1, next:1e9, count:0, dir:1, y:140, speed:212,
+             presents:[], snow:[], hoDone:true, recvT:-1,
+             emitAcc:0, seed:1 };
+var SLEIGH_DUR=7.4;
+function sleighResetSchedule(){
+  SLEIGH.t=-1; SLEIGH.count=0; SLEIGH.presents=[]; SLEIGH.snow=[];
+  SLEIGH.recvT=-1;
+  SLEIGH.next=24+Math.random()*34;   /* first pass, opening frames */
+}
+function sleighStart(){
+  SLEIGH.t=0; SLEIGH.count++;
+  SLEIGH.dir=Math.random()<0.5?1:-1;
+  SLEIGH.y=118+Math.random()*54;
+  SLEIGH.speed=198+Math.random()*34;
+  SLEIGH.hoDone=false; SLEIGH.recvT=-1; SLEIGH.emitAcc=0;
+  SLEIGH.seed=(Math.random()*1e6)|0;
+  /* three rat-sized presents, released so the parachutes walk
+     them onto the manhole from either direction */
+  var cols=[['#c1271b','#ffd34d'],['#2e6b34','#fff3dd'],['#7c1d40','#ffd34d']];
+  SLEIGH.presents=cols.map(function(c,i){
+    return { state:'aboard', x:0, y:0, vx:0, vy:0, rot:0,
+             targetX:MANHOLE.x+(i-1)*34, c1:c[0], c2:c[1],
+             landT:-1, sway:Math.random()*6.28 };
+  });
+  /* next pass: a couple a game, not a metronome */
+  SLEIGH.next=SLEIGH.count<2 ? 62+Math.random()*58
+                             : 95+Math.random()*70;
+}
+function sleighX(){
+  var u=SLEIGH.t/SLEIGH_DUR;
+  var from=SLEIGH.dir>0?-300:W+300, to=SLEIGH.dir>0?W+300:-300;
+  return lerp(from,to,u);
+}
+function playSantaRat(){
+  audioLog.push('santa-rat:hohoho');
+  if(!S.sound) return;
+  var ac=audio(); if(!ac) return;
+  if(sndBufs.santaRat){
+    var src=ac.createBufferSource(); src.buffer=sndBufs.santaRat;
+    var g=ac.createGain(); g.gain.value=0.95;
+    src.connect(g).connect(ac.destination);
+    src.start();
+  }
+}
+function stepSleigh(dt){
+  if(dt<=0) return;
+  var playPhase=(S.phase==='aim'||S.phase==='setup'||
+                 S.phase==='approach'||S.phase==='rolling'||
+                 S.phase==='sweeping');
+  if(SLEIGH.t<0){
+    if(S.started&&playPhase&&!S.paused){
+      SLEIGH.next-=dt;
+      if(SLEIGH.next<=0) sleighStart();
+    }
+  } else {
+    SLEIGH.t+=dt;
+    var x=sleighX(), dir=SLEIGH.dir;
+    /* the ho ho ho, on the crossing, hands off from any roll */
+    if(!SLEIGH.hoDone&&SLEIGH.t>1.5){
+      if(S.phase==='aim'||S.phase==='setup'||S.phase==='sweeping'){
+        SLEIGH.hoDone=true; playSantaRat();
+      } else if(SLEIGH.t>3.4) SLEIGH.hoDone=true;   /* kept it to himself */
+    }
+    /* snow: emitted along the whole rig, lead mouse to sleigh
+       tail, drifting down through the venue air and fading
+       out long before it could pile anywhere */
+    if(SLEIGH.t<SLEIGH_DUR){
+      SLEIGH.emitAcc+=dt*95;
+      while(SLEIGH.emitAcc>=1){
+        SLEIGH.emitAcc-=1;
+        if(SLEIGH.snow.length>=260) break;
+        var along=Math.random();   /* 0 at the sleigh, 1 at the lead mouse */
+        var ex=x+dir*(along*430-215)+(Math.random()-0.5)*26;
+        var ey=SLEIGH.y+Math.sin(SLEIGH.t*2.2)*7+(Math.random()-0.5)*30
+               -along*8;
+        SLEIGH.snow.push({ x:ex, y:ey,
+          vx:-dir*(6+Math.random()*16), vy:16+Math.random()*30,
+          r:1.5+Math.random()*2.3, life:0, max:5.5+Math.random()*4,
+          sway:Math.random()*6.28 });
+      }
+    }
+    /* presents: released upwind of the manhole, parachutes walk
+       them in beside the rack, never over it */
+    SLEIGH.presents.forEach(function(p,i){
+      if(p.state==='aboard'){
+        var releaseX=p.targetX-dir*(215-i*62);
+        if((dir>0&&x>=releaseX)||(dir<0&&x<=releaseX)){
+          p.state='fall'; p.x=x-dir*120; p.y=SLEIGH.y+34;
+          p.vx=dir*SLEIGH.speed*0.52; p.vy=8;
+        }
+      } else if(p.state==='fall'){
+        p.vy=Math.min(96,p.vy+150*dt);
+        p.vx+=(clamp((p.targetX-p.x)*1.6,-70,70)-p.vx)*Math.min(1,dt*1.7);
+        p.x+=p.vx*dt; p.y+=p.vy*dt; p.sway+=dt*2.6;
+        if(p.y>=MANHOLE.y-8){
+          p.y=MANHOLE.y-8; p.state='landed'; p.landT=0;
+          if(SLEIGH.recvT<0) SLEIGH.recvT=0;
+        }
+      } else if(p.state==='landed'){
+        p.landT+=dt;
+        if(p.landT>0.85){   /* dragged in through the door */
+          var u=clamp((p.landT-0.85)/0.7,0,1);
+          p.x=lerp(p.x,MANHOLE.x,Math.min(1,dt*4));
+          p.y=MANHOLE.y-8+u*16;
+          if(u>=1) p.state='gone';
+        }
+      }
+    });
+    if(SLEIGH.recvT>=0) SLEIGH.recvT+=dt;
+    if(SLEIGH.t>=SLEIGH_DUR&&
+       SLEIGH.presents.every(function(p){ return p.state==='gone'; }))
+      SLEIGH.t=-1;
+    if(SLEIGH.t>SLEIGH_DUR+6) SLEIGH.t=-1;   /* never outstays */
+  }
+  /* snow keeps drifting after he's gone, then it's just air */
+  for(var i=SLEIGH.snow.length-1;i>=0;i--){
+    var f=SLEIGH.snow[i];
+    f.life+=dt; f.sway+=dt*1.8;
+    f.x+=(f.vx+Math.sin(f.sway)*13)*dt;
+    f.y+=f.vy*dt;
+    if(f.life>=f.max||f.y>1010) SLEIGH.snow.splice(i,1);
+  }
+}
+/* the rig, baked: three flying mice, harness, sleigh, sack, and
+   Santa Rat himself at crew scale. The mice have no wings —
+   they're mice, not bats (Kenneth, 2026-12-22); they fly the
+   way Santa's team flies, legs paddling, scarves streaming.
+   Two frames for the paddle. */
+var sleighBake=null;
+function bakeSleigh(){
+  if(sleighBake) return sleighBake;
+  sleighBake=[0,1].map(function(frame){
+    var c=document.createElement('canvas');
+    c.width=560*2; c.height=210*2;
+    var g=c.getContext('2d');
+    g.scale(2,2); g.translate(280,118);
+    g.lineJoin='round'; g.lineCap='round';
+    function mouse(mx,my,s,scarf,ph){
+      g.save(); g.translate(mx,my); g.scale(s,s);
+      /* tail streaming back */
+      g.strokeStyle='#c99a8a'; g.lineWidth=3.4;
+      g.beginPath(); g.moveTo(-24,4);
+      g.quadraticCurveTo(-46,10+Math.sin(ph)*4,-62,2+Math.cos(ph)*5);
+      g.stroke();
+      var paddle=frame?1:-1;
+      /* body */
+      var bg=g.createLinearGradient(0,-16,0,16);
+      bg.addColorStop(0,'#b8a898'); bg.addColorStop(1,'#7d6f60');
+      g.fillStyle=bg;
+      g.beginPath(); g.ellipse(0,0,27,15,-0.08,0,6.283); g.fill();
+      g.strokeStyle='rgba(50,38,28,0.85)'; g.lineWidth=2.2; g.stroke();
+      g.fillStyle='#e8dcc8';
+      g.beginPath(); g.ellipse(4,6,17,8,-0.08,0,6.283); g.fill();
+      /* head, nose into the wind */
+      g.fillStyle='#a89884';
+      g.beginPath(); g.ellipse(26,-6,14,11,0.15,0,6.283); g.fill();
+      g.strokeStyle='rgba(50,38,28,0.85)'; g.stroke();
+      g.beginPath();
+      g.moveTo(36,-9); g.quadraticCurveTo(50,-6,52,-2);
+      g.quadraticCurveTo(44,3,35,2); g.closePath();
+      g.fillStyle='#a89884'; g.fill(); g.stroke();
+      ellipse2(g,51,-3,3.4,3,'#e88aa0');
+      /* big ear */
+      g.beginPath(); g.ellipse(18,-18,9,11,-0.3,0,6.283);
+      g.fillStyle='#a89884'; g.fill(); g.stroke();
+      g.beginPath(); g.ellipse(18,-18,5.4,7.4,-0.3,0,6.283);
+      g.fillStyle='#e8a8b8'; g.fill();
+      /* eye, determined */
+      ellipse2(g,32,-8,2.6,3.2,'#241a12');
+      ellipse2(g,33,-9.4,0.9,1.1,'#fff');
+      /* legs paddling at the air, front and back out of phase */
+      g.strokeStyle='#7d6f60'; g.lineWidth=4.6;
+      g.beginPath(); g.moveTo(12,11);
+      g.quadraticCurveTo(20+paddle*3,17,28+paddle*5,14-paddle*3); g.stroke();
+      g.beginPath(); g.moveTo(-14,12);
+      g.quadraticCurveTo(-7-paddle*3,18,1-paddle*5,15+paddle*3); g.stroke();
+      /* little front paw reaching into the harness */
+      g.beginPath(); g.moveTo(20,4);
+      g.quadraticCurveTo(30,8-paddle*2,38,6-paddle*3); g.stroke();
+      /* scarf streaming */
+      g.strokeStyle=scarf; g.lineWidth=6;
+      g.beginPath(); g.moveTo(16,-2);
+      g.quadraticCurveTo(-2,2+Math.sin(ph)*3,-24,8+Math.cos(ph)*4);
+      g.stroke();
+      g.restore();
+    }
+    function ellipse2(gg,x,y,rx,ry,fill){
+      gg.beginPath(); gg.ellipse(x,y,rx,ry,0,0,6.283);
+      gg.fillStyle=fill; gg.fill();
+    }
+    /* harness lines from the sleigh to each mouse */
+    g.strokeStyle='rgba(90,58,30,0.9)'; g.lineWidth=2.4;
+    [[128,-34],[196,-52],[252,-30]].forEach(function(m){
+      g.beginPath(); g.moveTo(-58,6);
+      g.quadraticCurveTo((m[0]-58)/2,m[1]+26,m[0]-26,m[1]+4);
+      g.stroke();
+    });
+    mouse(128,-34,0.92,'#c1271b',1.2);
+    mouse(196,-54,1.0,'#2e6b34',2.6);
+    mouse(254,-30,0.96,'#d9a41e',4.1);
+    /* sleigh: runners, body, gold trim */
+    g.strokeStyle='#8a6a2f'; g.lineWidth=5;
+    g.beginPath(); g.moveTo(-196,44); g.lineTo(-52,44);
+    g.quadraticCurveTo(-30,44,-24,28); g.stroke();
+    g.lineWidth=3.6;
+    [-168,-120,-76].forEach(function(rx){
+      g.beginPath(); g.moveTo(rx,44); g.lineTo(rx+6,22); g.stroke();
+    });
+    var sg=g.createLinearGradient(0,-26,0,30);
+    sg.addColorStop(0,'#d8341f'); sg.addColorStop(0.6,'#b3271b');
+    sg.addColorStop(1,'#7c1a10');
+    g.beginPath();
+    g.moveTo(-198,-8);
+    g.quadraticCurveTo(-204,22,-176,27);
+    g.lineTo(-66,27);
+    g.quadraticCurveTo(-38,24,-34,-2);
+    g.quadraticCurveTo(-32,-20,-48,-24);
+    g.lineTo(-182,-20);
+    g.quadraticCurveTo(-196,-19,-198,-8);
+    g.closePath();
+    g.fillStyle=sg; g.fill();
+    g.strokeStyle='rgba(70,16,6,0.9)'; g.lineWidth=3; g.stroke();
+    g.strokeStyle='#f5c04a'; g.lineWidth=4;
+    g.beginPath(); g.moveTo(-196,-12);
+    g.quadraticCurveTo(-120,-20,-44,-16); g.stroke();
+    /* curl at the prow */
+    g.strokeStyle='#f5c04a'; g.lineWidth=4.4;
+    g.beginPath(); g.arc(-40,-22,11,2.6,6.6); g.stroke();
+    /* sack of presents behind him */
+    g.fillStyle='#7a4a26';
+    g.beginPath(); g.ellipse(-168,-30,30,24,0.15,0,6.283); g.fill();
+    g.strokeStyle='rgba(50,30,10,0.85)'; g.lineWidth=2.6; g.stroke();
+    g.fillStyle='#96683a';
+    g.beginPath(); g.ellipse(-176,-38,17,12,0.2,0,6.283); g.fill();
+    g.strokeStyle='#5e3d1c'; g.lineWidth=3.4;
+    g.beginPath(); g.moveTo(-188,-14); g.quadraticCurveTo(-168,-6,-148,-14);
+    g.stroke();
+    /* a present peeking out of the sack */
+    g.save(); g.translate(-158,-56); g.rotate(0.24);
+    g.fillStyle='#2e6b34'; g.fillRect(-11,-11,22,22);
+    g.fillStyle='#ffd34d'; g.fillRect(-2.4,-11,4.8,22); g.fillRect(-11,-2.4,22,4.8);
+    g.restore();
+    /* Santa Rat: a Pin Rat in the suit, seated, waving.
+       Seated height is crew scale — a rat sitting down. */
+    g.save(); g.translate(-104,-16);
+    /* tail curling out behind the sleigh */
+    g.strokeStyle='#c99a8a'; g.lineWidth=4.4;
+    g.beginPath(); g.moveTo(-16,16);
+    g.quadraticCurveTo(-44,26,-58,8); g.stroke();
+    /* suit body */
+    var rg=g.createLinearGradient(0,-34,0,24);
+    rg.addColorStop(0,'#d8341f'); rg.addColorStop(1,'#9c2013');
+    g.beginPath(); g.ellipse(0,0,25,27,0.06,0,6.283);
+    g.fillStyle=rg; g.fill();
+    g.strokeStyle='rgba(70,16,6,0.9)'; g.lineWidth=2.8; g.stroke();
+    /* fur trim + belt */
+    g.fillStyle='#fff3dd'; g.fillRect(-3.4,-26,6.8,42);
+    g.fillStyle='#33241a'; g.fillRect(-24,6,48,9);
+    g.strokeStyle='#f5c04a'; g.lineWidth=3;
+    g.strokeRect(-6,6.6,12,7.8);
+    /* boot on the runner board */
+    g.fillStyle='#33241a';
+    g.beginPath(); g.ellipse(20,26,13,6,0,0,6.283); g.fill();
+    /* waving paw */
+    g.strokeStyle='#b3271b'; g.lineWidth=11;
+    g.beginPath(); g.moveTo(16,-16);
+    g.quadraticCurveTo(34,-30,38,-48); g.stroke();
+    g.fillStyle='#c9b8a4';
+    g.beginPath(); g.arc(39,-52,8,0,6.283); g.fill();
+    g.strokeStyle='rgba(70,50,35,0.8)'; g.lineWidth=2; g.stroke();
+    /* reins paw */
+    g.strokeStyle='#b3271b'; g.lineWidth=10;
+    g.beginPath(); g.moveTo(18,-6); g.quadraticCurveTo(36,0,48,4); g.stroke();
+    g.fillStyle='#c9b8a4';
+    g.beginPath(); g.arc(50,5,7,0,6.283); g.fill(); g.stroke();
+    /* head: grey rat, big ear, long nose */
+    g.fillStyle='#9a8b7a';
+    g.beginPath(); g.ellipse(4,-42,19,16,0.1,0,6.283); g.fill();
+    g.strokeStyle='rgba(50,38,28,0.9)'; g.lineWidth=2.6; g.stroke();
+    g.beginPath();
+    g.moveTo(18,-46); g.quadraticCurveTo(38,-44,42,-38);
+    g.quadraticCurveTo(34,-32,17,-33); g.closePath();
+    g.fillStyle='#9a8b7a'; g.fill(); g.stroke();
+    ellipse2(g,41,-39,3.6,3.2,'#e88aa0');
+    g.beginPath(); g.ellipse(-6,-58,10,12,-0.35,0,6.283);
+    g.fillStyle='#9a8b7a'; g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(-6,-58,6,8,-0.35,0,6.283);
+    g.fillStyle='#e8a8b8'; g.fill();
+    ellipse2(g,13,-46,3,3.8,'#241a12');
+    ellipse2(g,14.2,-47.6,1.1,1.4,'#fff');
+    /* the beard, doing its best */
+    g.fillStyle='#fff7ea';
+    g.beginPath();
+    g.moveTo(-12,-40);
+    g.quadraticCurveTo(2,-26,18,-34);
+    g.quadraticCurveTo(14,-14,2,-6);
+    g.quadraticCurveTo(-10,-16,-12,-40);
+    g.closePath(); g.fill();
+    g.strokeStyle='rgba(160,135,100,0.7)'; g.lineWidth=2; g.stroke();
+    /* hat, same as the dogs wear, rat-sized */
+    drawSantaHatOn(g,0,-56,46,-0.12,false);
+    g.restore();
+    return c;
+  });
+  return sleighBake;
+}
+function drawSleigh(){
+  /* snow first, under the rig, drifting through the venue air */
+  if(SLEIGH.snow.length){
+    ctx.save(); ctx.fillStyle='#ffffff';
+    for(var b=0;b<4;b++){
+      ctx.globalAlpha=0.16+b*0.17;
+      ctx.beginPath();
+      SLEIGH.snow.forEach(function(f){
+        var fade=Math.min(1,f.life/0.7)*Math.min(1,(f.max-f.life)/1.6)
+                 *clamp((990-f.y)/300,0,1);
+        if(Math.min(3,(fade*4)|0)!==b) return;
+        ctx.moveTo(f.x+f.r,f.y);
+        ctx.arc(f.x,f.y,f.r,0,6.283);
+      });
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  if(SLEIGH.t<0) return;
+  var t=SLEIGH.t, x=sleighX(), dir=SLEIGH.dir;
+  var bobY=SLEIGH.y+Math.sin(t*2.2)*7;
+  /* presents under parachutes, then received at the door */
+  SLEIGH.presents.forEach(function(p){
+    if(p.state!=='fall'&&p.state!=='landed') return;
+    var swayX=p.state==='fall'?Math.sin(p.sway)*7:0;
+    if(p.state==='fall'){
+      /* little parachute */
+      ctx.save(); ctx.translate(p.x+swayX,p.y-16);
+      ctx.beginPath(); ctx.arc(0,0,21,Math.PI,0);
+      ctx.quadraticCurveTo(10,5,0,3); ctx.quadraticCurveTo(-10,5,-21,0);
+      ctx.closePath();
+      ctx.fillStyle=p.c1; ctx.fill();
+      ctx.strokeStyle='rgba(60,30,10,0.8)'; ctx.lineWidth=2; ctx.stroke();
+      ctx.strokeStyle='rgba(255,243,221,0.9)'; ctx.lineWidth=2.6;
+      ctx.beginPath(); ctx.moveTo(-7,-19); ctx.quadraticCurveTo(-4,-6,-2,3);
+      ctx.moveTo(7,-19); ctx.quadraticCurveTo(4,-6,2,3); ctx.stroke();
+      ctx.strokeStyle='rgba(40,28,18,0.85)'; ctx.lineWidth=1.6;
+      ctx.beginPath();
+      ctx.moveTo(-19,1); ctx.lineTo(-6,17);
+      ctx.moveTo(19,1); ctx.lineTo(6,17);
+      ctx.stroke();
+      ctx.restore();
+    }
+    var sink=p.state==='landed'&&p.landT>0.85
+      ? clamp((p.landT-0.85)/0.7,0,1) : 0;
+    ctx.save();
+    if(sink>0){
+      ctx.beginPath(); ctx.rect(p.x-30,p.y-34,60,40-sink*22); ctx.clip();
+    }
+    xmasPresent(p.x+swayX,p.y,27,p.c1,p.c2,Math.sin(p.sway)*0.08);
+    ctx.restore();
+  });
+  /* the crew receiving: heads out of the manhole, grabbing */
+  if(SLEIGH.recvT>=0&&SLEIGH.recvT<2.6){
+    var ru=smooth(0,0.35,SLEIGH.recvT)*(1-smooth(2.0,2.6,SLEIGH.recvT));
+    if(ru>0){
+      var crew=[['scruffy',-30],['patch',2],['tiny',32]];
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(MANHOLE.x-95,MANHOLE.y-92,190,96); ctx.clip();
+      crew.forEach(function(cr,i){
+        var img=ART['rat:'+cr[0]];
+        if(!img) return;
+        var rh=66, rw=rh*img.width/img.height;
+        var hop=Math.abs(Math.sin(SLEIGH.recvT*7+i*2.1))*5*ru;
+        ctx.drawImage(prescaled(img,192),
+          MANHOLE.x+cr[1]-rw/2,
+          MANHOLE.y+10-rh*ru-hop,rw,rh);
+      });
+      ctx.restore();
+    }
+  }
+  /* the rig itself */
+  if(t<SLEIGH_DUR){
+    var frames=bakeSleigh();
+    var frame=Math.floor(t*7)%2;
+    ctx.save();
+    ctx.translate(x,bobY);
+    ctx.rotate(Math.sin(t*2.2+0.6)*0.022*dir);
+    ctx.scale(dir,1);
+    ctx.drawImage(frames[frame],-280,-118,560,210);
+    ctx.restore();
+  }
+}
+
 function drawScene(){
   /* budget tripwire: the loop never calls this under an opaque
      screen, so a covered paint counted here means a future
@@ -10640,7 +11064,7 @@ function drawScene(){
       PERF.count('coveredPaints');
   }
   if(S.phase==='intro'){ drawIntro(); drawParticles(); return; }
-  if(S.phase==='halftime'){ drawHalftime(); drawParticles(); return; }
+  if(S.phase==='halftime'){ drawHalftime(); drawSleigh(); drawParticles(); return; }
   if(S.phase==='reveal'){ drawReveal(); drawParticles(); return; }
   drawBackdrop();
   drawOilSheen();   /* the worn track, losing its gloss board by board */
@@ -10649,7 +11073,7 @@ function drawScene(){
   drawCameo();      /* somebody small, watching from the edges */
   drawSleepingCats();
   if(S.phase==='powerdown'){
-    drawBottles(); drawManholeFront(); drawPowerDown(); drawParticles();
+    drawBottles(); drawManholeFront(); drawPowerDown(); drawSleigh(); drawParticles();
     return;
   }
   /* once the cat is into the deck it is behind the bottles it is
@@ -10683,6 +11107,7 @@ function drawScene(){
      dog can swallow isn't instruction. The rival gets none of
      it — no arrow, no labels, no turn. */
   if(M.placed && S.phase==='aim' && !isAiTurn()) drawBendFurniture();
+  drawSleigh();   /* ambient: Santa Rat, snow, presents — never in the way */
 }
 /* Bowlers are faded until ball release (Kenneth, 2026-12-20:
    "bowlers will be faded until ball release"). Placement, the
@@ -11004,6 +11429,346 @@ function warmSceneCaches(){
   else setTimeout(run,60);
 }
 setInterval(warmSceneCaches,1500);
+/* ================================================================
+   Christmas in the alleys (Kenneth, 2026-12-22: "decorate the
+   venues for Christmas, kind of start sloppy with the junkyard
+   and then improve as we work up"). The ladder decorates the
+   way the alleys themselves climb: the Junkyard gets a crooked
+   tree, a string of lights wrapped on the tire stack, dead
+   bulbs and all; each venue up is a step neater — Downtown
+   tries, Neighborhood goes full suburban, the Fish Market and
+   Theater dress in their own colors, City Club goes warm white
+   and proper, and Park Avenue gets the matched pair of trees
+   and the gate wreath, everything symmetrical.
+
+   All of it bakes into the backdrop's static layer, once per
+   venue, so a decorated alley costs the same blit an undecorated
+   one did — the performance guard doesn't move. Nothing hangs
+   over the rack: center-alley decor stays up in the sky and on
+   the far wall above the barrier, trees stand at the edges
+   where the bench cats already live, and the lane, gutters,
+   and deck are untouched in every venue. The intro walk wears
+   the same decor over its plate (see drawIntro).
+   ================================================================ */
+function xmasRng(seed){
+  var a=seed|0;
+  return function(){ a=(a*1103515245+12345)&0x7fffffff; return a/0x7fffffff; };
+}
+var XMAS_MULTI=['#ff4a3c','#ffb03a','#ffe14d','#4ade6a','#3ec6e0','#ff7ab8'];
+function xmasBulb(x,y,r,color,dead){
+  if(!dead){
+    var g=ctx.createRadialGradient(x,y,0,x,y,r*3.4);
+    g.addColorStop(0,color); g.addColorStop(0.35,color+'55');
+    g.addColorStop(1,color+'00');
+    ctx.fillStyle=g;
+    ctx.beginPath(); ctx.arc(x,y,r*3.4,0,6.283); ctx.fill();
+  }
+  ctx.fillStyle='#2a2018';
+  ctx.fillRect(x-r*0.32,y-r*1.7,r*0.64,r*0.9);
+  ctx.beginPath(); ctx.arc(x,y,r,0,6.283);
+  ctx.fillStyle=dead?'#4a4238':color; ctx.fill();
+  if(!dead){
+    ctx.beginPath(); ctx.arc(x-r*0.32,y-r*0.36,r*0.34,0,6.283);
+    ctx.fillStyle='rgba(255,255,255,0.85)'; ctx.fill();
+  }
+}
+/* a string of lights on a sagging wire; sloppy strings jitter,
+   hang uneven, and carry dead bulbs */
+function xmasString(x0,y0,x1,y1,sag,n,colors,r,opts){
+  opts=opts||{};
+  var rnd=xmasRng(opts.seed||7);
+  function pt(u){
+    var x=lerp(x0,x1,u), y=lerp(y0,y1,u)+Math.sin(u*Math.PI)*sag;
+    if(opts.sloppy) y+=Math.sin(u*17+ (opts.seed||0))*5*(opts.sloppy);
+    return [x,y];
+  }
+  ctx.strokeStyle='rgba(24,20,16,0.9)'; ctx.lineWidth=Math.max(1.6,r*0.34);
+  ctx.lineCap='round';
+  ctx.beginPath();
+  for(var i=0;i<=28;i++){ var p=pt(i/28); i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); }
+  ctx.stroke();
+  for(var j=0;j<n;j++){
+    var u=(j+0.5)/n, q=pt(u);
+    var drop=r*(1.5+(opts.sloppy?rnd()*1.3:0.25));
+    ctx.strokeStyle='rgba(24,20,16,0.9)'; ctx.lineWidth=Math.max(1.2,r*0.26);
+    ctx.beginPath(); ctx.moveTo(q[0],q[1]); ctx.lineTo(q[0],q[1]+drop); ctx.stroke();
+    var dead=opts.dead&&rnd()<opts.dead;
+    xmasBulb(q[0],q[1]+drop+r*0.9,r*(dead?0.82:1),
+             colors[j%colors.length],dead);
+  }
+}
+function xmasGarland(x0,y0,x1,y1,sag,r,colors,seed){
+  var rnd=xmasRng(seed||11);
+  function pt(u){
+    return [lerp(x0,x1,u),lerp(y0,y1,u)+Math.sin(u*Math.PI)*sag];
+  }
+  [0.62,0.42].forEach(function(k,pass){
+    ctx.strokeStyle=pass?'#2e6b34':'#1e4d26';
+    ctx.lineWidth=r*2*k; ctx.lineCap='round';
+    ctx.beginPath();
+    for(var i=0;i<=28;i++){ var p=pt(i/28); i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); }
+    ctx.stroke();
+  });
+  var n=Math.max(7,Math.round(Math.hypot(x1-x0,y1-y0)/34));
+  for(var j=0;j<n;j++){
+    var q=pt((j+0.5)/n);
+    /* needle tufts */
+    ctx.strokeStyle='rgba(74,150,80,0.8)'; ctx.lineWidth=2;
+    for(var s=0;s<3;s++){
+      var a=rnd()*6.28;
+      ctx.beginPath(); ctx.moveTo(q[0],q[1]);
+      ctx.lineTo(q[0]+Math.cos(a)*r*0.85,q[1]+Math.sin(a)*r*0.85); ctx.stroke();
+    }
+    if(colors) xmasBulb(q[0],q[1]+r*0.42,r*0.34,colors[j%colors.length],false);
+    else { ellipse(q[0],q[1]+r*0.3,r*0.22,r*0.22,'#d8341f'); }
+  }
+}
+function xmasWreath(x,y,r,opts){
+  opts=opts||{};
+  ctx.save(); ctx.translate(x,y); ctx.rotate(opts.tilt||0);
+  var rnd=xmasRng(opts.seed||5);
+  ctx.beginPath(); ctx.arc(0,0,r,0,6.283);
+  ctx.strokeStyle='#1e4d26'; ctx.lineWidth=r*0.52; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0,0,r,0,6.283);
+  ctx.strokeStyle='#2e6b34'; ctx.lineWidth=r*0.34; ctx.stroke();
+  for(var i=0;i<26;i++){
+    var a=i/26*6.283, rr=r+(rnd()-0.5)*r*0.34;
+    ctx.strokeStyle=i%2?'rgba(90,170,95,0.85)':'rgba(40,110,55,0.9)';
+    ctx.lineWidth=Math.max(1.6,r*0.07);
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);
+    ctx.lineTo(Math.cos(a+0.5)*(rr+r*0.2),Math.sin(a+0.5)*(rr+r*0.2));
+    ctx.stroke();
+  }
+  var cols=opts.colors||['#d8341f','#f5b53f'];
+  for(var j=0;j<9;j++){
+    var a2=j/9*6.283+0.3;
+    ellipse(Math.cos(a2)*r,Math.sin(a2)*r,r*0.11,r*0.11,cols[j%cols.length]);
+  }
+  /* bow at the bottom */
+  var bow=opts.bow||'#c1271b';
+  ctx.fillStyle=bow; ctx.strokeStyle='rgba(70,16,6,0.8)';
+  ctx.lineWidth=Math.max(1.4,r*0.05);
+  [-1,1].forEach(function(side){
+    ctx.beginPath();
+    ctx.moveTo(0,r*0.92);
+    ctx.quadraticCurveTo(side*r*0.52,r*0.62,side*r*0.58,r*1.02);
+    ctx.quadraticCurveTo(side*r*0.30,r*1.22,0,r*1.08);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(side*r*0.06,r*1.05);
+    ctx.lineTo(side*r*0.30,r*1.48); ctx.lineTo(side*r*0.08,r*1.52);
+    ctx.lineTo(-side*r*0.02,r*1.14); ctx.closePath(); ctx.fill(); ctx.stroke();
+  });
+  ellipse(0,r*0.98,r*0.14,r*0.12,bow);
+  ctx.restore();
+}
+function xmasStar(x,y,r,color,rot){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot||0);
+  var g=ctx.createRadialGradient(0,0,0,0,0,r*2.6);
+  g.addColorStop(0,'rgba(255,226,140,0.55)'); g.addColorStop(1,'rgba(255,226,140,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,r*2.6,0,6.283); ctx.fill();
+  ctx.beginPath();
+  for(var i=0;i<10;i++){
+    var a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*0.46:r;
+    var px=Math.cos(a)*rr, py=Math.sin(a)*rr;
+    i?ctx.lineTo(px,py):ctx.moveTo(px,py);
+  }
+  ctx.closePath();
+  ctx.fillStyle=color; ctx.fill();
+  ctx.strokeStyle='rgba(120,80,10,0.85)'; ctx.lineWidth=Math.max(1.4,r*0.09);
+  ctx.stroke();
+  ctx.restore();
+}
+function xmasTree(x,baseY,h,opts){
+  opts=opts||{};
+  var rnd=xmasRng(opts.seed||3);
+  var lean=opts.crooked||0;
+  var w=h*0.52;
+  /* shadow + trunk / pot */
+  ellipse(x,baseY+4,w*0.42,h*0.028,'rgba(10,6,2,0.35)');
+  if(opts.pot){
+    ctx.fillStyle=opts.pot;
+    ctx.beginPath();
+    ctx.moveTo(x-w*0.20,baseY-h*0.10); ctx.lineTo(x+w*0.20,baseY-h*0.10);
+    ctx.lineTo(x+w*0.15,baseY); ctx.lineTo(x-w*0.15,baseY);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(60,40,10,0.8)'; ctx.lineWidth=2; ctx.stroke();
+    ctx.fillStyle='rgba(255,230,170,0.35)';
+    ctx.fillRect(x-w*0.20,baseY-h*0.10,w*0.40,h*0.022);
+  } else {
+    ctx.fillStyle='#5e3d24';
+    ctx.fillRect(x-w*0.045,baseY-h*0.09,w*0.09,h*0.09);
+  }
+  var topY=baseY-h, tiers=opts.tiers||4;
+  for(var i=0;i<tiers;i++){
+    var u=i/(tiers-1||1);
+    var ty=lerp(topY+h*0.16,baseY-h*0.10,u);
+    var tw=lerp(w*0.30,w,u)*(opts.sparse&&i%2?w*0.0+0.86:1);
+    var cx=x+lean*h*(1-u)*0.55+(opts.crooked?Math.sin(u*5+1)*h*0.012:0);
+    var th=h*0.34;
+    /* layered boughs: jagged skirt */
+    ctx.beginPath();
+    ctx.moveTo(cx,ty-th*0.72);
+    var steps=7;
+    for(var s=1;s<=steps;s++){
+      var su=s/steps;
+      ctx.lineTo(cx+tw/2*su,ty-th*0.72+th*su-(s%2?th*0.10:0));
+    }
+    for(var s2=steps-1;s2>=0;s2--){
+      var su2=s2/steps;
+      ctx.lineTo(cx-tw/2*su2,ty-th*0.72+th*su2-(s2%2?th*0.10:0));
+    }
+    ctx.closePath();
+    var g=ctx.createLinearGradient(cx-tw/2,ty,cx+tw/2,ty);
+    g.addColorStop(0,opts.dark||'#1c4a26');
+    g.addColorStop(0.5,opts.mid||'#2e6b34');
+    g.addColorStop(1,opts.dark||'#1c4a26');
+    ctx.fillStyle=g; ctx.fill();
+    ctx.strokeStyle='rgba(12,40,18,0.75)'; ctx.lineWidth=2; ctx.stroke();
+    /* needle light */
+    ctx.strokeStyle='rgba(110,190,110,0.35)'; ctx.lineWidth=1.6;
+    for(var k=0;k<6;k++){
+      var kx=cx+(rnd()-0.5)*tw*0.8, ky=ty-th*0.4+rnd()*th*0.55;
+      ctx.beginPath(); ctx.moveTo(kx,ky); ctx.lineTo(kx+7,ky+5); ctx.stroke();
+    }
+  }
+  /* tinsel / light spiral */
+  if(opts.lights){
+    var n=opts.lights;
+    for(var j=0;j<n;j++){
+      var lu=j/(n-1), ly=lerp(topY+h*0.20,baseY-h*0.13,lu);
+      var lw=lerp(w*0.16,w*0.46,lu);
+      var lx=x+lean*h*(1-lu)*0.55+Math.sin(lu*12.6+(opts.seed||0))*lw;
+      xmasBulb(lx,ly,Math.max(3.2,h*0.016),
+               (opts.colors||XMAS_MULTI)[j%(opts.colors||XMAS_MULTI).length],
+               opts.dead&&rnd()<opts.dead);
+    }
+  }
+  if(opts.ornaments){
+    for(var o=0;o<opts.ornaments;o++){
+      var ou=rnd(), oy=lerp(topY+h*0.24,baseY-h*0.14,ou);
+      var ow=lerp(w*0.13,w*0.42,ou);
+      var ox=x+lean*h*(1-ou)*0.55+(rnd()*2-1)*ow;
+      var orr=Math.max(3.6,h*0.018)*(0.8+rnd()*0.5);
+      ellipse(ox,oy,orr,orr,(opts.colors||XMAS_MULTI)[o%(opts.colors||XMAS_MULTI).length]);
+      ellipse(ox-orr*0.3,oy-orr*0.35,orr*0.32,orr*0.32,'rgba(255,255,255,0.8)');
+    }
+  }
+  if(opts.star)
+    xmasStar(x+lean*h*0.55,topY+h*0.045,h*0.062,
+             opts.starColor||'#ffd34d',opts.starTilt||0);
+}
+function xmasPresent(x,y,s,c1,c2,rot){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot||0);
+  ellipse(0,s*0.52,s*0.62,s*0.14,'rgba(10,6,2,0.32)');
+  ctx.fillStyle=c1; ctx.fillRect(-s/2,-s/2,s,s);
+  ctx.strokeStyle='rgba(40,20,8,0.85)'; ctx.lineWidth=Math.max(1.6,s*0.05);
+  ctx.strokeRect(-s/2,-s/2,s,s);
+  ctx.fillStyle='rgba(255,255,255,0.16)'; ctx.fillRect(-s/2,-s/2,s,s*0.3);
+  ctx.fillStyle=c2;
+  ctx.fillRect(-s*0.09,-s/2,s*0.18,s);
+  ctx.fillRect(-s/2,-s*0.09,s,s*0.18);
+  /* bow */
+  [-1,1].forEach(function(side){
+    ctx.beginPath();
+    ctx.ellipse(side*s*0.20,-s*0.60,s*0.20,s*0.12,side*0.5,0,6.283);
+    ctx.fillStyle=c2; ctx.fill(); ctx.stroke();
+  });
+  ctx.restore();
+}
+function paintChristmas(){
+  var v=S.venue;
+  if(v==='junkyard'){
+    /* sloppy: crooked tree, lights on the tire stack, a sagging
+       string off the crane hook with dead bulbs in it */
+    xmasString(408,168,828,292,64,13,XMAS_MULTI,7,
+               { sloppy:1, dead:0.22, seed:21 });
+    xmasString(648,548,792,528,20,7,XMAS_MULTI,6.5,
+               { sloppy:0.8, dead:0.18, seed:22 });
+    xmasString(640,606,798,592,16,7,XMAS_MULTI,6.5,
+               { sloppy:0.8, dead:0.25, seed:23 });
+    xmasTree(148,806,322,{ crooked:0.16, sparse:true, seed:24,
+      lights:17, dead:0.2, ornaments:7, star:true, starTilt:0.38,
+      starColor:'#e8c85a' });
+    xmasWreath(812,424,35,{ tilt:0.17, seed:25 });   /* off the sign, on the car stack */
+    xmasPresent(232,792,44,'#7a4a26','#c1271b',0.14);
+    xmasPresent(96,820,34,'#3d6b6b','#e8c85a',-0.1);
+  } else if(v==='downtown'){
+    xmasString(60,128,845,112,58,17,XMAS_MULTI,7,{ seed:31 });
+    xmasString(92,182,262,196,16,7,XMAS_MULTI,6,{ seed:32 });
+    xmasWreath(604,338,24,{ seed:33 });   /* beside the pet-store sign, not on it */
+    xmasTree(118,736,242,{ seed:34, lights:19, ornaments:9, star:true,
+      pot:'#6e4d2a' });
+    xmasGarland(688,632,878,692,26,13,XMAS_MULTI,35);
+  } else if(v==='neighborhood'){
+    xmasString(26,302,306,252,30,13,XMAS_MULTI,7.5,{ seed:41 });
+    xmasString(612,262,888,318,30,13,XMAS_MULTI,7.5,{ seed:42 });
+    xmasWreath(748,398,40,{ seed:43 });
+    xmasTree(818,712,262,{ seed:44, lights:21, ornaments:11, star:true });
+    xmasPresent(700,752,40,'#c1271b','#ffd34d',0.05);
+    xmasPresent(748,758,32,'#2e6b34','#fff3dd',-0.07);
+    xmasGarland(238,522,368,498,18,11,XMAS_MULTI,45);
+  } else if(v==='uptown'){
+    var gold=['#ffd34d','#ff8a5c','#fff3dd','#d8341f'];
+    xmasString(70,104,838,92,52,16,gold,7,{ seed:51 });
+    xmasString(120,176,790,164,44,14,gold,6.5,{ seed:52 });
+    xmasGarland(332,302,574,302,34,13,gold,53);
+    xmasWreath(450,356,24,{ seed:54, colors:['#f5b53f','#d8341f'] });
+    xmasTree(136,750,262,{ seed:55, lights:20, ornaments:10, star:true,
+      colors:gold, pot:'#4a3620' });
+    xmasGarland(700,622,884,676,24,12,gold,56);
+  } else if(v==='fishmarket'){
+    var sea=['#3ec6e0','#fff3dd','#ff7ab8','#ffd34d'];
+    xmasString(36,116,308,296,26,12,sea,6.5,{ seed:61 });
+    xmasString(868,116,596,296,26,12,sea,6.5,{ seed:62 });
+    xmasWreath(126,438,30,{ seed:63, bow:'#1b7f8c',
+      colors:['#3ec6e0','#f5b53f'] });   /* on the shutter; the FISH MARKET sign stays clear */
+    xmasTree(802,736,244,{ seed:64, lights:19, ornaments:10, star:true,
+      colors:sea, pot:'#5e4630' });
+    xmasGarland(56,596,238,640,22,12,sea,65);
+    xmasPresent(716,760,36,'#1b7f8c','#ffd34d',0.06);
+  } else if(v==='theater'){
+    var stage=['#ffd34d','#ff4a3c','#fff3dd'];
+    xmasGarland(262,212,642,212,54,15,stage,71);
+    xmasWreath(820,448,38,{ seed:72, colors:['#f5b53f','#d8341f'] });
+    xmasTree(128,756,282,{ seed:73, lights:21, ornaments:11, star:true,
+      colors:stage, pot:'#5c2412' });
+    xmasString(664,582,854,638,22,9,stage,6.5,{ seed:74 });
+    xmasPresent(216,768,38,'#7c1d40','#ffd34d',-0.05);
+  } else if(v==='city'){
+    var warm=['#ffe9b8','#ffd34d','#fff7ea'];
+    xmasString(84,118,822,106,48,15,warm,6.5,{ seed:81 });
+    xmasWreath(102,432,34,{ seed:82, colors:['#f5b53f','#d8341f'] });
+    xmasWreath(806,432,34,{ seed:83, colors:['#f5b53f','#d8341f'] });
+    xmasTree(296,548,218,{ seed:84, lights:16, ornaments:8, star:true,
+      colors:['#d8341f','#ffd34d','#fff3dd'], pot:'#3a2c1c', tiers:4 });
+    xmasTree(604,548,218,{ seed:85, lights:16, ornaments:8, star:true,
+      colors:['#d8341f','#ffd34d','#fff3dd'], pot:'#3a2c1c', tiers:4 });
+    xmasGarland(692,636,882,700,26,13,warm,86);
+  } else if(v==='park'){
+    var proper=['#d8341f','#ffd34d','#fff3dd','#c1271b'];
+    xmasGarland(298,252,604,252,42,15,proper,91);
+    xmasWreath(451,318,34,{ seed:92, colors:['#f5b53f','#d8341f'] });
+    xmasString(34,148,238,232,18,9,['#ffe9b8','#ffd34d'],6.5,{ seed:93 });
+    xmasTree(112,806,352,{ seed:94, lights:26, ornaments:15, star:true,
+      colors:proper, pot:'#a87f2e', tiers:5 });
+    xmasTree(788,806,352,{ seed:95, lights:26, ornaments:15, star:true,
+      colors:proper, pot:'#a87f2e', tiers:5 });
+    /* lights spiralling the topiary cones */
+    [[207,452],[693,452]].forEach(function(c,ci){
+      for(var i=0;i<9;i++){
+        var u=i/8;
+        xmasBulb(c[0]+Math.sin(u*9.4+ci*2)*26*(0.35+u*0.65),
+                 c[1]-58+u*104,4.6,proper[i%proper.length],false);
+      }
+    });
+    xmasPresent(700,796,42,'#c1271b','#ffd34d',0.03);
+    xmasPresent(746,804,34,'#2e6b34','#fff3dd',-0.04);
+    xmasPresent(196,812,36,'#7c1d40','#ffd34d',0.05);
+  }
+}
+
 function drawBackdrop(){
   var art=ART[curVenue().art];
   if(art){
@@ -11012,6 +11777,7 @@ function drawBackdrop(){
       if(S.venue!=='downtown') drawLaneOverlay();   /* every alley but the painted first one draws the live lane */
       drawGutters();
       drawJunkyardHome();   /* their things, at the edges of their place */
+      paintChristmas();     /* holiday decor, baked with the backdrop */
     });
     return;
   }
@@ -14138,22 +14904,37 @@ function drawBendFurniture(){
    highlight — painterly at the size it's actually seen.
    It clears itself when the fonts land, same as the alley
    layers. */
-var bottleSprite=null;
-function drawBottleShape(x,yBase,s,fallRot,squashY){
-  if(!bottleSprite){
-    bottleSprite=document.createElement('canvas');
-    bottleSprite.width=192; bottleSprite.height=528;
-    var g=bottleSprite.getContext('2d');
+/* Holiday wrap (Kenneth, 2026-12-22): the bottles are dressed
+   as presents — Christmas paper over the belly, ribbon cross,
+   bow tied at the shoulder — while the glass neck, cap, and
+   silhouette stay bare so they still read as milk bottles.
+   Three papers rotate through the rack by bottle id; each is
+   baked once like the plain bottle was, so the rack costs the
+   same blits it always did. Physics and rack untouched. */
+var BOTTLE_WRAP=[
+  { paper:'#b3231b', shade:'#8f1a10', dot:'rgba(255,205,120,0.85)', ribbon:'#f2c14e' },
+  { paper:'#1e6b3a', shade:'#144d28', dot:'rgba(255,246,220,0.85)', ribbon:'#f6ecd2' },
+  { paper:'#5b2a6e', shade:'#421d52', dot:'rgba(255,214,150,0.85)', ribbon:'#f2c14e' }
+];
+var bottleSprite=null, bottleSprites=[null,null,null];
+function drawBottleShape(x,yBase,s,fallRot,squashY,variant){
+  var v=((variant||0)%3+3)%3;
+  if(!bottleSprites[v]){
+    var c=document.createElement('canvas');
+    c.width=192; c.height=528;
+    var g=c.getContext('2d');
     g.scale(4,4); g.translate(24,124);
     var main=ctx; ctx=g;
-    try{ paintBottleShape(); } finally { ctx=main; }
+    try{ paintBottleShape(BOTTLE_WRAP[v]); } finally { ctx=main; }
+    bottleSprites[v]=c;
+    if(v===0) bottleSprite=c;
   }
   ctx.save(); ctx.translate(x,yBase); ctx.rotate(fallRot||0);
   ctx.scale(s,s*(squashY||1));
-  ctx.drawImage(bottleSprite,-24,-124,48,132);
+  ctx.drawImage(bottleSprites[v],-24,-124,48,132);
   ctx.restore();
 }
-function paintBottleShape(){
+function paintBottleShape(wrap){
   var h=116.5,w=37,bw=20;   /* belly width w, base width bw */
   ctx.beginPath();
   ctx.moveTo(-bw/2,0);
@@ -14185,7 +14966,53 @@ function paintBottleShape(){
   ctx.fillStyle='rgba(120,168,182,0.45)'; rr(w/2-7,-h*0.62,5,h*0.52,2.5); ctx.fill();
   /* the neck ring under the cap */
   ctx.fillStyle='rgba(150,196,206,0.85)'; ctx.fillRect(-8.5,-h*0.745,17,4.5);
+  if(wrap){
+    /* Christmas paper over the belly: from just under the
+       shoulder to the base, dotted, shaded at the edges so
+       the bottle keeps its roundness under the wrap */
+    var topY=-h*0.585;
+    var pg=ctx.createLinearGradient(-w/2,0,w/2,0);
+    pg.addColorStop(0,wrap.shade); pg.addColorStop(0.32,wrap.paper);
+    pg.addColorStop(0.62,wrap.paper); pg.addColorStop(1,wrap.shade);
+    ctx.fillStyle=pg; ctx.fillRect(-w/2,topY,w,h*0.62);
+    ctx.fillStyle=wrap.dot;
+    for(var row=0;row<5;row++) for(var col=0;col<4;col++){
+      var dx=-w/2+5+col*9.5+(row%2)*4.5, dy=topY+8+row*12.5;
+      ctx.beginPath(); ctx.arc(dx,dy,1.7,0,6.283); ctx.fill();
+    }
+    /* ribbon cross */
+    ctx.fillStyle=wrap.ribbon;
+    ctx.fillRect(-3.4,topY,6.8,h*0.62);
+    ctx.fillRect(-w/2,-h*0.315,w,6.4);
+    ctx.fillStyle='rgba(120,80,10,0.35)';
+    ctx.fillRect(2.2,topY,1.2,h*0.62);
+    ctx.fillRect(-w/2,-h*0.315+5.2,w,1.2);
+    /* the paper's top edge, a pale fold line under the glass */
+    ctx.fillStyle='rgba(255,250,238,0.9)';
+    ctx.fillRect(-w/2,topY,w,2.2);
+  }
   ctx.restore();
+  if(wrap){
+    /* the bow, tied at the shoulder where paper meets glass:
+       two loops, two tails, one knot */
+    var by=-h*0.60;
+    ctx.fillStyle=wrap.ribbon;
+    ctx.strokeStyle='rgba(120,80,10,0.8)'; ctx.lineWidth=1.6;
+    [-1,1].forEach(function(sgn){
+      ctx.beginPath();
+      ctx.moveTo(0,by);
+      ctx.bezierCurveTo(sgn*10,by-9,sgn*17,by-6,sgn*15.5,by+1);
+      ctx.bezierCurveTo(sgn*14,by+7,sgn*6,by+6,0,by+2.5);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(sgn*2,by+3);
+      ctx.lineTo(sgn*9,by+13); ctx.lineTo(sgn*4.5,by+13.5);
+      ctx.lineTo(sgn*1,by+6);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    });
+    ctx.beginPath(); ctx.arc(0,by+1,3.6,0,6.283);
+    ctx.fill(); ctx.stroke();
+  }
   rr(-9,-h-1,18,10,3); ctx.fillStyle='#f3e6c8'; ctx.fill();
   ctx.strokeStyle='rgba(120,90,40,0.85)'; ctx.lineWidth=2.2; ctx.stroke();
 }
@@ -14229,7 +15056,7 @@ function drawBottles(){
     var lift=(b.position.y-PHYS.PIN_CG)*pxM;
     var yBase=p.y+drop-lift*0.92;
     /* belly exactly 4.766 in at the lane's px/meter at this depth */
-    drawBottleShape(p.x,yBase,(PHYS.PIN_R*2*pxM)/37,rot,squash);
+    drawBottleShape(p.x,yBase,(PHYS.PIN_R*2*pxM)/37,rot,squash,b.userData.id);
   });
 }
 var RAT_SCALE={ scruffy:1.0, bronzo:1.15, patch:1.28, tiny:1.20, inky:0.85 };
@@ -16890,12 +17717,12 @@ function introDogSprite(name,x,feetY,h,squash,rot){
      intro dog floated by his sprite padding too */
   var drop=spriteGroundDrop(S.dogId,name,img,dispH/sy)*sy;
   var left=x-ax*dispW, top=feetY+drop-dispH;
+  ctx.save();
   if(rot){
-    ctx.save();
     ctx.translate(x,feetY); ctx.rotate(rot); ctx.translate(-x,-feetY);
-    ctx.drawImage(prescaled(img,640),left,top,dispW,dispH);
-    ctx.restore();
-  } else ctx.drawImage(prescaled(img,640),left,top,dispW,dispH);
+  }
+  ctx.drawImage(prescaled(img,640),left,top,dispW,dispH);
+  ctx.restore();
   return { left:left, top:top, w:dispW, h:dispH,
            paw:(meta[name]&&meta[name].paw)||[0.9,0.28] };
 }
@@ -16947,6 +17774,9 @@ function drawIntro(){
   var plate=introPlate();
   if(plate) ctx.drawImage(plate,0,0,W,H);
   else { ctx.fillStyle='#5e4630'; ctx.fillRect(0,0,W,H); }
+  /* the venue's Christmas decor over the plate, baked once per
+     venue like the backdrop's copy */
+  drawStaticLayer('xmas',0,0,W,H,paintChristmas);
   drawIntroPool(st);
   /* the cat's walk: left to right across the ground, stride bob
      tied to her pace so she settles as she stops where the
@@ -19624,13 +20454,13 @@ function drawTurkeySpin(pose){
   var backMeta=SPRITE_META[pose.dogId].poses.wag;
   var spinH=pose.h*0.99;
   var views=[
-    { img:back, flip:1, ax:backMeta.ax, h:spinH },
+    { img:back, flip:1, ax:backMeta.ax, h:spinH, name:'wag' },
     { img:spriteImg(pose.dogId,'side'), flip:1,
-      ax:sideAx[pose.dogId]||0.5, h:spinH },
+      ax:sideAx[pose.dogId]||0.5, h:spinH, name:'side' },
     { img:ART[pose.dogId+'Front'], flip:1,
-      ax:frontAx[pose.dogId]||0.5, h:spinH },
+      ax:frontAx[pose.dogId]||0.5, h:spinH, name:'front' },
     { img:spriteImg(pose.dogId,'side'), flip:-1,
-      ax:sideAx[pose.dogId]||0.5, h:spinH }
+      ax:sideAx[pose.dogId]||0.5, h:spinH, name:'side' }
   ];
   /* nearest quarter turn; delta stays within 45 degrees */
   var q=turn*4, vi=Math.round(q)%4, delta=(q-Math.round(q))*Math.PI/2;
@@ -20106,6 +20936,141 @@ function drawPowerFill(sprite,drawn,u,dogId){
   ctx.drawImage(fillCanvas,0,0,w,h,drawn.x,drawn.y,drawn.dispW,drawn.dispH);
 }
 
+/* The Santa hat painter. Kenneth's final shape (2026-12-22,
+   after "Omg remove the hats" and the reversal): hats on each
+   dog during actual bowling only — stance, pull, walk-up,
+   release — not in the menu, not in the intro, not in
+   celebrations. Six individual fits, not one hat scaled six
+   ways: each dog's brim width, cone height, flop direction
+   and weight, tilt, and seat are modeled on his own head and
+   ears (HAT_FIT below). Santa Rat wears his own size of the
+   same drawing. opts: flop (signed reach of the cone tip),
+   cone (height scale), brim (fur depth scale). */
+function drawSantaHatOn(g,x,y,w,rot,flip,opts){
+  opts=opts||{};
+  g.save();
+  g.translate(x,y); g.rotate(rot||0); g.scale(flip?-1:1,1);
+  var u=w/100;
+  g.lineJoin='round'; g.lineCap='round';
+  g.save();
+  g.scale(opts.flop!==undefined?opts.flop:1,opts.cone||1);
+  /* cone, flopped to his left with the pom hanging */
+  g.beginPath();
+  g.moveTo(-38*u,-4*u);
+  g.bezierCurveTo(-36*u,-34*u,-16*u,-56*u,12*u,-59*u);
+  g.bezierCurveTo(30*u,-61*u,44*u,-53*u,47*u,-41*u);
+  g.bezierCurveTo(49*u,-32*u,43*u,-25*u,35*u,-25*u);
+  g.bezierCurveTo(27*u,-25*u,23*u,-33*u,16*u,-35*u);
+  g.bezierCurveTo(1*u,-39*u,-13*u,-27*u,-17*u,-4*u);
+  g.closePath();
+  var cg=g.createLinearGradient(-38*u,-60*u,30*u,0);
+  cg.addColorStop(0,'#d8341f'); cg.addColorStop(0.55,'#c1271b');
+  cg.addColorStop(1,'#8f1a10');
+  g.fillStyle=cg; g.fill();
+  g.strokeStyle='rgba(70,16,6,0.9)'; g.lineWidth=Math.max(1.6,3*u); g.stroke();
+  /* lit fold down the cone's lit side */
+  g.beginPath();
+  g.moveTo(-28*u,-10*u);
+  g.bezierCurveTo(-24*u,-32*u,-8*u,-48*u,10*u,-52*u);
+  g.bezierCurveTo(-4*u,-42*u,-14*u,-26*u,-17*u,-8*u);
+  g.closePath();
+  g.fillStyle='rgba(255,120,80,0.35)'; g.fill();
+  g.restore();
+  /* fur brim */
+  g.beginPath();
+  var bw=46*u, bh=11*u*(opts.brim||1);
+  g.moveTo(-bw,-bh*0.4);
+  g.quadraticCurveTo(-bw,bh*0.9,-bw+bh,bh*0.9);
+  g.lineTo(bw-bh,bh*0.9);
+  g.quadraticCurveTo(bw,bh*0.9,bw,-bh*0.4);
+  g.quadraticCurveTo(bw,-bh,bw-bh,-bh);
+  g.lineTo(-bw+bh,-bh);
+  g.quadraticCurveTo(-bw,-bh,-bw,-bh*0.4);
+  g.closePath();
+  var fg=g.createLinearGradient(0,-bh,0,bh);
+  fg.addColorStop(0,'#fffdf6'); fg.addColorStop(0.6,'#fff3dd');
+  fg.addColorStop(1,'#e8d5b4');
+  g.fillStyle=fg; g.fill();
+  g.strokeStyle='rgba(120,90,55,0.85)'; g.lineWidth=Math.max(1.4,2.6*u); g.stroke();
+  /* fur scallops along the brim's lower edge */
+  g.strokeStyle='rgba(190,160,115,0.8)'; g.lineWidth=Math.max(1.2,2.4*u);
+  g.beginPath();
+  for(var i=0;i<5;i++){
+    var sx=-34*u+i*17*u;
+    g.moveTo(sx,4*u); g.quadraticCurveTo(sx+8*u,10*u,sx+16*u,4*u);
+  }
+  g.stroke();
+  /* pom, hanging where the flop left it */
+  var pomX=45*u*(opts.flop!==undefined?opts.flop:1);
+  var pomY=-16*u*(opts.cone||1);
+  g.beginPath(); g.arc(pomX,pomY,13*u,0,6.283);
+  g.fillStyle=fg; g.fill();
+  g.strokeStyle='rgba(120,90,55,0.85)'; g.lineWidth=Math.max(1.4,2.6*u); g.stroke();
+  g.beginPath(); g.arc(pomX-5*u,pomY-5*u,4.5*u,0,6.283);
+  g.fillStyle='rgba(255,255,255,0.95)'; g.fill();
+  g.restore();
+}
+/* Six fits, modeled dog by dog:
+   Buster — bulldog barrel head, ears flat to the cheeks: the
+     widest, lowest brim, a short cone flopped hard over his
+     right ear, seated low.
+   Pip — terrier, ears up and sunglasses on top: narrower
+     brim between the ears, taller cone flopping left over the
+     strap, jaunty tilt the other way.
+   Cash — hound, long skull and longer ears hanging clear:
+     medium brim seated high, long cone trailing back-left.
+   Shorty — dachshund, big round head, ears like curtains:
+     wide brim, cone flopped right, the most tilt of the six.
+   Sarge — shepherd, ears standing to attention: the narrowest
+     brim, fitted between the ears so they stay up either side
+     of it, tall cone with barely a flop. Disciplined.
+   Fifi — poodle pom: a small hat perched on the pom itself,
+     cone flopping left, tilted like she chose it that way.
+   w = brim width and y = brim seat, both against sprite
+   height; x anchors are head-center per pose, measured off
+   the paintings (the raised paw moves the frame, not the
+   head, so poses carry their own x). */
+var HAT_FIT={
+  buster:{ w:0.335, y:0.062, rot:-0.14, flop:1.12, cone:0.82, brim:1.15 },
+  pip:   { w:0.315, y:0.052, rot: 0.10, flop:-0.95, cone:1.08, brim:0.95 },
+  cash:  { w:0.265, y:0.048, rot:-0.06, flop:-1.18, cone:0.95, brim:1.0 },
+  shorty:{ w:0.365, y:0.055, rot:-0.18, flop:1.05, cone:0.90, brim:1.1 },
+  sarge: { w:0.195, y:0.066, rot:-0.03, flop:0.55, cone:1.12, brim:0.9 },
+  fifi:  { w:0.205, y:0.082, rot: 0.16, flop:-0.9, cone:0.95, brim:1.05 }
+};
+var HAT_X={
+  buster:{ stance:0.455, push:0.50, stepA:0.435, stepB:0.545, backswing:0.435,
+           slide:0.63, follow:0.55 },
+  pip:   { stance:0.47, push:0.55, stepA:0.59, stepB:0.525, backswing:0.41,
+           slide:0.315, follow:0.42 },
+  cash:  { stance:0.455, push:0.49, stepA:0.585, stepB:0.585, backswing:0.545,
+           slide:0.685, follow:0.595 },
+  shorty:{ stance:0.46, push:0.585, stepA:0.50, stepB:0.49, backswing:0.72,
+           slide:0.65, follow:0.47 },
+  sarge: { stance:0.57, push:0.40, stepA:0.585, stepB:0.575, backswing:0.72,
+           slide:0.335, follow:0.565 },
+  fifi:  { stance:0.39, push:0.53, stepA:0.53, stepB:0.55, backswing:0.535,
+           slide:0.535, follow:0.535 }
+};
+/* Actual bowling only: stance and pull (setup/aim), the
+   walk-up (approach), and the release follow-through. The
+   moment the celebration starts, the hat is gone with the
+   rest of the work clothes. */
+function hatWornNow(){
+  return S.phase==='setup'||S.phase==='aim'||S.phase==='approach'||
+         (S.phase==='rolling'&&S.dogMood==='follow');
+}
+function drawDogHat(dogId,poseName,rect,alpha){
+  var fit=HAT_FIT[dogId]||HAT_FIT.buster;
+  var m=HAT_X[dogId]||HAT_X.buster;
+  var p=(poseName||'stance').replace(/R$/,'');
+  var hx=(m[p]!==undefined)?m[p]:m.stance;
+  ctx.save();
+  if(alpha!==undefined) ctx.globalAlpha=clamp(alpha,0,1);
+  drawSantaHatOn(ctx,rect.x+hx*rect.w,rect.y+fit.y*rect.h,
+                 fit.w*rect.h,fit.rot,false,fit);
+  ctx.restore();
+}
 function drawDog(){
   var pose=dogPose();
   if(S.dogMood==='turkey' && S.phase!=='aim' && S.phase!=='setup' && S.phase!=='menu'){
@@ -20143,6 +21108,22 @@ function drawDog(){
   if(M.slide && S.phase==='aim' && !isAiTurn()
      && fadeStage().arrowPreview)
     drawPowerFill(sprite,drawn,M.slide.u,pose.dogId);
+  /* the Santa hat, actual bowling only (see HAT_FIT): it rides
+     the shoulder turn by the same transform the painting went
+     through, fades with the aiming dog, blinks with him, and
+     the power fill doesn't fill it — same rule as the cat */
+  if(hatWornNow()){
+    var hatRect={ x:drawn.x, y:drawn.y, w:dispW, h:dispH };
+    if(Math.abs(turn)>=0.03){
+      var m=HAT_X[pose.dogId]||HAT_X.buster;
+      var hp2=(sp.name||'stance').replace(/R$/,'');
+      var hatPt={ x:drawn.x+((m[hp2]!==undefined)?m[hp2]:m.stance)*dispW,
+                  y:drawn.y+0.06*dispH };
+      hatRect.x+=turnCanvasPoint(hatPt,drawn,turn).dx;
+    }
+    drawDogHat(pose.dogId,sp.name,hatRect,
+               Math.max(S.dogAlpha,blink*0.62));
+  }
   /* Cat in the paw, face showing, regulation size against the
      dog. At stance he rests on the painted paw itself, at every
      stance from gutter to gutter, because the contact point
@@ -20506,6 +21487,12 @@ function drawDogRig(){
     }
     ctx.restore();
   });
+  if(hatWornNow()){
+    var rigFit=HAT_FIT[pose.dogId]||HAT_FIT.buster;
+    drawSantaHatOn(ctx,0,headCY-headH*(st.pom?0.72:0.50),
+                   headW*clamp(rigFit.w/0.30,0.62,1.15)*(st.pom?0.85:1),
+                   rigFit.rot,false,rigFit);
+  }
   ctx.restore(); /* upper body */
 
   /* cat in the paw, face showing, fully opaque; paw over the bottom */
@@ -21414,6 +22401,7 @@ function loop(ts){
   for(var i=0;i<steps;i++) stepPhysics(dt/steps);
   stepParticles(dt);
   stepCameo(dt);
+  stepSleigh(dt);
   stepTimer(dt);
   syncTeachWords();   /* cheap: it only touches the DOM when the answer changes */
   /* the how-to button lives in the top row now, so the halftime
@@ -22196,6 +23184,9 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
     forceCameo(q.get('cameo')); S.cameo.t=t;
   }
   if(q.has('reveal')){ go(); startReveal(); S.reveal.t=t; }
+  if(q.has('sleigh')){ go(); enterPlayLayout(); S.phase='aim'; freshRack(false);
+    sleighStart(); SLEIGH.dir=1;
+    for(var si=0;si<t*20;si++) stepSleigh(0.05); }
   if(q.has('dog')){ S.dogId=q.get('dog'); S.shotDogId=q.get('dog'); }
   if(q.has('stance')) aim.stance=clamp(parseFloat(q.get('stance'))||0,-0.7,0.7);
   if(q.has('powerdown')){
@@ -22613,6 +23604,13 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              bowlSlide:bowlSlide, resetArrowRoll:resetArrowRoll, setPlaced:setPlaced,
              dogTurnNotches:dogTurnNotches, HOOK_STEP:HOOK_STEP,
              drawScene:drawScene, drawBackdrop:drawBackdrop,
+             sleigh:function(){ return { t:SLEIGH.t, next:SLEIGH.next,
+               count:SLEIGH.count, snow:SLEIGH.snow.length,
+               presents:SLEIGH.presents.map(function(p){ return p.state; }) }; },
+             forceSleigh:function(t){ sleighStart();
+               if(t!==undefined){ /* fast-forward the pass, snow and all */
+                 for(var i=0;i<t*20;i++) stepSleigh(0.05);
+               } },
              setPaused:setPaused, returnToMenu:returnToMenu, renderVenues:renderVenues, updateTimerUI:updateTimerUI, curVenue:curVenue, setVenue:setVenue, LANE_PATTERNS:LANE_PATTERNS, setStatus:setStatus, saveProfile:saveProfile,
              menuTheme:function(){ return document.documentElement.getAttribute('data-menu-theme'); }, startNewGame:startNewGame, setTimerStopped:setTimerStopped, 
              forceMouseChase:function(){ S.forceMouse=true; },
@@ -24221,6 +25219,16 @@ function applyTitleEnding(t){
 function draw(t){
   var paintT0=TPERF?performance.now():0;
   currentT=t;
+  /* Once the panels are fully black the poster is nobody's
+     picture: the stage is hidden, the menu is behind the fold,
+     and repainting the whole poster canvas every frame of the
+     trifold only made the WebView composite three turning
+     panels against a full-screen software repaint — the
+     flicker between the opening and the menu (Kenneth,
+     2026-12-22). Past full black, only the ending moves. */
+  if(t>=T.fade[1]){ applyTitleEnding(t);
+    if(TPERF) TPERF.frame('titlePaint',performance.now()-paintT0);
+    return; }
   t=Math.min(t,T.fade[1]);   /* the poster stops at full black; the ending below runs on the real clock */
   ctx.clearRect(0,-titleOffY-2,W,H+titleOffY*2+4);
   drawBg(t);
@@ -24702,6 +25710,11 @@ function play(withSound){
   if(done || phase==='playing') return;
   playToken++;
   phase='playing';
+  /* settle the menu's carousels now, under the opaque poster —
+     not at the fade's first frame, where the panels are still
+     transparent and a carousel jump shows through them as a
+     flicker on the way into the menu (2026-12-22) */
+  prepareMenu();
   if(withSound!==false) initAudio();
   tap.style.display='none';
   skip.style.display='block';   /* Skip appears now, and only now — after the tap to play */
