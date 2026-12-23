@@ -7467,12 +7467,14 @@ loadArt('ratSanta','assets/sprites/rat-santa.webp');
 });
 ['cheddar','pocket','mochi','raccoon'].forEach(function(id){
   loadArt(id,'assets/'+id+'.png');
-  /* the ears-and-tail ball: a head that stays up, a curled body
-     that rolls, and a held body with the arms crossed. The tail
+  /* the ears-and-tail ball: a head that stays up and one plain
+     curled ball of fur, in the paw and rolling alike (Kenneth,
+     2026-12-23: "Just a plain cat form like a ball like it
+     always has been"). No crossed arms, no paws baked into
+     her — the only paw on her is the bowler's. The tail
      itself is simulated — see the cat ball block by drawCatSprite */
   loadArt(id+'Head','assets/'+id+'-head.webp');
-  loadArt(id+'Body','assets/'+id+'-body.webp');
-  loadArt(id+'Held','assets/'+id+'-held.webp');
+  loadArt(id+'Body','assets/'+id+'-ball.webp');
 });
 /* Bench cats are full cats (Kenneth: "only ball when they're in
    their hands"). Each cat has a loaf and a full stretch with a
@@ -10424,9 +10426,9 @@ function drawPowerDown(){
   var catInPaw=t<T.drop;
   if(!catInPaw&&catAlpha>0.01){
     ctx.save(); ctx.globalAlpha=catAlpha;
-    /* dropped and glaring, arms still crossed — the disgust
-       survives the fall, and the tail flings and settles with
-       the bounce instead of hanging there */
+    /* dropped and glaring — the disgust survives the fall, and
+       the tail flings and settles with the bounce instead of
+       hanging there */
     drawCatSprite(catX,catY,catHeld.r,catRot,pd.catId,
       { side:pd.dogId==='sarge'?-1:1, held:1, lift:0.12,
         fling:Math.exp(-(t-T.drop)*1.7)*Math.sin((t-T.drop)*8.5)*0.85,
@@ -11847,7 +11849,7 @@ function warmSceneCaches(){
     ['scruffy','bronzo','patch','tiny','inky'].forEach(function(id){
       if(ART['rat:'+id]) prescaled(ART['rat:'+id],224);
     });
-    ['Head','Body','Held'].forEach(function(suf){
+    ['Head','Body'].forEach(function(suf){
       if(ART[S.catId+suf]) prescaled(ART[S.catId+suf],448);
     });
     if(PERF) PERF.count('cacheWarms');
@@ -21920,14 +21922,23 @@ function spriteImg(dogId,name){ return ART['sprite:'+dogId+':'+name]; }
    read as somebody else's arm pasted onto a see-through dog),
    so the grip stays visible and the dog still doesn't block
    the lane. */
+/* sink is how far her center rides above the contact point,
+   in cat-radii (Kenneth, 2026-12-23: "it's like sitting above
+   his hand"). At the old 0.86 for everybody her bottom barely
+   grazed the top of the painted paw and she floated over it,
+   worst on Rudy and Pip, whose hands sit lowest under the
+   contact point. Now she sinks into the paw — bottom well
+   past its top, cup under her — each bowler by how his
+   painting holds her: Rudy deepest, Madame Fifi least,
+   because she cradles on a forearm. */
 var HELD_CAT={
-  buster:{ contact:[0.91,0.25], arm:[0.83,0.23,1.00,0.53] },
-  pip:   { contact:[0.90,0.26], arm:[0.85,0.25,1.00,0.48] },
-  cash:  { contact:[0.89,0.24], arm:[0.80,0.20,1.00,0.45] },
-  shorty:{ contact:[0.92,0.31], arm:[0.82,0.29,1.00,0.47] },
-  sarge: { contact:[0.09,0.31], arm:[0.00,0.29,0.15,0.47] },
-  fifi:  { contact:[0.86,0.39], arm:[0.615,0.34,1.00,0.47] },
-  rudy:  { contact:[0.90,0.19], arm:[0.80,0.16,1.00,0.40] }
+  buster:{ contact:[0.91,0.25], arm:[0.83,0.23,1.00,0.53], sink:0.62 },
+  pip:   { contact:[0.90,0.26], arm:[0.85,0.25,1.00,0.48], sink:0.56 },
+  cash:  { contact:[0.89,0.24], arm:[0.80,0.20,1.00,0.45], sink:0.68 },
+  shorty:{ contact:[0.92,0.31], arm:[0.82,0.29,1.00,0.47], sink:0.70 },
+  sarge: { contact:[0.09,0.31], arm:[0.00,0.29,0.15,0.47], sink:0.66 },
+  fifi:  { contact:[0.86,0.39], arm:[0.615,0.34,1.00,0.47], sink:0.80 },
+  rudy:  { contact:[0.90,0.19], arm:[0.80,0.16,1.00,0.40], sink:0.42, shift:0.22 }
 };
 function stanceContact(dogId,h){
   var held=HELD_CAT[dogId], img=spriteImg(dogId,'stance');
@@ -21971,143 +21982,90 @@ function stanceContact(dogId,h){
    Shorty's backswing is the one right-pawed pose painted
    across his body, so his grip mirrors for that pose alone.
    Backs to camera stand. One drawImage a frame, no gradients,
-   no filters — the performance guard never notices it. It
-   rides nearer the camera than the faded dog, in front of
-   the solid cat, so it holds a floor of solidity the arm
-   slice behind the cat doesn't get; the grip is the point
-   of the painting and it has to read at phone size.
+   no filters — the performance guard never notices it. */
+var GRIP_ROT={ stance:0, stanceR:0, push:3, stepA:4, stepB:4,
+               backswing:7, slide:9 };
+/* The giant hand is gone (Kenneth, 2026-12-23: "No now it's
+   like sitting above his hand. Get rid of that giant hand.").
+   He was right on both counts, and shrinking the whole grip
+   painting twice hadn't fixed either: drawn whole, the
+   painting is a second hand as wide as the cat and nearly as
+   tall, floating beside her face with its wrist hanging
+   below her, at a solidity floor above his own faded body —
+   and at stance she sat on top of it instead of in the paw,
+   clear of the painted hand underneath.
 
-   ay is where the cat's center sits in each painting, as a
-   fraction of its height; the cat's radius is 0.379 of its
-   width in all six, so scale 1.0 is the one size where the
-   painting's own cat circle matches the cat actually in the
-   paw and the fingers land outside her. */
-var GRIP_ROT={ stance:0, stanceR:0, push:5, stepA:7, stepB:7,
-               backswing:14, slide:18 };
-/* Sized to the dog, fingers outside the cat (Kenneth,
-   2026-12-22: "Sarge's bowling motion hand is too big
-   gripping the ball, hand disappearing" — and checking all
-   six dogs against all four balls, Bandit included, he was
-   describing every grip in the game). The 2026-12-21 scale-
-   down went under the painting's own circle: at 0.68-0.84
-   the fingers fell INSIDE her silhouette, so the hand
-   vanished into her fur and only a pad-colored smear showed
-   at her belly — Fifi's pale fingers on Mochi, Shorty's
-   orange ones on Cheddar, Sarge's whole left hand in the
-   backswing. The hand read too big and disappeared at once
-   because the palm was all that survived the shrink.
-
-   So scale sits just under the painting's circle now, sized
-   to each body — Buster's paws biggest, Shorty's smallest
-   and only reaching partway up her, Madame Fifi's slender,
-   Sarge firm and left-handed without crushing her — and
-   squash takes the height back out, so the cup is wide
-   enough to wrap her sides without hanging a wrist below
-   her. dy drops the cup under her center so the pad sits
-   low against her, facing the screen, and the fingers hook
-   round her lower sides where the circle narrows. The cup
-   barely tips through the motion now (GRIP_ROT): at 52
-   degrees in the slide the pad had turned away from the
-   screen entirely, which was the other half of the hand
-   disappearing. A dark silhouette a hair larger rides
-   behind the painting so same-colored fur still separates
-   — orange fingers on an orange cat keep their outline. */
-/* Sized down again (Kenneth, 2026-12-23, on Sarge: "his hand
-   when he's holding the ball still looks like a giant hand").
-   The 2026-12-22 scale-up overshot: at 0.97 Sarge's cup drew
-   2.56 cat-radii wide — nearly his whole torso width at stance
-   — and at 0.85 alpha against his 0.55 faded body it read as
-   somebody else's hand pasted on. The cup now sits a step
-   smaller and a step lower, so the fingers hook round her
-   lower sides where the circle narrows (still outside her
-   silhouette, pad still to the screen, cat still reads) without
-   the wrist mass hanging below her, and its solidity floor
-   drops with it. Every dog checked the same way against the
-   cats; Buster keeps the biggest paws, Shorty the smallest. */
+   So the painting no longer draws whole. Only its lower cup
+   draws — cropT..cropB of the source, the part below the
+   cat's center where the fingers hook round her lower sides
+   and the pad sits low against her — into a shallow box
+   under her: w radii wide (fingers outside her where the
+   circle narrows, Buster's biggest, Shorty's smallest),
+   top just below her center, bottom flush with her own
+   bottom so nothing hangs below her, shifted a touch toward
+   the paw side so the cup meets the wrist instead of
+   centering on her like a bowl. No dark silhouette behind
+   it, and no solidity floor: the cup rides the bowler's own
+   alpha (callers pass dogAlpha plus a step), so it belongs
+   to the same faded dog holding her. Rudy's hoof tips,
+   painted up behind her head, are above his crop and never
+   draw; what shows is his dark pad band low against her,
+   the color of the hand actually under her. Madame Fifi's
+   crop stops above her pom cuff. The cat herself sinks into
+   the painted paw at stance (HELD_CAT sink), so she rests
+   in it through the pull, the walk-up, and the slide. */
 var GRIP_META={
-  buster:{ ay:0.452, scale:0.85, squash:0.77, dy:0.14 },
-  pip:   { ay:0.477, scale:0.80, squash:0.77, dy:0.14 },
-  cash:  { ay:0.477, scale:0.82, squash:0.77, dy:0.14 },
-  shorty:{ ay:0.488, scale:0.76, squash:0.79, dy:0.16 },
-  sarge: { ay:0.477, scale:0.81, squash:0.76, dy:0.16 },
-  fifi:  { ay:0.401, scale:0.78, squash:0.75, dy:0.12 },
-  /* Rudy's cup, rebuilt 2026-12-23 (Kenneth: "that giant hand
-     that's coming out of nowhere"). His first grip painting
-     broke every rule the other six follow: a tall 259x430
-     portrait of an orange paw — fingers curling over the
-     cat's face, a solid forearm hanging a full cat-radius
-     below her — drawn 3.02 cat-radii tall where the dogs'
-     cups draw 1.50-1.78, in fur that matches nothing on his
-     body (his painted hands are dark hoof-brown). The
-     painting now matches the dogs' geometry: forearm cropped
-     away, the cat's circle cut out to the same size so the
-     hoof tips hook round her sides instead of over her face,
-     the pad band kept low against her, the wrist fading out
-     like theirs, and the fur taken down to his own hoof
-     brown. Drawn, his cup is 2.08 radii wide and 1.75 tall —
-     in family with Buster's, sized to the body holding her. */
-  rudy:  { ay:0.394, scale:0.79, squash:0.66, dy:0.17 }
+  buster:{ w:1.98, h:1.00, top:0.03, cropT:0.40, cropB:1.00 },
+  pip:   { w:1.90, h:0.98, top:0.04, cropT:0.42, cropB:1.00 },
+  cash:  { w:1.94, h:0.98, top:0.04, cropT:0.40, cropB:1.00 },
+  shorty:{ w:1.84, h:0.94, top:0.06, cropT:0.50, cropB:1.00 },
+  sarge: { w:1.96, h:0.98, top:0.04, cropT:0.40, cropB:1.00 },
+  fifi:  { w:1.88, h:0.96, top:0.05, cropT:0.48, cropB:0.86 },
+  rudy:  { w:1.90, h:0.98, top:0.04, cropT:0.42, cropB:1.00 }
 };
-var gripShadowCache={};
-function gripShadow(img,dogId){
-  if(gripShadowCache[dogId]) return gripShadowCache[dogId];
-  var c=document.createElement('canvas');
-  c.width=img.width; c.height=img.height;
-  var g=c.getContext('2d');
-  g.drawImage(img,0,0);
-  g.globalCompositeOperation='source-in';
-  g.fillStyle='rgba(38,22,10,0.85)'; g.fillRect(0,0,c.width,c.height);
-  gripShadowCache[dogId]=c;
-  return c;
-}
 function drawGripPaw(dogId,catCx,catCy,r,poseName,alpha,rotDeg){
   var meta=GRIP_META[dogId]||GRIP_META.buster;
   var mirror=(dogId==='shorty'&&poseName==='backswing')?-1:1;
   var side=(dogId==='sarge'||mirror<0)?-1:1;
   /* the cup tips continuously through the swing now (segmentPose
      interpolates the angle), so it never snaps a notch at a pose
-     boundary the way the per-pose table alone did */
+     boundary the way the per-pose table alone did — and it tips
+     less than it did, so the pad stays low and to the screen */
   var rot=((rotDeg!==undefined&&rotDeg!==null)?rotDeg:(GRIP_ROT[poseName]||0))*Math.PI/180;
   var img=ART['grip:'+dogId];
   ctx.save();
   ctx.globalAlpha=clamp(alpha,0,1);
-  ctx.translate(catCx,catCy+r*(meta.dy||0)); ctx.rotate(side*rot); ctx.scale(mirror,1);
+  ctx.translate(catCx+side*r*0.10,catCy); ctx.rotate(side*rot); ctx.scale(mirror,1);
   if(img){
-    var gw=r*meta.scale/0.379,
-        /* hard ceiling on the cup's height, whatever a future
-           painting's aspect ratio says: no grip draws taller
-           than 1.85 cat-radii, so a tall portrait painting
-           can never hang a giant hand below the cat again */
-        gh=Math.min(gw*img.height/img.width*(meta.squash||1),r*1.85);
-    /* the separating outline first, a hair larger and soft,
-       then the painting itself — two drawImages, cached */
-    ctx.save(); ctx.globalAlpha*=0.38;
-    ctx.drawImage(gripShadow(img,dogId),
-      -gw*0.518,-meta.ay*gh*1.036,gw*1.036,gh*1.036);
-    ctx.restore();
-    ctx.drawImage(img,-gw/2,-meta.ay*gh,gw,gh);
+    /* the shallow cup only: source cropped below her center,
+       dest box flush with her bottom — a hard ceiling no
+       future painting's aspect ratio can talk its way past */
+    var gw=r*meta.w, gh=r*meta.h;
+    ctx.drawImage(img,
+      0,meta.cropT*img.height,img.width,(meta.cropB-meta.cropT)*img.height,
+      -gw/2,r*meta.top,gw,gh);
   } else {
-    /* the painting hasn't landed yet: the same cup in flat
-       shapes — palm pad low, fingers hooking round her sides,
-       never a flat paw print pasted over her */
+    /* the painting hasn't landed yet: the same shallow cup in
+       flat shapes — pad low, fingers hooking round her lower
+       sides, nothing beside her face or below her bottom */
     var st=DOG_STYLE[dogId]||DOG_STYLE.buster;
     ctx.lineCap='round';
-    [[-1.08,-0.08,-0.86,0.48],[-0.74,0.40,-0.96,0.86],
-     [1.08,-0.08,0.86,0.48],[0.74,0.40,0.96,0.86]].forEach(function(f){
-      ctx.strokeStyle='rgba(58,36,20,0.9)'; ctx.lineWidth=r*0.34;
+    [[-0.98,0.30,-0.80,0.72],[-0.80,0.62,-0.92,0.92],
+     [0.98,0.30,0.80,0.72],[0.80,0.62,0.92,0.92]].forEach(function(f){
+      ctx.strokeStyle='rgba(58,36,20,0.9)'; ctx.lineWidth=r*0.30;
       ctx.beginPath(); ctx.moveTo(f[2]*r,f[3]*r);
-      ctx.quadraticCurveTo(f[0]*r,f[1]*r,f[0]*r*0.88,f[1]*r-r*0.22);
+      ctx.quadraticCurveTo(f[0]*r,f[1]*r,f[0]*r*0.94,f[1]*r-r*0.16);
       ctx.stroke();
-      ctx.strokeStyle=st.fur; ctx.lineWidth=r*0.26;
+      ctx.strokeStyle=st.fur; ctx.lineWidth=r*0.22;
       ctx.beginPath(); ctx.moveTo(f[2]*r,f[3]*r);
-      ctx.quadraticCurveTo(f[0]*r,f[1]*r,f[0]*r*0.88,f[1]*r-r*0.22);
+      ctx.quadraticCurveTo(f[0]*r,f[1]*r,f[0]*r*0.94,f[1]*r-r*0.16);
       ctx.stroke();
     });
-    ellipse(0,r*0.72,r*0.58,r*0.34,st.fur);
+    ellipse(0,r*0.80,r*0.54,r*0.24,st.fur);
     ctx.strokeStyle='rgba(58,36,20,0.85)';
     ctx.lineWidth=Math.max(1.4,r*0.035);
-    ctx.beginPath(); ctx.ellipse(0,r*0.72,r*0.58,r*0.34,0,0,6.283); ctx.stroke();
-    ellipse(0,r*0.68,r*0.30,r*0.20,'#4a3226');
+    ctx.beginPath(); ctx.ellipse(0,r*0.80,r*0.54,r*0.24,0,0,6.283); ctx.stroke();
+    ellipse(0,r*0.78,r*0.28,r*0.15,'#4a3226');
   }
   ctx.restore();
 }
@@ -22924,10 +22882,15 @@ function drawDog(){
     }
     var contact=stanceContact(pose.dogId,pose.h);
     var catCx=swingX,
-        catCy=pose.baseY-pose.hop+walkBob+drawn.drop+sp.paw.dy-r*0.52;
+        catCy=pose.baseY-pose.hop+walkBob+drawn.drop+sp.paw.dy-r*0.48;
     if(contact&&rest>0){
-      catCx=lerp(catCx,pose.x+contact.dx,rest);
-      catCy=lerp(catCy,pose.baseY-pose.hop+walkBob+drawn.drop+contact.dy-r*0.86,rest);
+      /* resting IN the paw, not above it: center sunk toward
+         the contact point (HELD_CAT sink) and a touch toward
+         the paw side, over the painted hand itself */
+      var sink=(HELD_CAT[pose.dogId]&&HELD_CAT[pose.dogId].sink)||0.62;
+      var shift=(HELD_CAT[pose.dogId]&&HELD_CAT[pose.dogId].shift)||0.12;
+      catCx=lerp(catCx,pose.x+contact.dx+pawSide*r*shift,rest);
+      catCy=lerp(catCy,pose.baseY-pose.hop+walkBob+drawn.drop+contact.dy-r*sink,rest);
     }
     /* The cat rides the paw through the turn. The paw's own point
        goes through the same rotation the painting did, and she
@@ -23004,12 +22967,13 @@ function drawDog(){
       }
       ctx.restore();
     }
-    /* and over all of it, the paw-hand itself, padded
-       underside facing the screen and fingers hooked round
-       her (see drawGripPaw) — every pose that holds her, not
-       only stance, and it blinks with him */
+    /* and under her, the shallow cup of the paw-hand, pad low
+       and fingers hooked round her lower sides (see
+       drawGripPaw) — every pose that holds her, not only
+       stance, at his own fade plus a step so it reads as his
+       hand and not a second one, and it blinks with him */
     drawGripPaw(pose.dogId,catCx,catCy,r,sp.name,
-      Math.max(S.dogAlpha,0.70)+blink*0.15,sp.gripRot);
+      Math.min(1,S.dogAlpha+0.20)+blink*0.10,sp.gripRot);
   }
   if(S.bubble && S.bubbleT>0 && S.bubble.who==='dog'){
     var headX=pose.x;
@@ -23269,9 +23233,9 @@ function drawDogRig(){
       ? smooth(0,0.20,clamp(S.approachT/releaseDur(),0,1)) : 0;
     drawCatSprite(pose.cat.x,pose.cat.y,pose.cat.r,pose.cat.rot,null,
       { side:pose.dogId==='sarge'?-1:1, held:1-faceAmtV, face:faceAmtV });
-    /* the paw-hand grip, same as the painted bowler wears */
+    /* the shallow cup under her, same as the painted bowler wears */
     drawGripPaw(pose.dogId,pose.cat.x,pose.cat.y,pose.cat.r,'stance',
-      Math.max(S.dogAlpha,0.70));
+      Math.min(1,S.dogAlpha+0.20));
   }
   ctx.restore();
   if(S.bubble && S.bubbleT>0 && S.bubble.who==='dog'){
@@ -23767,7 +23731,7 @@ function cbDrawAnimal(g,id,x,y,r,rot,opts){
      only, no ears; when the bowler begins his release
      animation the ears disappear; lay the face flat on the
      ball and let it roll around with her. So the held cat
-     keeps her ears and her crossed-arm disgust, and from
+     keeps her ears and her disgust, and from
      the first beat of the walk-up the ears go and the face
      is painted on the ball itself, rotating at catRot with
      the body, readable at the rack because it's most of the
@@ -23787,30 +23751,16 @@ function cbDrawAnimal(g,id,x,y,r,rot,opts){
   var sq=m.rolling?Math.sin(m.time*17)*0.018*m.lift:0;
   g.scale(1+sq,1-sq); g.rotate(rot||0);
   var bd=r*2.10, bh=bd*body.height/body.width;
-  /* Arms crossed in disgust is a held pose (Kenneth, 2026-12-20:
-     "She a has her arms crossed in disgust"). Each animal has a
-     held body painted that way — Pocket's white forearms in a
-     sharp X, Mochi prim and symmetrical, Cheddar loose and
-     lopsided because he can barely be bothered, Bandit's fingers
-     wrapped around his own arms like he's planning something.
-     The cross belongs to the paw and the walk-up. At release it
-     hands over to the rolling body over the first beat of the
-     roll, while she's still in the air, so nobody has to watch
-     a disgusted cat rotate her crossed arms around the lane and
-     the paws go back to cycling the way they always did. */
-  var heldImg=opts.heldImg||ART[id+'Held'], heldAmt=clamp(opts.held||0,0,1);
-  if(heldImg) heldImg=prescaled(heldImg,partMax);
-  if(heldImg&&heldImg.width&&heldAmt>=1){
-    g.drawImage(heldImg,-bd/2,-bd*heldImg.height/heldImg.width/2,bd,
-                bd*heldImg.height/heldImg.width);
-  } else {
-    g.drawImage(body,-bd/2,-bh/2,bd,bh);
-    if(heldImg&&heldImg.width&&heldAmt>0.01){
-      g.globalAlpha*=heldAmt;
-      g.drawImage(heldImg,-bd/2,-bd*heldImg.height/heldImg.width/2,bd,
-                  bd*heldImg.height/heldImg.width);
-    }
-  }
+  /* Plain curled ball, in the paw and rolling alike (Kenneth,
+     2026-12-23: "it looks like there's a paw holding it before
+     there is one holding it. Just a plain cat form like a ball
+     like it always has been. Redo all the balls/cats"). The
+     crossed-arm held paintings and the paws baked into the old
+     rolling bodies are retired: every cat, Bandit included, is
+     one smooth ball of fur with her head on top and her tail
+     out, so the only hand on her is the bowler's own cup under
+     her — one hand, setting in the ball correctly. */
+  g.drawImage(body,-bd/2,-bh/2,bd,bh);
   g.restore();
   /* the face, flat on the ball, going around with the roll.
      Each animal's own face, cropped ears-off from her own
@@ -25830,9 +25780,9 @@ function titleArt(src,high){
 });
 /* the real crew, straight from the game: Scruffy Grey, Bronzo,
    Patch, Tiny, and Inky in their off-duty show poses */
-/* Cheddar's head, curled body, and crossed-arms body, so the
-   title rolls the same animal the game does */
-['cheddar-head','cheddar-body','cheddar-held'].forEach(function(n){
+/* Cheddar's head and plain curled ball, so the title rolls
+   the same animal the game does */
+['cheddar-head','cheddar-ball'].forEach(function(n){
   var i = titleArt('assets/'+n+'.webp',true);
   i.onload = function(){ IMG[n]=gradeSprite(i,512); draw(currentT); };
   IMG[n]=i;
@@ -26396,20 +26346,18 @@ function drawCat(t){
   /* The game's own cat ball (Kenneth, 2026-12-20): the body takes
      the title's spin, wobble and all, and the tail trails off
      the left because this lane runs diagonally and Buster threw
-     him from down there. The crossed arms uncross in the first
-     beat after the release, the strike flings the tail forward
+     him from down there. The strike flings the tail forward
      over his back, and then he settles glaring under his dizzy
      stars. The old painting is only a fallback until the head
      and body land. Face, ears, and body go around together —
      no rim ring, a bigger face (see cbDrawAnimal, 2026-12-21:
      the ring read as a static circle inside the ball and the
      spin disappeared into it). */
-  var drawn=window.CATBALL && IMG['cheddar-head'].width && IMG['cheddar-body'].width
+  var drawn=window.CATBALL && IMG['cheddar-head'].width && IMG['cheddar-ball'].width
     && window.CATBALL.draw(ctx,'cheddar',c.x,c.y-c.r*0.92,c.r,spin+wobble,{
-      head:IMG['cheddar-head'], body:IMG['cheddar-body'],
-      heldImg:IMG['cheddar-held'], scale:appear, side:-1, time:t,
+      head:IMG['cheddar-head'], body:IMG['cheddar-ball'],
+      scale:appear, side:-1, time:t,
       faceRing:false, faceScale:1.16, faceTop:0.55,
-      held:t<T.catRoll[0]+0.20?clamp(1-(t-T.catRoll[0])/0.20,0,1):0,
       rolling:t<T.strike+0.25,
       lift:t<T.strike?0.95*Math.min(1,(t-T.catRoll[0])/0.25)
                       :0.95*Math.exp(-(t-T.strike)*2.4),
