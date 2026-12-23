@@ -21880,12 +21880,29 @@ var SPRITE_META={
      cup raised beside the antler, walk-up hand riding low,
      slide hand down near the boards at release, finish and
      celebration both back to camera, tail swinging wag to
-     wagR. Anchors read off the paintings. */
+     wagR. Anchors re-read off the paintings (Kenneth,
+     2026-12-23: "work on Rudy's walk back and walk up
+     animation"). His glove hangs far lower than the dogs'
+     paws do — push at 0.56 of his height, steps at 0.62-0.67,
+     down by his hip — but the paw anchors sat at 0.36-0.46,
+     up at his chest, so through both walks the cat floated
+     beside his shoulder with his hand swinging empty a sixth
+     of his height below her: the disappearing hand, again,
+     on the one bowler whose arm hangs longest. The anchors
+     now sit on the glove itself, top-center of the dark
+     painting, so she rests in it from stance through push,
+     steps, backswing, and slide. ax is his spine in each
+     painting, measured off the shirt: it wandered 0.44-0.48
+     while the spine actually sits at 0.40 in the steps and
+     0.49 in the slide, so his whole body shifted sideways
+     at every cut and jumped right into the finish. Spine on
+     the anchor, he walks one line and finishes back to
+     camera where he slid. */
   rudy:{ stanceH:807, poses:{
-    stance:{ax:0.44,paw:[0.90,0.18]}, stanceR:{ax:0.44,paw:[0.90,0.18]},
-    push:{ax:0.44,paw:[0.93,0.36]}, stepA:{ax:0.46,paw:[0.90,0.44]},
-    stepB:{ax:0.46,paw:[0.88,0.46]}, backswing:{ax:0.44,paw:[0.94,0.18]},
-    slide:{ax:0.48,paw:[0.92,0.76]}, follow:{ax:0.44},
+    stance:{ax:0.41,paw:[0.90,0.25]}, stanceR:{ax:0.41,paw:[0.90,0.25]},
+    push:{ax:0.40,paw:[0.90,0.56]}, stepA:{ax:0.41,paw:[0.90,0.67]},
+    stepB:{ax:0.40,paw:[0.90,0.62]}, backswing:{ax:0.43,paw:[0.93,0.19]},
+    slide:{ax:0.49,paw:[0.91,0.72]}, follow:{ax:0.48},
     wag:{ax:0.50}, wagR:{ax:0.50}, jump:{ax:0.50}, jumpR:{ax:0.50},
     howl:{ax:0.50}, howlMid:{ax:0.50} } }
 };
@@ -22100,7 +22117,7 @@ function pawOffset(dogId,name,h){
    The windup's window is narrower in pull units because a thumb
    can hold there; the approach windows are time, and nobody can
    park inside one. */
-function segmentPose(dogId,pose,segs,u,blendW){
+function segmentPose(dogId,pose,segs,u,blendW,pawLate){
   var i=0;
   while(i<segs.length-1 && u>=segs[i+1][0]) i++;
   var name=segs[i][1];
@@ -22110,7 +22127,36 @@ function segmentPose(dogId,pose,segs,u,blendW){
     var segEnd=segs[i+1][0];
     var t=(u-segs[i][0])/(segEnd-segs[i][0]);
     var next=pawOffset(dogId,segs[i+1][1],pose.h);
-    if(next){ var b=smooth(0.25,1,t);
+    if(next){
+      /* Rudy's cat travels on the glove's own clock
+         (2026-12-23). The dogs' paw only starts moving a
+         quarter into each segment, which their shorter arm
+         swing absorbs; his glove travels from his hip to
+         beside his antler and back. On the dogs' window she
+         sat still in it and then lurched the whole distance
+         in the last stretch — the skip in his walk — but
+         spread across the whole segment she rose ahead of
+         the painted arm and floated beside his shoulder
+         while his glove still hung at his hip. So the small
+         moves (push to steps, steps to slide, glove barely
+         traveling) ease across the full segment, and the
+         big swings wait until the crossfade is bringing the
+         next painting's arm with them, then travel on that
+         clock: she stays resting in the glove that's
+         actually painted, and the grip tips with her. The
+         windup waits longest (pawLate): a thumb paces it, so
+         she can hold in the raised glove until the push
+         painting's arm is actually arriving instead of
+         dropping out of it early. The walk-up is timed, so
+         its big swing spreads wider — same distance in
+         two-thirds of a second, and a late window there is
+         a lurch. */
+      var b;
+      if(dogId==='rudy'){
+        var dyBig=Math.abs(next.dy-paw.dy)>pose.h*0.18;
+        b=dyBig ? smooth(pawLate?0.45:0.12,1,t)
+                : smooth(0.02,0.98,t);
+      } else b=smooth(0.25,1,t);
       paw={ dx:lerp(paw.dx,next.dx,b), dy:lerp(paw.dy,next.dy,b) };
       gripRot=lerp(gripRot,GRIP_ROT[segs[i+1][1]]||0,b); }
   }
@@ -22127,14 +22173,24 @@ function segmentPose(dogId,pose,segs,u,blendW){
 }
 function currentSpritePose(pose){
   var dogId=pose.dogId;
+  /* Rudy's paintings disagree with each other more than the
+     dogs' do — antlers up, arm from hip to sky, slide a
+     different silhouette again — so his boundaries carry a
+     wider crossfade than theirs (2026-12-23, his walk-back
+     and walk-up smoothing). The rects morph through it and
+     the spine anchors now agree, so the wider window reads
+     as one body turning through the poses instead of two
+     ghosts; the windup window stays the narrowest of his
+     three because a thumb can park inside it. */
+  var bw=(dogId==='rudy') ? [0.035,0.050,0.055] : [0.026,0.042,0.050];
   if(S.phase==='approach'){
     var v=clamp(S.approachT/releaseDur(),0,1);
     if(S.approachFromPull && pullSwing(S.pullU)>=0.58)
-      return segmentPose(dogId,pose,RELEASE_SEGMENTS,v,0.050);
-    return segmentPose(dogId,pose,APPROACH_SEGMENTS,approachSwing(v),0.042);
+      return segmentPose(dogId,pose,RELEASE_SEGMENTS,v,bw[2]);
+    return segmentPose(dogId,pose,APPROACH_SEGMENTS,approachSwing(v),bw[1]);
   }
   if((S.phase==='aim'||S.phase==='setup') && !isAiTurn() && aimPullU()>0.02)
-    return segmentPose(dogId,pose,WINDUP_SEGMENTS,aimPullU(),0.026);
+    return segmentPose(dogId,pose,WINDUP_SEGMENTS,aimPullU(),bw[0],true);
   if(S.phase==='aim'||S.phase==='menu'||S.phase==='setup'){
     /* the stance tail-wag flips every half second; soften the
        flip itself so the tail swings instead of teleporting */
@@ -22772,8 +22828,16 @@ function drawDog(){
      hips, both read off the step phase the rig always had, and
      the cat rides the same bob below so she never leaves the
      paw. The shadow stays on the boards. */
-  var walkBob=-Math.abs(Math.sin(pose.stepPhase))*h*0.011*pose.stepAmp;
-  var walkSway=Math.sin(pose.stepPhase)*0.014*pose.stepAmp;
+  /* Rudy's two step paintings are near-twins — same legs,
+     glove a touch lower — so on the dogs' bob his walk-back
+     and walk-up glide like a chess piece while the cat
+     swings (2026-12-23). His bob and hip sway run half
+     again deeper, on the same step phase, so the steps
+     land in his body; the cat rides the same bob below
+     and never leaves the glove for it. */
+  var gait=(pose.dogId==='rudy')?1.5:1;
+  var walkBob=-Math.abs(Math.sin(pose.stepPhase))*h*0.011*gait*pose.stepAmp;
+  var walkSway=Math.sin(pose.stepPhase)*0.014*gait*pose.stepAmp;
   var turn=dogTurnNotches();
   var sprite=turnedSprite(pose.dogId,sp.name,img,meta.ax,turn);
   var blend=drawn.blend||null;
@@ -24967,6 +25031,14 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
   if(q.has('frame')) S.frame=clamp((parseInt(q.get('frame'),10)||1)-1,0,9);
   if(q.has('arrow')){
     go(); enterPlayLayout(); S.phase='aim'; freshRack(false); S.dogMood='stance';
+    if(q.has('cat')){ S.catId=q.get('cat'); S.shotCatId=S.catId; }
+    /* the same promotion the walk staging makes, so a staged
+       pull frame shows the bowler's paintings instead of the
+       vector rig standing in for art that hasn't landed */
+    promoteArt(function(k){
+      return k===curVenue().art || k.indexOf('sprite:'+S.dogId+':')===0 ||
+        k==='grip:'+S.dogId || k.indexOf(S.catId)===0;
+    });
     resetArrowRoll();
     if(q.has('notch')){ M.hookStep=clamp(parseInt(q.get('notch'),10)||0,-HOOK_MAX,HOOK_MAX); M.hookShown=M.hookStep; }
     if(q.has('placed')){ setPlaced(); M.arrowBorn=S.time-1; M.lettersBorn=S.time-(parseFloat(q.get('letters')||'2')||2); }
