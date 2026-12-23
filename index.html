@@ -4594,7 +4594,7 @@ window.BACPerf=BACPerf;
           <li><b>The clock.</b> Off in the Junkyard, the dogs' own place. Everywhere else you've got 25 seconds to line up each frame, the box gets angrier as they run down, and at five seconds left your phone buzzes. Don't want the buzz? The vibration button under the speaker turns every buzz off, and the clock itself switches off from Pause.</li>
           <li><b>The dogs.</b> You don't pick your VS opponent; the game brings one of the dogs you've opened, never your own bowler, and introduces them at the start of the match. Shorty unlocks with Uptown Bowl at 500 profile points, Sarge with the Theater at 2,000, and Madame Fifi with Park Avenue Alley at 5,500.</li>
           <li><b>The Pin Rats</b> set the rack from their manhole and put on a halftime show after frame five. Tap to skip the show.</li>
-          <li><b>Venues and the ladder.</b> The Junkyard plays from the start — the dogs' own place, and the one venue with nobody to chase them out of it. Downtown Dive and Pocket arrive at 100 profile points, Neighborhood Lanes and Cheddar at 200, Uptown Bowl and Shorty at 500, the Fish Market at 1,000, the Theater and Sarge at 2,000, City Club at 3,500, and Park Avenue Alley and Madame Fifi at 5,500 — and the points keep climbing past them, to something unnamed at 8,000. This is the demo, though: tap any shaded dog, cat, or alley and it opens anyway, without touching your points.</li>
+          <li><b>Venues and the ladder.</b> The Junkyard plays from the start — the dogs' own place, and the one venue with nobody to chase them out of it. Downtown Dive and Pocket arrive at 100 profile points, Neighborhood Lanes and Cheddar at 200, Behind the Vet at 350, Uptown Bowl and Shorty at 500, the Fish Market at 1,000, the Theater and Sarge at 2,000, City Club at 3,500, and Park Avenue Alley and Madame Fifi at 5,500 — and the points keep climbing past them, to something unnamed at 8,000. This is the demo, though: tap any shaded dog, cat, or alley and it opens anyway, without touching your points.</li>
         </ul>
       </details>
 
@@ -6389,11 +6389,19 @@ function setVenue(id){
   return true;
 }
 function renderVenues(){
+  /* Menu select lists the levels by price (Kenneth, 2026-12-22):
+     cheapest first, Behind the Vet at its 350 rung between
+     Neighborhood Lanes (200) and Uptown Bowl (500). Sort a copy
+     here so the picker order follows the unlock prices even if
+     the VENUES table is ever rearranged. */
+  var ordered=VENUES.slice().sort(function(a,b){
+    return (a.unlock||0)-(b.unlock||0) || a.num-b.num;
+  });
   ['venueGrid','venueGridPanel'].forEach(function(gid){
     var grid=document.getElementById(gid);
     if(!grid) return;
     var keepScroll=grid.scrollLeft;
-    grid.innerHTML=VENUES.map(function(v){
+    grid.innerHTML=ordered.map(function(v){
       var sel=S.venue===v.id, locked=!venueUnlocked(v);
       /* a locked alley keeps its name (Kenneth, 2026-12-19:
          "venues lets go with showing their names since we show
