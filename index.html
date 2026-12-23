@@ -21441,7 +21441,13 @@ function dogPose(){
     x:stanceX-h0*lineOff, baseY:scr0.baseY, h:h0, laneHalf:scr0.half,
     crouch:0.10, lean:0.015, stepPhase:0, stepAmp:0, slide:0, tuck:0,
     cat:{x:(dogId==='sarge'?-1:1)*h0*0.30,y:-h0*0.80,r:PHYS.BALL_R*scr0.half/PHYS.LANE_HALF,rot:Math.sin(S.time*1.6)*0.05},
-    armR:null, armL:{x:-h0*0.31,y:-h0*0.43},
+    /* both arms always exist (2026-12-23): armR used to be null
+       until the follow-through, and the rig read hand.x off it —
+       so any walk-up frame painted before Sarge's sprites landed
+       crashed the frame outright, which is parts disappearing
+       in the most literal sense. The cat hand overrides the
+       bowling arm in the rig; this is the counter-swing arm. */
+    armR:{x:h0*0.31,y:-h0*0.43}, armL:{x:-h0*0.31,y:-h0*0.43},
     hop:0, howlP:0, wagSpeed:5, wagAmp:0.4
   };
   if((S.phase==='aim'||S.phase==='setup') && !isAiTurn()){
@@ -21466,6 +21472,7 @@ function dogPose(){
             r:PHYS.BALL_R*scrP.half/PHYS.LANE_HALF,
             rot:keyLerp(sw,[[0,0],[0.38,-0.20],[0.62,-0.42],[0.82,0.06],[1,0.32]]) };
     p.armL={ x:-hp*0.31, y:-hp*(0.43+0.11*Math.sin(p.stepPhase)*p.stepAmp) };
+    p.armR={ x:hp*0.31, y:-hp*(0.43-0.11*Math.sin(p.stepPhase)*p.stepAmp) };
     p.wagSpeed=pu>0.02?7:5; p.wagAmp=pu>0.02?0.55:0.4;
     return p;
   }
@@ -21477,7 +21484,12 @@ function dogPose(){
        line — to the slide just behind the foul line */
     var startFt=S.approachFromPull
       ? Math.max(SLIDE_FT,S.pullU*STANCE_FT) : STANCE_FT;
-    var ft=lerp(startFt,SLIDE_FT,Math.pow(u,0.94));
+    /* travel eases like steps, not a conveyor (2026-12-23): a
+       breath of gather, quicker through the middle steps, and
+       settling into the slide instead of stopping dead on it.
+       Position only — release timing and the shot never moved. */
+    var ft=lerp(startFt,SLIDE_FT,
+      keyLerp(u,[[0,0],[0.22,0.18],[0.52,0.50],[0.80,0.79],[1,1]]));
     var scr=approachScreen(ft);
     var h=scr.dogH*hMul;
     p.h=h; p.baseY=scr.baseY; p.x=stanceX-h*lineOff; p.laneHalf=scr.half;
@@ -21497,6 +21509,7 @@ function dogPose(){
             r:PHYS.BALL_R*scr.half/PHYS.LANE_HALF,
             rot:keyLerp(sw2,[[0,0],[0.38,-0.20],[0.62,-0.42],[0.82,0.06],[1,0.32]]) };
     p.armL={ x:-h*0.31, y:-h*(0.43+0.11*Math.sin(p.stepPhase)*p.stepAmp+0.16*p.slide) };
+    p.armR={ x:h*0.31, y:-h*(0.43-0.11*Math.sin(p.stepPhase)*p.stepAmp+0.16*p.slide) };
     p.wagSpeed=7; p.wagAmp=0.55;
     return p;
   }
@@ -21697,8 +21710,10 @@ var SPRITE_META={
      between the legs. */
   shorty:{ stanceH:600, poses:{
     stance:{ax:0.46,paw:[0.93,0.30]}, stanceR:{ax:0.46,paw:[0.93,0.30]},
-    push:{ax:0.44,paw:[0.94,0.46]}, stepA:{ax:0.47,paw:[0.90,0.45]},
-    stepB:{ax:0.47,paw:[0.91,0.45]}, backswing:{ax:0.52,paw:[0.07,0.10]},
+    /* step anchors lowered onto his painted paw the same way
+       Sarge's were (2026-12-23); his hand hangs at ~0.58 */
+    push:{ax:0.44,paw:[0.94,0.50]}, stepA:{ax:0.47,paw:[0.90,0.54]},
+    stepB:{ax:0.47,paw:[0.91,0.54]}, backswing:{ax:0.52,paw:[0.07,0.10]},
     slide:{ax:0.46,paw:[0.94,0.62]}, follow:{ax:0.47},
     wag:{ax:0.50}, wagR:{ax:0.50}, jump:{ax:0.50}, jumpR:{ax:0.50},
     howl:{ax:0.50}, howlMid:{ax:0.50} } },
@@ -21716,8 +21731,16 @@ var SPRITE_META={
      the raised arm owns the left of the frame. */
   sarge:{ stanceH:660, poses:{
     stance:{ax:0.52,paw:[0.08,0.24]}, stanceR:{ax:0.52,paw:[0.08,0.24]},
-    push:{ax:0.55,paw:[0.05,0.48]}, stepA:{ax:0.52,paw:[0.10,0.44]},
-    stepB:{ax:0.52,paw:[0.09,0.44]}, backswing:{ax:0.55,paw:[0.06,0.08]},
+    /* push/step paw anchors re-read off the paintings
+       (2026-12-23): they sat at 0.44-0.48 of his height while
+       his painted left hand hangs at 0.58-0.62, so through the
+       whole middle of the walk-up the cat and the grip hand
+       floated a sixth of his height clear of his arm — the
+       hand Kenneth saw disappearing was a hand with no arm
+       reaching it. Now she rides the painted hand down through
+       the steps and into the slide, one pendulum. */
+    push:{ax:0.55,paw:[0.06,0.57]}, stepA:{ax:0.52,paw:[0.07,0.59]},
+    stepB:{ax:0.52,paw:[0.07,0.59]}, backswing:{ax:0.55,paw:[0.06,0.08]},
     slide:{ax:0.52,paw:[0.04,0.68]}, follow:{ax:0.54},
     wag:{ax:0.52}, wagR:{ax:0.52}, jump:{ax:0.50}, jumpR:{ax:0.50},
     howl:{ax:0.50}, howlMid:{ax:0.50} } },
@@ -21858,13 +21881,25 @@ var GRIP_ROT={ stance:0, stanceR:0, push:5, stepA:7, stepB:7,
    disappearing. A dark silhouette a hair larger rides
    behind the painting so same-colored fur still separates
    — orange fingers on an orange cat keep their outline. */
+/* Sized down again (Kenneth, 2026-12-23, on Sarge: "his hand
+   when he's holding the ball still looks like a giant hand").
+   The 2026-12-22 scale-up overshot: at 0.97 Sarge's cup drew
+   2.56 cat-radii wide — nearly his whole torso width at stance
+   — and at 0.85 alpha against his 0.55 faded body it read as
+   somebody else's hand pasted on. The cup now sits a step
+   smaller and a step lower, so the fingers hook round her
+   lower sides where the circle narrows (still outside her
+   silhouette, pad still to the screen, cat still reads) without
+   the wrist mass hanging below her, and its solidity floor
+   drops with it. Every dog checked the same way against the
+   cats; Buster keeps the biggest paws, Shorty the smallest. */
 var GRIP_META={
-  buster:{ ay:0.452, scale:0.99, squash:0.80, dy:0.10 },
-  pip:   { ay:0.477, scale:0.93, squash:0.80, dy:0.10 },
-  cash:  { ay:0.477, scale:0.95, squash:0.80, dy:0.10 },
-  shorty:{ ay:0.488, scale:0.87, squash:0.82, dy:0.12 },
-  sarge: { ay:0.477, scale:0.97, squash:0.80, dy:0.12 },
-  fifi:  { ay:0.401, scale:0.90, squash:0.78, dy:0.08 }
+  buster:{ ay:0.452, scale:0.85, squash:0.77, dy:0.14 },
+  pip:   { ay:0.477, scale:0.80, squash:0.77, dy:0.14 },
+  cash:  { ay:0.477, scale:0.82, squash:0.77, dy:0.14 },
+  shorty:{ ay:0.488, scale:0.76, squash:0.79, dy:0.16 },
+  sarge: { ay:0.477, scale:0.81, squash:0.76, dy:0.16 },
+  fifi:  { ay:0.401, scale:0.78, squash:0.75, dy:0.12 }
 };
 var gripShadowCache={};
 function gripShadow(img,dogId){
@@ -21878,11 +21913,14 @@ function gripShadow(img,dogId){
   gripShadowCache[dogId]=c;
   return c;
 }
-function drawGripPaw(dogId,catCx,catCy,r,poseName,alpha){
+function drawGripPaw(dogId,catCx,catCy,r,poseName,alpha,rotDeg){
   var meta=GRIP_META[dogId]||GRIP_META.buster;
   var mirror=(dogId==='shorty'&&poseName==='backswing')?-1:1;
   var side=(dogId==='sarge'||mirror<0)?-1:1;
-  var rot=(GRIP_ROT[poseName]||0)*Math.PI/180;
+  /* the cup tips continuously through the swing now (segmentPose
+     interpolates the angle), so it never snaps a notch at a pose
+     boundary the way the per-pose table alone did */
+  var rot=((rotDeg!==undefined&&rotDeg!==null)?rotDeg:(GRIP_ROT[poseName]||0))*Math.PI/180;
   var img=ART['grip:'+dogId];
   ctx.save();
   ctx.globalAlpha=clamp(alpha,0,1);
@@ -21930,33 +21968,79 @@ function pawOffset(dogId,name,h){
   var dispW=img.width*dispH/img.height;
   return { dx:(meta.paw[0]-meta.ax)*dispW, dy:-(1-meta.paw[1])*dispH };
 }
-function segmentPose(dogId,pose,segs,u){
+/* Pose blending (Kenneth, 2026-12-23, on Sarge: "work on
+   Sarge's walk up animations. It's kind of skippy and some
+   parts disappear"). He was describing the whole system, not
+   just Sarge: the walk-up was seven paintings hard-cut inside
+   two-thirds of a second, each a different silhouette — tail
+   flipping sides, brace on one wrist then both then none, head
+   jumping a sixth of his height between slide and follow — with
+   no in-between at all, and the cat's paw anchor only started
+   moving in the last 45% of each segment, so she sat still and
+   then lurched. Every dog cut the same way; Sarge's paintings
+   just disagree with each other the most.
+
+   Now each boundary carries a short crossfade centered on it:
+   the outgoing painting fades as the incoming one arrives,
+   their draw rects morphing toward each other so the body
+   travels instead of teleporting, and the combined alpha is
+   compensated in drawDog so he neither pulses solid nor thins
+   out mid-blend. The paw anchor starts its travel earlier in
+   the segment and the grip's tip angle interpolates with it,
+   so the cat and the hand move on the same clock as the body.
+   The windup's window is narrower in pull units because a thumb
+   can hold there; the approach windows are time, and nobody can
+   park inside one. */
+function segmentPose(dogId,pose,segs,u,blendW){
   var i=0;
   while(i<segs.length-1 && u>=segs[i+1][0]) i++;
   var name=segs[i][1];
   var paw=pawOffset(dogId,name,pose.h);
+  var gripRot=GRIP_ROT[name]||0;
   if(i<segs.length-1 && paw){
     var segEnd=segs[i+1][0];
     var t=(u-segs[i][0])/(segEnd-segs[i][0]);
     var next=pawOffset(dogId,segs[i+1][1],pose.h);
-    if(next){ var b=smooth(0.55,1,t);
-      paw={ dx:lerp(paw.dx,next.dx,b), dy:lerp(paw.dy,next.dy,b) }; }
+    if(next){ var b=smooth(0.25,1,t);
+      paw={ dx:lerp(paw.dx,next.dx,b), dy:lerp(paw.dy,next.dy,b) };
+      gripRot=lerp(gripRot,GRIP_ROT[segs[i+1][1]]||0,b); }
   }
-  return { name:name, paw:paw };
+  var blend=null, W=blendW||0.05;
+  if(i<segs.length-1 && segs[i+1][0]-u<W && segs[i+1][1]!==name){
+    blend={ name:segs[i+1][1],
+            w:smooth(segs[i+1][0]-W,segs[i+1][0]+W,u) };
+  } else if(i>0 && u-segs[i][0]<W && segs[i-1][1]!==name){
+    blend={ name:segs[i-1][1],
+            w:1-smooth(segs[i][0]-W,segs[i][0]+W,u) };
+  }
+  if(blend && (blend.w<=0.01||blend.w>=0.99)) blend=null;
+  return { name:name, paw:paw, blend:blend, gripRot:gripRot };
 }
 function currentSpritePose(pose){
   var dogId=pose.dogId;
   if(S.phase==='approach'){
     var v=clamp(S.approachT/releaseDur(),0,1);
     if(S.approachFromPull && pullSwing(S.pullU)>=0.58)
-      return segmentPose(dogId,pose,RELEASE_SEGMENTS,v);
-    return segmentPose(dogId,pose,APPROACH_SEGMENTS,approachSwing(v));
+      return segmentPose(dogId,pose,RELEASE_SEGMENTS,v,0.050);
+    return segmentPose(dogId,pose,APPROACH_SEGMENTS,approachSwing(v),0.042);
   }
   if((S.phase==='aim'||S.phase==='setup') && !isAiTurn() && aimPullU()>0.02)
-    return segmentPose(dogId,pose,WINDUP_SEGMENTS,aimPullU());
-  if(S.phase==='aim'||S.phase==='menu'||S.phase==='setup')
-    return { name:(Math.floor(S.time/0.5)%2?'stanceR':'stance'),
-             paw:pawOffset(dogId,'stance',pose.h) };
+    return segmentPose(dogId,pose,WINDUP_SEGMENTS,aimPullU(),0.026);
+  if(S.phase==='aim'||S.phase==='menu'||S.phase==='setup'){
+    /* the stance tail-wag flips every half second; soften the
+       flip itself so the tail swings instead of teleporting */
+    var flip=Math.floor(S.time/0.5)%2, local=S.time%0.5;
+    var stanceBlend=null;
+    if(local>0.43) stanceBlend={ name:flip?'stance':'stanceR',
+                                 w:smooth(0.43,0.57,local) };
+    else if(local<0.07) stanceBlend={ name:flip?'stance':'stanceR',
+                                      w:1-smooth(-0.07,0.07,local) };
+    if(stanceBlend && (stanceBlend.w<=0.01||stanceBlend.w>=0.99))
+      stanceBlend=null;
+    return { name:(flip?'stanceR':'stance'),
+             paw:pawOffset(dogId,'stance',pose.h),
+             blend:stanceBlend, gripRot:0 };
+  }
   var mood=S.dogMood;
   if(mood==='follow') return { name:'follow' };
   if(mood==='watch')
@@ -22148,17 +22232,64 @@ function drawGroundShadow(x,baseY,rx,h,hop,feet){
     });
   }
 }
-function dogSpriteDraw(pose){
-  var sp=currentSpritePose(pose);
-  var img=spriteImg(pose.dogId,sp.name);
+function spriteDrawRect(pose,name){
+  var img=spriteImg(pose.dogId,name);
   if(!img) return null;
-  var meta=SPRITE_META[pose.dogId].poses[sp.name];
+  var meta=SPRITE_META[pose.dogId].poses[name];
+  if(!meta) return null;
   var dispH=pose.h*img.height/SPRITE_META[pose.dogId].stanceH;
   var dispW=img.width*dispH/img.height;
-  var drop=spriteGroundDrop(pose.dogId,sp.name,img,dispH);
-  return { sp:sp, img:img, meta:meta, dispH:dispH, dispW:dispW, drop:drop,
-           dogId:pose.dogId,
+  var drop=spriteGroundDrop(pose.dogId,name,img,dispH);
+  return { name:name, img:img, meta:meta, dispH:dispH, dispW:dispW,
+           drop:drop, dogId:pose.dogId,
            x:pose.x-meta.ax*dispW, y:pose.baseY-pose.hop-dispH+drop };
+}
+function dogSpriteDraw(pose){
+  var sp=currentSpritePose(pose);
+  var drawn=spriteDrawRect(pose,sp.name);
+  if(!drawn){
+    /* a pose painting that hasn't landed yet borrows the nearest
+       one that has, instead of flashing the vector rig for a
+       segment — a whole different dog for 90 ms is the loudest
+       version of "parts disappear" there is. The rig still stands
+       in when nothing of his has arrived at all. */
+    var fallbacks=['stance','stepA','stepB','push','backswing',
+                   'slide','follow','wag'];
+    for(var fi=0;fi<fallbacks.length && !drawn;fi++){
+      drawn=spriteDrawRect(pose,fallbacks[fi]);
+      if(drawn) sp={ name:fallbacks[fi],
+                     paw:pawOffset(pose.dogId,fallbacks[fi],pose.h),
+                     gripRot:GRIP_ROT[fallbacks[fi]]||0 };
+    }
+    if(!drawn) return null;
+  }
+  drawn.sp=sp;
+  /* the crossfade partner (see segmentPose), plus the slide
+     handing into the follow-through at release, which used to
+     be the single hardest cut in the walk: crouched wide one
+     frame, upright with the arm high the next */
+  var blendSpec=sp.blend||null;
+  if(!blendSpec && sp.name==='follow' && S.followT<0.11)
+    blendSpec={ name:'slide', w:1-smooth(0,0.11,S.followT) };
+  if(blendSpec && blendSpec.w>0.01 && blendSpec.w<0.99){
+    var blend=spriteDrawRect(pose,blendSpec.name);
+    if(blend){
+      blend.w=blendSpec.w;
+      /* rects morph toward each other through the blend, so the
+         body travels between paintings instead of two ghosts
+         standing in two places */
+      var px=drawn.x, py=drawn.y, pw=drawn.dispW, ph=drawn.dispH;
+      var k1=blend.w*0.45, k2=(1-blend.w)*0.45;
+      drawn.x=lerp(px,blend.x,k1); drawn.y=lerp(py,blend.y,k1);
+      drawn.dispW=lerp(pw,blend.dispW,k1);
+      drawn.dispH=lerp(ph,blend.dispH,k1);
+      blend.x=lerp(blend.x,px,k2); blend.y=lerp(blend.y,py,k2);
+      blend.dispW=lerp(blend.dispW,pw,k2);
+      blend.dispH=lerp(blend.dispH,ph,k2);
+      drawn.blend=blend;
+    }
+  }
+  return drawn;
 }
 /* ================================================================
    The bowler turns, he doesn't tilt (Kenneth, 2026-12-20: "when
@@ -22524,10 +22655,38 @@ function drawDog(){
   drawGroundShadow(pose.x,pose.baseY+drawn.drop*0.30,dispW*0.40,h,pose.hop,
     [turnCanvasPoint({x:pose.x-h*0.13,y:pose.baseY},drawn,turn0).x,
      turnCanvasPoint({x:pose.x+h*0.13,y:pose.baseY},drawn,turn0).x]);
-  ctx.save(); ctx.globalAlpha=S.dogAlpha;
+  /* the walk in his body (2026-12-23): the sprite path used to
+     glide the painting along the approach at constant height —
+     legs stepping in the paintings, body floating like a chess
+     piece. A small bob on each footfall and a sway through the
+     hips, both read off the step phase the rig always had, and
+     the cat rides the same bob below so she never leaves the
+     paw. The shadow stays on the boards. */
+  var walkBob=-Math.abs(Math.sin(pose.stepPhase))*h*0.011*pose.stepAmp;
+  var walkSway=Math.sin(pose.stepPhase)*0.014*pose.stepAmp;
   var turn=dogTurnNotches();
   var sprite=turnedSprite(pose.dogId,sp.name,img,meta.ax,turn);
-  ctx.drawImage(sprite,drawn.x,drawn.y,dispW,dispH);
+  var blend=drawn.blend||null;
+  var blendSprite=blend
+    ? turnedSprite(pose.dogId,blend.name,blend.img,blend.meta.ax,turn)
+    : null;
+  ctx.save();
+  ctx.translate(pose.x,pose.baseY+walkBob);
+  ctx.rotate(walkSway);
+  ctx.translate(-pose.x,-pose.baseY);
+  if(blend && blendSprite){
+    /* crossfade with the combined alpha held at dogAlpha, so he
+       neither pulses solid where the paintings overlap nor
+       thins where they don't (see segmentPose) */
+    var a=S.dogAlpha, w=blend.w;
+    ctx.globalAlpha=a*w;
+    ctx.drawImage(blendSprite,blend.x,blend.y,blend.dispW,blend.dispH);
+    ctx.globalAlpha=a*(1-w)/Math.max(0.05,1-a*w);
+    ctx.drawImage(sprite,drawn.x,drawn.y,dispW,dispH);
+  } else {
+    ctx.globalAlpha=S.dogAlpha;
+    ctx.drawImage(sprite,drawn.x,drawn.y,dispW,dispH);
+  }
   ctx.restore();
   /* the whole bowler blinking (see bowlerBlinkAmount): the same
      sprite again, brighter and more solid than his faded aim
@@ -22538,15 +22697,29 @@ function drawDog(){
   var blink=bowlerBlinkAmount();
   if(blink>0.02){
     ctx.save();
-    ctx.globalAlpha=blink*0.62;
+    ctx.translate(pose.x,pose.baseY+walkBob);
+    ctx.rotate(walkSway);
+    ctx.translate(-pose.x,-pose.baseY);
+    if(blend && blendSprite){
+      ctx.globalAlpha=blink*0.62*blend.w;
+      ctx.drawImage(brightSprite(blendSprite),
+        blend.x,blend.y,blend.dispW,blend.dispH);
+      ctx.globalAlpha=blink*0.62*(1-blend.w);
+    } else ctx.globalAlpha=blink*0.62;
     ctx.drawImage(brightSprite(sprite),drawn.x,drawn.y,dispW,dispH);
     ctx.restore();
   }
   /* the power fill, while the thumb is down — never at Park
      Avenue, never on the rival's turn */
   if(M.slide && S.phase==='aim' && !isAiTurn()
-     && fadeStage().arrowPreview)
+     && fadeStage().arrowPreview){
+    ctx.save();
+    ctx.translate(pose.x,pose.baseY+walkBob);
+    ctx.rotate(walkSway);
+    ctx.translate(-pose.x,-pose.baseY);
     drawPowerFill(sprite,drawn,M.slide.u,pose.dogId);
+    ctx.restore();
+  }
   /* Cat in the paw, face showing, regulation size against the
      dog. At stance he rests on the painted paw itself, at every
      stance from gutter to gutter, because the contact point
@@ -22598,10 +22771,11 @@ function drawDog(){
         *(1-smooth(0,0.14,u));
     }
     var contact=stanceContact(pose.dogId,pose.h);
-    var catCx=swingX, catCy=pose.baseY-pose.hop+drawn.drop+sp.paw.dy-r*0.52;
+    var catCx=swingX,
+        catCy=pose.baseY-pose.hop+walkBob+drawn.drop+sp.paw.dy-r*0.52;
     if(contact&&rest>0){
       catCx=lerp(catCx,pose.x+contact.dx,rest);
-      catCy=lerp(catCy,pose.baseY-pose.hop+drawn.drop+contact.dy-r*0.86,rest);
+      catCy=lerp(catCy,pose.baseY-pose.hop+walkBob+drawn.drop+contact.dy-r*0.86,rest);
     }
     /* The cat rides the paw through the turn. The paw's own point
        goes through the same rotation the painting did, and she
@@ -22666,7 +22840,7 @@ function drawDog(){
         sx0,a[1]*img.height,
         sx1-sx0,(a[3]-a[1])*img.height,
         pose.x-meta.ax*dispW+sx0/img.width*dispW,
-        pose.baseY-pose.hop-dispH+drawn.drop+a[1]*dispH,
+        pose.baseY-pose.hop+walkBob-dispH+drawn.drop+a[1]*dispH,
         (sx1-sx0)/img.width*dispW,(a[3]-a[1])*dispH];
       ctx.drawImage.apply(ctx,armArgs);
       /* the paw blinks with the rest of him, or the one piece of
@@ -22683,7 +22857,7 @@ function drawDog(){
        her (see drawGripPaw) — every pose that holds her, not
        only stance, and it blinks with him */
     drawGripPaw(pose.dogId,catCx,catCy,r,sp.name,
-      Math.max(S.dogAlpha,0.85)+blink*0.15);
+      Math.max(S.dogAlpha,0.80)+blink*0.15,sp.gripRot);
   }
   if(S.bubble && S.bubbleT>0 && S.bubble.who==='dog'){
     var headX=pose.x;
@@ -22945,7 +23119,7 @@ function drawDogRig(){
       { side:pose.dogId==='sarge'?-1:1, held:1-faceAmtV, face:faceAmtV });
     /* the paw-hand grip, same as the painted bowler wears */
     drawGripPaw(pose.dogId,pose.cat.x,pose.cat.y,pose.cat.r,'stance',
-      Math.max(S.dogAlpha,0.85));
+      Math.max(S.dogAlpha,0.80));
   }
   ctx.restore();
   if(S.bubble && S.bubbleT>0 && S.bubble.who==='dog'){
@@ -24712,6 +24886,28 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
     S.dogAlpha=0.55; S.previewCache=null;
   }
   if(q.has('aim')){ go(); enterPlayLayout(); S.phase='aim'; freshRack(false); S.dogMood='stance'; }
+  if(q.has('walk')||q.has('follow')){
+    /* stage the walk-up (or the finish) at an exact beat for
+       screenshots: ?nostats&dog=sarge&cat=pocket&walk=0.5&hold=1,
+       follow=0.05 for the slide handing into the finish */
+    go(); enterPlayLayout(); freshRack(false);
+    if(q.has('cat')){ S.catId=q.get('cat'); S.shotCatId=S.catId; }
+    S.shot=shotFromAim(); S.shotDogId=S.dogId; S.shotCatId=S.catId;
+    promoteArt(function(k){
+      return k===curVenue().art || k.indexOf('sprite:'+S.dogId+':')===0 ||
+        k==='grip:'+S.dogId || k.indexOf(S.catId)===0;
+    });
+    if(q.has('follow')){
+      S.phase='rolling'; S.dogMood='follow';
+      S.followT=parseFloat(q.get('follow'))||0; S.dogAlpha=1;
+      S.sim.ball.position.set(0.05,PHYS.BALL_R,3);
+    } else {
+      S.phase='approach'; S.dogMood='stance';
+      S.approachFromPull=true; S.pullU=1; S.releaseDur=RELEASE_T;
+      S.approachT=clamp(parseFloat(q.get('walk'))||0,0,1)*RELEASE_T;
+      S.dogAlpha=0.55;
+    }
+  }
   if(q.has('intro')){
     go(); enterPlayLayout();
     if(q.has('cat')) S.catId=q.get('cat');
