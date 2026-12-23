@@ -4674,7 +4674,7 @@ window.BACPerf=BACPerf;
       <details class="how">
         <summary>Credits &amp; licenses</summary>
         <ul>
-          <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Cash, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, the paw-hand grip holding the cat painted per bowler in the same style, the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet, with their purple-and-gold dance squad uniforms painted onto those same poses, and painterly chase sprites for the power-down grades, the dog catcher, and every bowler down on all fours, painted from his power-down concept sheet, the Fish Market alley and its fishmonger swinging a whole fish by its tail, and the Theater stage-door alley and its silent usher, flashlight first, both carried in from their power-up mocks.</li>
+          <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Cash, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet, with their purple-and-gold dance squad uniforms painted onto those same poses, and painterly chase sprites for the power-down grades, the dog catcher, and every bowler down on all fours, painted from his power-down concept sheet, the Fish Market alley and its fishmonger swinging a whole fish by its tail, and the Theater stage-door alley and its silent usher, flashlight first, both carried in from their power-up mocks.</li>
           <li><b>The Pin Rats:</b> their pitter-patter feet while they're getting pins, and their singing — the barbershop quartet, the punk band, and Patch's stadium number — are synthesized in the browser, note by note, one voice per rat, and so are the drum rolls and rim shots under seven of the shows. No rats were recorded.</li>
           <li><b>Ball rolling:</b> a synthesized rumble generated in the browser — filtered noise, no recording, so it can never clack or chug like a train.</li>
           <li><b>Dog howl:</b> a real dog, not a synth — &ldquo;Dog single howl&rdquo; by <a href="https://freesound.org/people/Jace/sounds/155322/">Jace on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed to 1.7s and normalized for the game).</li>
@@ -7277,7 +7277,7 @@ function artTier(key){
      painting as "not there yet," never as a hole. */
   if(key==='alley0' ||
      /^sprite:buster:(stance|stanceR|push|stepA|stepB|backswing|slide|follow)$/.test(key) ||
-     key==='busterFront' || key==='grip:buster' ||
+     key==='busterFront' ||
      /^(pocket|mochi)(Head|Body|Held)?$/.test(key)) return 0;
   if(/^alley/.test(key) || /^(chase|down|run):/.test(key)) return 2;
   return 1;
@@ -7545,11 +7545,6 @@ var POSE_NAMES=['stance','stanceR','push','stepA','stepB','backswing',
   POSE_NAMES.forEach(function(p){
     loadArt('sprite:'+id+':'+p,'assets/sprites/'+id+'-'+p+'.webp');
   });
-  /* the paw-hand gripping the cat, padded underside to the
-     screen (Kenneth, 2026-12-21) — one grip painting per
-     bowler, in his own anatomy, drawn over the cat in every
-     holding pose; see drawGripPaw */
-  loadArt('grip:'+id,'assets/sprites/grip-'+id+'.webp');
 });
 /* ================================================================
    Power-down grades (Kenneth, 2026-12-19)
@@ -10566,11 +10561,10 @@ function drawPowerDown(){
   }
 
   /* in the paw the cat paints last, face showing, exactly as
-     drawDog does it in normal play — padded underside and all */
+     drawDog does it in normal play — plain ball, no hand on her */
   if(catInPaw){
     drawCatSprite(catX,catY,catHeld.r,catRot,pd.catId,
       { side:pd.dogId==='sarge'?-1:1, held:1 });
-    drawGripPaw(pd.dogId,catX,catY,catHeld.r,'stance',1);
   }
 }
 
@@ -19461,14 +19455,13 @@ function drawIntro(){
     ctx.restore();
   }
   if(grabU>0&&held){
-    /* grabbed: curled in his paw, grip over her, tail and all,
-       with a little overshoot as she lands in the grip */
+    /* grabbed: curled in his paw, tail and all, with a little
+       overshoot as she lands in it — plain ball, no hand on her */
     var bu=grabU-1;
     var back=1+2.0*bu*bu*bu+1.0*bu*bu;
     var r=64*Math.max(0,back);
     ctx.save(); ctx.globalAlpha=smooth(0.12,1,grabU);
     drawCatSprite(held.x,held.y,r,0,S.catId,{ held:1, side:held.side });
-    drawGripPaw(S.dogId,held.x,held.y,r,'stance',grabU);
     ctx.restore();
   }
   /* the room's air over the pair of them, so they stand in
@@ -22000,8 +21993,6 @@ function stanceContact(dogId,h){
    across his body, so his grip mirrors for that pose alone.
    Backs to camera stand. One drawImage a frame, no gradients,
    no filters — the performance guard never notices it. */
-var GRIP_ROT={ stance:0, stanceR:0, push:3, stepA:4, stepB:4,
-               backswing:7, slide:9 };
 /* The giant hand is gone (Kenneth, 2026-12-23: "No now it's
    like sitting above his hand. Get rid of that giant hand.").
    He was right on both counts, and shrinking the whole grip
@@ -22031,61 +22022,14 @@ var GRIP_ROT={ stance:0, stanceR:0, push:3, stepA:4, stepB:4,
    crop stops above her pom cuff. The cat herself sinks into
    the painted paw at stance (HELD_CAT sink), so she rests
    in it through the pull, the walk-up, and the slide. */
-var GRIP_META={
-  buster:{ w:1.98, h:1.00, top:0.03, cropT:0.40, cropB:1.00 },
-  pip:   { w:1.90, h:0.98, top:0.04, cropT:0.42, cropB:1.00 },
-  cash:  { w:1.94, h:0.98, top:0.04, cropT:0.40, cropB:1.00 },
-  shorty:{ w:1.84, h:0.94, top:0.06, cropT:0.50, cropB:1.00 },
-  sarge: { w:1.96, h:0.98, top:0.04, cropT:0.40, cropB:1.00 },
-  fifi:  { w:1.88, h:0.96, top:0.05, cropT:0.48, cropB:0.86 },
-  rudy:  { w:1.90, h:0.98, top:0.04, cropT:0.42, cropB:1.00 }
-};
-function drawGripPaw(dogId,catCx,catCy,r,poseName,alpha,rotDeg){
-  var meta=GRIP_META[dogId]||GRIP_META.buster;
-  var mirror=(dogId==='shorty'&&poseName==='backswing')?-1:1;
-  var side=(dogId==='sarge'||mirror<0)?-1:1;
-  /* the cup tips continuously through the swing now (segmentPose
-     interpolates the angle), so it never snaps a notch at a pose
-     boundary the way the per-pose table alone did — and it tips
-     less than it did, so the pad stays low and to the screen */
-  var rot=((rotDeg!==undefined&&rotDeg!==null)?rotDeg:(GRIP_ROT[poseName]||0))*Math.PI/180;
-  var img=ART['grip:'+dogId];
-  ctx.save();
-  ctx.globalAlpha=clamp(alpha,0,1);
-  ctx.translate(catCx+side*r*0.10,catCy); ctx.rotate(side*rot); ctx.scale(mirror,1);
-  if(img){
-    /* the shallow cup only: source cropped below her center,
-       dest box flush with her bottom — a hard ceiling no
-       future painting's aspect ratio can talk its way past */
-    var gw=r*meta.w, gh=r*meta.h;
-    ctx.drawImage(img,
-      0,meta.cropT*img.height,img.width,(meta.cropB-meta.cropT)*img.height,
-      -gw/2,r*meta.top,gw,gh);
-  } else {
-    /* the painting hasn't landed yet: the same shallow cup in
-       flat shapes — pad low, fingers hooking round her lower
-       sides, nothing beside her face or below her bottom */
-    var st=DOG_STYLE[dogId]||DOG_STYLE.buster;
-    ctx.lineCap='round';
-    [[-0.98,0.30,-0.80,0.72],[-0.80,0.62,-0.92,0.92],
-     [0.98,0.30,0.80,0.72],[0.80,0.62,0.92,0.92]].forEach(function(f){
-      ctx.strokeStyle='rgba(58,36,20,0.9)'; ctx.lineWidth=r*0.30;
-      ctx.beginPath(); ctx.moveTo(f[2]*r,f[3]*r);
-      ctx.quadraticCurveTo(f[0]*r,f[1]*r,f[0]*r*0.94,f[1]*r-r*0.16);
-      ctx.stroke();
-      ctx.strokeStyle=st.fur; ctx.lineWidth=r*0.22;
-      ctx.beginPath(); ctx.moveTo(f[2]*r,f[3]*r);
-      ctx.quadraticCurveTo(f[0]*r,f[1]*r,f[0]*r*0.94,f[1]*r-r*0.16);
-      ctx.stroke();
-    });
-    ellipse(0,r*0.80,r*0.54,r*0.24,st.fur);
-    ctx.strokeStyle='rgba(58,36,20,0.85)';
-    ctx.lineWidth=Math.max(1.4,r*0.035);
-    ctx.beginPath(); ctx.ellipse(0,r*0.80,r*0.54,r*0.24,0,0,6.283); ctx.stroke();
-    ellipse(0,r*0.78,r*0.28,r*0.15,'#4a3226');
-  }
-  ctx.restore();
-}
+/* The grip cup itself is retired (Kenneth, 2026-12-23: "there
+   are still like a hand imprint painted on the ball"). Shrunk,
+   cropped, and sunk, the painted pad and fingers still read as
+   a hand printed on her lower half, so the whole overlay is
+   out — no grip painting draws over any cat, Bandit included,
+   in the paw, the walk-up, the intro grab, or the chase drop.
+   The bowler's own painted hand stays where it always was,
+   under her, and she sinks into it. Plain curled ball. */
 function pawOffset(dogId,name,h){
   if(!SPRITE_META[dogId]) return null;   /* no sprites for this bowler */
   var meta=SPRITE_META[dogId].poses[name], img=spriteImg(dogId,name);
@@ -22122,7 +22066,6 @@ function segmentPose(dogId,pose,segs,u,blendW,pawLate){
   while(i<segs.length-1 && u>=segs[i+1][0]) i++;
   var name=segs[i][1];
   var paw=pawOffset(dogId,name,pose.h);
-  var gripRot=GRIP_ROT[name]||0;
   if(i<segs.length-1 && paw){
     var segEnd=segs[i+1][0];
     var t=(u-segs[i][0])/(segEnd-segs[i][0]);
@@ -22158,7 +22101,7 @@ function segmentPose(dogId,pose,segs,u,blendW,pawLate){
                 : smooth(0.02,0.98,t);
       } else b=smooth(0.25,1,t);
       paw={ dx:lerp(paw.dx,next.dx,b), dy:lerp(paw.dy,next.dy,b) };
-      gripRot=lerp(gripRot,GRIP_ROT[segs[i+1][1]]||0,b); }
+      }
   }
   var blend=null, W=blendW||0.05;
   if(i<segs.length-1 && segs[i+1][0]-u<W && segs[i+1][1]!==name){
@@ -22169,7 +22112,7 @@ function segmentPose(dogId,pose,segs,u,blendW,pawLate){
             w:1-smooth(segs[i][0]-W,segs[i][0]+W,u) };
   }
   if(blend && (blend.w<=0.01||blend.w>=0.99)) blend=null;
-  return { name:name, paw:paw, blend:blend, gripRot:gripRot };
+  return { name:name, paw:paw, blend:blend };
 }
 function currentSpritePose(pose){
   var dogId=pose.dogId;
@@ -22204,7 +22147,7 @@ function currentSpritePose(pose){
       stanceBlend=null;
     return { name:(flip?'stanceR':'stance'),
              paw:pawOffset(dogId,'stance',pose.h),
-             blend:stanceBlend, gripRot:0 };
+             blend:stanceBlend };
   }
   var mood=S.dogMood;
   if(mood==='follow') return { name:'follow' };
@@ -22308,6 +22251,19 @@ function drawTurkeySpin(pose){
     ctx.drawImage(view.img,-view.ax*dispW,-view.h,dispW,view.h);
   }
   ctx.restore();
+  /* Rudy's nose lights on the turkey too — the spin already
+     turns him sideways and front, so the glow rides those
+     beats and is out again when he lands back to camera */
+  if(pose.dogId==='rudy' && view.img
+     && (view.name==='side'||view.name==='front')){
+    var noseFrac=(view.name==='side')?0.87:0.50;
+    var noseYFrac=(view.name==='side')?0.235:0.20;
+    var vDispW=view.img.width*view.h/view.img.height;
+    drawRudyNoseGlow(
+      cx+view.flip*(noseFrac-view.ax)*vDispW*wf,
+      baseY-view.h+noseYFrac*view.h,view.h*0.17,
+      clamp(Math.cos(delta),0,1));
+  }
   if(S.bubble && S.bubbleT>0 && S.bubble.who==='dog')
     drawBubble(cx,baseY-pose.h*1.04-10,S.bubble.text,false);
 }
@@ -22423,8 +22379,7 @@ function dogSpriteDraw(pose){
     for(var fi=0;fi<fallbacks.length && !drawn;fi++){
       drawn=spriteDrawRect(pose,fallbacks[fi]);
       if(drawn) sp={ name:fallbacks[fi],
-                     paw:pawOffset(pose.dogId,fallbacks[fi],pose.h),
-                     gripRot:GRIP_ROT[fallbacks[fi]]||0 };
+                     paw:pawOffset(pose.dogId,fallbacks[fi],pose.h) };
     }
     if(!drawn) return null;
   }
@@ -22807,6 +22762,79 @@ function drawPowerFill(sprite,drawn,u,dogId){
   ctx.drawImage(fillCanvas,0,0,w,h,drawn.x,drawn.y,drawn.dispW,drawn.dispH);
 }
 
+
+/* Rudy's strike (Kenneth, 2026-12-23: "if Rudy gets a strike
+   his head has to turn sideways and his nose glow red"). The
+   jump paintings are back to camera like every bowler's, so
+   the sideways head is his own side-profile painting's head
+   and antlers composited onto the jump body: the back head
+   is cut out of a cached copy of the jump sprite and the
+   profile head laid in its place, collar and bell with it.
+   He turns into it as he leaves the boards, holds it at the
+   top of the jump with the nose lit, and turns back before
+   he lands — every landing and the finish are back to
+   camera, the way every landing in this game lands. */
+var rudyStrikeCache={};
+function rudyStrikeSprite(name,img){
+  if(rudyStrikeCache[name]) return rudyStrikeCache[name];
+  var side=spriteImg('rudy','side');
+  if(!side||!side.width) return null;
+  var c=document.createElement('canvas');
+  c.width=img.width; c.height=img.height;
+  var g=c.getContext('2d'), w=img.width, h=img.height;
+  g.drawImage(img,0,0);
+  /* cut the back head, ears, and antlers out, leaving the
+     raised arms and the shirt collar where they were */
+  g.globalCompositeOperation='destination-out';
+  g.beginPath();
+  [[0.20,0.00],[0.42,0.00],[0.40,0.10],[0.58,0.10],[0.58,0.00],
+   [0.82,0.00],[0.80,0.16],[0.76,0.24],[0.65,0.25],[0.64,0.32],
+   [0.36,0.32],[0.35,0.25],[0.24,0.24],[0.20,0.16]
+  ].forEach(function(pt,i){
+    if(i===0) g.moveTo(pt[0]*w,pt[1]*h);
+    else g.lineTo(pt[0]*w,pt[1]*h);
+  });
+  g.closePath(); g.fill();
+  g.globalCompositeOperation='source-over';
+  /* the profile head: antlers, ear, face, red nose, collar,
+     and bell, cropped from the side painting and set on the
+     jump body's neck, nose out to his right */
+  g.drawImage(side,
+    side.width*0.08,0,side.width*0.84,side.height*0.40,
+    w*0.24,-h*0.01,w*0.64,h*0.315);
+  rudyStrikeCache[name]=c;
+  return c;
+}
+function drawRudyNoseGlow(x,y,r,amt){
+  if(amt<=0.02) return;
+  var pulse=0.82+0.18*Math.sin(S.time*10);
+  ctx.save();
+  /* a plain red halo first, so the glow survives bright
+     boards at phone size, then the hot core over it */
+  var halo=ctx.createRadialGradient(x,y,1,x,y,r);
+  halo.addColorStop(0,'rgba(255,36,28,'+(0.42*amt*pulse).toFixed(3)+')');
+  halo.addColorStop(0.55,'rgba(230,26,26,'+(0.20*amt*pulse).toFixed(3)+')');
+  halo.addColorStop(1,'rgba(200,20,20,0)');
+  ctx.fillStyle=halo;
+  ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.fill();
+  ctx.globalCompositeOperation='lighter';
+  var g=ctx.createRadialGradient(x,y,1,x,y,r);
+  g.addColorStop(0,'rgba(255,64,48,'+(0.85*amt*pulse).toFixed(3)+')');
+  g.addColorStop(0.35,'rgba(230,30,30,'+(0.45*amt*pulse).toFixed(3)+')');
+  g.addColorStop(1,'rgba(200,20,20,0)');
+  ctx.fillStyle=g;
+  ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.fill();
+  ctx.fillStyle='rgba(255,190,170,'+(0.75*amt*pulse).toFixed(3)+')';
+  ctx.beginPath(); ctx.arc(x-r*0.08,y-r*0.10,r*0.16,0,6.283); ctx.fill();
+  ctx.restore();
+}
+/* how far his head is turned, on the jump's own clock: back
+   to camera at takeoff and at every landing, fully sideways
+   through the top of the hop where the nose lights */
+function rudyStrikeAmt(){
+  var u=((S.reactT*6.5)%Math.PI)/Math.PI;
+  return smooth(0.04,0.22,u)*(1-smooth(0.78,0.96,u));
+}
 function drawDog(){
   var pose=dogPose();
   if(S.dogMood==='turkey' && S.phase!=='aim' && S.phase!=='setup' && S.phase!=='menu'){
@@ -22844,11 +22872,45 @@ function drawDog(){
   var blendSprite=blend
     ? turnedSprite(pose.dogId,blend.name,blend.img,blend.meta.ax,turn)
     : null;
+  /* Rudy's strike head (see rudyStrikeSprite): on the jump
+     the head window swaps paintings — back head out, profile
+     head in, squeezed the way a turning head foreshortens —
+     so the back antlers never show through the profile.
+     The body outside the window is the one painting, drawn
+     once, and at every landing the amount is zero and he is
+     back to camera whole. */
+  var rAmt=(pose.dogId==='rudy' && S.dogMood==='jump'
+            && S.phase==='sweeping' && !blend)
+    ? rudyStrikeAmt() : 0;
+  var rComp=rAmt>0.02?rudyStrikeSprite(sp.name,img):null;
   ctx.save();
   ctx.translate(pose.x,pose.baseY+walkBob);
   ctx.rotate(walkSway);
   ctx.translate(-pose.x,-pose.baseY);
-  if(blend && blendSprite){
+  if(rComp){
+    var hx=drawn.x+dispW*0.14, hy=drawn.y-dispH*0.02,
+        hw=dispW*0.78, hh=dispH*0.38;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(drawn.x-dispW,drawn.y-dispH,dispW*3,dispH*3);
+    ctx.rect(hx,hy,hw,hh);
+    ctx.clip('evenodd');
+    ctx.globalAlpha=S.dogAlpha;
+    ctx.drawImage(sprite,drawn.x,drawn.y,dispW,dispH);
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath(); ctx.rect(hx,hy,hw,hh); ctx.clip();
+    if(rAmt<0.98){
+      ctx.globalAlpha=S.dogAlpha*(1-rAmt);
+      ctx.drawImage(sprite,drawn.x,drawn.y,dispW,dispH);
+    }
+    var neckX=drawn.x+dispW*0.50, squeeze=0.72+0.28*rAmt;
+    ctx.globalAlpha=S.dogAlpha*rAmt;
+    ctx.translate(neckX,0); ctx.scale(squeeze,1);
+    ctx.translate(-neckX,0);
+    ctx.drawImage(rComp,drawn.x,drawn.y,dispW,dispH);
+    ctx.restore();
+  } else if(blend && blendSprite){
     /* crossfade with the combined alpha held at dogAlpha, so he
        neither pulses solid where the paintings overlap nor
        thins where they don't (see segmentPose) */
@@ -22893,6 +22955,14 @@ function drawDog(){
     ctx.translate(-pose.x,-pose.baseY);
     drawPowerFill(sprite,drawn,M.slide.u,pose.dogId);
     ctx.restore();
+  }
+  /* and the nose lit at the top of the jump, out again
+     before he lands back to camera */
+  if(rComp){
+    var rNeckX=drawn.x+dispW*0.50, rSqueeze=0.72+0.28*rAmt;
+    drawRudyNoseGlow(
+      rNeckX+(drawn.x+dispW*0.821-rNeckX)*rSqueeze,
+      drawn.y+walkBob+dispH*0.178,dispH*0.20,rAmt);
   }
   /* Cat in the paw, face showing, regulation size against the
      dog. At stance he rests on the painted paw itself, at every
@@ -22981,63 +23051,13 @@ function drawDog(){
       ? smooth(0,0.20,clamp(S.approachT/releaseDur(),0,1)) : 0;
     drawCatSprite(catCx,catCy,r,pose.cat.rot,null,
       { side:pose.dogId==='sarge'?-1:1, held:1-faceAmt, face:faceAmt });
-    /* The paw and forearm back over the cat's bottom edge, stance
-       sprites only — during the swing the moving arm carries him
-       plainly enough, and a slice of a pose he's already left
-       would just lag behind him. It used to come back at full
-       strength, and Kenneth caught what that looked like on
-       2026-12-20: "Buster's right arm isn't faded like rest of
-       him." A solid arm on a see-through dog reads as pasted on.
-       The slice rides the dog's own alpha now, and it's clipped
-       to the cat, because the arm outside the cat is already on
-       the canvas at that alpha and painting it twice would make
-       it half again as solid as the shoulder it hangs from.
-       Inside the cat the grip still shows — the dark brace and
-       the paw's outline carry it — it just belongs to the same
-       faded dog. All six bowlers share this slice, so all six
-       had the seam and all six lose it here. The cat stays
-       solid, because the cat is the thing the player needs. */
-    var held=HELD_CAT[pose.dogId];
-    if(held&&(sp.name==='stance'||sp.name==='stanceR')){
-      var a=held.arm;
-      /* the slice comes off the turned painting, and its bounds go
-         through the turn too — at four notches the paw has walked
-         well inboard of where the straight slice used to start, and
-         a fixed window would repaint shirt over the cat instead of
-         the paw holding her */
-      var sx0=a[0]*img.width, sx1=a[2]*img.width;
-      if(Math.abs(turn)>=0.03){
-        var axPx=meta.ax*img.width, phiP=turnPhi(0.28,turn);
-        var t0=axPx+turnFwd(sx0-axPx,0.28,phiP,img.height,pose.dogId)[0]-6;
-        var t1=axPx+turnFwd(sx1-axPx,0.28,phiP,img.height,pose.dogId)[0]+6;
-        sx0=clamp(Math.min(t0,t1),0,img.width-1);
-        sx1=clamp(Math.max(t0,t1),sx0+1,img.width);
-      }
-      ctx.save(); ctx.globalAlpha=S.dogAlpha;
-      ctx.beginPath(); ctx.arc(catCx,catCy,r*1.07,0,6.283); ctx.clip();
-      var armArgs=[sprite,
-        sx0,a[1]*img.height,
-        sx1-sx0,(a[3]-a[1])*img.height,
-        pose.x-meta.ax*dispW+sx0/img.width*dispW,
-        pose.baseY-pose.hop+walkBob-dispH+drawn.drop+a[1]*dispH,
-        (sx1-sx0)/img.width*dispW,(a[3]-a[1])*dispH];
-      ctx.drawImage.apply(ctx,armArgs);
-      /* the paw blinks with the rest of him, or the one piece of
-         dog in front of the cat would sit the pulse out */
-      if(blink>0.02){
-        ctx.globalAlpha=blink*0.62;
-        var brightArgs=armArgs.slice(); brightArgs[0]=brightSprite(sprite);
-        ctx.drawImage.apply(ctx,brightArgs);
-      }
-      ctx.restore();
-    }
-    /* and under her, the shallow cup of the paw-hand, pad low
-       and fingers hooked round her lower sides (see
-       drawGripPaw) — every pose that holds her, not only
-       stance, at his own fade plus a step so it reads as his
-       hand and not a second one, and it blinks with him */
-    drawGripPaw(pose.dogId,catCx,catCy,r,sp.name,
-      Math.min(1,S.dogAlpha+0.20)+blink*0.10,sp.gripRot);
+    /* No paw, forearm, or grip paints back over her (Kenneth,
+       2026-12-23: "there are still like a hand imprint painted
+       on the ball"). The stance arm slice and the grip cup both
+       used to repaint a hand across her lower half; both are
+       gone, every cat and Bandit included. She is one plain
+       curled ball sunk into the bowler's own painted paw behind
+       her — the hand sets under her, never on her. */
   }
   if(S.bubble && S.bubbleT>0 && S.bubble.who==='dog'){
     var headX=pose.x;
@@ -23297,9 +23317,6 @@ function drawDogRig(){
       ? smooth(0,0.20,clamp(S.approachT/releaseDur(),0,1)) : 0;
     drawCatSprite(pose.cat.x,pose.cat.y,pose.cat.r,pose.cat.rot,null,
       { side:pose.dogId==='sarge'?-1:1, held:1-faceAmtV, face:faceAmtV });
-    /* the shallow cup under her, same as the painted bowler wears */
-    drawGripPaw(pose.dogId,pose.cat.x,pose.cat.y,pose.cat.r,'stance',
-      Math.min(1,S.dogAlpha+0.20));
   }
   ctx.restore();
   if(S.bubble && S.bubbleT>0 && S.bubble.who==='dog'){
@@ -24401,9 +24418,7 @@ function startNewGame(){
   promoteArt(function(k){
     return k===curVenue().art || k==='catWalkSheet' ||
       k.indexOf('sprite:'+S.dogId+':')===0 ||
-      k==='grip:'+S.dogId ||
-      (opponentId && (k.indexOf('sprite:'+opponentId+':')===0 ||
-                      k==='grip:'+opponentId)) ||
+      (opponentId && k.indexOf('sprite:'+opponentId+':')===0) ||
       k.indexOf(S.catId)===0 || k.indexOf('rat')===0 ||
       /(Loaf|Curl|Stretch|Startled|Annoyed)$/.test(k);
   });
@@ -24751,7 +24766,7 @@ function selectDog(dogId){
   S.dogId=dogId;
   promoteArt(function(k){ return k.indexOf('sprite:'+dogId+':')===0 ||
     k.indexOf('chase:'+dogId+':')===0 || k.indexOf('down:'+dogId+':')===0 ||
-    k==='grip:'+dogId || k===dogId+'Front'; });
+    k===dogId+'Front'; });
   renderSetup();
   scrollRowTo('dogs','[data-dog="'+dogId+'"]',true);
   syncAimState();
@@ -25037,7 +25052,7 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
        vector rig standing in for art that hasn't landed */
     promoteArt(function(k){
       return k===curVenue().art || k.indexOf('sprite:'+S.dogId+':')===0 ||
-        k==='grip:'+S.dogId || k.indexOf(S.catId)===0;
+        k.indexOf(S.catId)===0;
     });
     resetArrowRoll();
     if(q.has('notch')){ M.hookStep=clamp(parseInt(q.get('notch'),10)||0,-HOOK_MAX,HOOK_MAX); M.hookShown=M.hookStep; }
@@ -25069,7 +25084,7 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
     S.shot=shotFromAim(); S.shotDogId=S.dogId; S.shotCatId=S.catId;
     promoteArt(function(k){
       return k===curVenue().art || k.indexOf('sprite:'+S.dogId+':')===0 ||
-        k==='grip:'+S.dogId || k.indexOf(S.catId)===0;
+        k.indexOf(S.catId)===0;
     });
     if(q.has('follow')){
       S.phase='rolling'; S.dogMood='follow';
@@ -25091,7 +25106,7 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
     promoteArt(function(k){
       return k===curVenue().art || k==='catWalkSheet' ||
         k.indexOf('sprite:'+S.dogId+':')===0 ||
-        k==='grip:'+S.dogId || k.indexOf(S.catId)===0;
+        k.indexOf(S.catId)===0;
     });
     startIntro('solo',null);
     S.intro.t=t;
