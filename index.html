@@ -22031,8 +22031,22 @@ var GRIP_META={
   shorty:{ ay:0.488, scale:0.76, squash:0.79, dy:0.16 },
   sarge: { ay:0.477, scale:0.81, squash:0.76, dy:0.16 },
   fifi:  { ay:0.401, scale:0.78, squash:0.75, dy:0.12 },
-  /* hoof-fingered cup, fingers outside the cat, sized to his hand */
-  rudy:  { ay:0.315, scale:0.84, squash:0.82, dy:0.12 }
+  /* Rudy's cup, rebuilt 2026-12-23 (Kenneth: "that giant hand
+     that's coming out of nowhere"). His first grip painting
+     broke every rule the other six follow: a tall 259x430
+     portrait of an orange paw — fingers curling over the
+     cat's face, a solid forearm hanging a full cat-radius
+     below her — drawn 3.02 cat-radii tall where the dogs'
+     cups draw 1.50-1.78, in fur that matches nothing on his
+     body (his painted hands are dark hoof-brown). The
+     painting now matches the dogs' geometry: forearm cropped
+     away, the cat's circle cut out to the same size so the
+     hoof tips hook round her sides instead of over her face,
+     the pad band kept low against her, the wrist fading out
+     like theirs, and the fur taken down to his own hoof
+     brown. Drawn, his cup is 2.08 radii wide and 1.75 tall —
+     in family with Buster's, sized to the body holding her. */
+  rudy:  { ay:0.394, scale:0.79, squash:0.66, dy:0.17 }
 };
 var gripShadowCache={};
 function gripShadow(img,dogId){
@@ -22060,7 +22074,11 @@ function drawGripPaw(dogId,catCx,catCy,r,poseName,alpha,rotDeg){
   ctx.translate(catCx,catCy+r*(meta.dy||0)); ctx.rotate(side*rot); ctx.scale(mirror,1);
   if(img){
     var gw=r*meta.scale/0.379,
-        gh=gw*img.height/img.width*(meta.squash||1);
+        /* hard ceiling on the cup's height, whatever a future
+           painting's aspect ratio says: no grip draws taller
+           than 1.85 cat-radii, so a tall portrait painting
+           can never hang a giant hand below the cat again */
+        gh=Math.min(gw*img.height/img.width*(meta.squash||1),r*1.85);
     /* the separating outline first, a hair larger and soft,
        then the painting itself — two drawImages, cached */
     ctx.save(); ctx.globalAlpha*=0.38;
@@ -22991,7 +23009,7 @@ function drawDog(){
        her (see drawGripPaw) — every pose that holds her, not
        only stance, and it blinks with him */
     drawGripPaw(pose.dogId,catCx,catCy,r,sp.name,
-      Math.max(S.dogAlpha,0.80)+blink*0.15,sp.gripRot);
+      Math.max(S.dogAlpha,0.70)+blink*0.15,sp.gripRot);
   }
   if(S.bubble && S.bubbleT>0 && S.bubble.who==='dog'){
     var headX=pose.x;
@@ -23253,7 +23271,7 @@ function drawDogRig(){
       { side:pose.dogId==='sarge'?-1:1, held:1-faceAmtV, face:faceAmtV });
     /* the paw-hand grip, same as the painted bowler wears */
     drawGripPaw(pose.dogId,pose.cat.x,pose.cat.y,pose.cat.r,'stance',
-      Math.max(S.dogAlpha,0.80));
+      Math.max(S.dogAlpha,0.70));
   }
   ctx.restore();
   if(S.bubble && S.bubbleT>0 && S.bubble.who==='dog'){
