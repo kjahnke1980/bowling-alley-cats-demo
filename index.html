@@ -6208,9 +6208,17 @@ var DOGS = {
      no pants like the boys. Stats sit in the family between
      Sarge and Madame Fifi — real power and lively hook, a
      steadier hand than Cash, not the pro. hMul carries the
-     antlers; lineOff keeps his raised cupped hand on the line. */
+     antlers AND the body under them (Kenneth, 2026-12-23:
+     "work on Rudy's scaling too — his size reads right
+     against the lane, the dogs, and the cat in every pose").
+     At 1.10 the antlers made him the tallest silhouette on
+     the approach while his head, torso, and legs read
+     smaller than Cash's and Sarge's, so the cat looked big
+     in his glove; 1.14 puts his body in their class and
+     leaves the antlers on top of it. lineOff keeps his
+     raised cupped hand on the line. */
   rudy:  { name:'Rudy', breed:'Reindeer', trait:'Holiday',
-           powerAdd:0.04, hookMul:1.18, angleMul:0.90, hMul:1.10, width:0.80,
+           powerAdd:0.04, hookMul:1.18, angleMul:0.90, hMul:1.14, width:0.80,
            control:0.88, lineOff:0.24 }
 };
 function shotFromAim(override,dogId,catId,stanceOverride){
@@ -7460,7 +7468,10 @@ loadArt('alley7','assets/theater-alley.jpg');
    2026-12-22: "similar looking to The Pin Rats, not generic.
    Same rat design language, fur, face, and proportions as the
    crew, Santa suit over it, rat scale") — painted from his
-   own sprite, seated, waving, reins in paw */
+   own sprite, seated, waving, reins in paw, and bearded
+   (Kenneth, 2026-12-23: "Santa Rat needs a beard"): a full
+   white Santa beard framing his muzzle and flowing to his
+   belt, same rat under it, grin and buck teeth showing */
 loadArt('ratSanta','assets/sprites/rat-santa.webp');
 ['rudy','buster','pip','cash','shorty','sarge','fifi'].forEach(function(id){
   loadArt(id+'Front','assets/'+id+'-front.png');   /* select/rival cards; in game the bowler is a pose rig */
@@ -10513,7 +10524,8 @@ function drawPowerDown(){
     var img=spriteImg(pd.dogId,'stance');
     if(!img) return;
     var meta=SPRITE_META[pd.dogId].poses.stance;
-    var dispH=stanceH*img.height/SPRITE_META[pd.dogId].stanceH;
+    var dispH=stanceH*img.height/SPRITE_META[pd.dogId].stanceH
+              *spritePoseScale(pd.dogId,'stance');
     var dispW=img.width*dispH/img.height;
     ctx.save(); ctx.globalAlpha=clamp(alpha,0,1);
     ellipse(stanceX,stanceY+7,dispW*0.34,11,'rgba(0,0,0,0.30)');
@@ -11318,10 +11330,13 @@ function bakeSleigh(){
     g.restore();
     /* Santa Rat himself: Scruffy in the suit, painted from
        his own crew sprite — same grey fur, big pink-lined
-       ear, long snout, buck teeth, whiskers — seated at crew
-       scale, one paw waving, the other on the reins. The
-       sleigh's front panel paints over his legs below, so he
-       sits IN the sleigh instead of on it. */
+       ear, long snout, buck teeth, whiskers, and the full
+       white beard to his belt — seated at crew scale, one
+       paw waving, the other on the reins, tossing presents
+       as he crosses. The sleigh's front panel paints over
+       his legs below, so he sits IN the sleigh instead of
+       on it; the beard stays clear of the panel and reads
+       at rat scale against the red suit. */
     var santa=ART.ratSanta;
     var sh=132, sw=sh*santa.width/santa.height;
     /* actively tossing (Kenneth, 2026-12-22): the two bake
@@ -15716,7 +15731,8 @@ function stanceCatAnchor(){
   var r=heldCatR({ laneHalf:scr.half });
   var contact=stanceContact(dogId,h), img=spriteImg(dogId,'stance');
   if(contact && img){
-    var dispH=h*img.height/SPRITE_META[dogId].stanceH;
+    var dispH=h*img.height/SPRITE_META[dogId].stanceH
+              *spritePoseScale(dogId,'stance');
     var drop=spriteGroundDrop(dogId,'stance',img,dispH);
     return { x:x+contact.dx, y:scr.baseY+drop+contact.dy-r*0.86, r:r };
   }
@@ -19295,7 +19311,19 @@ function introDogSprite(name,x,feetY,h,squash,rot){
   var meta=(SPRITE_META[S.dogId]||{}).poses||{};
   var ax=(meta[name]&&meta[name].ax)||0.5;
   var sy=squash||1, sx=1+(1-sy)*0.55;
-  var dispH=h*img.height/((SPRITE_META[S.dogId]||{}).stanceH||img.height)*sy;
+  /* Rudy keeps his lane size in the intro (Kenneth,
+     2026-12-23, his scaling): the venue staging hands every
+     bowler the same h, which on the lane is only true before
+     hMul — Rudy arrived at the grab a head shorter than the
+     bowler who then walked to the foul line, antlers and
+     all, and shrank again between his stance and jump
+     paintings. His hMul and each painting's own scale
+     correction ride here too, so stance, hop, and landing
+     are one size and the cut to gameplay keeps it. */
+  var sizeMul=(S.dogId==='rudy'?DOGS.rudy.hMul:1)
+              *spritePoseScale(S.dogId,name);
+  var dispH=h*img.height/((SPRITE_META[S.dogId]||{}).stanceH||img.height)
+            *sizeMul*sy;
   var dispW=img.width*(dispH/sy)/img.height*sx;
   /* soles on feetY, same measured drop the lane uses — the
      intro dog floated by his sprite padding too */
@@ -21890,15 +21918,38 @@ var SPRITE_META={
      0.49 in the slide, so his whole body shifted sideways
      at every cut and jumped right into the finish. Spine on
      the anchor, he walks one line and finishes back to
-     camera where he slid. */
+     camera where he slid.
+
+     s is each painting's own scale correction (Kenneth,
+     2026-12-23: "no growing or shrinking between poses").
+     His sheets were sliced at slightly different scales.
+     Measured off the paintings against stance (head 127px,
+     torso 234px at the collar): the wag and howl sheets run
+     a few percent large in the torso (241-265px) at the
+     same head width, so they draw at 0.98; jumpR's head
+     runs small (117px) against jump's 122, so it draws at
+     1.04 and jump at 1.01 — at one shared sheet scale he
+     breathed between poses, worst jump to jumpR flipping
+     twice a hop. Backswing and follow twist narrower and
+     read small, slide leans wide; their s answers that.
+     Every place that sizes a pose reads s through
+     spritePoseScale: the lane, the paw and stance contact,
+     the intro, and the chase. The dogs' paintings share one
+     scale already, so they carry no s and read 1. */
   rudy:{ stanceH:807, poses:{
     stance:{ax:0.41,paw:[0.90,0.25]}, stanceR:{ax:0.41,paw:[0.90,0.25]},
     push:{ax:0.40,paw:[0.90,0.56]}, stepA:{ax:0.41,paw:[0.90,0.67]},
-    stepB:{ax:0.40,paw:[0.90,0.62]}, backswing:{ax:0.43,paw:[0.93,0.19]},
-    slide:{ax:0.49,paw:[0.91,0.72]}, follow:{ax:0.48},
-    wag:{ax:0.50}, wagR:{ax:0.50}, jump:{ax:0.50}, jumpR:{ax:0.50},
-    howl:{ax:0.50}, howlMid:{ax:0.50} } }
+    stepB:{ax:0.40,paw:[0.90,0.62]},
+    backswing:{ax:0.43,paw:[0.93,0.19],s:1.01},
+    slide:{ax:0.49,paw:[0.91,0.72],s:0.99}, follow:{ax:0.48,s:1.01},
+    wag:{ax:0.50,s:0.98}, wagR:{ax:0.50,s:0.98},
+    jump:{ax:0.50,s:1.01}, jumpR:{ax:0.50,s:1.04},
+    howl:{ax:0.50,s:0.98}, howlMid:{ax:0.50,s:0.99} } }
 };
+function spritePoseScale(dogId,name){
+  var meta=SPRITE_META[dogId]&&SPRITE_META[dogId].poses[name];
+  return (meta&&meta.s)||1;
+}
 var APPROACH_SEGMENTS=[[0,'stance'],[0.10,'push'],[0.26,'stepA'],
   [0.44,'stepB'],[0.60,'backswing'],[0.80,'stepB'],[0.92,'slide']];
 /* the pull's windup, in the same paintings: stance on the
@@ -21954,7 +22005,8 @@ function stanceContact(dogId,h){
   var held=HELD_CAT[dogId], img=spriteImg(dogId,'stance');
   if(!held||!img||!SPRITE_META[dogId]) return null;
   var meta=SPRITE_META[dogId].poses.stance;
-  var dispH=h*img.height/SPRITE_META[dogId].stanceH;
+  var dispH=h*img.height/SPRITE_META[dogId].stanceH
+            *spritePoseScale(dogId,'stance');
   var dispW=img.width*dispH/img.height;
   return { dx:(held.contact[0]-meta.ax)*dispW,
            dy:-(1-held.contact[1])*dispH };
@@ -22034,7 +22086,8 @@ function pawOffset(dogId,name,h){
   if(!SPRITE_META[dogId]) return null;   /* no sprites for this bowler */
   var meta=SPRITE_META[dogId].poses[name], img=spriteImg(dogId,name);
   if(!meta||!meta.paw||!img) return null;
-  var dispH=h*img.height/SPRITE_META[dogId].stanceH;
+  var dispH=h*img.height/SPRITE_META[dogId].stanceH
+            *spritePoseScale(dogId,name);
   var dispW=img.width*dispH/img.height;
   return { dx:(meta.paw[0]-meta.ax)*dispW, dy:-(1-meta.paw[1])*dispH };
 }
@@ -22155,8 +22208,26 @@ function currentSpritePose(pose){
     return { name:(Math.floor(S.time/0.30)%2?'wagR':'wag') };
   if(mood==='wag')
     return { name:(Math.floor(S.time/0.16)%2?'wagR':'wag') };
-  if(mood==='jump')
+  if(mood==='jump'){
+    /* Rudy's two jump paintings crossfade on the hop's own
+       clock instead of hard-flipping every 0.18s (Kenneth,
+       2026-12-23: fix the head-turn animation; no growing or
+       shrinking between poses). jump and jumpR disagree on
+       shirt length and leg tuck, so the flip popped his hem
+       and legs twice a hop while his head was trying to
+       turn; one smooth wag per hop — jump at takeoff and at
+       every landing, jumpR through the top — and the head
+       layers ride the same blend. The dogs keep their
+       two-frame flip. */
+    if(dogId==='rudy'){
+      var hu=((S.reactT*6.5)%Math.PI)/Math.PI;
+      var hw=0.5-0.5*Math.cos(hu*Math.PI*2);
+      if(hw<=0.01) return { name:'jump' };
+      if(hw>=0.99) return { name:'jumpR' };
+      return { name:'jump', blend:{name:'jumpR',w:hw} };
+    }
     return { name:(Math.floor(S.time/0.18)%2?'jumpR':'jump') };
+  }
   if(mood==='turkey') return { name:'wag' };   /* drawDog spins him */
   if(mood==='howl'){
     /* gutter sequence: follow-through (only if the howl interrupts
@@ -22192,7 +22263,7 @@ function drawTurkeySpin(pose){
   var th=turn*Math.PI*2;
   var cx=pose.x+Math.sin(th)*pose.h*0.10;
   var baseY=pose.baseY+(1-Math.cos(th))*pose.h*0.018-pose.hop;
-  var sideAx={buster:0.52,pip:0.48,cash:0.63,shorty:0.48,sarge:0.58,fifi:0.56,rudy:0.50};
+  var sideAx={buster:0.52,pip:0.48,cash:0.63,shorty:0.48,sarge:0.58,fifi:0.56,rudy:0.55};
   /* Every dog forced through this spin, locked ones included
      (Kenneth, 2026-12-19: "make sure all dogs spin and run away
      is correct even locked out dogs"), and the locked three were
@@ -22219,14 +22290,28 @@ function drawTurkeySpin(pose){
   var back=spriteImg(pose.dogId,'wag');
   var backMeta=SPRITE_META[pose.dogId].poses.wag;
   var spinH=pose.h*0.99;
+  /* Rudy's spin views keep their paintings' relative heights
+     (2026-12-23, his scaling): his side and front sheets are
+     shorter canvases than his wag at the same painted scale,
+     so drawing all three at spinH stretched the side and
+     front views 6-7% taller than the back he spins away
+     from and lands back into. The dogs' side sheets are
+     taller canvases painted larger, and spinH is their
+     tuned answer; only Rudy's ratios ride here. */
+  var rudyViewH=(pose.dogId==='rudy')
+    ? { wag:1, side:721/773, front:729/773 } : null;
   var views=[
-    { img:back, flip:1, ax:backMeta.ax, h:spinH, name:'wag' },
+    { img:back, flip:1, ax:backMeta.ax,
+      h:spinH*(rudyViewH?rudyViewH.wag:1), name:'wag' },
     { img:spriteImg(pose.dogId,'side'), flip:1,
-      ax:sideAx[pose.dogId]||0.5, h:spinH, name:'side' },
+      ax:sideAx[pose.dogId]||0.5,
+      h:spinH*(rudyViewH?rudyViewH.side:1), name:'side' },
     { img:ART[pose.dogId+'Front'], flip:1,
-      ax:frontAx[pose.dogId]||0.5, h:spinH, name:'front' },
+      ax:frontAx[pose.dogId]||0.5,
+      h:spinH*(rudyViewH?rudyViewH.front:1), name:'front' },
     { img:spriteImg(pose.dogId,'side'), flip:-1,
-      ax:sideAx[pose.dogId]||0.5, h:spinH, name:'side' }
+      ax:sideAx[pose.dogId]||0.5,
+      h:spinH*(rudyViewH?rudyViewH.side:1), name:'side' }
   ];
   /* nearest quarter turn; delta stays within 45 degrees */
   var q=turn*4, vi=Math.round(q)%4, delta=(q-Math.round(q))*Math.PI/2;
@@ -22256,12 +22341,15 @@ function drawTurkeySpin(pose){
      beats and is out again when he lands back to camera */
   if(pose.dogId==='rudy' && view.img
      && (view.name==='side'||view.name==='front')){
-    var noseFrac=(view.name==='side')?0.87:0.50;
-    var noseYFrac=(view.name==='side')?0.235:0.20;
+    /* nose centers re-read off the paintings: side nose at
+       (322,175) of 362x721, front nose at (160,175) of
+       321x729 — the glow sat high and short of both */
+    var noseFrac=(view.name==='side')?0.89:0.50;
+    var noseYFrac=(view.name==='side')?0.243:0.240;
     var vDispW=view.img.width*view.h/view.img.height;
     drawRudyNoseGlow(
       cx+view.flip*(noseFrac-view.ax)*vDispW*wf,
-      baseY-view.h+noseYFrac*view.h,view.h*0.17,
+      baseY-view.h+noseYFrac*view.h,view.h*0.13,
       clamp(Math.cos(delta),0,1));
   }
   if(S.bubble && S.bubbleT>0 && S.bubble.who==='dog')
@@ -22358,7 +22446,8 @@ function spriteDrawRect(pose,name){
   if(!img) return null;
   var meta=SPRITE_META[pose.dogId].poses[name];
   if(!meta) return null;
-  var dispH=pose.h*img.height/SPRITE_META[pose.dogId].stanceH;
+  var dispH=pose.h*img.height/SPRITE_META[pose.dogId].stanceH
+            *spritePoseScale(pose.dogId,name);
   var dispW=img.width*dispH/img.height;
   var drop=spriteGroundDrop(pose.dogId,name,img,dispH);
   return { name:name, img:img, meta:meta, dispH:dispH, dispW:dispW,
@@ -22763,64 +22852,110 @@ function drawPowerFill(sprite,drawn,u,dogId){
 }
 
 
-/* Rudy's strike (Kenneth, 2026-12-23: "if Rudy gets a strike
-   his head has to turn sideways and his nose glow red"). The
-   jump paintings are back to camera like every bowler's, so
-   the sideways head is his own side-profile painting's head
-   and antlers composited onto the jump body: the back head
-   is cut out of a cached copy of the jump sprite and the
-   profile head laid in its place, collar and bell with it.
-   He turns into it as he leaves the boards, holds it at the
-   top of the jump with the nose lit, and turns back before
-   he lands — every landing and the finish are back to
-   camera, the way every landing in this game lands. */
-var rudyStrikeCache={};
-function rudyStrikeSprite(name,img){
-  if(rudyStrikeCache[name]) return rudyStrikeCache[name];
-  var side=spriteImg('rudy','side');
-  if(!side||!side.width) return null;
+/* Rudy's strike head-turn (Kenneth, 2026-12-23: "if Rudy
+   gets a strike his head has to turn sideways and his nose
+   glow red", then "fix that animation for whenever Rudy
+   turns his head. And his nose"). The first version
+   crossfaded a profile head over the back head inside a
+   clipped window, and it read wrong every way it could:
+   two sets of antlers ghosting through each other, the
+   squeeze warping his raised arms and shoulders with the
+   head, antler tips stranded outside the window, and the
+   profile head perched a sixth of his height too high with
+   its collar floating over his shirt and the glow burning
+   above the nose it was supposed to light.
+
+   Now the head is its own layer, the way the turkey spin
+   already turns a whole bowler: each jump painting splits
+   into a headless body (raised arms and shirt untouched)
+   and its back head — antlers, ears, collar — cut along a
+   polygon threaded between antlers and arms. The profile
+   head is cut from his side painting the same way, collar
+   and bell with it. Both heads pivot on the neck point
+   measured off each painting, collar to collar, so the
+   profile sits where the back head sat. Turning, the back
+   head foreshortens and drifts toward the turn like a head
+   actually rotating away; past halfway the profile takes
+   over at the same foreshorten and opens out to full
+   sideways, nose out over his raised arm, chin up a
+   breath. The only crossfade is the short handoff at
+   halfway, both heads squeezed alike, so no second set of
+   antlers ever ghosts through. He turns as he rises, holds
+   sideways through the top with the nose lit, and turns
+   back on the way down — back to camera before every
+   landing and at the finish, the way every landing in
+   this game lands. */
+var RUDY_HEAD={
+  jump:{ neck:[195,271], pts:[[60,0],[318,0],[314,70],[292,140],
+    [272,200],[252,240],[242,276],[148,276],[128,240],[108,200],
+    [92,140],[64,70]] },
+  jumpR:{ neck:[155,279], pts:[[12,0],[272,0],[266,100],[248,180],
+    [228,240],[202,284],[110,284],[78,210],[52,150],[14,80]] }
+};
+var RUDY_PROFILE={ neck:[205,286], nose:[322,175],
+  pts:[[95,0],[238,0],[248,92],[272,132],[332,146],[354,176],
+       [342,216],[302,250],[288,302],[302,332],[256,348],
+       [216,332],[206,302],[158,296],[140,250],[116,204],
+       [104,138],[86,66]] };
+var rudyHeadCache={};
+function rudyMaskCanvas(w,h,pts){
+  var c=document.createElement('canvas'); c.width=w; c.height=h;
+  var g=c.getContext('2d');
+  g.beginPath();
+  pts.forEach(function(pt,i){
+    if(i===0) g.moveTo(pt[0],pt[1]); else g.lineTo(pt[0],pt[1]);
+  });
+  g.closePath(); g.fillStyle='#fff'; g.fill();
+  return c;
+}
+function rudyCutLayer(img,pts,keep){
   var c=document.createElement('canvas');
   c.width=img.width; c.height=img.height;
-  var g=c.getContext('2d'), w=img.width, h=img.height;
+  var g=c.getContext('2d');
   g.drawImage(img,0,0);
-  /* cut the back head, ears, and antlers out, leaving the
-     raised arms and the shirt collar where they were */
-  g.globalCompositeOperation='destination-out';
-  g.beginPath();
-  [[0.20,0.00],[0.42,0.00],[0.40,0.10],[0.58,0.10],[0.58,0.00],
-   [0.82,0.00],[0.80,0.16],[0.76,0.24],[0.65,0.25],[0.64,0.32],
-   [0.36,0.32],[0.35,0.25],[0.24,0.24],[0.20,0.16]
-  ].forEach(function(pt,i){
-    if(i===0) g.moveTo(pt[0]*w,pt[1]*h);
-    else g.lineTo(pt[0]*w,pt[1]*h);
-  });
-  g.closePath(); g.fill();
-  g.globalCompositeOperation='source-over';
-  /* the profile head: antlers, ear, face, red nose, collar,
-     and bell, cropped from the side painting and set on the
-     jump body's neck, nose out to his right */
-  g.drawImage(side,
-    side.width*0.08,0,side.width*0.84,side.height*0.40,
-    w*0.24,-h*0.01,w*0.64,h*0.315);
-  rudyStrikeCache[name]=c;
+  g.globalCompositeOperation=keep?'destination-in':'destination-out';
+  /* a feathered seam where the cut crosses fur, so the head
+     leaving doesn't leave a hard notch in his forearm */
+  try{ g.filter='blur(1.5px)'; }catch(e){}
+  g.drawImage(rudyMaskCanvas(img.width,img.height,pts),0,0);
   return c;
+}
+function rudyHeadLayers(name,img){
+  if(rudyHeadCache[name]) return rudyHeadCache[name];
+  var spec=RUDY_HEAD[name];
+  if(!spec||!img||!img.width) return null;
+  var layers={ body:rudyCutLayer(img,spec.pts,false),
+               head:rudyCutLayer(img,spec.pts,true),
+               neck:spec.neck };
+  rudyHeadCache[name]=layers;
+  return layers;
+}
+function rudyProfileHead(){
+  if(rudyHeadCache.profile) return rudyHeadCache.profile;
+  var side=spriteImg('rudy','side');
+  if(!side||!side.width) return null;
+  rudyHeadCache.profile=rudyCutLayer(side,RUDY_PROFILE.pts,true);
+  return rudyHeadCache.profile;
 }
 function drawRudyNoseGlow(x,y,r,amt){
   if(amt<=0.02) return;
-  var pulse=0.82+0.18*Math.sin(S.time*10);
+  var pulse=0.88+0.12*Math.sin(S.time*9);
   ctx.save();
   /* a plain red halo first, so the glow survives bright
-     boards at phone size, then the hot core over it */
+     boards at phone size, then the hot core over it — sized
+     to the nose now, not the whole head: the old radius was
+     a fifth of his height and swallowed the muzzle, the
+     eye, and the raised hand behind it */
   var halo=ctx.createRadialGradient(x,y,1,x,y,r);
-  halo.addColorStop(0,'rgba(255,36,28,'+(0.42*amt*pulse).toFixed(3)+')');
-  halo.addColorStop(0.55,'rgba(230,26,26,'+(0.20*amt*pulse).toFixed(3)+')');
+  halo.addColorStop(0,'rgba(255,36,28,'+(0.40*amt*pulse).toFixed(3)+')');
+  halo.addColorStop(0.55,'rgba(230,26,26,'+(0.18*amt*pulse).toFixed(3)+')');
   halo.addColorStop(1,'rgba(200,20,20,0)');
   ctx.fillStyle=halo;
   ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.fill();
   ctx.globalCompositeOperation='lighter';
   var g=ctx.createRadialGradient(x,y,1,x,y,r);
-  g.addColorStop(0,'rgba(255,64,48,'+(0.85*amt*pulse).toFixed(3)+')');
-  g.addColorStop(0.35,'rgba(230,30,30,'+(0.45*amt*pulse).toFixed(3)+')');
+  g.addColorStop(0,'rgba(255,64,48,'+(0.80*amt*pulse).toFixed(3)+')');
+  g.addColorStop(0.35,'rgba(230,30,30,'+(0.42*amt*pulse).toFixed(3)+')');
   g.addColorStop(1,'rgba(200,20,20,0)');
   ctx.fillStyle=g;
   ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.fill();
@@ -22828,12 +22963,30 @@ function drawRudyNoseGlow(x,y,r,amt){
   ctx.beginPath(); ctx.arc(x-r*0.08,y-r*0.10,r*0.16,0,6.283); ctx.fill();
   ctx.restore();
 }
-/* how far his head is turned, on the jump's own clock: back
-   to camera at takeoff and at every landing, fully sideways
-   through the top of the hop where the nose lights */
+/* how far his head is turned, on the hop's own clock: back
+   to camera at takeoff, turning through the rise, fully
+   sideways through the top where the nose lights, turning
+   back through the fall so he lands back to camera — and
+   settled back before the sweep ends, whatever hop the
+   clock cuts, so the finish is back to camera too */
 function rudyStrikeAmt(){
   var u=((S.reactT*6.5)%Math.PI)/Math.PI;
-  return smooth(0.04,0.22,u)*(1-smooth(0.78,0.96,u));
+  var amt=smooth(0.04,0.45,u)*(1-smooth(0.58,0.97,u));
+  if(S.phase==='sweeping')
+    amt*=1-smooth((S.sweepDur||1.85)-0.38,(S.sweepDur||1.85)-0.05,S.sweepT);
+  return amt;
+}
+/* one head layer on the neck pivot: unitX/unitY are display
+   pixels per painting pixel, sq the turn's foreshorten */
+function drawRudyHeadLayer(layer,anchor,neckX,neckY,unitX,unitY,sq,shift,tilt,alpha){
+  if(!layer||alpha<=0.01) return;
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  ctx.translate(neckX+shift,neckY);
+  ctx.rotate(tilt);
+  ctx.scale(unitX*sq,unitY);
+  ctx.drawImage(layer,-anchor[0],-anchor[1]);
+  ctx.restore();
 }
 function drawDog(){
   var pose=dogPose();
@@ -22872,44 +23025,87 @@ function drawDog(){
   var blendSprite=blend
     ? turnedSprite(pose.dogId,blend.name,blend.img,blend.meta.ax,turn)
     : null;
-  /* Rudy's strike head (see rudyStrikeSprite): on the jump
-     the head window swaps paintings — back head out, profile
-     head in, squeezed the way a turning head foreshortens —
-     so the back antlers never show through the profile.
-     The body outside the window is the one painting, drawn
-     once, and at every landing the amount is zero and he is
-     back to camera whole. */
-  var rAmt=(pose.dogId==='rudy' && S.dogMood==='jump'
-            && S.phase==='sweeping' && !blend)
-    ? rudyStrikeAmt() : 0;
-  var rComp=rAmt>0.02?rudyStrikeSprite(sp.name,img):null;
+  /* Rudy's strike head (see the head-turn block above
+     drawDog): on the jump his body draws headless and the
+     head turns on its neck pivot — back head foreshortening
+     away, profile opening out sideways, nose lit at the
+     top, back to camera before he lands. The two jump
+     paintings crossfade under it on the hop clock, and the
+     neck point rides that same blend, so the head never
+     jumps between paintings while it turns. */
+  var rudyJump=(pose.dogId==='rudy' && S.dogMood==='jump'
+                && (S.phase==='sweeping'||S.phase==='over'));
+  var rLayers=rudyJump?rudyHeadLayers(sp.name,img):null;
+  var rBlendLayers=(rudyJump&&blend)
+    ? rudyHeadLayers(blend.name,blend.img) : null;
+  var rProfile=rudyJump?rudyProfileHead():null;
   ctx.save();
   ctx.translate(pose.x,pose.baseY+walkBob);
   ctx.rotate(walkSway);
   ctx.translate(-pose.x,-pose.baseY);
-  if(rComp){
-    var hx=drawn.x+dispW*0.14, hy=drawn.y-dispH*0.02,
-        hw=dispW*0.78, hh=dispH*0.38;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(drawn.x-dispW,drawn.y-dispH,dispW*3,dispH*3);
-    ctx.rect(hx,hy,hw,hh);
-    ctx.clip('evenodd');
-    ctx.globalAlpha=S.dogAlpha;
-    ctx.drawImage(sprite,drawn.x,drawn.y,dispW,dispH);
-    ctx.restore();
-    ctx.save();
-    ctx.beginPath(); ctx.rect(hx,hy,hw,hh); ctx.clip();
-    if(rAmt<0.98){
-      ctx.globalAlpha=S.dogAlpha*(1-rAmt);
-      ctx.drawImage(sprite,drawn.x,drawn.y,dispW,dispH);
+  if(rLayers && rProfile){
+    var rAmt=rudyStrikeAmt();
+    /* headless bodies, crossfaded like any pose blend */
+    if(blend && rBlendLayers){
+      var ra=S.dogAlpha, rw=blend.w;
+      ctx.globalAlpha=ra*rw;
+      ctx.drawImage(rBlendLayers.body,blend.x,blend.y,blend.dispW,blend.dispH);
+      ctx.globalAlpha=ra*(1-rw)/Math.max(0.05,1-ra*rw);
+      ctx.drawImage(rLayers.body,drawn.x,drawn.y,dispW,dispH);
+    } else {
+      ctx.globalAlpha=S.dogAlpha;
+      ctx.drawImage(rLayers.body,drawn.x,drawn.y,dispW,dispH);
     }
-    var neckX=drawn.x+dispW*0.50, squeeze=0.72+0.28*rAmt;
-    ctx.globalAlpha=S.dogAlpha*rAmt;
-    ctx.translate(neckX,0); ctx.scale(squeeze,1);
-    ctx.translate(-neckX,0);
-    ctx.drawImage(rComp,drawn.x,drawn.y,dispW,dispH);
-    ctx.restore();
+    /* the neck pivot in display pixels, riding the blend */
+    function neckPoint(rect,rectImg,layers){
+      return { x:rect.x+layers.neck[0]/rectImg.width*rect.dispW,
+               y:rect.y+layers.neck[1]/rectImg.height*rect.dispH,
+               ux:rect.dispW/rectImg.width,
+               uy:rect.dispH/rectImg.height };
+    }
+    var np=neckPoint(drawn,img,rLayers);
+    if(blend && rBlendLayers){
+      var bp=neckPoint(blend,blend.img,rBlendLayers);
+      np={ x:lerp(np.x,bp.x,blend.w), y:lerp(np.y,bp.y,blend.w),
+           ux:lerp(np.ux,bp.ux,blend.w), uy:lerp(np.uy,bp.uy,blend.w) };
+    }
+    /* foreshorten to 0.78 at halfway from both sides, drift
+       toward the turn and back, tilt into it then chin up */
+    var rSq=(rAmt<0.5)?1-0.44*rAmt:0.78+0.44*(rAmt-0.5);
+    var rShift=((rAmt<0.5)?10*rAmt:10*(1-rAmt))*np.ux;
+    var rTilt=(rAmt<0.5)?rAmt*0.07:lerp(0.035,-0.035,(rAmt-0.5)*2);
+    var rBackA=1-smooth(0.44,0.56,rAmt);
+    var rProfA=smooth(0.44,0.56,rAmt);
+    /* back head: whichever painting the blend is on, its own
+       head at its own neck, crossfaded with the body */
+    if(blend && rBlendLayers){
+      var bnp=neckPoint(blend,blend.img,rBlendLayers);
+      drawRudyHeadLayer(rBlendLayers.head,rBlendLayers.neck,
+        bnp.x,bnp.y,bnp.ux,bnp.uy,rSq,rShift,rTilt,
+        S.dogAlpha*rBackA*blend.w);
+      var mnp=neckPoint(drawn,img,rLayers);
+      drawRudyHeadLayer(rLayers.head,rLayers.neck,
+        mnp.x,mnp.y,mnp.ux,mnp.uy,rSq,rShift,rTilt,
+        S.dogAlpha*rBackA*(1-blend.w)/Math.max(0.05,1-S.dogAlpha*blend.w));
+    } else {
+      drawRudyHeadLayer(rLayers.head,rLayers.neck,
+        np.x,np.y,np.ux,np.uy,rSq,rShift,rTilt,S.dogAlpha*rBackA);
+    }
+    drawRudyHeadLayer(rProfile,RUDY_PROFILE.neck,
+      np.x,np.y,np.ux,np.uy,rSq,rShift,rTilt,S.dogAlpha*rProfA);
+    /* the nose lit through the top of the hop, out again as
+       he turns back — placed by the same transform that
+       placed the profile head, so the glow sits on the nose
+       at every point of the turn, not near it */
+    var glowAmt=smooth(0.55,0.85,rAmt);
+    if(glowAmt>0.02){
+      var nlx=(RUDY_PROFILE.nose[0]-RUDY_PROFILE.neck[0])*rSq*np.ux;
+      var nly=(RUDY_PROFILE.nose[1]-RUDY_PROFILE.neck[1])*np.uy;
+      var ncos=Math.cos(rTilt), nsin=Math.sin(rTilt);
+      drawRudyNoseGlow(np.x+rShift+nlx*ncos-nly*nsin,
+                       np.y+nlx*nsin+nly*ncos,
+                       dispH*0.085,glowAmt*S.dogAlpha);
+    }
   } else if(blend && blendSprite){
     /* crossfade with the combined alpha held at dogAlpha, so he
        neither pulses solid where the paintings overlap nor
@@ -22955,14 +23151,6 @@ function drawDog(){
     ctx.translate(-pose.x,-pose.baseY);
     drawPowerFill(sprite,drawn,M.slide.u,pose.dogId);
     ctx.restore();
-  }
-  /* and the nose lit at the top of the jump, out again
-     before he lands back to camera */
-  if(rComp){
-    var rNeckX=drawn.x+dispW*0.50, rSqueeze=0.72+0.28*rAmt;
-    drawRudyNoseGlow(
-      rNeckX+(drawn.x+dispW*0.821-rNeckX)*rSqueeze,
-      drawn.y+walkBob+dispH*0.178,dispH*0.20,rAmt);
   }
   /* Cat in the paw, face showing, regulation size against the
      dog. At stance he rests on the painted paw itself, at every
@@ -25010,9 +25198,16 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
     if(t>=S.powerDown.times.fours+0.10) applyPowerDownRolls(S.powerDown);
   }
   if(q.has('react')){
-    go(); S.phase='sweeping'; S.sweepT=t; S.sweepDur=9;
+    go(); enterPlayLayout(); S.phase='sweeping'; S.sweepT=t; S.sweepDur=9;
     S.shot=shotFromAim(); S.shotCatId=S.catId; S.shotDogId=S.dogId;
     S.dogAlpha=1;
+    /* the bowler's paintings promoted like the walk staging
+       makes, so a staged celebration shows the painted dog —
+       and Rudy's turning head — not the vector rig */
+    promoteArt(function(k){
+      return k===curVenue().art || k.indexOf('sprite:'+S.dogId+':')===0 ||
+        k===S.dogId+'Front' || k.indexOf(S.catId)===0;
+    });
     var kind=q.get('react'), lines=DOG_LINES[S.dogId]||DOG_LINES.buster;
     if(kind==='turkey'){
       S.dogMood='turkey'; S.reactT=t;
@@ -25074,7 +25269,11 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
     }
     S.dogAlpha=0.55; S.previewCache=null;
   }
-  if(q.has('aim')){ go(); enterPlayLayout(); S.phase='aim'; freshRack(false); S.dogMood='stance'; }
+  if(q.has('aim')){ go(); enterPlayLayout(); S.phase='aim'; freshRack(false); S.dogMood='stance';
+    promoteArt(function(k){
+      return k===curVenue().art || k.indexOf('sprite:'+S.dogId+':')===0 ||
+        k.indexOf(S.catId)===0;
+    }); }
   if(q.has('walk')||q.has('follow')){
     /* stage the walk-up (or the finish) at an exact beat for
        screenshots: ?nostats&dog=sarge&cat=pocket&walk=0.5&hold=1,
