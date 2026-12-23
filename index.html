@@ -4975,7 +4975,7 @@ var PHYS = {
   BALL_RG: 0.0635,             /* radius of gyration 2.5 in */
   PIN_R: 0.0605,               /* 4.766 in belly */
   PIN_H: 0.381,                /* 15 in */
-  PIN_MASS: 1.58,              /* a regulation pin's 3.5 lb, back with the regulation rack (2026-12-19, see the header): a no-angle hit deflects and leaves wood, a hooked pocket entry drives through 1-3-5-9 */
+  PIN_MASS: 0.85,              /* milk bottles, not maple pins (Kenneth, 2026-12-23: "the ball is not going through all the pins. Just it's like there's a wall there. Fix the pins"). At a regulation pin's 1.58 kg she entered ~16 mph and left the back row at 3-4.6 mph into the gutter, dead center she stopped in the rack. The original game's bottles were 0.6 kg; at 0.85 she drives through 1-3-5-9 and exits the back row at 6-8.5 mph near the middle (Kenneth again, same day: "it's stopping too soon" — 1.05 still bled her to 2.6-5.5 mph at the back row on pocket lines), a light hit still leaves the left side, heavy still splits, and the pocket carries */
   PIN_CG: 0.1453,              /* center of gravity 5.72 in up */
   /* Skid-hook-roll, reshaped 2026-12-18 (Kenneth: "the whole
      ball mechanic... a little bit of both"): longer, flatter
@@ -5021,16 +5021,24 @@ function pinSpotsM(){
    Uptown-to-Park stretch into smaller, still-rising steps:
    oil a little longer, dry end a little later and a little
    slicker at every level. */
+/* Compressed 2026-12-23 (the ball-and-physics audit): the old
+   spread was a cliff, not a climb — one fixed line entered
+   15.0 cm right at 6.1 degrees in the Junkyard, 6.4 cm at 3.2
+   downtown, and 1.4 cm at 1.3 on Park Avenue, so the Junkyard
+   over-hooked across the head bottle and Park Avenue barely
+   hooked at all, and every rival's tuned line fell apart at
+   both ends. Difficulty still rises alley by alley, a board
+   at a time, the way the comment above always claimed. */
 var LANE_PATTERNS={
-  junkyard:    { oilEnd:12.20, dryAt:15.20, muDry:0.320 },
-  downtown:    { oilEnd:12.80, dryAt:15.85, muDry:0.300 },
-  neighborhood:{ oilEnd:13.10, dryAt:16.10, muDry:0.290 },
-  vet:         { oilEnd:13.25, dryAt:16.22, muDry:0.285 },
-  uptown:      { oilEnd:13.40, dryAt:16.35, muDry:0.280 },
-  fishmarket:  { oilEnd:13.55, dryAt:16.48, muDry:0.275 },
-  theater:     { oilEnd:13.70, dryAt:16.60, muDry:0.270 },
-  city:        { oilEnd:13.85, dryAt:16.73, muDry:0.265 },
-  park:        { oilEnd:14.00, dryAt:16.85, muDry:0.260 }
+  junkyard:    { oilEnd:12.45, dryAt:15.55, muDry:0.310 },
+  downtown:    { oilEnd:12.65, dryAt:15.75, muDry:0.300 },
+  neighborhood:{ oilEnd:12.80, dryAt:15.90, muDry:0.295 },
+  vet:         { oilEnd:12.90, dryAt:16.00, muDry:0.290 },
+  uptown:      { oilEnd:13.00, dryAt:16.10, muDry:0.288 },
+  fishmarket:  { oilEnd:13.10, dryAt:16.20, muDry:0.285 },
+  theater:     { oilEnd:13.20, dryAt:16.30, muDry:0.282 },
+  city:        { oilEnd:13.30, dryAt:16.40, muDry:0.278 },
+  park:        { oilEnd:13.45, dryAt:16.55, muDry:0.272 }
 };
 var lanePattern=LANE_PATTERNS.junkyard;
 /* Oil transition (Kenneth, 2026-12-22: "Oil transition go").
@@ -5144,7 +5152,7 @@ function createLaneSim(withBottles){
   world.addContactMaterial(new C.ContactMaterial(matBall,matGutter,
     { friction:0.04, restitution:0.12 }));
   world.addContactMaterial(new C.ContactMaterial(matBall,matPin,
-    { friction:0.04, restitution:0.05 }));   /* a little more grab: a straight cat deflects off the head bottle instead of plowing through it */
+    { friction:0.01, restitution:0.08 }));   /* glass on glass, barely any grab (2026-12-23): at 0.04 the spinning cat worked like a tire on a curb — she climbed the head bottle, which the deck ceiling then had to stop, and the pair read as a wall. At 0.01 she stays down (center never past ~12.4 cm in the drive sweep), drives through, and deflects honestly; the ceiling below is only an anti-sail backstop now */
   /* bottle-bottle restitution stays deader than the USBC 0.67
      pin spec — glass doesn't bounce like coated maple — but
      regulation spacing let it come back up from the tight
@@ -5154,13 +5162,13 @@ function createLaneSim(withBottles){
   world.addContactMaterial(new C.ContactMaterial(matBall,matCushion,
     { friction:0.30, restitution:0.02 }));   /* cushion kills the cat's speed */
   world.addContactMaterial(new C.ContactMaterial(matBall,matPit,
-    { friction:0.80, restitution:0.02 }));
+    { friction:0.45, restitution:0.02 }));   /* she carries into the pit and drops, she doesn't stick where she lands (2026-12-23) */
   world.addContactMaterial(new C.ContactMaterial(matPin,matLane,
-    { friction:0.045, restitution:0.15 }));  /* slick deck: bottles slide/spin away (kept: raising deck friction/damping to settle faster measurably changed leaves in sweep, 2026-12-16 — the speed fix is settle detection + presentation time instead) */
+    { friction:0.08, restitution:0.15 }));  /* bottles topple and scatter instead of skating (2026-12-23, with the lighter bottle: the old slick deck let a hit bottle slide and absorb the cat instead of going over and chaining) */
   world.addContactMaterial(new C.ContactMaterial(matPin,matPin,
-    { friction:0.10, restitution:0.32 }));  /* livelier again 2026-12-19: at regulation spacing the chain has real ground to cover, and a driven pocket hit earns its pin action while a glancing straight hit doesn't reach the corner */
+    { friction:0.10, restitution:0.38 }));  /* the chain has real ground to cover at regulation spacing (2026-12-23: a touch livelier with the lighter bottle, so 1>2>4>7 and 3>6>10 reach the corners on a driven pocket hit and a glancing straight hit still doesn't) */
   world.addContactMaterial(new C.ContactMaterial(matPin,matWall,
-    { friction:0.12, restitution:0.80 }));   /* kickbacks lively enough for messengers: the 6 can come back for the 10 when the entry angle sends it there with pace */
+    { friction:0.12, restitution:0.70 }));   /* kickbacks lively enough for messengers without the chaos (2026-12-23: at 0.80 with lighter bottles the corner came back on luck as often as on line) */
   world.addContactMaterial(new C.ContactMaterial(matPin,matCushion,
     { friction:0.3, restitution:0.3 }));
   world.addContactMaterial(new C.ContactMaterial(matPin,matPit,
@@ -5225,7 +5233,7 @@ function createLaneSim(withBottles){
 
   var sim={ world:world, ball:ball, bottles:bottles, ballLane:ballLane,
             events:[], t:0, released:false, landed:false, gutter:false,
-            entry:null, shot:null, contactMask:0, guardMask:0 };
+            entry:null, shot:null, contactMask:0, guardMask:0, path:[], stepN:0 };
   ball.addEventListener('collide',function(e){
     var other=(e.body===ball)?e.target:e.body;
     var impact=Math.abs(e.contact.getImpactVelocityAlongNormal());
@@ -5424,7 +5432,7 @@ function launchShot(sim,shot){
   sim.t=0; sim.released=true; sim.landed=false; sim.gutter=false; sim.hitPin=false;
   sim.contactT=null;
   sim.entry=null; sim.shot=shot; sim.events.length=0; sim.rackAwake=false;
-  sim.contactMask=0; sim.guardMask=0;
+  sim.contactMask=0; sim.guardMask=0; sim.path.length=0; sim.stepN=0;
   /* horizontal speed at release: the ceiling it may never exceed
      again (see the monotonic-speed cap in stepLaneSim) */
   sim.prevHoriz=speed;
@@ -5564,7 +5572,7 @@ function stepLaneSim(sim,dt){
   if(sim.released && b0.position.z>PHYS.HEAD_Z-0.45 &&
      b0.position.z<PHYS.DECK_END+0.05 &&
      Math.abs(b0.position.x)<PHYS.GUTTER_OUT){
-    var vyCap=Math.max(0,Math.min(0.5,(PHYS.BALL_R+0.045-b0.position.y)*6));
+    var vyCap=Math.max(0,Math.min(1.2,(PHYS.BALL_R+0.11-b0.position.y)*8));   /* raised 2026-12-23: with the tire-climb friction gone she never gets near this in a drive (center peaks ~12.4 cm), so it only catches a true sail over the rack and never stops her going through */
     if(b0.velocity.y>vyCap) b0.velocity.y=vyCap;
   }
   var prevBX=b0.position.x, prevBZ=b0.position.z;
@@ -5609,7 +5617,7 @@ function stepLaneSim(sim,dt){
           pin.velocity.x+=b0.velocity.x*0.55;
           pin.velocity.z+=b0.velocity.z*0.55;
           pin.angularVelocity.x+=sp2*1.8;
-          b0.velocity.x*=0.82; b0.velocity.z*=0.82;
+          b0.velocity.x*=0.90; b0.velocity.z*=0.90;   /* the deflection a graze deals, not a wall (2026-12-23) */
           if(!sim.contactT) sim.contactT=sim.t;
           sim.hitPin=true;
           sim.events.push({ type:'hit', impact:sp2*0.6,
@@ -5620,6 +5628,15 @@ function stepLaneSim(sim,dt){
     }
   }
   sim.t+=dt;
+  /* the oil path, sampled on the physics clock every fourth
+     step (2026-12-23): it used to be sampled once per rendered
+     sub-frame in stepPhysics, so a slow phone laid the wear
+     down in coarser lumps than a fast one and the lane broke
+     down differently under the same thumb. Same steps, same
+     path, every frame rate. */
+  sim.stepN++;
+  if(sim.released && (sim.stepN&3)===0 && b0.position.z<PHYS.HEAD_Z)
+    sim.path.push({ x:b0.position.x, z:b0.position.z });
   /* Monotonic-speed cap (Kenneth, 2026-12-16: the cat must never
      gain speed after release). Audited energy sources: the hook
      force above is lateral-only, so left alone it adds kinetic
@@ -5657,7 +5674,7 @@ function stepLaneSim(sim,dt){
      (and dead bottles settle in the pit) — nothing bounces back
      up the gutter onto the deck */
   if(b0.position.z>PHYS.DECK_END){
-    var pitDamp=Math.exp(-2.4*dt);
+    var pitDamp=Math.exp(-1.2*dt);   /* gentler capture (2026-12-23): at 2.4 she died in the pit mouth instead of carrying to the cushion */
     b0.velocity.scale(pitDamp,b0.velocity);
     b0.angularVelocity.scale(pitDamp,b0.angularVelocity);
     if(sim.released && sim.prevHoriz!==undefined){
@@ -5689,7 +5706,7 @@ function stepLaneSim(sim,dt){
   if(bp.z>PHYS.CUSHION_Z-PHYS.BALL_R+0.02){ bp.z=PHYS.CUSHION_Z-PHYS.BALL_R+0.02;
     /* dead drop into the pit: a livelier rebound here read as a
        speed gain off the barrier (traced ~1 mph) as the cat faded */
-    if(b0.velocity.z>0)b0.velocity.z*=-0.03; }
+    if(b0.velocity.z>0)b0.velocity.z*=-0.18; }   /* a cushion she thumps and drops off, not a wall she sticks to (2026-12-23) */
   if(bp.z>17.5 && Math.abs(bp.x)>0.76){ bp.x=Math.sign(bp.x)*0.76;
     b0.velocity.x*=-0.2; }
   if(bp.y<-0.06){ bp.y=-0.06; if(b0.velocity.y<0)b0.velocity.y=0; }
@@ -5765,8 +5782,15 @@ function pinRelevantMotion(sim){
                   Math.abs(pin.position.x)>PHYS.LANE_HALF+0.02;
     /* note: a dead bottle lying low ON the deck is not out of
        play — traced one rolling into the 9 a full second after
-       contact and teetering it over (center-heavy shot) */
-    if(outOfPlay) return;
+       contact and teetering it over (center-heavy shot). A
+       gutter or pit bottle is not automatically out of play
+       either (2026-12-23): one coming off the kickback with
+       pace can re-enter as a messenger, and the old blanket
+       return let the verdict lock while it was still on its
+       way — the standing bottle then froze static and the
+       messenger bounced off a statue. Slow dead wood out
+       there still doesn't hold the game up. */
+    if(outOfPlay && v<0.8) return;
     if(v<0.16 && w<1.2) return;        /* stopped dead wood */
     /* relevant if rolling toward ANY standing bottle within
        reach — traced a messenger rolling at the 9 while its
@@ -6162,32 +6186,32 @@ function shotFromAim(override,dogId,catId,stanceOverride){
    unlocks run 0,0,0,500,2000,5500 so nextUnlock reads it straight. */
 var OPPONENTS=[
   { id:'buster', name:'Buster', shortName:'Buster', title:'Alley Heavy Hitter', unlock:0,
-    dogId:'buster', catId:'cheddar', range:'~125–175',
+    dogId:'buster', catId:'cheddar', range:'~95–140',
     baseAim:{ stance:-0.30, angle:0.80, hook:-0.39, power:0.86 },
     skill:{ stanceErr:0.14, angleErr:0.28, hookErr:0.26,
             power:0.86, powerErr:0.08 } },
   { id:'pip', name:'Pip', shortName:'Pip', title:'Jumpy Hook Artist', unlock:0,
-    dogId:'pip', catId:'pocket', range:'~90–135',
+    dogId:'pip', catId:'pocket', range:'~75–125',
     baseAim:{ stance:-0.30, angle:0.80, hook:-0.24, power:0.90 },
     skill:{ stanceErr:0.19, angleErr:0.38, hookErr:0.34,
             power:0.90, powerErr:0.11 } },
   { id:'cash', name:'Cash', shortName:'Cash', title:'Steady Control', unlock:0,
-    dogId:'cash', catId:'mochi', range:'~145–200',
+    dogId:'cash', catId:'mochi', range:'~110–155',
     baseAim:{ stance:-0.13, angle:0.84, hook:-0.52, power:0.89 },   /* recentered 2026-12-19: Mochi needs real curve to reach the pocket on the regulation rack */
     skill:{ stanceErr:0.135, angleErr:0.27, hookErr:0.26,
             power:0.89, powerErr:0.08 } },
   { id:'shorty', name:'Shorty', shortName:'Shorty', title:'Cheerful Beginner', unlock:500,
-    dogId:'shorty', catId:'cheddar', range:'~90–130',
+    dogId:'shorty', catId:'cheddar', range:'~80–125',
     baseAim:{ stance:-0.30, angle:0.85, hook:-0.40, power:0.95 },
     skill:{ stanceErr:0.24, angleErr:0.45, hookErr:0.45,
             power:0.82, powerErr:0.13 } },
   { id:'sarge', name:'Sarge', shortName:'Sarge', title:'Disciplined Competitor', unlock:2000,
-    dogId:'sarge', catId:'pocket', range:'~130–170',
+    dogId:'sarge', catId:'pocket', range:'~90–140',
     baseAim:{ stance:-0.30, angle:0.89, hook:-0.33, power:0.89 },
     skill:{ stanceErr:0.16, angleErr:0.32, hookErr:0.32,
             power:0.89, powerErr:0.09 } },
   { id:'fifi', name:'Madame Fifi', shortName:'Fifi', title:'Intimidating Pro Champion', unlock:5500,
-    dogId:'fifi', catId:'mochi', range:'~170–220',
+    dogId:'fifi', catId:'mochi', range:'~135–200',
     baseAim:{ stance:-0.13, angle:0.84, hook:-0.52, power:0.91 },   /* recentered with Cash, same reason; her edge stays her tiny skill error */
     skill:{ stanceErr:0.045, angleErr:0.08, hookErr:0.085,
             power:0.91, powerErr:0.035 } }
@@ -6947,20 +6971,95 @@ window.addEventListener('resize',function(){ updateSlideArrows(); });
 function gauss(){
   return (Math.random()+Math.random()+Math.random()-1.5)/1.5;
 }
+/* Where a previewed line actually enters, extrapolated to the
+   head bottle's contact plane from its last two points. The
+   preview stops a little short of the rack, and grading the
+   raw end point understates entry by however far she still
+   had to hook — the arrow's color and the rivals' targeting
+   both read this instead (2026-12-23). */
+function previewEntryDeg(pts){
+  if(!pts||pts.length<2) return 0;
+  var e=pts[pts.length-1], p=pts[pts.length-2];
+  if(e.z<=p.z) return 0;
+  return Math.atan2(e.x-p.x,e.z-p.z)*180/Math.PI;
+}
+function previewEntryX(pts,targetZ){
+  if(!pts||!pts.length) return null;
+  var e=pts[pts.length-1];
+  if(e.gutter) return e.x;
+  var tz=(targetZ===undefined)?PHYS.HEAD_Z-0.22:targetZ;
+  var p=pts[pts.length-2];
+  if(!p||e.z<=p.z) return e.x;
+  return e.x+(e.x-p.x)/(e.z-p.z)*(tz-e.z);
+}
+var AI_STANCE_CACHE={};
 /* The rival's aim: pocket line on a full rack; on a spare, the
    angle whose previewed cat path ends nearest the standing
-   bottles' centroid — then skill error on every input. */
+   bottles' centroid — then skill error on every input. On a
+   full rack the rival now reads the alley the way the player
+   does (2026-12-23): the tuned base line is shifted board by
+   board until its previewed entry sits on the pocket in THIS
+   venue, on THIS oil. Before, one fixed line was bowled in
+   every alley, so the same rival who struck in the Junkyard
+   entered 15 cm off the pocket on Park Avenue and the ladder
+   inverted — the pro got worse as the alleys got better.
+   Skill error still lands on top, untouched, so Fifi stays
+   Fifi and Shorty stays Shorty; only the lane stops lying to
+   them. Cached per rival, venue, and oil age so the search
+   (five previews) runs once in a while, not every frame. */
 function aiAimFor(opp,standingIds){
   var sk=opp.skill;
   var base=opp.baseAim||{ stance:-0.30, angle:0.75, hook:-0.35, power:sk.power };
   var aimObj={ stance:base.stance, angle:base.angle, hook:base.hook,
                power:base.power };
+  if(!standingIds || standingIds.length>=10){
+    /* stance for the pocket, hook for the entry angle: a
+       rival who only shifts stance arrives on the pocket
+       rolling straight down it in the later alleys (measured
+       -0.7 degrees on Park Avenue, the 5 standing every
+       time), so the hook is searched back to a real entry
+       angle first and the stance re-centered after it */
+    var targetX=(base.hook<0?-0.065:0.065);
+    var targetDeg=(base.hook<0?-3.0:3.0);   /* measured pocket: lighter or steeper and the 5 stands as she deflects past it; a touch heavy at 3 degrees she drives through it */
+    var cacheKey=opp.id+'|'+OIL.venue+'|'+Math.floor(OIL.rolls/4);
+    var adapt=AI_STANCE_CACHE[cacheKey];
+    if(!adapt){
+      var hookAdj=0, shift=0, loH, hiH, loD, hiD, it, ptsD;
+      loH=-0.35; hiH=0.35;
+      for(it=0;it<4;it++){
+        hookAdj=(loH+hiH)/2;
+        ptsD=previewPath(shotFromAim(
+          { stance:base.stance, angle:base.angle,
+            hook:base.hook+hookAdj, power:base.power },
+          opp.dogId,opp.catId));
+        /* more hook toward the pocket side steepens entry */
+        if((previewEntryDeg(ptsD)-targetDeg)*(base.hook<0?1:-1)>0)
+          hiH=hookAdj; else loH=hookAdj;
+      }
+      hookAdj=(loH+hiH)/2;
+      loD=-0.60; hiD=0.60;
+      for(it=0;it<5;it++){
+        shift=(loD+hiD)/2;
+        ptsD=previewPath(shotFromAim(
+          { stance:clamp(base.stance+shift,-0.7,0.7), angle:base.angle,
+            hook:base.hook+hookAdj, power:base.power },
+          opp.dogId,opp.catId));
+        var exD=previewEntryX(ptsD);
+        if(exD===null) break;
+        if(exD<targetX) loD=shift; else hiD=shift;
+      }
+      adapt={ shift:(loD+hiD)/2, hookAdj:hookAdj };
+      AI_STANCE_CACHE[cacheKey]=adapt;
+    }
+    aimObj.stance=clamp(base.stance+adapt.shift,-0.7,0.7);
+    aimObj.hook=clamp(base.hook+adapt.hookAdj,-1,1);
+  }
   if(standingIds && standingIds.length && standingIds.length<10){
-    var spots=pinSpotsM(), tx=0, n=0;
+    var spots=pinSpotsM(), tx=0, tz=0, n=0;
     spots.forEach(function(s){
-      if(standingIds.indexOf(s.id)>=0){ tx+=s.x; n++; }
+      if(standingIds.indexOf(s.id)>=0){ tx+=s.x; tz+=s.z; n++; }
     });
-    tx/=Math.max(1,n);
+    tx/=Math.max(1,n); tz/=Math.max(1,n);
     aimObj.stance=clamp(tx/PHYS.LANE_HALF*0.55,-0.65,0.65);
     aimObj.hook=-0.18;
     /* The same thirteen-angle grid, searched instead of walked.
@@ -6986,7 +7085,13 @@ function aiAimFor(opp,standingIds){
       var pts=previewPath(shotFromAim(
         { stance:aimObj.stance, angle:grid[i],
           hook:aimObj.hook, power:sk.power },opp.dogId,opp.catId));
-      seen[i]=pts[pts.length-1]||null;
+      var endP=pts[pts.length-1]||null;
+      /* judged where the bottles stand, not where the preview
+         stops (2026-12-23): a corner spare line is still
+         traveling sideways at preview's end, and grading the
+         raw end point aimed every rival a bottle wide of the
+         7 and the 10 */
+      seen[i]=endP?{ x:previewEntryX(pts,tz), gutter:endP.gutter }:null;
       return seen[i];
     }
     var lo=0, hi=grid.length-1;
@@ -8716,6 +8821,16 @@ function newGame(mode,opponentId){
 }
 function launchCommon(shot,dogId,catId,status){
   S.shot=shot; S.shotCatId=catId; S.shotDogId=dogId;
+  /* the percentage the player read on the pull, carried with
+     the shot (2026-12-23): the banner and the exact-100 bonus
+     used to re-derive it from shot power, which disagreed
+     with the pull readout by up to 8 points — green at 100%
+     on the pull bannered 108% and paid no bonus. One number,
+     read once, everywhere. Clock and keyboard shots that
+     never pulled fall back to the power percentage. */
+  S.shotPullPct=(S.pendingPullPct!==undefined&&S.pendingPullPct!==null)
+    ?S.pendingPullPct:null;
+  S.pendingPullPct=null;
   S.phase='approach'; S.approachT=0; S.followT=0; S.reactT=0;
   S.howlViaFollow=false;
   S.preview=null; clearArrowTouch(); hideScorePop();
@@ -8747,7 +8862,7 @@ function launchAI(){
 function releaseCat(){
   launchShot(S.sim,S.shot);
   S.phase='rolling'; S.rollT=0; S.settleT=0; S.followT=0; S.howled=false; S.catRot=0;
-  S.catGone=false; S.catGoneT=0; S.oilPath=[];
+  S.catGone=false; S.catGoneT=0;   /* the oil path records itself on the physics clock (see stepLaneSim) */
   S.dogMood='follow';
   setStatus('Cat away…');
   pinCrash=null; rollDone=false; S.catStartleDone=false;
@@ -8997,7 +9112,7 @@ function finishRoll(){
   rollSoundStop();
   /* the lane remembers that roll: breakdown laid where she
      travelled, before the next aim reads the arrow */
-  applyOilWear(S.oilPath); S.oilPath=null;
+  applyOilWear(S.sim.path);
   /* the one count: taken here, after physics settles, and every
      reader below — score, status line, rats, spare leave — uses
      it instead of looking at the rack again */
@@ -9019,7 +9134,7 @@ function finishRoll(){
      stays satisfied. 99% pays nothing; 101% pays nothing;
      only the exact hundred counts, judged by the same
      percentage the player reads. */
-  if(!isAiTurn() && S.shot && powerPct(S.shot.power)===100
+  if(!isAiTurn() && S.shot && (S.shotPullPct!==null?S.shotPullPct:powerPct(S.shot.power))===100
      && dogEarned('buster') && dogEarned('pip') && dogEarned('cash')){
     var bonusByLevel=[0,1,5,10,15,20,25,30,35];
     S.powerBonus=(S.powerBonus||0)+(bonusByLevel[curVenue().num]||0);
@@ -9070,7 +9185,7 @@ function finishRoll(){
        banners clean, because nobody needs a readout on a
        celebration. Park Avenue gets no percentage at all. */
     var pct=(S.shot&&curVenue().num<8)
-      ?('  ·  '+powerPct(S.shot.power)+'% of a good roll'):'';
+      ?('  ·  '+(S.shotPullPct!==null?S.shotPullPct:powerPct(S.shot.power))+'% of a good roll'):'';
     showBanner(knocked+(knocked===1?' bottle':' bottles')+pct,true,1400);
     setMood('wag');
   }
@@ -10613,8 +10728,6 @@ function stepPhysics(dt){
       if(S.followT>1.05) setMood('watch');
     }
     S.rollT+=dt;
-    if(S.oilPath && S.sim.ball.position.z<PHYS.HEAD_Z)
-      S.oilPath.push({ x:S.sim.ball.position.x, z:S.sim.ball.position.z });
     stepMouse(pdt);
     var b=S.sim.ball;
     S.catRot+=b.velocity.z/PHYS.BALL_R*pdt*0.5;
@@ -10778,7 +10891,7 @@ function lanePoint(xM,zM){
 function deckTimeScale(zM,gutter,speedMs,sim,frameDt){
   if(sim && sim.hitPin &&
      (zM>PHYS.DECK_END-0.05 || (zM>PHYS.HEAD_Z && speedMs<0.35)))
-    return 1.55;
+    return 1.25;   /* 1.55 rushed her off the back of the deck (2026-12-23: stopping too soon read partly as vanishing too soon); she carries to the cushion at a pace the eye can follow */
   if(sim && gutter && zM>PHYS.DECK_END-0.05) return 1.3;
   var minTs=gutter?clamp(1.25/Math.max(2,speedMs||4.5),0.15,0.30):0.72;
   var rampStart=PHYS.HEAD_Z-0.2, rampEnd=PHYS.HEAD_Z+0.5;
@@ -10788,7 +10901,14 @@ function deckTimeScale(zM,gutter,speedMs,sim,frameDt){
        is the jump — so the ease-in starts a paint's travel
        out and completes just short of the rack. At 50 fps
        and up nothing here changes at all. */
-    minTs=Math.min(minTs,Math.max(0.10,0.10/(speedMs*frameDt)));
+    /* 13 cm a paint, floor 0.16 (2026-12-23): the old 10 cm
+       cap at a 0.10 floor made a slow phone crawl through
+       the rack — she arrived, then crept, and the bottles
+       read as a wall she was stuck against. Contact reach
+       is 16.9 cm, so 13 still paints her touching the head
+       bottle before she is past it, and the drive keeps
+       its pace at every frame rate. */
+    minTs=Math.min(minTs,Math.max(0.16,0.13/(speedMs*frameDt)));
     rampStart=PHYS.HEAD_Z-0.45-speedMs*frameDt;
     rampEnd=PHYS.HEAD_Z-0.05;
   }
@@ -15071,13 +15191,13 @@ function powerPct(power){
    always did on a full rack. */
 function aimTarget(){
   var standing=(S.sim&&S.phase!=='menu')?standingBottles(S.sim):[];
-  var n=standing.length, tx=0;
-  standing.forEach(function(b){ tx+=b.userData.spotX; });
-  tx=n?tx/n:0;
-  if(n>=10||!n) return { n:10, tx:0, base:1, u100:10/11 };
+  var n=standing.length, tx=0, tz=0;
+  standing.forEach(function(b){ tx+=b.userData.spotX; tz+=b.userData.spotZ; });
+  tx=n?tx/n:0; tz=n?tz/n:PHYS.HEAD_Z;
+  if(n>=10||!n) return { n:10, tx:0, tz:PHYS.HEAD_Z, base:1, u100:10/11 };
   var base=clamp(0.74+0.26*Math.pow((n-1)/9,0.7)
     -0.05*clamp(Math.abs(tx)/0.457,0,1),0.68,1);
-  return { n:n, tx:tx, base:base, u100:(10/11)*base };
+  return { n:n, tx:tx, tz:tz, base:base, u100:(10/11)*base };
 }
 /* The pull's own ceiling: 110% of the aim's 100% distance,
    every roll. Full rack that is the whole travel (u=1); a
@@ -15191,7 +15311,7 @@ function bowlSlide(u){
      walk starts exactly where the pull walked him back to,
      arm wherever the windup left it, and walks forward
      through the shot. A longer pull is a longer walk. */
-  S.pullU=u; S.approachFromPull=true;
+  S.pullU=u; S.approachFromPull=true; S.pendingPullPct=pullPct(u);
   S.releaseDur=clamp(0.32+0.40*S.pullU,0.36,0.72);
   clearArrowTouch(); S.previewCache=null;
   launch({ kind:'arrow' });
@@ -15831,7 +15951,7 @@ var ARROW_ROOT_Z=0.45;   /* meters past the foul line: on the lane, clear of it 
    notch lines it sits between — twenty points lerped,
    never a preview rerun under a moving thumb */
 var hookArrowNotchCache={}, hookArrowNotchKeys=[];
-function hookArrowNotchPath(notch,overQ,stanceQ,powerQ,targetQ){
+function hookArrowNotchPath(notch,overQ,stanceQ,powerQ,targetQ,targetZ){
   var key=[S.dogId,S.catId,stanceQ.toFixed(2),notch,
            overQ.toFixed(1),powerQ.toFixed(2),
            targetQ.toFixed(2),S.venue,OIL.version].join('|');
@@ -15858,7 +15978,13 @@ function hookArrowNotchPath(notch,overQ,stanceQ,powerQ,targetQ){
     hook:notch*HOOK_STEP, power:powerQ });
   var pts=previewPath(shot);
   var end=pts.length?pts[pts.length-1]:{ x:stanceQ*PHYS.LANE_HALF, z:0 };
-  var diff=Math.abs(end.x-targetQ);
+  /* graded where she meets the bottles, extrapolated to the
+     target's own depth (2026-12-23): the raw preview end sits
+     short of the rack still hooking, so the color used to
+     call a pocket line a board light and a corner line a
+     bottle wide */
+  var entryX=previewEntryX(pts,targetZ);
+  var diff=Math.abs((entryX===null?end.x:entryX)-targetQ);
   var aimScore=end.gutter?0:clamp(1-Math.pow(diff/0.55,0.9),0,1);
   var entry={ pts:pts, aim:aimScore, stanceQ:stanceQ,
               gutter:!!end.gutter, endX:end.x };
@@ -15883,7 +16009,6 @@ function hookArrowXAt(pts,z,fallbackX){
   return pts[pts.length-1].x;
 }
 function hookArrowPath(){
-  var overQ=Math.round((M.over||0)*10)/10;
   /* stance quantized for the cache: sliding him along the
      line shouldn't rerun the preview every frame, and a
      twentieth of the lane is finer than the eye reads aim.
@@ -15891,30 +16016,53 @@ function hookArrowPath(){
      remainder below, so the root stands exactly where he
      lined up instead of kinking toward the cached stance */
   var stanceQ=Math.round(aim.stance*20)/20;
-  /* the bend the arrow answers to is the continuous one
-     under the thumb; with no thumb down (the keyboard
-     path) it is the notch */
-  var bend=(M.slide&&M.slide.bendCont!==undefined)
-    ? clamp(M.slide.bendCont,-HOOK_MAX,HOOK_MAX) : M.hookStep;
-  /* power bucket from the pull's depth, target from the
-     leave — the two halves of the coordinated read */
-  var pullPower=arrowPower(M.slide?aimPullU():0.85);
-  var powerQ=pullPower<0.84?0.80:(pullPower<0.915?0.88:0.95);
   var at=aimTarget();
   var targetQ=at.n>=10?(S.dogId==='sarge'?-1:1)*0.09:at.tx;
-  var lo=Math.floor(bend), hi=Math.ceil(bend), f=bend-lo;
-  var a=hookArrowNotchPath(lo,overQ,stanceQ,powerQ,targetQ);
-  if(f<0.001||lo===hi) return a;
-  var b=hookArrowNotchPath(hi,overQ,stanceQ,powerQ,targetQ);
-  var pts=[];
-  for(var z=0.8;z<PHYS.HEAD_Z-0.2;z+=0.95){
-    pts.push({ x:lerp(hookArrowXAt(a.pts,z,a.endX),
-                      hookArrowXAt(b.pts,z,b.endX),f), z:z });
+  var targetZ=at.n>=10?PHYS.HEAD_Z-0.22:at.tz;
+  /* The arrow draws the shot the release bowls (2026-12-23,
+     the no-lying-about-the-line pass). It used to blend
+     between notch lines by the continuous bend — measured
+     up to 6 cm off the released line mid-notch — and to
+     read power in three coarse buckets, so a soft pull's
+     arrow described a much harder shot and sat up to 10 cm
+     from where she went. Now the notch is exact (the shaft
+     and the dog still answer the thumb continuously; the
+     line settles on the notch the way the shot does), and
+     power and over-bend blend between fine cached previews
+     by their true values, so the line on the boards is the
+     line she takes at any depth of pull. */
+  var pullPower=arrowPower(M.slide?aimPullU():0.85);
+  var buckets=[0.55,0.70,0.80,0.88,0.95,1.045];
+  var pLo=buckets[0], pHi=buckets[buckets.length-1];
+  for(var i=1;i<buckets.length;i++){
+    if(pullPower<=buckets[i]){ pLo=buckets[i-1]; pHi=buckets[i]; break; }
   }
-  var endX=lerp(a.endX,b.endX,f);
+  var pf=pHi>pLo?clamp((pullPower-pLo)/(pHi-pLo),0,1):0;
+  var over=M.over||0;
+  var oLo=Math.floor(over*10)/10, oHi=oLo+0.1;
+  if(Math.abs(over)>=1){ oLo=over<0?-1:1; oHi=oLo; }
+  var of=oHi>oLo?clamp((over-oLo)/(oHi-oLo),0,1):0;
+  var parts=[];
+  [[pLo,oLo,(1-pf)*(1-of)],[pHi,oLo,pf*(1-of)],
+   [pLo,oHi,(1-pf)*of],[pHi,oHi,pf*of]].forEach(function(c){
+    if(c[2]<=0.001) return;
+    parts.push({ e:hookArrowNotchPath(M.hookStep,c[1],stanceQ,c[0],
+                                       targetQ,targetZ), w:c[2] });
+  });
+  if(parts.length===1) return parts[0].e;
+  var pts=[], aimScore=0, endX=0, gutterW=0;
+  for(var z=0.8;z<PHYS.HEAD_Z-0.2;z+=0.95){
+    var x=0;
+    parts.forEach(function(c){ x+=c.w*hookArrowXAt(c.e.pts,z,c.e.endX); });
+    pts.push({ x:x, z:z });
+  }
+  parts.forEach(function(c){
+    aimScore+=c.w*c.e.aim; endX+=c.w*c.e.endX;
+    if(c.e.gutter) gutterW+=c.w;
+  });
   pts.push({ x:endX, z:PHYS.HEAD_Z, end:true });
-  return { pts:pts, aim:lerp(a.aim,b.aim,f), stanceQ:stanceQ,
-           gutter:f<0.5?a.gutter:b.gutter, endX:endX };
+  return { pts:pts, aim:aimScore, stanceQ:stanceQ,
+           gutter:gutterW>0.5, endX:endX };
 }
 function hookArrowReach(pct){
   /* The arrow and the fill are the same motion seen twice
@@ -23460,8 +23608,15 @@ function drawCatSprite(x,y,r,rot,catId,opts){
    into the deck the bottles still depth-sort over her, tail
    included, so the bigger cat never covers the leave. */
 function catBallCheat(zM){
+  /* 1.46 down to 1.32 at the rack (2026-12-23): at 1.46 the
+     drawn cat overlapped a bottle several centimeters before
+     physics contact and swallowed the front row, which read
+     as going through the pins and stopping against them.
+     She still cheats big enough to read to the pins — that
+     was Kenneth's call and it stands — she just meets the
+     bottles when she meets them. */
   var u=clamp(zM/PHYS.HEAD_Z,0,1);
-  return 1+0.46*Math.pow(u,1.35);
+  return 1+0.32*Math.pow(u,1.35);
 }
 function drawCatBall(){
   var pose=dogPose();
