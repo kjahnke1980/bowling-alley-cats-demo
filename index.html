@@ -3922,9 +3922,61 @@ window.BACPerf=BACPerf;
   @keyframes teachNudgeD{ 0%,100%{ transform:translateY(-2px); } 50%{ transform:translateY(3px); } }
   @keyframes teachNudgeBL{ 0%,100%{ transform:translate(2px,-2px); } 50%{ transform:translate(-3px,3px); } }
   @keyframes teachNudgeBR{ 0%,100%{ transform:translate(-2px,-2px); } 50%{ transform:translate(3px,3px); } }
+  /* The first bowl only (Kenneth, 2026-12-22): sliding him
+     left and right was getting overlooked at the beginning,
+     so on that one bowl the slide line lands first and clear
+     instead of sharing the sky as one of four equals. It
+     arrives alone, bigger and brighter, its arrows wider in
+     their nudge; the pull, bend, and let-go lines wait a
+     beat, then come in smaller and lighter underneath it.
+     Same bare words and little arrows over the lane, no
+     window, no OK button, a tap still puts the whole thing
+     away instantly, and frames 2-3 keep the full four equal
+     lines with the 4-5 taper exactly as settled. */
+  .teach-words[data-first="1"] .tw-slide{
+    font-size:clamp(22px,6.3vw,33px); color:#fff6de;
+    letter-spacing:.04em; margin-bottom:.1em;
+    animation:teachSlideLand .5s ease-out both,
+              teachFlashFirst 1.9s ease-in-out .5s infinite;
+  }
+  .teach-words[data-first="1"] .tw-line:not(.tw-slide){
+    font-size:.8em;
+    animation:teachLaterIn .55s ease-out .9s both,
+              teachFlashDim 1.9s ease-in-out 1.45s infinite;
+  }
+  .teach-words[data-first="1"] .tw-slide .tw-arrow{
+    width:1.02em; height:1.02em; color:#ffd166;
+  }
+  .teach-words[data-first="1"] .tw-left{
+    animation:teachNudgeLFirst 1.4s ease-in-out infinite; }
+  .teach-words[data-first="1"] .tw-right{
+    animation:teachNudgeRFirst 1.4s ease-in-out infinite; }
+  @keyframes teachSlideLand{
+    from{ opacity:0; transform:translateY(-8px) scale(.92); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+  @keyframes teachFlashFirst{
+    0%,100%{ opacity:.88; transform:scale(1); }
+    50%{ opacity:1; transform:scale(1.035); }
+  }
+  @keyframes teachLaterIn{
+    from{ opacity:0; transform:translateY(7px) scale(.97); }
+    to{ opacity:.72; transform:translateY(0) scale(.99); }
+  }
+  @keyframes teachFlashDim{
+    0%,100%{ opacity:.58; transform:scale(.985); }
+    50%{ opacity:.82; transform:scale(1.005); }
+  }
+  @keyframes teachNudgeLFirst{ 0%,100%{ transform:translateX(3px); } 50%{ transform:translateX(-6px); } }
+  @keyframes teachNudgeRFirst{ 0%,100%{ transform:translateX(-3px); } 50%{ transform:translateX(6px); } }
   @media (prefers-reduced-motion: reduce){
     .teach-words .tw-line,.teach-words .tw-arrow{ animation:none; }
     .teach-words .tw-line{ opacity:1; }
+    /* no landing sequence either: every line present at once,
+       the slide still the biggest and brightest of them */
+    .teach-words[data-first="1"] .tw-line,
+    .teach-words[data-first="1"] .tw-arrow{ animation:none; }
+    .teach-words[data-first="1"] .tw-line:not(.tw-slide){ opacity:.82; }
   }
 
   /* ================================================================
@@ -4304,7 +4356,7 @@ window.BACPerf=BACPerf;
       <div class="score-pop" id="scorePop" hidden></div>
       <div class="teach-words" id="teachWords" role="status" hidden
            aria-label="Slide him on the line, pull back for power, bend for hook, let go to bowl. Tap anywhere to put these words away.">
-        <span class="tw-line tw-full" aria-hidden="true"><span class="tw-arrow tw-left"><svg viewBox="0 0 24 24"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Slide him on the line</span><span class="tw-arrow tw-right"><svg viewBox="0 0 24 24" style="transform:rotate(180deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+        <span class="tw-line tw-full tw-slide" aria-hidden="true"><span class="tw-arrow tw-left"><svg viewBox="0 0 24 24"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Slide him on the line</span><span class="tw-arrow tw-right"><svg viewBox="0 0 24 24" style="transform:rotate(180deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
         <span class="tw-line tw-mid" aria-hidden="true"><span class="tw-arrow tw-down"><svg viewBox="0 0 24 24" style="transform:rotate(-90deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Pull back for power</span><span class="tw-arrow tw-down"><svg viewBox="0 0 24 24" style="transform:rotate(-90deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
         <span class="tw-line tw-mid" aria-hidden="true"><span class="tw-arrow tw-bend-l"><svg viewBox="0 0 24 24" style="transform:rotate(-45deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Bend for hook</span><span class="tw-arrow tw-bend-r"><svg viewBox="0 0 24 24" style="transform:rotate(-135deg)"><path d="M21 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
         <span class="tw-line tw-full" aria-hidden="true"><span>Let go to bowl!</span></span>
@@ -11083,6 +11135,7 @@ function drawScene(){
   if(S.phase==='reveal'){ drawReveal(); drawParticles(); return; }
   drawBackdrop();
   drawOilSheen();   /* the worn track, losing its gloss board by board */
+  drawSlideTrack(); /* the quiet slide track on the line, teaching frames only */
   drawPit();
   drawManhole();    /* the crew's door, right of the lane at the end */
   drawCameo();      /* somebody small, watching from the edges */
@@ -12750,6 +12803,86 @@ function drawFoulMarker(){
     var tx=CX+side*(HALF_FOUL+9);
     ctx.beginPath(); ctx.moveTo(tx,FOUL_Y-7); ctx.lineTo(tx,FOUL_Y+7); ctx.stroke();
   });
+  ctx.restore();
+}
+/* The slide track (Kenneth, 2026-12-22): sliding him left
+   and right at placement was getting overlooked, so the line
+   he slides on shows itself — a quiet track at his toes
+   spanning exactly the stance range, little chevrons at its
+   ends and flanking his spot, no text, never loud. It sits
+   ON the alley, not over it: a thin worn groove and a cream
+   center line with the approach boards, board seams, lane
+   arrows, dots, and gutters all reading through and around
+   it, in every venue's own light, because the lane surface
+   and its lines stay a real bowling alley's. Teaching
+   furniture only, on the teaching words' schedule: full
+   (still quiet) on the first bowl, lighter through frames
+   2-3, fading with the taper in 4-5, gone from frame 6 and
+   in every later alley. The moment he's placed — the gate
+   opens and the pull takes over — it fades out under him;
+   easing back to placement brings it back the same way.
+   While a thumb is sliding him along it, it stays: that's
+   the moment it is for. */
+var slideTrackAlpha=0, slideTrackT=-1;
+function slideTrackTarget(){
+  if(!S.started||S.phase!=='aim'||isAiTurn()) return 0;
+  if(curVenue().num!==1||S.frame>=5||M.placed) return 0;
+  return [1,0.82,0.82,0.55,0.35][S.frame];
+}
+function drawSlideTrack(){
+  var now=S.time;
+  var dt=(slideTrackT<0||now<slideTrackT)?0.016
+        :Math.min(0.05,now-slideTrackT);
+  slideTrackT=now;
+  var target=slideTrackTarget();
+  var rate=target>slideTrackAlpha?4.5:7.5;
+  slideTrackAlpha+=(target-slideTrackAlpha)*(1-Math.exp(-rate*dt));
+  if(slideTrackAlpha<0.012){ slideTrackAlpha=target?slideTrackAlpha:0;
+    if(!target) return; }
+  var a=slideTrackAlpha;
+  var still=cueReducedMotion();
+  var pulse=still?1:0.9+0.1*Math.sin(now*2.4);
+  var nudge=still?0:3*Math.sin(now*2.4);
+  var y=FOUL_Y+16;
+  var x0=CX-0.7*HALF_FOUL, x1=CX+0.7*HALF_FOUL;
+  ctx.save();
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  /* worn groove in the approach boards, then the cream center
+     line inside it — both translucent, boards showing through */
+  ctx.strokeStyle='rgba(84,48,20,'+(0.38*a).toFixed(3)+')';
+  ctx.lineWidth=10;
+  ctx.beginPath(); ctx.moveTo(x0,y); ctx.lineTo(x1,y); ctx.stroke();
+  ctx.strokeStyle='rgba(255,244,214,'+(0.62*a*pulse).toFixed(3)+')';
+  ctx.lineWidth=3.4;
+  ctx.beginPath(); ctx.moveTo(x0,y); ctx.lineTo(x1,y); ctx.stroke();
+  /* approach dots along the track, dark inlay like a real
+     alley's, so the stops along the slide read at a glance */
+  for(var i=-4;i<=4;i++){
+    ellipse(CX+i*0.175*HALF_FOUL,y,4.2,2.3,
+            'rgba(84,48,20,'+(0.38*a).toFixed(3)+')');
+  }
+  /* little chevrons: the track's ends, pointing out where he
+     can go, nudging gently that way */
+  function chevron(x,dir,alpha,w,h,lw){
+    if(alpha<=0.01) return;
+    ctx.strokeStyle='rgba(240,184,74,'+alpha.toFixed(3)+')';
+    ctx.lineWidth=lw;
+    ctx.beginPath();
+    ctx.moveTo(x-dir*w,y-h);
+    ctx.lineTo(x+dir*w,y);
+    ctx.lineTo(x-dir*w,y+h);
+    ctx.stroke();
+  }
+  chevron(x0+4-nudge,-1,0.9*a*pulse,7.5,12,5);
+  chevron(x1-4+nudge, 1,0.9*a*pulse,7.5,12,5);
+  /* and a smaller pair flanking his own spot, so the move
+     reads where his feet are; each fades as he nears that
+     end of the track, where that way runs out */
+  var sx=CX+aim.stance*HALF_FOUL;
+  var roomL=clamp((aim.stance+0.7)/0.25,0,1);
+  var roomR=clamp((0.7-aim.stance)/0.25,0,1);
+  chevron(sx-92-nudge*0.7,-1,0.92*a*pulse*roomL,6.5,10.5,4.5);
+  chevron(sx+92+nudge*0.7, 1,0.92*a*pulse*roomR,6.5,10.5,4.5);
   ctx.restore();
 }
 function drawBackdrop(){
@@ -15191,7 +15324,17 @@ function bowlerBlinkAmount(){
    frame. No window, no OK button, ever. The H-O-O-K letters
    keep their own frames 1-5 schedule along the arrow; that
    is separate teaching and neither schedule touches the
-   other. */
+   other.
+
+   The very first bowl is the exception in emphasis
+   (Kenneth, 2026-12-22): sliding the dog left and right was
+   getting overlooked at the beginning, so data-first marks
+   frame 1 before any ball is rolled and the stylesheet
+   lands "Slide him on the line" first, alone, bigger and
+   brighter, with the other three lines following a beat
+   later, smaller and lighter. Only that bowl: frame 1's
+   second ball never re-shows spent words, frames 2-3 are
+   the full equal four, and the taper stands untouched. */
 function teachWordsWanted(){
   return !!(S.started && S.phase==='aim' && !S.paused && !isAiTurn()
     && curVenue().num===1 && S.frame<5 && M.teachFrame!==S.frame
@@ -15200,11 +15343,14 @@ function teachWordsWanted(){
 var teachWordsShown=null;
 function syncTeachWords(){
   var want=teachWordsWanted();
-  var key=want?('f'+(S.frame+1)):false;
+  var first=want && S.frame===0 && S.frames[0].length===0;
+  var key=want?('f'+(S.frame+1)+(first?'-first':'')):false;
   if(key===teachWordsShown) return;
   teachWordsShown=key;
   var el=document.getElementById('teachWords');
-  if(el){ el.hidden=!want; if(want) el.dataset.frame=String(S.frame+1); }
+  if(el){ el.hidden=!want;
+    if(want){ el.dataset.frame=String(S.frame+1);
+              el.dataset.first=first?'1':'0'; } }
 }
 /* One touch spends the words for the frame. Buttons keep their
    own taps — muting the speaker or pausing isn't a bowling
@@ -24659,6 +24805,8 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              aimPullU:aimPullU, pullSwing:pullSwing, approachSwing:approachSwing, releaseDur:releaseDur,
              onBowler:onBowler, bowlerBlinkAmount:bowlerBlinkAmount,
              teachWordsWanted:teachWordsWanted, syncTeachWords:syncTeachWords,
+             slideTrackTarget:slideTrackTarget,
+             slideTrackAlpha:function(){ return slideTrackAlpha; },
              bendSpine:bendSpine, bendPerp:bendPerp, pullHalf:pullHalf, PULL_T:PULL_T,
              dogSpriteDraw:dogSpriteDraw,
              pullCat:pullCat, pullArrowGeom:pullArrowGeom, arrowU:arrowU,
