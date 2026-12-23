@@ -9413,7 +9413,9 @@ function startPowerDown(due){
   if(due.source==='vs-demo') S.demoVsPowerDone=true;
   S.shotDogId=dogId; S.shotCatId=catId;
   S.phase='powerdown'; S.rats=null; S.bubble=null; S.dogAlpha=1;
-  S.cameo=null; hideScorePop();
+  /* Bandit keeps watching from wherever he is — deleting him
+     as the chase starts was a pop-out (2026-12-22) */
+  hideScorePop();
   S.powerDown={
     kind:due.kind, source:due.source, grade:grade, catcher:catcher,
     dogId:dogId, catId:catId, ai:isAiTurn(), t:0, applied:false,
@@ -12726,6 +12728,30 @@ function paintChristmas(){
   }
 }
 
+/* The foul marker (Kenneth, 2026-12-22: "foul line marker
+   down, subtle, not prominent, no text"). The cream-and-red
+   stripe and its lettering went on 2026-12-21 and stay gone;
+   what stance needed was just a quiet reference at his toes
+   so placement reads. One worn line across the boards at
+   FOUL_Y, no words, no gutter-to-gutter paint, alpha low
+   enough to sit in the wood — the gesture stands exactly as
+   it was, this only shows where it starts. */
+function drawFoulMarker(){
+  var x0=CX-HALF_FOUL, x1=CX+HALF_FOUL;
+  ctx.save();
+  ctx.lineCap='round';
+  ctx.strokeStyle='rgba(84,48,20,0.28)'; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.moveTo(x0+6,FOUL_Y+2.5); ctx.lineTo(x1-6,FOUL_Y+2.5); ctx.stroke();
+  ctx.strokeStyle='rgba(255,244,214,0.34)'; ctx.lineWidth=2.6;
+  ctx.beginPath(); ctx.moveTo(x0+6,FOUL_Y); ctx.lineTo(x1-6,FOUL_Y); ctx.stroke();
+  /* small worn ticks where the line meets the gutter caps */
+  ctx.strokeStyle='rgba(255,244,214,0.26)'; ctx.lineWidth=3;
+  [-1,1].forEach(function(side){
+    var tx=CX+side*(HALF_FOUL+9);
+    ctx.beginPath(); ctx.moveTo(tx,FOUL_Y-7); ctx.lineTo(tx,FOUL_Y+7); ctx.stroke();
+  });
+  ctx.restore();
+}
 function drawBackdrop(){
   var art=ART[curVenue().art];
   if(art){
@@ -12733,6 +12759,7 @@ function drawBackdrop(){
       ctx.drawImage(art,0,0,W,H);
       if(S.venue!=='downtown') drawLaneOverlay();   /* every alley but the painted first one draws the live lane */
       drawGutters();
+      drawFoulMarker();
       drawJunkyardHome();   /* their things, at the edges of their place */
       paintChristmas();     /* holiday decor, baked with the backdrop */
     });
@@ -15247,9 +15274,12 @@ function pullCat(){
      this; the bar reads the fixed anchor below. */
   var pose=dogPose(), r=heldCatR(pose);
   var drawn=dogSpriteDraw(pose), contact=stanceContact(pose.dogId,pose.h);
-  if(drawn && drawn.sp.paw && aimPullU()>0.08)
-    return { x:pose.x+drawn.sp.paw.dx-r*0.38,
+  if(drawn && drawn.sp.paw && aimPullU()>0.08){
+    var pm=SPRITE_META[pose.dogId].poses[drawn.sp.name];
+    var ps=(pm&&pm.paw&&pm.paw[0]<0.5)?-1:1;   /* Sarge's left paw */
+    return { x:pose.x+drawn.sp.paw.dx-ps*r*0.38,
              y:pose.baseY+drawn.drop+drawn.sp.paw.dy-r*0.52, r:r };
+  }
   if(drawn && contact)
     return { x:pose.x+contact.dx,
              y:pose.baseY+drawn.drop+contact.dy-r*0.86, r:r };
@@ -20429,9 +20459,22 @@ function drawShowSwim(t,show){
 var CAMEO_MEAN={ junkyard:100, downtown:140, neighborhood:180, vet:205,
                  uptown:230, fishmarket:275, theater:325,
                  city:380, park:600 };
+/* The floor under the draw (Kenneth, 2026-12-22: "Bandit
+   popping in and out of places he shouldn't... cameos lessen
+   as levels rise"). A memoryless exponential can deal two
+   sightings ten seconds apart, and at the Junkyard's mean
+   it did often enough to read as popping. Every venue now
+   has a minimum quiet stretch that climbs with the ladder,
+   and the exponential rides on top of it — same lessening
+   odds, no back-to-back Bandit. */
+var CAMEO_FLOOR={ junkyard:35, downtown:45, neighborhood:55, vet:65,
+                  uptown:75, fishmarket:90, theater:105,
+                  city:125, park:180 };
 function nextCameoDelay(){
-  var mean=(typeof CAMEO_MEAN!=='undefined'&&CAMEO_MEAN[(typeof S!=='undefined'&&S.venue)||'junkyard'])||180;
-  return -Math.log(1-Math.random())*mean;
+  var venue=(typeof S!=='undefined'&&S.venue)||'junkyard';
+  var mean=(typeof CAMEO_MEAN!=='undefined'&&CAMEO_MEAN[venue])||180;
+  var floor=(typeof CAMEO_FLOOR!=='undefined'&&CAMEO_FLOOR[venue])||55;
+  return floor-Math.log(1-Math.random())*mean*0.75;
 }
 /* One raccoon, one real size (Kenneth, 2026-12-18: "Bandit the
    size is way off... too small, especially compared to his size
@@ -20535,20 +20578,24 @@ var CAMEO_SPOTS={
   ],
   downtown:[
     { id:'trash',  kind:'peek', x:182, lip:474, pxM:205, w:3 },
-    { id:'crates', kind:'peek', x:66,  lip:596, pxM:225, w:3 },
+    { id:'crates', kind:'peek', x:122, lip:602, pxM:225, w:3 },
     { id:'petstore',kind:'peek',x:518, lip:408, pxM:130, w:2 },
     { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
-    { id:'alley',  kind:'sneak',x0:288,x1:92, y:632, pxM:235, w:2,
-      hide:[[150,468,248,652],[238,492,306,624],[14,636,152,772]] },
+    /* the old sneak route clipped him invisible at his own
+       freeze point and popped him out at the end (Kenneth,
+       2026-12-22) — he climbs the trash stack instead, watches
+       from the top of it, and carries on */
+    { id:'alley',  kind:'climb',x:205, perch:500, hide:645, pxM:235, w:2 },
     { id:'climb',  kind:'climb',x:184, perch:392, hide:492, pxM:246, w:3 },
   ],
   neighborhood:[
-    { id:'bins',   kind:'peek', x:812, lip:520, pxM:165, w:3 },
-    { id:'crate',  kind:'peek', x:64,  lip:592, pxM:215, w:3 },
-    { id:'fence',  kind:'peek', x:848, lip:398, pxM:185, w:2 },
+    { id:'bins',   kind:'peek', x:762, lip:522, pxM:165, w:3 },
+    { id:'crate',  kind:'peek', x:120, lip:598, pxM:215, w:3 },
+    { id:'fence',  kind:'peek', x:788, lip:412, pxM:185, w:2 },
     { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
-    { id:'garage', kind:'sneak',x0:222,x1:356, y:578, pxM:190, w:2,
-      hide:[[182,448,258,578],[330,448,580,545]] },
+    /* same fix as Downtown's alley: up onto the blue bin,
+       watch a roll, carry on — no clipped-invisible sneak */
+    { id:'garage', kind:'climb',x:208, perch:535, hide:645, pxM:215, w:2 },
     { id:'bluebin',kind:'peek', x:228, lip:452, pxM:150, w:2 },
     { id:'climb',  kind:'climb',x:218, perch:366, hide:512, pxM:238, w:3 },
   ],
@@ -20556,12 +20603,14 @@ var CAMEO_SPOTS={
     /* lips read off the clinic painting: the carrier stack
        and laundry bin left, crates and the bench right, the
        drainpipe by the sign to climb */
-    { id:'carriers',kind:'peek',x:150, lip:560, pxM:245, w:3 },
+    { id:'carriers',kind:'peek',x:188, lip:562, pxM:245, w:3 },
     { id:'bin',     kind:'peek',x:252, lip:540, pxM:215, w:2 },
     { id:'crates',  kind:'peek',x:776, lip:560, pxM:240, w:3 },
     { id:'bench',   kind:'peek',x:720, lip:640, pxM:265, w:2 },
     { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
-    { id:'climb',  kind:'climb',x:96,  perch:330, hide:500, pxM:250, w:3 },
+    /* on the awning by the sign, in frame — the old perch
+       hung him half off the phone crop on the window frame */
+    { id:'climb',  kind:'climb',x:210, perch:335, hide:560, pxM:240, w:3 },
   ],
   uptown:[
     /* re-derived from the perspective-matched backdrop
@@ -20640,21 +20689,38 @@ var CAMEO_SPOTS={
    raccoon frozen on a wall while somebody lines up a shot
    forever would stop being a joke. The route never crosses the
    lane or the rack, and his size still comes from BANDIT_M times
-   the spot's depth scale. */
+   the spot's depth scale.
+
+   Every cameo runs that same flow now (Kenneth, 2026-12-22:
+   "he climbs in, pauses to watch one roll, carries on — no
+   popping in or out, no appearing in wrong places, smooth
+   entrances and exits in every venue including Behind the
+   Vet"). The peeks used to be three-second pop-ups on their
+   own clock, the sneak route clipped him invisible at its
+   freeze point, the up-climb started fully visible on the
+   trash, and the down-climb vanished with a sliver still
+   showing. Now: enter from fully hidden (behind the lip,
+   behind the props, off the top), watch one roll, leave the
+   way the route continues until fully hidden again. A peek
+   waits seven seconds for its roll instead of twelve — a
+   head over a trash can has less patience than a raccoon on
+   a wall, and either way he ducks back down, he doesn't
+   blink out. */
 function makeCameo(spot,dir){
-  if(spot.kind!=='climb')
-    return { spot:spot, t:0, dur:3.0+Math.random()*0.8 };
-  return { spot:spot, t:0, dur:999, dir:dir||(Math.random()<0.5?'down':'up'),
-           leg:'approach', legT:0, waitT:0, sawRoll:false, rollDoneAt:null };
+  return { spot:spot, t:0, dur:999,
+           dir:dir||(Math.random()<0.5?'down':'up'),
+           leg:'approach', legT:0, waitT:0,
+           sawRoll:false, rollDoneAt:null };
 }
-function climbLegDur(c,leg){
+function cameoLegDur(c,leg){
+  if(c.spot.kind!=='climb') return leg==='approach'?0.7:0.6;
   if(c.dir==='down') return leg==='approach'?2.6:2.0;
   return leg==='approach'?1.05:1.15;   /* the bolt is fast; that's the joke */
 }
-function stepClimbCameo(c,dt){
+function stepCameoLeg(c,dt){
   c.t+=dt; c.legT+=dt;
   if(c.leg==='approach'){
-    if(c.legT>=climbLegDur(c,'approach')){
+    if(c.legT>=cameoLegDur(c,'approach')){
       c.leg='watch'; c.legT=0; c.waitT=0;
       c.sawRoll=(S.phase==='rolling'||S.phase==='approach');
       c.rollDoneAt=null;
@@ -20666,58 +20732,66 @@ function stepClimbCameo(c,dt){
     if(rolling) c.sawRoll=true;
     if(c.sawRoll && !rolling && c.rollDoneAt===null) c.rollDoneAt=c.legT;
     if(!c.sawRoll) c.waitT+=dt;
-    /* one roll watched, plus a beat to take it in — or twelve
-       seconds of nobody bowling, and he's done waiting */
-    if((c.rollDoneAt!==null && c.legT-c.rollDoneAt>0.85) || c.waitT>12){
+    /* one roll watched, plus a beat to take it in — or nobody
+       bowls and he's done waiting */
+    var patience=c.spot.kind==='climb'?12:7;
+    if((c.rollDoneAt!==null && c.legT-c.rollDoneAt>0.85) || c.waitT>patience){
       c.leg='leave'; c.legT=0;
     }
     return true;
   }
-  return c.legT<climbLegDur(c,'leave');
+  return c.legT<cameoLegDur(c,'leave');
 }
 function drawClimbCameo(c){
   var s=c.spot;
-  var perch=s.perch, hide=s.hide, top=-70;
-  var y, img, h, rot=0, xOff=0, clipBelow=null;
+  var perch=s.perch, hide=s.hide;
+  var climbH=BANDIT_M.climb*s.pxM;
+  var top=-climbH/2-8;   /* fully off the top, never a sliver */
   function stepped(u){   /* picking his way: move, check, move */
     return clamp(u+Math.sin(u*Math.PI*5)*0.028*(1-u),0,1);
   }
-  if(c.leg==='watch'){
-    img=ART.raccoonWatch; if(!img) return;
-    h=BANDIT_M.watch*s.pxM;
+  function drawWatch(alpha){
+    var img=ART.raccoonWatch; if(!img||alpha<=0.01) return;
+    var h=BANDIT_M.watch*s.pxM, xOff=0, lean=0;
     /* settled in, breathing, and his head follows the cat while
        a roll is actually going down — the whole sprite leans a
        few degrees with the ball's depth, which reads as tracking
        without painting a neck he doesn't have */
-    var lean=0;
-    if((S.phase==='rolling'||S.phase==='approach') && S.sim && S.sim.ball){
+    if(c.leg==='watch'&&(S.phase==='rolling'||S.phase==='approach')
+       && S.sim && S.sim.ball){
       var bp=lanePoint(S.sim.ball.position.x,S.sim.ball.position.z);
       lean=clamp((bp.y-640)/640,-0.5,0.5)*0.16;
       xOff=clamp((bp.x-CX)/CX,-1,1)*7;
     } else lean=Math.sin(c.legT*0.9)*0.03;
-    rot=(s.flip?-1:1)*lean;
-    y=perch+Math.sin(c.legT*1.6)*1.4;
-    ctx.save();
+    var y=perch+(c.leg==='watch'?Math.sin(c.legT*1.6)*1.4:0);
+    ctx.save(); ctx.globalAlpha*=alpha;
     banditContact(s.x+xOff,perch+5,h*0.30);
     ctx.translate(s.x+xOff,y);
     ctx.scale(s.flip?-1:1,1);
-    ctx.rotate(rot*(s.flip?-1:1));
+    ctx.rotate(lean);
     var w0=img.width*h/img.height;
     ctx.drawImage(banditShadow(img,'watch'),-w0/2+7,-h+5,w0,h);
     ctx.drawImage(banditImg(img,'watch'),-w0/2,-h,w0,h);
     ctx.restore();
+  }
+  if(c.leg==='watch'){
+    /* settle, don't swap: the climbing body fades into the
+       sitting one over the first beat on the perch */
+    var settle=clamp(c.legT/0.4,0,1);
+    if(settle<1) drawClimbBody(1-settle,perch-climbH/2,0,0,null);
+    drawWatch(settle);
     return;
   }
-  var u=clamp(c.legT/climbLegDur(c,c.leg),0,1);
-  var from, to;
+  var u=clamp(c.legT/cameoLegDur(c,c.leg),0,1);
+  var from, to, rot=0, xOff=0, clipBelow=null;
   if(c.dir==='down'){
-    img=ART.raccoonClimbDown;
-    if(c.leg==='approach'){ from=top; to=perch-h0()/2; u=stepped(smooth(0,1,u)); }
-    else { from=perch-h0()/2; to=hide+40; u=stepped(u); clipBelow=hide; }
+    if(c.leg==='approach'){ from=top; to=perch-climbH/2; u=stepped(smooth(0,1,u)); }
+    else { from=perch-climbH/2; to=hide+climbH/2+8; u=stepped(u); clipBelow=hide; }
   } else {
-    img=ART.raccoonClimbUp;
     if(c.leg==='approach'){
-      from=hide+40; to=perch-h0()/2; clipBelow=hide+170;
+      /* from fully behind the props, clipped by their top edge
+         the whole way up — he emerges, he doesn't appear */
+      from=hide+climbH/2+8; to=perch-climbH/2; clipBelow=hide;
       /* graceless: a lunge, a slip back down a little, then the
          rest of the way at speed, wobbling the whole time */
       u=u<0.55 ? (u/0.55)*0.68
@@ -20725,50 +20799,59 @@ function drawClimbCameo(c){
         : 0.58+((u-0.70)/0.30)*0.42;
       rot=Math.sin(c.legT*26)*0.10; xOff=Math.sin(c.legT*19)*7;
     } else {
-      from=perch-h0()/2; to=top;
+      from=perch-climbH/2; to=top;
       u=u*u*(3-2*u); rot=Math.sin(c.legT*22)*0.07; xOff=Math.sin(c.legT*17)*5;
     }
   }
-  function h0(){ return BANDIT_M.climb*s.pxM; }
-  if(!img) return;
-  h=h0();
-  y=lerp(from,to,u);
-  var w=img.width*h/img.height;
-  ctx.save();
-  if(clipBelow!==null){
-    /* honest exits: he goes behind the props, he doesn't fade */
-    ctx.beginPath(); ctx.rect(0,0,W,clipBelow); ctx.clip();
+  var y=lerp(from,to,u);
+  /* leaving starts as a settle in reverse: sitting body into
+     climbing body, then he's on his way */
+  if(c.leg==='leave'&&c.legT<0.35) drawWatch(1-c.legT/0.35);
+  drawClimbBody(c.leg==='leave'?clamp(c.legT/0.35,0,1):1,y,rot,xOff,clipBelow);
+  function drawClimbBody(alpha,cy,rot2,xOff2,clip){
+    var img=c.dir==='down'?ART.raccoonClimbDown:ART.raccoonClimbUp;
+    if(!img||alpha<=0.01) return;
+    var w=img.width*climbH/img.height;
+    ctx.save(); ctx.globalAlpha*=alpha;
+    if(clip!==null){
+      /* honest exits: he goes behind the props, he doesn't fade */
+      ctx.beginPath(); ctx.rect(0,0,W,clip); ctx.clip();
+    }
+    ctx.translate(s.x+xOff2,cy);
+    ctx.scale(s.flip?-1:1,1);
+    ctx.rotate(rot2+(c.dir==='down'&&c.leg!=='watch'?Math.sin(c.legT*7)*0.035:0));
+    var climbKey=c.dir==='down'?'climbDown':'climbUp';
+    ctx.drawImage(banditShadow(img,climbKey),-w/2+8,-climbH/2+6,w,climbH);
+    ctx.drawImage(banditImg(img,climbKey),-w/2,-climbH/2,w,climbH);
+    ctx.restore();
   }
-  ctx.translate(s.x+xOff,y);
-  ctx.scale(s.flip?-1:1,1);
-  ctx.rotate(rot+(c.dir==='down'?Math.sin(c.legT*7)*0.035:0));
-  var climbKey=c.dir==='down'?'climbDown':'climbUp';
-  ctx.drawImage(banditShadow(img,climbKey),-w/2+8,-h/2+6,w,h);
-  ctx.drawImage(banditImg(img,climbKey),-w/2,-h/2,w,h);
-  ctx.restore();
 }
 function forceCameo(id,dir){
   var spots=CAMEO_SPOTS[S.venue]||CAMEO_SPOTS.downtown, spot=spots[0];
   spots.forEach(function(s){ if(s.id===id) spot=s; });
   S.cameo=makeCameo(spot,dir);
-  if(spot.kind!=='climb') S.cameo.dur=3.4;
   S.cameoLast=spot.id;
   return spot.id;
 }
 function stepCameo(dt){
   if(S.debugHold||!S.started) return;
-  if(S.phase==='halftime'||S.phase==='reveal'){ S.cameo=null; return; }
+  /* behind a menu or a show he waits where he is — the old
+     code deleted him the frame halftime or the reveal
+     started, which was a pop-out with a curtain call */
+  if(!overlayEl.hidden) return;
+  if(S.phase==='halftime'||S.phase==='reveal'||S.phase==='intro'
+     ||S.phase==='menu'||S.phase==='over') return;
   if(S.cameo){
-    if(S.cameo.spot.kind==='climb'){
-      if(!stepClimbCameo(S.cameo,dt)) S.cameo=null;
-      return;
-    }
-    S.cameo.t+=dt;
-    if(S.cameo.t>=S.cameo.dur) S.cameo=null;
+    if(!stepCameoLeg(S.cameo,dt)) S.cameo=null;
     return;
   }
   /* he's not watching from the trash while he's in the paw */
   if(displayCatId()==='raccoon') return;
+  /* he arrives to watch bowling, so he only sets out while
+     bowling is actually on — never mid-sweep with the crew
+     working his door, never during a chase */
+  if(S.phase!=='aim'&&S.phase!=='setup'&&S.phase!=='approach'
+     &&S.phase!=='rolling') return;
   S.cameoNext-=dt;
   if(S.cameoNext>0) return;
   S.cameoNext=nextCameoDelay();
@@ -20787,58 +20870,34 @@ function stepCameo(dt){
 }
 function drawCameo(){
   var c=S.cameo; if(!c) return;
-  var s=c.spot, t=c.t;
+  var s=c.spot;
   if(s.kind==='climb'){ drawClimbCameo(c); return; }
-  if(s.kind==='sneak'){
-    var img=ART.raccoonSneak; if(!img) return;
-    /* sneak, freeze and stare at you, then keep sneaking */
-    var u=clamp(t/c.dur,0,1);
-    var move=u<0.38?smooth(0,0.38,u)*0.55
-            :u<0.66?0.55
-            :0.55+smooth(0.66,1,u)*0.45;
-    var moving=(u<0.38||u>=0.66);
-    var x=lerp(s.x0,s.x1,move);
-    var h=BANDIT_M.sneak*s.pxM, w=img.width*h/img.height;
-    var bob=moving?Math.abs(Math.sin(t*16))*4:0;
-    ctx.save();
-    /* honest route (Kenneth saw him disappear into a wall): no
-       fade in or out — he walks out from behind one painted
-       occluder and in behind another, clipped by their shapes */
-    if(s.hide){
-      ctx.beginPath(); ctx.rect(0,0,W,H);
-      s.hide.forEach(function(r){ ctx.rect(r[0],r[1],r[2]-r[0],r[3]-r[1]); });
-      ctx.clip('evenodd');
-    }
-    banditContact(x,s.y+4,w*0.40);
-    ctx.translate(x,s.y-bob);
-    ctx.scale(s.x1<s.x0?-1:1,1);
-    ctx.rotate(moving?Math.sin(t*16)*0.03:0);
-    ctx.drawImage(banditImg(img,'sneak'),-w/2,-h,w,h);
-    ctx.restore();
-    return;
-  }
-  var img2=ART.raccoonPeek; if(!img2) return;
-  /* up, a long look around, a duck when he thinks you saw him,
-     one more peek, gone */
-  var up=smooth(0,0.55,t)*(1-smooth(c.dur-0.5,c.dur,t));
-  var duck=Math.sin(clamp((t-1.7)/0.55,0,1)*Math.PI)*0.55;
-  var rise=up*(1-duck);
+  var img=ART.raccoonPeek; if(!img) return;
+  /* up from behind the lip, watch one roll with a look
+     around and one small duck, then back down behind it —
+     the same enter/watch/leave the climb runs */
+  var rise=c.leg==='approach'?smooth(0,1,c.legT/cameoLegDur(c,'approach'))
+          :c.leg==='leave'?1-smooth(0,1,c.legT/cameoLegDur(c,'leave'))
+          :1;
+  var duck=c.leg==='watch'
+    ? Math.sin(clamp((c.legT-1.7)/0.55,0,1)*Math.PI)*0.28 : 0;
+  rise*=1-duck;
   if(rise<=0.01) return;
-  var h2=BANDIT_M.peek*s.pxM, w2=img2.width*h2/img2.height;
-  var look=Math.sin(t*1.7)*7*up;
+  var h=BANDIT_M.peek*s.pxM, w=img.width*h/img.height;
+  var look=Math.sin(c.t*1.7)*7*rise;
   /* his paws land on the lip, so the shadow does too — drawn
      before the clip, and it grows as he rises into it */
   ctx.save();
   ctx.globalAlpha=clamp(rise*1.4,0,1);
-  banditContact(s.x+look,s.lip+7,w2*0.38);
+  banditContact(s.x+look,s.lip+7,w*0.38);
   ctx.restore();
   ctx.save();
   ctx.beginPath();
   ctx.rect(0,s.clipTop||0,W,s.lip+5-(s.clipTop||0));
   ctx.clip();
-  ctx.translate(s.x+look,s.lip+5+(1-rise)*h2*0.96);
-  ctx.rotate(Math.sin(t*1.7+1.2)*0.05*up);
-  ctx.drawImage(banditImg(img2,'peek'),-w2/2,-h2,w2,h2);
+  ctx.translate(s.x+look,s.lip+5+(1-rise)*h*0.96);
+  ctx.rotate(Math.sin(c.t*1.7+1.2)*0.05*rise);
+  ctx.drawImage(banditImg(img,'peek'),-w/2,-h,w,h);
   ctx.restore();
 }
 /* ---- the reveal: 8,000 points, and he steps out ---- */
@@ -21035,7 +21094,7 @@ function dogPose(){
     mood:mood, stanceX:stanceX, dogId:dogId,
     x:stanceX-h0*lineOff, baseY:scr0.baseY, h:h0, laneHalf:scr0.half,
     crouch:0.10, lean:0.015, stepPhase:0, stepAmp:0, slide:0, tuck:0,
-    cat:{x:h0*0.30,y:-h0*0.80,r:PHYS.BALL_R*scr0.half/PHYS.LANE_HALF,rot:Math.sin(S.time*1.6)*0.05},
+    cat:{x:(dogId==='sarge'?-1:1)*h0*0.30,y:-h0*0.80,r:PHYS.BALL_R*scr0.half/PHYS.LANE_HALF,rot:Math.sin(S.time*1.6)*0.05},
     armR:null, armL:{x:-h0*0.31,y:-h0*0.43},
     hop:0, howlP:0, wagSpeed:5, wagAmp:0.4
   };
@@ -21057,7 +21116,7 @@ function dogPose(){
     p.stepAmp=M.slide ? 0.55*smooth(0.02,0.14,pu) : 0;
     var pcx=keyLerp(sw,[[0,0.30],[0.18,0.27],[0.38,0.34],[0.62,0.40],[0.82,0.33],[1,0.30]]);
     var pcy=keyLerp(sw,[[0,-0.80],[0.18,-0.74],[0.38,-0.50],[0.62,-0.60],[0.82,-0.50],[1,-0.68]]);
-    p.cat={ x:pcx*hp, y:pcy*hp,
+    p.cat={ x:(dogId==='sarge'?-1:1)*pcx*hp, y:pcy*hp,
             r:PHYS.BALL_R*scrP.half/PHYS.LANE_HALF,
             rot:keyLerp(sw,[[0,0],[0.38,-0.20],[0.62,-0.42],[0.82,0.06],[1,0.32]]) };
     p.armL={ x:-hp*0.31, y:-hp*(0.43+0.11*Math.sin(p.stepPhase)*p.stepAmp) };
@@ -21088,7 +21147,7 @@ function dogPose(){
        and through to the release, cat in the paw the whole way */
     var cx=keyLerp(sw2,[[0,0.30],[0.18,0.27],[0.38,0.34],[0.62,0.40],[0.82,0.33],[1,0.30]]);
     var cy=keyLerp(sw2,[[0,-0.80],[0.18,-0.74],[0.38,-0.50],[0.62,-0.60],[0.82,-0.50],[1,-0.68]]);
-    p.cat={ x:cx*h, y:cy*h,
+    p.cat={ x:(dogId==='sarge'?-1:1)*cx*h, y:cy*h,
             r:PHYS.BALL_R*scr.half/PHYS.LANE_HALF,
             rot:keyLerp(sw2,[[0,0],[0.38,-0.20],[0.62,-0.42],[0.82,0.06],[1,0.32]]) };
     p.armL={ x:-h*0.31, y:-h*(0.43+0.11*Math.sin(p.stepPhase)*p.stepAmp+0.16*p.slide) };
@@ -21395,31 +21454,59 @@ function stanceContact(dogId,h){
 
    ay is where the cat's center sits in each painting, as a
    fraction of its height; the cat's radius is 0.379 of its
-   width in all six. scale is the grip's size against the
-   cat's radius — under one now, sized to the dog, with the
-   fingers still hooking round her sides. */
-var GRIP_ROT={ stance:0, stanceR:0, push:10, stepA:16, stepB:16,
-               backswing:34, slide:52 };
-/* Scaled down to the dog (Kenneth, 2026-12-21: "No scale the
-   hands down correctly"). The first wiring drew each grip a
-   touch bigger than the cat, so the paw read oversized
-   against his body — a hand wider than the ball it held.
-   Now the grip draws smaller than her diameter, sized to
-   each bowler: Buster's paws biggest, Shorty's smallest,
-   Madame Fifi's slender, and Sarge eased a notch further
-   and sitting lower (Kenneth, same night: "Sarge looked like
-   he was going to crush the ball in his") — firm left-handed
-   grip, fingers wrapping without squeezing her out of shape.
-   dy drops the cup a little under her center so the palm
-   carries her from below instead of clamping her middle. */
+   width in all six, so scale 1.0 is the one size where the
+   painting's own cat circle matches the cat actually in the
+   paw and the fingers land outside her. */
+var GRIP_ROT={ stance:0, stanceR:0, push:5, stepA:7, stepB:7,
+               backswing:14, slide:18 };
+/* Sized to the dog, fingers outside the cat (Kenneth,
+   2026-12-22: "Sarge's bowling motion hand is too big
+   gripping the ball, hand disappearing" — and checking all
+   six dogs against all four balls, Bandit included, he was
+   describing every grip in the game). The 2026-12-21 scale-
+   down went under the painting's own circle: at 0.68-0.84
+   the fingers fell INSIDE her silhouette, so the hand
+   vanished into her fur and only a pad-colored smear showed
+   at her belly — Fifi's pale fingers on Mochi, Shorty's
+   orange ones on Cheddar, Sarge's whole left hand in the
+   backswing. The hand read too big and disappeared at once
+   because the palm was all that survived the shrink.
+
+   So scale sits just under the painting's circle now, sized
+   to each body — Buster's paws biggest, Shorty's smallest
+   and only reaching partway up her, Madame Fifi's slender,
+   Sarge firm and left-handed without crushing her — and
+   squash takes the height back out, so the cup is wide
+   enough to wrap her sides without hanging a wrist below
+   her. dy drops the cup under her center so the pad sits
+   low against her, facing the screen, and the fingers hook
+   round her lower sides where the circle narrows. The cup
+   barely tips through the motion now (GRIP_ROT): at 52
+   degrees in the slide the pad had turned away from the
+   screen entirely, which was the other half of the hand
+   disappearing. A dark silhouette a hair larger rides
+   behind the painting so same-colored fur still separates
+   — orange fingers on an orange cat keep their outline. */
 var GRIP_META={
-  buster:{ ay:0.452, scale:0.84, dy:0.05 },
-  pip:   { ay:0.477, scale:0.76, dy:0.05 },
-  cash:  { ay:0.477, scale:0.78, dy:0.05 },
-  shorty:{ ay:0.488, scale:0.68, dy:0.06 },
-  sarge: { ay:0.477, scale:0.74, dy:0.13 },
-  fifi:  { ay:0.401, scale:0.72, dy:0.05 }
+  buster:{ ay:0.452, scale:0.99, squash:0.80, dy:0.10 },
+  pip:   { ay:0.477, scale:0.93, squash:0.80, dy:0.10 },
+  cash:  { ay:0.477, scale:0.95, squash:0.80, dy:0.10 },
+  shorty:{ ay:0.488, scale:0.87, squash:0.82, dy:0.12 },
+  sarge: { ay:0.477, scale:0.97, squash:0.80, dy:0.12 },
+  fifi:  { ay:0.401, scale:0.90, squash:0.78, dy:0.08 }
 };
+var gripShadowCache={};
+function gripShadow(img,dogId){
+  if(gripShadowCache[dogId]) return gripShadowCache[dogId];
+  var c=document.createElement('canvas');
+  c.width=img.width; c.height=img.height;
+  var g=c.getContext('2d');
+  g.drawImage(img,0,0);
+  g.globalCompositeOperation='source-in';
+  g.fillStyle='rgba(38,22,10,0.85)'; g.fillRect(0,0,c.width,c.height);
+  gripShadowCache[dogId]=c;
+  return c;
+}
 function drawGripPaw(dogId,catCx,catCy,r,poseName,alpha){
   var meta=GRIP_META[dogId]||GRIP_META.buster;
   var mirror=(dogId==='shorty'&&poseName==='backswing')?-1:1;
@@ -21430,7 +21517,14 @@ function drawGripPaw(dogId,catCx,catCy,r,poseName,alpha){
   ctx.globalAlpha=clamp(alpha,0,1);
   ctx.translate(catCx,catCy+r*(meta.dy||0)); ctx.rotate(side*rot); ctx.scale(mirror,1);
   if(img){
-    var gw=r*meta.scale/0.379, gh=gw*img.height/img.width;
+    var gw=r*meta.scale/0.379,
+        gh=gw*img.height/img.width*(meta.squash||1);
+    /* the separating outline first, a hair larger and soft,
+       then the painting itself — two drawImages, cached */
+    ctx.save(); ctx.globalAlpha*=0.38;
+    ctx.drawImage(gripShadow(img,dogId),
+      -gw*0.518,-meta.ay*gh*1.036,gw*1.036,gh*1.036);
+    ctx.restore();
     ctx.drawImage(img,-gw/2,-meta.ay*gh,gw,gh);
   } else {
     /* the painting hasn't landed yet: the same cup in flat
@@ -21438,8 +21532,8 @@ function drawGripPaw(dogId,catCx,catCy,r,poseName,alpha){
        never a flat paw print pasted over her */
     var st=DOG_STYLE[dogId]||DOG_STYLE.buster;
     ctx.lineCap='round';
-    [[-0.92,-0.10,-0.78,0.42],[-0.62,0.34,-0.86,0.78],
-     [0.92,-0.10,0.78,0.42],[0.62,0.34,0.86,0.78]].forEach(function(f){
+    [[-1.08,-0.08,-0.86,0.48],[-0.74,0.40,-0.96,0.86],
+     [1.08,-0.08,0.86,0.48],[0.74,0.40,0.96,0.86]].forEach(function(f){
       ctx.strokeStyle='rgba(58,36,20,0.9)'; ctx.lineWidth=r*0.34;
       ctx.beginPath(); ctx.moveTo(f[2]*r,f[3]*r);
       ctx.quadraticCurveTo(f[0]*r,f[1]*r,f[0]*r*0.88,f[1]*r-r*0.22);
@@ -22107,17 +22201,28 @@ function drawDog(){
        Stance to slide to first roll is one continuous size, and a
        small dog holding a full-size cat is funnier anyway. */
     var r=heldCatR(pose);
-    var pawCx=pose.x+sp.paw.dx-r*0.38;
+    /* her center sits inboard of the paw holding her — left
+       of a right paw, RIGHT of a left one. This offset used
+       to subtract for everybody, which walked Sarge's cat
+       clean off his left hand through the walk-up and left
+       her floating beside the arm with the grip buried in
+       her (Kenneth, 2026-12-22, the disappearing hand).
+       Shorty's backswing is the other left-pawed pose. */
+    var pawMeta=SPRITE_META[pose.dogId].poses[sp.name];
+    var pawSide=(pawMeta&&pawMeta.paw&&pawMeta.paw[0]<0.5)?-1:1;
+    var pawCx=pose.x+sp.paw.dx-pawSide*r*0.38;
     var swingX=pawCx;
     /* resting on the stance contact only at placement; once
        the pull swings the arm back she rides the painted paw,
-       and the release walk hands her back to the release line
-       at the slide so the physics handoff hasn't moved */
+       and she stays in the hand through the slide — the walk
+       hands her to the release line only in its last beat,
+       so the hand is visibly holding her until she leaves
+       it and the physics handoff still hasn't moved */
     var rest=(S.phase==='aim'||S.phase==='setup')
       ? 1-smooth(0.02,0.12,aimPullU()) : 1;
     if(S.phase==='approach'){
       var u=clamp(S.approachT/releaseDur(),0,1);
-      swingX=lerp(pawCx,pose.stanceX,smooth(0.78,1,approachSwing(u)));
+      swingX=lerp(pawCx,pose.stanceX,smooth(0.90,1,approachSwing(u)));
       rest=(S.approachFromPull?1-smooth(0.02,0.12,S.pullU):1)
         *(1-smooth(0,0.14,u));
     }
@@ -22144,7 +22249,7 @@ function drawDog(){
     }
     var tp=turnCanvasPoint(pawRef,drawn,turn);
     var keepTurn=S.phase==='approach'
-      ? 1-smooth(0.78,1,approachSwing(clamp(S.approachT/releaseDur(),0,1))) : 1;
+      ? 1-smooth(0.90,1,approachSwing(clamp(S.approachT/releaseDur(),0,1))) : 1;
     catCx+=tp.dx*keepTurn;
     r*=1+tp.dz*0.0007*keepTurn;
     S.heldCatScreen={ x:catCx, y:catCy, r:r };
@@ -22254,8 +22359,11 @@ function drawDogRig(){
   ctx.save();
   ctx.translate(0,hipY); ctx.rotate(pose.lean); ctx.translate(0,-hipY);
   var shoulderY=-h*(0.76-pose.crouch*0.04);
-  var handR=pose.cat?{x:pose.cat.x+pose.cat.r*0.45,y:pose.cat.y+pose.cat.r*0.80}:pose.armR;
-  var handL=pose.armL;
+  var catHand=pose.cat?{x:pose.cat.x+(pose.dogId==='sarge'?-1:1)*pose.cat.r*0.45,
+                        y:pose.cat.y+pose.cat.r*0.80}:null;
+  /* Sarge holds her in his left paw, rig included */
+  var handR=(pose.dogId==='sarge')?pose.armL:(catHand||pose.armR);
+  var handL=(pose.dogId==='sarge')?(catHand||pose.armL):pose.armL;
   /* arms behind the shirt, sleeves at the shoulders */
   [[-1,handL],[1,handR]].forEach(function(arm){
     var side=arm[0], hand=arm[1];
@@ -24134,7 +24242,8 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
   }
   if(q.has('cameo')){
     go(); if(S.phase==='menu') S.phase='aim';
-    forceCameo(q.get('cameo')); S.cameo.t=t;
+    forceCameo(q.get('cameo'));
+    S.cameo.leg='watch'; S.cameo.legT=t; S.cameo.t=t+2;
   }
   if(q.has('reveal')){ go(); startReveal(); S.reveal.t=t; }
   if(q.has('sleigh')){ go(); enterPlayLayout(); S.phase='aim'; freshRack(false);
@@ -24582,7 +24691,7 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              startReveal:startReveal, finishReveal:finishReveal,
              selectBall:selectBall, raccoonUnlocked:raccoonUnlocked,
              unlockAudio:audio, soundBuffers:sndBufs, scrollRowsToSelected:scrollRowsToSelected,
-             forceCameo:forceCameo, stepCameo:stepCameo, CAMEO_MEAN:CAMEO_MEAN, catUnlocked:catUnlocked, catEarned:catEarned, dogEarned:dogEarned, venueEarned:venueEarned, powerDownGrade:powerDownGrade, renderProfile:renderProfile, CAMEO_SPOTS:CAMEO_SPOTS,
+             forceCameo:forceCameo, stepCameo:stepCameo, CAMEO_MEAN:CAMEO_MEAN, CAMEO_FLOOR:CAMEO_FLOOR, nextCameoDelay:nextCameoDelay, catUnlocked:catUnlocked, catEarned:catEarned, dogEarned:dogEarned, venueEarned:venueEarned, powerDownGrade:powerDownGrade, renderProfile:renderProfile, CAMEO_SPOTS:CAMEO_SPOTS,
              howlReady:function(){ return !!sndBufs.howl; },
              barkReady:function(){ return !!sndBufs.bark; },
              sndBarks:sndBarks,
