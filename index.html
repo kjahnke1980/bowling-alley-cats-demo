@@ -11879,6 +11879,16 @@ function drawSleigh(){
   }
 }
 
+/* Depth order on the lane (2026-12-24): a loose cat is
+   downlane, in front of the bowler and farther from the
+   camera, so she paints behind him and never over his
+   body. A held cat is in his paw and paints inside
+   drawDog instead. One rule, every bowler — the pose is
+   the only input, so no bowler's size, stance offset, or
+   bowling side can opt out of it. */
+function catPaintsBehindBowler(){
+  return !dogPose().cat;
+}
 function drawScene(){
   /* budget tripwire: the loop never calls this under an opaque
      screen, so a covered paint counted here means a future
@@ -11928,6 +11938,24 @@ function drawScene(){
   else drawBottles();
   drawRats();
   drawManholeFront();
+  /* The loose cat paints BEFORE the bowler, every bowler
+     (Kenneth, 2026-12-24: "ball is rolling on top of bowler
+     when going down lane"). She used to paint after him, so
+     wherever her screen path crossed his silhouette — his
+     hip early, his shoulder and raised arm mid-lane — she
+     rode on top of his body instead of rolling down the
+     boards in front of him. Downlane is away from the
+     camera and he stands behind the foul line nearer it,
+     so the depth order is hers first, his over her: she
+     passes behind his leg and shoulder the way a ball
+     passes behind the bowler who threw it, and emerges
+     beside him and at the rack. The held cat is the other
+     case and keeps the other order — she paints inside
+     drawDog, in his paw, in front of his body, because
+     that's where she is until release. ballDeep already
+     paints her inside the rack's order, before him, so
+     the two paths agree at the handoff and nothing pops. */
+  if(!ballDeep && catPaintsBehindBowler()) drawCatBall();
   /* no canvas rotation anywhere near the dog: the turn lives in
      the painting itself (see turnedSprite), and his vertical
      axis stays vertical because nothing here can slope it. The
@@ -11946,7 +11974,7 @@ function drawScene(){
      and she comes fully back as she rolls */
   if(M.placed && S.phase==='aim' && !isAiTurn()) drawBendArrow();
   drawMouse();
-  if(!ballDeep) drawCatBall();   /* on top of the dog, fading back in off the release */
+  drawCatBubble();   /* furniture, not ball: her words stay readable over him */
   drawParticles();
   /* letters and the grab cue in front of him: furniture a faded
      dog can swallow isn't instruction. The rival gets none of
@@ -24665,7 +24693,9 @@ function drawCatBall(){
      all the way back in as she rolls (2026-12-23,
      ballAlphaTarget) — shadow and speed lines ride the same
      alpha, so nothing of her is solid before she is. Her
-     speech bubble below stays full: furniture, not ball */
+     speech bubble is drawCatBubble, painted after the
+     bowler: furniture, not ball, and never buried behind
+     his shoulder with her (2026-12-24 depth order) */
   var shScale=(1-clamp(Math.max(0,heightPx)/130,0,0.55));
   if(shScale>0.02)
     ellipse(p.x,p.y-Math.min(0,heightPx)+catR*0.16,catR*0.92*shScale,catR*0.26*shScale,
@@ -24687,8 +24717,20 @@ function drawCatBall(){
          ball and rolls around with her */
       held:0, face:1 });
   ctx.restore();
-  if(!S.catGone && S.bubble && S.bubbleT>0 && S.bubble.who==='cat')
-    drawBubble(p.x,cy-catR*2.15,S.bubble.text,true);   /* clear of the ball */
+}
+/* Her words, after the bowler (2026-12-24): the cat herself
+   paints behind him downlane, but the bubble is furniture
+   and stays readable. Same anchor drawCatBall always used,
+   clear of the ball. */
+function drawCatBubble(){
+  if(S.catGone || dogPose().cat) return;
+  if(!S.bubble || S.bubbleT<=0 || S.bubble.who!=='cat') return;
+  var b=S.sim.ball;
+  var p=lanePoint(b.position.x,b.position.z);
+  var pxM=p.half/PHYS.LANE_HALF;
+  var catR=PHYS.BALL_R*pxM*catBallCheat(b.position.z);
+  var cy=p.y-(b.position.y-PHYS.BALL_R)*pxM-catR;
+  drawBubble(p.x,cy-catR*2.15,S.bubble.text,true);
 }
 function drawBubble(x,y,text,flip){
   ctx.save();
@@ -25758,6 +25800,29 @@ function regressionCheap(){
   S.phase='rolling';
   ok(ballAlphaTarget()===1,'ball fully back in on release');
   S.phase=keepPhase; M.placed=keepPlaced;
+  /* depth order on the lane (Kenneth, 2026-12-24: "ball is
+     rolling on top of bowler when going down lane"): the
+     loose cat paints behind the bowler, never over his
+     body, and the held cat paints in his paw. Every
+     bowler, both sides of the release — size, stance
+     offset, and Sarge's left paw included. State borrowed
+     and restored in the same tick */
+  (function(){
+    var kPhase=S.phase, kDog=S.dogId, kShotDog=S.shotDogId,
+        kMode=S.mode, kTurn=S.turn, kMood=S.dogMood;
+    S.mode='solo'; S.turn='player';
+    Object.keys(DOGS).forEach(function(id){
+      S.dogId=id; S.shotDogId=id;
+      S.phase='rolling'; S.dogMood='watch';
+      ok(catPaintsBehindBowler()===true,
+         'loose cat paints behind bowler '+id);
+      S.phase='aim'; S.dogMood='stance';
+      ok(catPaintsBehindBowler()===false,
+         'held cat paints in paw '+id);
+    });
+    S.phase=kPhase; S.dogId=kDog; S.shotDogId=kShotDog;
+    S.mode=kMode; S.turn=kTurn; S.dogMood=kMood;
+  })();
   /* chasers, catcher timing, mouse, snow, speed — Kenneth's
      standing direction (2026-12-23): all of it integrated in
      every build, regression covering all of it, failing loud.
@@ -26765,6 +26830,7 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              aimPullU:aimPullU, pullSwing:pullSwing, approachSwing:approachSwing, releaseDur:releaseDur,
              onBowler:onBowler, bowlerBlinkAmount:bowlerBlinkAmount,
              dogAlphaTarget:dogAlphaTarget, ballAlphaTarget:ballAlphaTarget,
+             catPaintsBehindBowler:catPaintsBehindBowler,
              teachWordsWanted:teachWordsWanted, syncTeachWords:syncTeachWords,
              bendSpine:bendSpine, bendPerp:bendPerp, pullHalf:pullHalf, PULL_T:PULL_T,
              dogSpriteDraw:dogSpriteDraw,
