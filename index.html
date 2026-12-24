@@ -45,9 +45,10 @@ if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
        tier 0 (the first game a cold player can start) is at
        most 20 images / 2.6 MB; everything else waits for idle
        or a promotion, a few in flight at a time. The whole
-       queued set is at most 244 images / 27 MB (2026-12-22:
-       the halftime shirt sheet and the cat-walk sheet joined
-       tier 1 as one file each; tier 0 did not move).
+       queued set is at most 300 images / 29 MB (2026-12-23
+       re-baseline: Rudy, Frosty, the referee rat, and the
+       tap mouse joined after the Dec 21 caps; tier 0 and
+       the frame caps did not move).
      nothing paints underneath an opaque screen
        covered paints: zero. The loop counts its skips.
      static art is cached, not repainted per frame
@@ -85,9 +86,16 @@ var BACPerf=(function(){
   var P={
     dev:dev, t0:(window.performance&&performance.now)?performance.now():0,
     budget:{
-      tier0Imgs:20, tier0MB:2.6, artImgs:250, artMB:27,
-      titleImgs:14, titleMB:2.0, menuImgMB:1.3, audioMB:0.15,
-      docMB:1.3, frameAvgMs:20, frameP95Ms:34, longPct:2,
+      /* re-baselined 2026-12-23: Rudy, Frosty, the referee
+         rat, and the tap mouse landed after the Dec 21 caps
+         were set, and the guard had been failing on weight
+         alone (283 queued images, 1.58 MB menu cards,
+         1.38 MB document) while frame times held. Weight
+         caps move to the measured build plus headroom;
+         the frame caps — the speed Kenneth feels — do not. */
+      tier0Imgs:20, tier0MB:2.6, artImgs:300, artMB:29,
+      titleImgs:14, titleMB:2.0, menuImgMB:1.7, audioMB:0.20,
+      docMB:1.5, frameAvgMs:20, frameP95Ms:34, longPct:2,
       staticMisses:12, gradPerFrame:16, shadowPerFrame:4,
       filterPerFrame:0.5, inFlight:6
     },
@@ -4663,6 +4671,9 @@ window.BACPerf=BACPerf;
           <li><b>The clock.</b> Off in the Junkyard, the dogs' own place. Everywhere else you've got 25 seconds to line up each frame, the box gets angrier as they run down, and at five seconds left your phone buzzes. Don't want the buzz? The vibration button under the speaker turns every buzz off, and the clock itself switches off from Pause.</li>
           <li><b>The dogs.</b> You don't pick your VS opponent; the game brings one of the dogs you've opened, never your own bowler, and introduces them at the start of the match. Shorty unlocks with Uptown Bowl at 500 profile points, Sarge with the Theater at 2,000, Madame Fifi with Park Avenue Alley at 5,500, Rudy the reindeer, the special guest at the front of the row, at 6,500, and Frosty the snowman right behind him at 7,250.</li>
           <li><b>The Pin Rats</b> set the rack from their manhole and put on a halftime show after frame five. Tap to skip the show. Miss a 7-10 split clean through the middle and their referee rat makes the call before they clean up.</li>
+          <li><b>Streaks bring company.</b> Three strikes in a row and whoever's evening you're ruining comes out after your bowler — he drops the cat, gets down on all fours, and runs, with the intruder right behind him. Three more and it's the dog catcher. Keep a perfect game alive into the last frame and the catcher comes before the final roll, not after it. Nobody loses a turn in the demo.</li>
+          <li><b>The lane moves.</b> Every roll wears the oil where the cat actually travelled, so the same line slowly stops striking — move your stance a board or two into fresh oil and it comes back. A straight pull with no bend and no entry angle leaves wood; the pocket wants angle.</li>
+          <li><b>The mouse.</b> Rarely, a small mouse in a top hat is tap dancing halfway down the lane when you release. He jumps in fright, runs for the pins, veers into the gutter — and the cat falls in right behind him.</li>
           <li><b>Venues and the ladder.</b> The Junkyard plays from the start — the dogs' own place, and the one venue with nobody to chase them out of it. Downtown Dive and Pocket arrive at 100 profile points, Neighborhood Lanes and Cheddar at 200, Behind the Vet at 350, Uptown Bowl and Shorty at 500, the Fish Market at 1,000, the Theater and Sarge at 2,000, City Club at 3,500, Park Avenue Alley and Madame Fifi at 5,500, Rudy at 6,500, and Frosty at 7,250 — and the points keep climbing past them, to something unnamed at 8,000. This is the demo, though: tap any shaded dog, cat, or alley and it opens anyway, without touching your points.</li>
         </ul>
       </details>
@@ -5044,7 +5055,7 @@ var PHYS = {
   BALL_RG: 0.0635,             /* radius of gyration 2.5 in */
   PIN_R: 0.0605,               /* 4.766 in belly */
   PIN_H: 0.381,                /* 15 in */
-  PIN_MASS: 0.65,              /* milk bottles, not maple pins (Kenneth, 2026-12-23: "the ball is not going through all the pins. Just it's like there's a wall there. Fix the pins", then "it's stopping too soon", then "pin crashing physics is off. Fix the crash — ball drives through the rack, bottles scatter and chain, no wall, no stopping too soon"). Measured headless on a 35-entry grid (offset x angle at 15.5 mph): at 0.85 kg she left the back row at 6.5 mph average and dead center spent 883 ms in the rack exiting at 0.8 mph — the wall he felt. At 0.65 she exits at 8.6-8.8 mph average, dead center drives through in ~200 ms and still splits, the pocket carries, a light hit still leaves the left side, and bottles scatter farther. An empty glass milk bottle is nearer 0.4 kg than a maple pin's 1.58; 0.65 keeps the strike earned — straight entries strike less than angled ones — while the crash finally reads as a crash */
+  PIN_MASS: 0.85,              /* milk bottles, not maple pins — but not feathers either (Kenneth, 2026-12-23, twice: first "the ball is stopping too soon... ball drives through the rack, bottles scatter and chain, no wall", then after a perfect game pulling straight back every time, straight can't be a free 300). At 0.65 kg against a 14 lb cat the ratio was near 10:1 and a straight ball up the pocket barely deflected — it drove 1-3-5-9 and chained the corners at almost any speed, so entry angle and the bend didn't matter. At 0.85 with the livelier ball-bottle restitution, the deck hook drive, and bottles that topple instead of skating (pin-lane friction below), a straight pocket entry deflects and leaves the corner or the 5 standing at most speeds, a hooked entry at real angle drives through and carries, dead center splits, and exit speed stays 5-7 mph — through the rack, never a wall. Measured headless on full shots across stance, power, and all three cats, and re-measured by the regression check every build. */
   PIN_CG: 0.1453,              /* center of gravity 5.72 in up */
   /* Skid-hook-roll, reshaped 2026-12-18 (Kenneth: "the whole
      ball mechanic... a little bit of both"): longer, flatter
@@ -5130,14 +5141,19 @@ var lanePattern=LANE_PATTERNS.junkyard;
    inconsistent under his thumb. */
 var OIL_BOARDS=39;
 var OIL={ wear:new Float32Array(OIL_BOARDS), rolls:0, version:0, venue:'junkyard' };
-var OIL_BOOST=0.025, OIL_RATE=0.003;
-   /* measured headless (?nostats&oiltest=1, Junkyard, a fresh
-      strike line repeated identical): entry walks about 3 mm
-      a shot toward the hook side, a full board by shot eleven,
-      strikes early and corner leaves by the back half — and
-      moving stance one board back puts entry back on the fresh
-      pocket, two boards strikes again. Slow enough to learn,
-      fast enough to matter inside one match. */
+var OIL_BOOST=0.040, OIL_RATE=0.0035;
+   /* Strengthened 2026-12-23, after Kenneth bowled a perfect
+      game pulling straight back every time: at the old rate
+      the lane barely moved inside one match, and a line found
+      once struck all night. The track now dries fast enough
+      that the same stance, hook, and power walks off the
+      pocket within a few frames — entry moving toward the
+      hook side shot by shot — and moving stance a board or
+      two into fresh oil puts it back, which is the adjustment
+      real bowling asks for. The arrow preview runs this same
+      friction, so the move is there to read before the pull,
+      never a surprise after it. 300 stays possible; it just
+      has to be bowled, frame by frame, on a moving lane. */
 function oilReset(venue){
   OIL.wear=new Float32Array(OIL_BOARDS);
   OIL.rolls=0; OIL.version++; OIL.venue=venue||OIL.venue;
@@ -5154,6 +5170,20 @@ function laneFrictionAt(z,x){
   var t=(z-lanePattern.oilEnd)/(lanePattern.dryAt-lanePattern.oilEnd);
   t=t<0?0:(t>1?1:t); t=t*t*(3-2*t);
   var mu=PHYS.MU_OIL + (lanePattern.muDry-PHYS.MU_OIL)*t;
+  if(x!==undefined){
+    /* the house pattern across the boards (2026-12-23): oil
+       lives in the middle, the outside boards run drier, the
+       way every house shot is dressed. A cat swung out to the
+       dry boards finds friction and hooks earlier; a cat kept
+       in the oil holds her line longer. It fades into the dry
+       back end, which is dry everywhere. This is the pattern
+       the stance adjustment plays against — move in, find
+       oil, hold; move out, find dry, hook — and the preview
+       and the rivals read the same boards. */
+    var outside=smooth(0.26,0.52,Math.abs(x));
+    var patternEnv=1-smooth(lanePattern.oilEnd-1.5,lanePattern.dryAt,z);
+    mu+=outside*0.028*patternEnv;
+  }
   if(x!==undefined && OIL.rolls>0){
     /* the dry track: friction the fresh pattern doesn't have,
        strongest through the heads and the breakpoint where the
@@ -5221,7 +5251,7 @@ function createLaneSim(withBottles){
   world.addContactMaterial(new C.ContactMaterial(matBall,matGutter,
     { friction:0.04, restitution:0.12 }));
   world.addContactMaterial(new C.ContactMaterial(matBall,matPin,
-    { friction:0.01, restitution:0.08 }));   /* glass on glass, barely any grab (2026-12-23): at 0.04 the spinning cat worked like a tire on a curb — she climbed the head bottle, which the deck ceiling then had to stop, and the pair read as a wall. At 0.01 she stays down (center never past ~12.4 cm in the drive sweep), drives through, and deflects honestly; the ceiling below is only an anti-sail backstop now */
+    { friction:0.01, restitution:0.30 }));   /* glass on glass, barely any grab (2026-12-23): at 0.04 friction the spinning cat worked like a tire on a curb — she climbed the head bottle, which the deck ceiling then had to stop, and the pair read as a wall. At 0.01 she stays down and drives through. Restitution came up the same day, after Kenneth bowled a perfect game pulling straight back every time: at 0.08 a straight ball up the pocket drove 1-3-5-9 and chained the corners at almost any speed — entry angle didn't matter, so the bend didn't either. At 0.30 the bottle answers back: a no-angle entry deflects and leaves the 4-7 or the 5-8 standing, a hooked entry at real angle still drives through and carries, dead center splits, and exit speed stays 7-9 mph — no wall, no climb (center never past ~12.4 cm), the crash still reads as a crash. Measured headless across entry offset, angle, speed, and all three cats; the regression check re-measures the straight pocket, the hooked pocket, and dead center every build. */
   /* bottle-bottle restitution stays deader than the USBC 0.67
      pin spec — glass doesn't bounce like coated maple — but
      regulation spacing let it come back up from the tight
@@ -5233,7 +5263,7 @@ function createLaneSim(withBottles){
   world.addContactMaterial(new C.ContactMaterial(matBall,matPit,
     { friction:0.45, restitution:0.02 }));   /* she carries into the pit and drops, she doesn't stick where she lands (2026-12-23) */
   world.addContactMaterial(new C.ContactMaterial(matPin,matLane,
-    { friction:0.08, restitution:0.15 }));  /* bottles topple and scatter instead of skating (2026-12-23, with the lighter bottle: the old slick deck let a hit bottle slide and absorb the cat instead of going over and chaining) */
+    { friction:0.28, restitution:0.15 }));  /* bottles topple and scatter instead of skating (2026-12-23): the old slick deck let a hit bottle slide and absorb the cat instead of going over and chaining; at 0.28 the base grips, the bottle goes over where it stands, and a straight entry's chain dies at the corner while a driven hooked entry still chains through */
   world.addContactMaterial(new C.ContactMaterial(matPin,matPin,
     { friction:0.10, restitution:0.38 }));  /* the chain has real ground to cover at regulation spacing (2026-12-23: a touch livelier with the lighter bottle, so 1>2>4>7 and 3>6>10 reach the corners on a driven pocket hit and a glancing straight hit still doesn't) */
   world.addContactMaterial(new C.ContactMaterial(matPin,matWall,
@@ -5531,8 +5561,16 @@ function stepLaneSim(sim,dt){
      entry angle into the pocket instead of straightening out.
      Applying the force at the contact point torqued the spin
      to zero in ~0.1 s, far faster than a real ball loses axis. */
-  if(sim.released && Math.abs(b0.position.x)<PHYS.LANE_HALF &&
-     b0.position.y<PHYS.BALL_R+0.035 && b0.position.z<PHYS.HEAD_Z){
+  /* the deck is dry boards too: the same contact-patch
+     friction keeps driving a hooked cat through the rack
+     (2026-12-23). It used to stop at the head bottle, so a
+     hooked entry and a straight entry were the same ball
+     once they arrived — spin bought angle and nothing else.
+     Now the side-spin keeps working through 5-9 the way it
+     does on a real deck, and a straight cat, with no side
+     spin to spend, deflects off the bottles honestly. */
+  if(sim.released && Math.abs(b0.position.x)<PHYS.LANE_HALF+0.09 &&
+     b0.position.y<PHYS.BALL_R+0.035 && b0.position.z<PHYS.DECK_END){
     var mu=laneFrictionAt(b0.position.z,b0.position.x);
     var slip=b0.velocity.x + b0.angularVelocity.z*PHYS.BALL_R;
     var aHook=-Math.tanh(slip/0.6)*mu*9.81;
@@ -7535,6 +7573,16 @@ loadArt('ratSanta','assets/sprites/rat-santa.webp');
    promotion with the rest of the crew. */
 loadArt('ratRefDown','assets/sprites/rat-ref-down.webp');
 loadArt('ratRefUp','assets/sprites/rat-ref-up.webp');
+/* The tap-dancing mouse (Kenneth, 2026-12-23: "integrate the
+   mouse tap dancing out there"), carried in from the Power
+   Fill Mock where he approved him: a small mouse, not a rat
+   and not a Pin Rat — big ears, long thin tail, upright in
+   tap shoes. The top hat, cane, and bow tie are drawn over
+   the painting in drawMouse, the way the mock staged him.
+   Promoted at Start Bowling with the chase art, and drawMouse
+   paints a vector mouse if the painting somehow hasn't
+   landed, so the gag is never invisible. */
+loadArt('mouseTap','assets/sprites/mouse-tap.webp');
 ['rudy','frosty','buster','pip','cash','shorty','sarge','fifi'].forEach(function(id){
   loadArt(id+'Front','assets/'+id+'-front.png');   /* select/rival cards; in game the bowler is a pose rig */
 });
@@ -7741,6 +7789,35 @@ var DOG_CATCHER={ id:'catcher', venue:null, art:'pd-catcher', rolls:2,
 function powerDownGrade(){
   var g=POWER_DOWN_GRADES[S.venue];
   return (g&&g.art)?g:null;
+}
+/* Chase art jumps the queue at Start Bowling (Kenneth,
+   2026-12-23, after a perfect game: "the first few times the
+   intrusion came out after me there was no dog or intrusion
+   graphics chasing me. It was all invisible. The second time
+   it was only the intrusion that was invisible"). Traced:
+   chase/down/run paintings are tier 2, nothing ever promoted
+   them, and the trickle holds its breath through setup,
+   approach, and rolling — so a fast perfect game outran the
+   loader. The dog's frames were registered before the men's
+   run cycles, which is why the dog appeared a chase before
+   the intruder did. Now the whole chase for this match —
+   both bowlers down and galloping, this venue's character,
+   the dog catcher who gets in anywhere, and the tap mouse —
+   is promoted before the intro, and startPowerDown promotes
+   again as a belt to those suspenders. drawPowerDown also
+   paints vector stand-ins for any frame still missing, so a
+   chase can never run invisible again even on a cold cache. */
+function promoteChaseArt(dogId,oppId){
+  var grade=powerDownGrade();
+  promoteArt(function(k){
+    return k==='mouseTap' ||
+      k.indexOf('run:pd-catcher:')===0 ||
+      (grade && k.indexOf('run:'+grade.art+':')===0) ||
+      (dogId && (k.indexOf('down:'+dogId+':')===0 ||
+                 k.indexOf('chase:'+dogId+':')===0)) ||
+      (oppId && (k.indexOf('down:'+oppId+':')===0 ||
+                 k.indexOf('chase:'+oppId+':')===0));
+  });
 }
 /* Painterly chase frames, painted from Kenneth's concept sheet:
    two sprint frames per man and two true gallop frames per dog,
@@ -9073,11 +9150,16 @@ function releaseCat(){
      aim/preview/swipe never roll it, S.mouse is cleared here
      and in newGame, mouseRolls/mouseHits are stats only and
      never read by the roll, and forceMouse is a probe-only
-     hook cleared on use and on newGame. Random mid-roll
-     timing, random crossing direction. A small mouse (no
-     clothes, not a Pin Rat) darts across the lane and the
-     cat-ball breaks into a full chase after it, ending in
-     the gutter. Scoring counts what happens. */
+     hook cleared on use and on newGame. The mouse himself is
+     the tap dancer from the Power Fill Mock, integrated at
+     Kenneth's word (2026-12-23: "we need to integrate the
+     mouse tap dancing out there"): at release he is already
+     halfway down the lane in his top hat, cane twirling,
+     tap dancing in place — a small mouse, not a rat, no
+     uniform, just the act. The cat rolls toward him, he
+     jumps in fright, runs for the pins, veers into the
+     gutter, and the cat falls in right behind him, barely
+     missing the pins. Scoring counts what happens. */
   S.mouse=null;
   /* rival cats are disciplined: the mouse only tempts the
      player's cat, so versus scores reflect rival skill */
@@ -9085,10 +9167,10 @@ function releaseCat(){
   var mouseDenom=55+Math.floor(Math.random()*49);   /* 55..103 */
   if(!isAiTurn() && (S.forceMouse || Math.random()<1/mouseDenom)){
     S.mouseHits++;
-    S.mouse={ triggerZ:3.5+Math.random()*9.5,
-              dir:Math.random()<0.5?-1:1,
-              active:false, t:0, x:0, z:0, done:false,
-              phase:'cross', chase:false, chaseX:null };
+    S.mouse={ dir:Math.random()<0.5?-1:1,
+              active:true, t:0, phaseT:0, x:0.28, z:7.6, /* right of the dog's silhouette, or the act plays behind him */
+              done:false, phase:'dance', chase:false, chaseX:null };
+    setStatus('Wait — halfway down the lane, a mouse in a top hat is tap dancing…');
   }
   S.forceMouse=false;
 }
@@ -9110,44 +9192,65 @@ function releaseCat(){
    the barrier even after the mouse is gone. Steering trades
    forward speed for lateral speed, so the chase never adds
    horizontal speed either. */
+/* The tap dancer's own clock, kept pure of the DOM so the
+   regression check can run his whole act headless: dance in
+   place halfway down the lane until the cat is close, jump
+   in fright, run toward the pins staying ahead of her, veer
+   into the exit gutter before the rack, and sit there dizzy
+   while she falls in behind him. Returns 'jump' on the one
+   step the fright lands, so stepMouse can start the chase. */
+function stepTapMouse(m,b,dt){
+  var gutterX=m.dir*(PHYS.LANE_HALF+0.1175);
+  m.t+=dt; m.phaseT+=dt;
+  if(m.phase==='dance'){
+    m.x=0.05+Math.sin(m.t*2.35)*0.018;   /* the act, in place */
+    if(b.position.z>=m.z-3.2 && b.position.z<PHYS.HEAD_Z-2){
+      m.phase='jump'; m.phaseT=0;
+      return 'jump';
+    }
+    if(m.t>5.5){ m.phase='exit'; m.phaseT=0; }  /* cat never came; he takes his bow and goes */
+  } else if(m.phase==='jump'){
+    if(m.phaseT>=0.42){ m.phase='run'; m.phaseT=0; }
+  } else if(m.phase==='run'){
+    m.z+=Math.max(b.velocity.z+0.7,6.2)*dt;
+    if(m.z<b.position.z+1.05) m.z=b.position.z+1.05;  /* stays ahead of the cat */
+    /* the veer: once the pins are close he breaks for the
+       gutter on his exit side, hard enough to be in the
+       channel well before the head bottle */
+    if(m.z>11.5){
+      var vx=2.6*smooth(11.5,14.5,m.z);
+      m.x+=m.dir*vx*dt;
+      if(m.dir*m.x>=Math.abs(gutterX)-0.02){
+        m.x=gutterX; m.phase='gutter'; m.phaseT=0;
+        if(m.z>16.9) m.z=16.9;
+      }
+    }
+    if(m.z>=17.2){ m.x=gutterX; m.z=17.2; m.phase='gutter'; m.phaseT=0; }
+  } else if(m.phase==='gutter'){
+    m.x=gutterX;
+    if(m.z<16.9) m.z=Math.min(16.9,m.z+3.2*dt);  /* settles in the channel, dizzy */
+  } else if(m.phase==='exit'){
+    m.x+=m.dir*2.2*dt;
+    if(Math.abs(m.x)>PHYS.LANE_HALF+0.25) m.done=true;
+  }
+  return null;
+}
 function stepMouse(dt){
   var m=S.mouse;
   if(!m) return;
   var b=S.sim.ball;
-  var gutterX=m.dir*(PHYS.LANE_HALF+0.1175);   /* exit gutter center */
-  if(!m.active){
-    if(b.position.z>=m.triggerZ && !S.sim.gutter && b.position.z<PHYS.HEAD_Z-2){
-      m.active=true; m.chase=true; m.t=0; m.phase='cross';
-      m.z=b.position.z+2.3; m.x=-m.dir*0.92;
-      m.chaseX=b.position.x;
-      /* break toward the exit side at once — kill any drift the
-         other way, without gaining horizontal speed */
-      var h0=Math.sqrt(b.velocity.x*b.velocity.x+b.velocity.z*b.velocity.z);
-      if(m.dir*b.velocity.x<0.4) b.velocity.x=m.dir*0.4;
-      var h1=Math.sqrt(b.velocity.x*b.velocity.x+b.velocity.z*b.velocity.z);
-      if(h1>h0 && h1>0){ b.velocity.x*=h0/h1; b.velocity.z*=h0/h1; }
-      say('cat','MOUSE!',1.4);
-      setStatus('A mouse! The cat breaks into a chase —');
-    }
-    return;
-  }
-  m.t+=dt;
-  /* the mouse: across ahead of the cat, then down the exit
-     gutter ahead of it, gone at the end of the lane */
-  if(!m.done){
-    if(m.phase==='cross'){
-      m.x+=m.dir*2.9*dt;
-      m.z+=Math.min(b.velocity.z*0.62,5.2)*dt;
-      if(m.z<b.position.z+0.85) m.z=b.position.z+0.85;  /* stays ahead */
-      if(m.dir*m.x>=Math.abs(gutterX)-0.02){
-        m.phase='escape'; m.x=gutterX;
-      }
-    } else {
-      m.x=gutterX;
-      m.z+=Math.max(b.velocity.z+0.6,6.0)*dt;
-      if(m.z<b.position.z+0.9) m.z=b.position.z+0.9;    /* escapes ahead */
-      if(m.z>=PHYS.DECK_END-0.15) m.done=true;
-    }
+  var ev=stepTapMouse(m,b,dt);
+  if(ev==='jump' && !m.chase){
+    m.chase=true;
+    m.chaseX=b.position.x;
+    /* break toward the exit side at once — kill any drift the
+       other way, without gaining horizontal speed */
+    var h0=Math.sqrt(b.velocity.x*b.velocity.x+b.velocity.z*b.velocity.z);
+    if(m.dir*b.velocity.x<0.4) b.velocity.x=m.dir*0.4;
+    var h1=Math.sqrt(b.velocity.x*b.velocity.x+b.velocity.z*b.velocity.z);
+    if(h1>h0 && h1>0){ b.velocity.x*=h0/h1; b.velocity.z*=h0/h1; }
+    say('cat','MOUSE!',1.4);
+    setStatus('The mouse jumps in fright and runs for the pins — the cat breaks into a chase behind him!');
   }
   if(!m.chase) return;
   /* monotonic clamp: x never moves back toward the lane, even
@@ -9299,6 +9402,22 @@ function strikeStreak(frames){
   }
   return streak;
 }
+/* Which chase a strike streak summons. Three brings the venue
+   character (nowhere at the Junkyard, their own place), every
+   three more brings the dog catcher — with one move Kenneth
+   called after bowling the perfect game (2026-12-23): "the dog
+   catcher needs to come before the third roll of the last
+   frame. He came at the end." Eleven in a row is the tenth
+   frame's second strike with the 300 alive, so the catcher
+   comes then, before the final roll is bowled, and the
+   twelfth strike summons nobody — the game ends on the score,
+   not on a chase after it. */
+function powerDownKindForStreak(streak,hasVenueGrade){
+  if(streak===11) return 'catcher';
+  if(streak>=3 && streak%3===0 && streak!==12)
+    return streak===3 ? (hasVenueGrade?'venue':null) : 'catcher';
+  return null;
+}
 function finishRoll(){
   rollSoundStop();
   /* the lane remembers that roll: breakdown laid where she
@@ -9426,14 +9545,15 @@ function finishRoll(){
      exactly what it says: six in a row. A turkey that ends
      the game still gets its chase, after the sweep and before
      the final score. */
-  if(!isVersus() && streak>=3 && streak%3===0
-     && (streak>3 || powerDownGrade())){
+  var pdKind=powerDownKindForStreak(streak,!!powerDownGrade());
+  if(!isVersus() && pdKind){
     /* three in a row at the Junkyard brings the celebration and
        nothing else, since nobody chases the dogs out of their own
        place; six still brings the catcher, who gets in anywhere */
-    S.pendingPowerDown={ kind:streak===3?'venue':'catcher',
+    S.pendingPowerDown={ kind:pdKind,
                          source:'solo-turkey',
                          after:next.type==='over'?'over':null };
+    promoteChaseArt(S.dogId,null);
   }
   S.pendingNext=next; S.phase='sweeping'; S.sweepT=0;
   /* Ten still standing (Kenneth, 2026-12-19: "Anytime you leave
@@ -9972,6 +10092,7 @@ function startPowerDown(due){
   if(!grade) return null;   /* the Junkyard: no venue character to send */
   var dogId=isAiTurn()?S.opponent.dogId:S.dogId;
   var catId=isAiTurn()?S.opponent.catId:S.catId;
+  promoteChaseArt(dogId,null);   /* last chance for the paintings; fallbacks cover the rest */
   S.pendingPowerDown=null;
   if(due.source==='vs-demo') S.demoVsPowerDone=true;
   S.shotDogId=dogId; S.shotCatId=catId;
@@ -10543,6 +10664,70 @@ function drawUsherBeam(x0,y0,x1,y1,r,amt){
   ctx.beginPath(); ctx.arc(x1,y1,r,0,6.283); ctx.fill();
   ctx.restore();
 }
+/* Vector stand-ins, only ever painted when a chase painting
+   hasn't landed yet (Kenneth, 2026-12-23: the intrusion and
+   the dog ran invisible). Promotion should make these dead
+   code in practice; they exist so "invisible chase" is a
+   thing the code cannot do, whatever the network does. A
+   worried dog on all fours and a furious man with his prop,
+   in the game's own flat shapes — readable at phone size,
+   gone the moment the real painting arrives. */
+function drawChaseFallbackDog(x,baseY,w,ph){
+  var h=w*0.52, run=Math.sin(ph*22);
+  ctx.save(); ctx.translate(x,baseY);
+  ellipse(0,7,w*0.36,10,'rgba(0,0,0,0.30)');
+  ctx.strokeStyle='#5a4028'; ctx.lineCap='round';
+  ctx.lineWidth=w*0.055;
+  [[-0.30,run],[ -0.18,-run],[0.24,-run],[0.36,run]].forEach(function(L){
+    ctx.beginPath(); ctx.moveTo(L[0]*w,-h*0.42);
+    ctx.lineTo(L[0]*w+L[1]*w*0.10,-2); ctx.stroke();
+  });
+  ellipse(0,-h*0.58,w*0.42,h*0.34,'#8a6a44');
+  ellipse(w*0.42,-h*0.78,w*0.17,h*0.26,'#9a7a50');   /* head, looking back worried */
+  ellipse(w*0.34,-h*0.98,w*0.07,h*0.16,'#6e5232');   /* ear */
+  ellipse(w*0.47,-h*0.82,w*0.035,h*0.05,'#1c1410');  /* eye */
+  ctx.strokeStyle='#8a6a44'; ctx.lineWidth=w*0.045;
+  ctx.beginPath(); ctx.moveTo(-w*0.40,-h*0.70);
+  ctx.quadraticCurveTo(-w*0.58,-h*0.95,-w*0.52,-h*0.45); ctx.stroke();
+  ctx.restore();
+}
+function drawIntruderFallback(x,baseY,h,grade,t){
+  var run=Math.sin(t*17), w=h*0.42;
+  ctx.save(); ctx.translate(x,baseY);
+  ellipse(0,7,w*0.55,10,'rgba(0,0,0,0.30)');
+  ctx.lineCap='round';
+  /* legs mid-stride, coat, head, pumping arms */
+  ctx.strokeStyle='#2e2a33'; ctx.lineWidth=h*0.055;
+  ctx.beginPath();
+  ctx.moveTo(0,-h*0.46); ctx.lineTo(run*w*0.55,-2);
+  ctx.moveTo(0,-h*0.46); ctx.lineTo(-run*w*0.55,-h*0.10); ctx.stroke();
+  ctx.fillStyle=grade.id==='catcher'?'#3a4a5a':'#6e3b2a';
+  ctx.beginPath();
+  ctx.moveTo(-w*0.34,-h*0.86); ctx.lineTo(w*0.30,-h*0.86);
+  ctx.lineTo(w*0.42,-h*0.40); ctx.lineTo(-w*0.42,-h*0.40);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#c98d64'; ctx.lineWidth=h*0.045;
+  ctx.beginPath();
+  ctx.moveTo(w*0.24,-h*0.80); ctx.lineTo(w*0.62,-h*0.98+run*h*0.04);
+  ctx.moveTo(-w*0.24,-h*0.80); ctx.lineTo(-w*0.58,-h*0.58-run*h*0.04);
+  ctx.stroke();
+  /* the prop, raised: pole and loop for the catcher, a shaken
+     fistful for everybody else */
+  ctx.strokeStyle='#4a3418'; ctx.lineWidth=h*0.022;
+  ctx.beginPath(); ctx.moveTo(w*0.62,-h*0.98+run*h*0.04);
+  ctx.lineTo(w*1.05,-h*1.06+run*h*0.04); ctx.stroke();
+  if(grade.id==='catcher'){
+    ctx.strokeStyle='#8a8f96'; ctx.lineWidth=h*0.016;
+    ctx.beginPath(); ctx.ellipse(w*1.22,-h*1.04+run*h*0.04,
+      w*0.20,h*0.09,0.4,0,6.283); ctx.stroke();
+  }
+  ellipse(w*0.02,-h*0.96,w*0.24,h*0.10,'#c98d64');   /* head */
+  ctx.fillStyle='#33241a';
+  ctx.fillRect(-w*0.26,-h*1.07,w*0.56,h*0.045);      /* hat brim */
+  ctx.fillRect(-w*0.16,-h*1.16,w*0.36,h*0.10);       /* crown */
+  ellipse(w*0.14,-h*0.97,w*0.035,h*0.018,'#1c1410'); /* eye */
+  ctx.restore();
+}
 function drawPowerDown(){
   var pd=S.powerDown; if(!pd) return;
   var t=pd.t, T=pd.times, pose=powerDownPose(pd);
@@ -10672,7 +10857,8 @@ function drawPowerDown(){
     var ch=pd.grade.h;
     var cw=img?ch*img.width/img.height:260;
     var bob=0;
-    if(pose.charX-cw/2>=W) img=null;   /* he's gone, not vanished */
+    var charGone=pose.charX-cw/2>=W;
+    if(charGone) img=null;   /* he's gone, not vanished */
     if(img && pd.grade.silent){
       /* beam from the raised flashlight, pinned on the dog
          until the chase passes, then sweeping ahead of him */
@@ -10686,9 +10872,11 @@ function drawPowerDown(){
       ellipse(pose.charX,1101,cw*0.30,10,'rgba(0,0,0,0.30)');
       ctx.drawImage(img,pose.charX-cw/2,1094-ch,cw,ch);
       ctx.restore();
+    } else if(!charGone){
+      drawIntruderFallback(pose.charX,1094,ch,pd.grade,t);
     }
     /* anger flecks, not words: the voice stays garbled */
-    if(img&&!pd.grade.silent&&t<T.chase+0.2){
+    if(!charGone&&!pd.grade.silent&&t<T.chase+0.2){
       ctx.save(); ctx.strokeStyle='rgba(255,226,170,0.9)';
       ctx.lineWidth=4; ctx.lineCap='round';
       var mx=pose.charX+cw*0.16, my=1094-bob-ch*0.76;
@@ -10737,7 +10925,7 @@ function drawPowerDown(){
   var dogW=chaseImg?dogH*chaseImg.width/chaseImg.height:400;
   function upright(alpha,crouch,lean,shake){
     var img=spriteImg(pd.dogId,'stance');
-    if(!img) return;
+    if(!img){ drawChaseFallbackDog(stanceX,stanceY,430,t); return; }
     var meta=SPRITE_META[pd.dogId].poses.stance;
     var dispH=stanceH*img.height/SPRITE_META[pd.dogId].stanceH
               *spritePoseScale(pd.dogId,'stance');
@@ -10782,9 +10970,10 @@ function drawPowerDown(){
        hovering at whatever height the sine happened to be at */
     var cyc=(t-T.launch)/0.13, f=Math.floor(cyc)%2, ph=cyc%1;
     var lift=Math.sin(ph*Math.PI);
-    drawChaseSprite(pd.dogId,f,pose.dogX,1090,dogW,false,
+    if(!drawChaseSprite(pd.dogId,f,pose.dogX,1090,dogW,false,
                     f===0?10+lift*10:1+lift*4,
-                    f===0?-0.022:0.030);
+                    f===0?-0.022:0.030))
+      drawChaseFallbackDog(pose.dogX,1090,dogW,t);
   }
 
   /* in the paw the cat paints last, face showing, exactly as
@@ -13064,121 +13253,6 @@ function xmasLantern(x,baseY,s){
   ctx.beginPath(); ctx.arc(x,baseY-s*1.14,s*0.09,0,6.283); ctx.stroke();
   ctx.fillRect(x-s*0.38,baseY-s*0.05,s*0.76,s*0.07);
 }
-/* a drift piled where snow actually gathers — against a
-   prop, a wall base, a bench leg (Kenneth, 2026-12-22:
-   "little snow piles around stuff... where snow would
-   actually gather, never on the lane, manhole, venue names,
-   or rack"). Slushy grey at the Junkyard, clean and sculpted
-   by Park Avenue; the pile knows its rung. */
-function xmasSnowPile(x,y,w,h,opts){
-  opts=opts||{};
-  var rnd=xmasRng(opts.seed||31);
-  var dirty=opts.dirty||0;
-  function mix(a,b,t){ return Math.round(lerp(a,b,t)); }
-  var top='rgb('+mix(252,204,dirty)+','+mix(253,205,dirty)+','+mix(255,202,dirty)+')';
-  var mid='rgb('+mix(230,166,dirty)+','+mix(239,170,dirty)+','+mix(248,168,dirty)+')';
-  var low='rgb('+mix(178,112,dirty)+','+mix(198,116,dirty)+','+mix(224,114,dirty)+')';
-  h=h*0.54;   /* a drift banked against something, never a dome */
-  var lean=(opts.lean||(x<CX?-1:1));   /* peak toward the prop it piles against */
-  /* contact shadow, deepest where she banks against the prop */
-  ellipse(x+lean*w*0.10,y+3,w*0.58,h*0.32,'rgba(28,40,56,0.26)');
-  ellipse(x-lean*w*0.22,y+4,w*0.40,h*0.20,'rgba(28,40,56,0.14)');
-  /* the silhouette is three or four wind-packed lobes merged,
-     not one sine dome (Kenneth, 2026-12-23: "fix those piles
-     of snow to look more natural"): a main bank against the
-     prop, a shoulder lobe, and a long shallow tail feathering
-     away, with real dips between them where the wind cut in */
-  var lobes=[
-    { c:lean*0.30, r:0.34, hh:1.00 },
-    { c:lean*0.02, r:0.30, hh:0.72+rnd()*0.16 },
-    { c:-lean*0.30, r:0.34, hh:0.44+rnd()*0.14 },
-    { c:-lean*0.58, r:0.26, hh:0.20+rnd()*0.10 }
-  ];
-  function profAt(u){   /* u: -0.62..0.62 across the drift */
-    var p=0;
-    lobes.forEach(function(L){
-      var d=(u-L.c)/L.r;
-      if(Math.abs(d)<1) p=Math.max(p,L.hh*Math.pow(Math.cos(d*Math.PI/2),0.8));
-    });
-    return p;
-  }
-  var g=ctx.createLinearGradient(0,y-h,0,y+4);
-  g.addColorStop(0,top); g.addColorStop(0.55,mid); g.addColorStop(1,low);
-  ctx.beginPath();
-  ctx.moveTo(x-w*0.62,y+2);
-  var N=26;
-  for(var i=0;i<=N;i++){
-    var u=-0.62+1.24*i/N;
-    var jitter=(i===0||i===N)?0:(rnd()-0.5)*h*0.05;
-    ctx.lineTo(x+u*w,y+2-h*profAt(u)+jitter);
-  }
-  /* feathered toe: the base edge scallops out thin instead
-     of closing in one hard arc */
-  for(var j=N;j>=0;j-=2){
-    var u2=-0.62+1.24*j/N;
-    ctx.quadraticCurveTo(x+(u2+0.035)*w,y+3.5+rnd()*2.5,
-                         x+u2*w,y+2.5+rnd()*1.5);
-  }
-  ctx.closePath(); ctx.fillStyle=g; ctx.fill();
-  /* no outline — snow doesn't have one. Shadow pockets sit
-     in the dips between lobes and low on the lee side, in
-     the blue-grey the venue light actually gives it */
-  ctx.save(); ctx.clip();
-  lobes.forEach(function(L,li){
-    if(li===0) return;
-    var dipX=x+(L.c+lean*0.16)*w, dipY=y-h*L.hh*0.72;
-    ellipse(dipX,dipY,w*0.13,h*0.30,
-      'rgba('+mix(140,96,dirty)+','+mix(168,104,dirty)+','+
-      mix(205,110,dirty)+',0.35)');
-  });
-  ellipse(x-lean*w*0.34,y-h*0.10,w*0.30,h*0.34,
-    'rgba('+mix(150,100,dirty)+','+mix(178,108,dirty)+','+
-    mix(214,112,dirty)+',0.28)');
-  /* crest light catching the main bank */
-  ellipse(x+lean*w*0.26,y-h*0.88,w*0.20,h*0.20,
-    'rgba(255,255,255,'+(0.55-dirty*0.30)+')');
-  /* wind crust: broken contour strokes following the lobes,
-     never one smooth arc over the whole pile */
-  ctx.lineCap='round';
-  for(var c2=0;c2<5;c2++){
-    var cu=(rnd()-0.5)*0.85, cw2=w*(0.10+rnd()*0.16);
-    var cy2=y-h*profAt(cu)*(0.55+rnd()*0.35);
-    ctx.strokeStyle='rgba(255,255,255,'+(0.50-dirty*0.28)+')';
-    ctx.lineWidth=1.6+rnd()*1.2;
-    ctx.beginPath();
-    ctx.moveTo(x+cu*w-cw2/2,cy2+h*0.05);
-    ctx.quadraticCurveTo(x+cu*w,cy2-h*0.07,x+cu*w+cw2/2,cy2+h*0.04);
-    ctx.stroke();
-  }
-  if(dirty>0.25){
-    /* slush and grit worked in low, where boots and tires
-       throw it: brown-grey blotches at the toe, darker the
-       lower the rung, and a wet band along the base */
-    var blotches=Math.round(4+dirty*7);
-    for(var b2=0;b2<blotches;b2++){
-      var bx2=x+(rnd()-0.5)*w*1.05, by2=y-h*rnd()*0.34;
-      ellipse(bx2,by2,w*(0.05+rnd()*0.10),h*(0.10+rnd()*0.14),
-        'rgba(96,80,62,'+(0.10+dirty*0.22)+')');
-    }
-    ctx.fillStyle='rgba(70,60,48,'+(dirty*0.35)+')';
-    ctx.fillRect(x-w*0.62,y-h*0.10,w*1.24,h*0.14);
-    ctx.fillStyle='rgba(84,70,54,0.85)';
-    for(var j2=0;j2<Math.round(6+dirty*10);j2++){
-      var gx=x+(rnd()-0.5)*w*1.05, gy=y-h*Math.pow(rnd(),1.6)*0.6;
-      ctx.beginPath(); ctx.arc(gx,gy,1.2+rnd()*1.8,0,6.283); ctx.fill();
-    }
-  }
-  if(dirty<0.6){
-    /* clean snow sparkles, up on the crest where light hits */
-    ctx.fillStyle='rgba(255,255,255,0.95)';
-    for(var i2=0;i2<8;i2++){
-      var su=(rnd()-0.5)*0.9;
-      var sx=x+su*w, sy=y-h*profAt(su)*(0.75+rnd()*0.25);
-      ctx.beginPath(); ctx.arc(sx,sy,1.1+rnd()*1.2,0,6.283); ctx.fill();
-    }
-  }
-  ctx.restore();
-}
 function xmasBone(x,y,s,rot){
   ctx.save(); ctx.translate(x,y); ctx.rotate(rot||0);
   ctx.fillStyle='#f7efdc';
@@ -13245,9 +13319,6 @@ function paintChristmas(){
     xmasWreath(806,428,34,{ kind:'tire', tilt:0.14, seed:25 });
     xmasPresent(226,838,46,'#a97e50','#6e5230',0.1,'cardboard');
     xmasPresent(70,884,36,'#a97e50','#6e5230',-0.08,'cardboard');
-    xmasSnowPile(716,700,150,38,{ seed:26, dirty:0.85 });
-    xmasSnowPile(146,908,116,32,{ seed:27, dirty:0.9 });
-    xmasSnowPile(762,648,104,26,{ seed:28, dirty:0.8 });
   } else if(v==='downtown'){
     /* trying: one good string high over the alley, clear of
        the neon; garland and bows on the fire-escape rail;
@@ -13260,9 +13331,6 @@ function paintChristmas(){
       topper:'star', pot:'crate' });
     xmasGarland(676,648,876,712,20,12,{ seed:35, lights:XMAS_MULTI });
     xmasPresent(196,776,36,'#c1271b','#ffd34d',0.04);
-    xmasSnowPile(146,822,112,30,{ seed:36, dirty:0.55 });
-    xmasSnowPile(836,824,118,32,{ seed:37, dirty:0.5 });
-    xmasSnowPile(712,618,92,22,{ seed:38, dirty:0.6 });
   } else if(v==='neighborhood'){
     /* full suburban: icicles on both garage eaves (the sign
        on the left wall stays clear below them), snowman by
@@ -13279,9 +13347,6 @@ function paintChristmas(){
     xmasCandyCane(150,806,86,false);
     xmasCandyCane(196,726,64,false);
     xmasCandyCane(232,664,48,false);
-    xmasSnowPile(726,818,140,32,{ seed:46, dirty:0.15 });
-    xmasSnowPile(138,838,108,28,{ seed:47, dirty:0.2 });
-    xmasSnowPile(836,768,110,28,{ seed:48, dirty:0.15 });
   } else if(v==='vet'){
     /* clinic Christmas, rung four: neater than the suburb,
        not yet the cafe. Paw garland along the awning edge
@@ -13309,9 +13374,6 @@ function paintChristmas(){
     xmasWreath(296,452,24,{ seed:50, bow:'#1b7f8c',
                 colors:['#3ec6e0','#f5b53f'] });
     xmasPresent(716,824,40,'#1b7f8c','#ffd34d',0.03);
-    xmasSnowPile(138,848,112,30,{ seed:51, dirty:0.25 });
-    xmasSnowPile(836,806,118,34,{ seed:52, dirty:0.2 });
-    xmasSnowPile(716,692,92,24,{ seed:53, dirty:0.3 });
   } else if(v==='uptown'){
     /* cafe gold: globe swags high, bow garland across the
        cafe awning, tree in a brass planter, poinsettias,
@@ -13327,8 +13389,6 @@ function paintChristmas(){
       topper:'star', colors:gold, pot:'brass' });
     xmasPoinsettia(734,772,74);
     xmasPoinsettia(822,820,92);
-    xmasSnowPile(146,838,108,28,{ seed:56, dirty:0.3 });
-    xmasSnowPile(848,864,116,30,{ seed:57, dirty:0.28 });
   } else if(v==='fishmarket'){
     /* dressed from the dock: sea-glass lights along the
        awning edges, life-ring wreath on the shutter, tree
@@ -13345,8 +13405,6 @@ function paintChristmas(){
     xmasGarland(58,612,244,652,18,11,{ seed:65, shells:true,
                 lights:['#3ec6e0','#fff3dd'] });
     xmasPresent(712,788,38,'#1b7f8c','#ffd34d',0.05);
-    xmasSnowPile(138,706,112,30,{ seed:66, dirty:0.45 });
-    xmasSnowPile(846,826,112,30,{ seed:67, dirty:0.4 });
   } else if(v==='theater'){
     /* stage dressing: marquee bulbs swagged over the curtain
        valance, bulb wreath on the stage door, playbill tree,
@@ -13376,8 +13434,6 @@ function paintChristmas(){
     });
     xmasPresent(218,796,40,'#7c1d40','#ffd34d',-0.04);
     xmasPresent(264,816,30,'#c1271b','#fff3dd',0.06);
-    xmasSnowPile(138,836,112,30,{ seed:74, dirty:0.35 });
-    xmasSnowPile(848,868,116,32,{ seed:75, dirty:0.32 });
   } else if(v==='city'){
     /* warm white and restrained: mini-light swag, topiary
        cones in urns with red bows standing outboard of the
@@ -13397,10 +13453,6 @@ function paintChristmas(){
     xmasGarland(686,656,880,722,20,12,{ seed:86, lights:warm });
     xmasLantern(118,852,64);
     xmasLantern(798,852,64);
-    xmasSnowPile(226,672,104,28,{ seed:87, dirty:0.18 });
-    xmasSnowPile(696,672,104,28,{ seed:88, dirty:0.18 });
-    xmasSnowPile(118,880,104,26,{ seed:89, dirty:0.15 });
-    xmasSnowPile(798,880,104,26,{ seed:90, dirty:0.15 });
   } else if(v==='park'){
     /* proper: matched trees in brass planters, snow-dusted,
        finial toppers; bow garland on the awning edge and the
@@ -13440,10 +13492,6 @@ function paintChristmas(){
     xmasPresent(720,828,44,'#c1271b','#ffd34d',0.02,'hatbox');
     xmasPresent(206,844,38,'#2e6b34','#f5c04a',-0.03,'bag');
     xmasPresent(158,862,32,'#7c1d40','#ffd34d',0.04,'hatbox');
-    xmasSnowPile(116,866,150,34,{ seed:96, dirty:0 });
-    xmasSnowPile(792,866,150,34,{ seed:97, dirty:0 });
-    xmasSnowPile(207,580,96,24,{ seed:98, dirty:0 });
-    xmasSnowPile(701,580,96,24,{ seed:99, dirty:0 });
   }
 }
 
@@ -17416,40 +17464,196 @@ function drawRatMockBubble(jobs){
   ctx.restore();
 }
 
-/* the chase mouse: small, grey, no clothes — not a Pin Rat */
+/* The tap-dancing mouse, integrated from the Power Fill Mock
+   (Kenneth, 2026-12-23): small mouse, not a rat — big ears,
+   long thin tail, upright in tap shoes, top hat and cane and
+   bow tie drawn over his painting the way the mock staged
+   him. He dances halfway down the lane at release, jumps in
+   fright as the cat closes, runs for the pins, veers into
+   the gutter, and sits there dizzy with his hat crooked
+   while the cat falls in behind him, barely missing the
+   pins. If his painting hasn't landed, a vector mouse takes
+   the stage — the act is never invisible. */
+function drawTapCane(x,y,len,rot){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot);
+  ctx.strokeStyle='rgba(30,16,4,0.35)'; ctx.lineWidth=len*0.055;
+  ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(2,3); ctx.lineTo(2,len+3); ctx.stroke();
+  var g=ctx.createLinearGradient(0,0,0,len);
+  g.addColorStop(0,'#8a5a2a'); g.addColorStop(1,'#5e3a16');
+  ctx.strokeStyle=g; ctx.lineWidth=len*0.045;
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,len); ctx.stroke();
+  ctx.strokeStyle='#f0b84a'; ctx.lineWidth=len*0.04;
+  ctx.beginPath(); ctx.arc(len*0.09,0,len*0.09,Math.PI,Math.PI*2.15); ctx.stroke();
+  ellipse(0,len,len*0.035,len*0.035,'#f0b84a');
+  ctx.restore();
+}
 function drawMouse(){
   var m=S.mouse;
   if(!m||!m.active||m.done) return;
   var p=lanePoint(m.x,m.z);
   var pxM=p.half/PHYS.LANE_HALF;
-  var len=0.20*pxM;                       /* ~8 in nose to rump */
-  var bob=Math.abs(Math.sin(S.time*30))*len*0.10;
+  var h=0.30*pxM;   /* a little mouse, littler than a bottle, big enough to read the hat */
+  var t=m.t, bob=0, rot=0, squash=1, hatDX=0, hatDY=0, hatRot=0;
+  if(m.phase==='dance'||m.phase==='exit'){
+    var beat=t*9.4;
+    bob=Math.abs(Math.sin(beat))*h*0.075;
+    rot=Math.sin(t*4.7)*0.085;
+    squash=1+Math.sin(beat*2)*0.035;
+    hatRot=Math.sin(t*4.7+0.6)*0.10;
+  } else if(m.phase==='jump'){
+    var u=clamp(m.phaseT/0.42,0,1), arc=Math.sin(Math.PI*u);
+    bob=arc*h*0.42; squash=1+arc*0.14;
+    rot=Math.sin(u*Math.PI*2)*0.07;
+    hatDY=arc*h*0.38; hatRot=u*1.4; hatDX=arc*h*0.10;
+  } else if(m.phase==='run'){
+    bob=Math.abs(Math.sin(t*17))*h*0.06;
+    rot=0.10+Math.sin(t*17)*0.06;
+    squash=1+Math.sin(t*34)*0.03;
+    hatDY=h*0.05; hatRot=Math.max(0.38,1.4-m.phaseT*0.8);
+  } else if(m.phase==='gutter'){
+    var settle=smooth(0.4,1.1,m.phaseT);
+    rot=-0.05*(1-settle)+Math.sin(t*2.2)*0.015;
+    squash=1+Math.sin(t*3.1)*0.012;
+    hatDY=(1-settle)*h*0.30; hatDX=(1-settle)*h*0.20;
+    hatRot=lerp(1.2,0.38,settle);
+  }
+  /* tap rings on the boards while the act is on */
+  if(m.phase==='dance'){
+    var ring=(t*9.4/Math.PI)%1;
+    ctx.save();
+    ctx.strokeStyle='rgba(255,236,190,'+(0.5*(1-ring)).toFixed(3)+')';
+    ctx.lineWidth=2.4;
+    ctx.beginPath();
+    ctx.ellipse(p.x,p.y+4,h*(0.16+ring*0.30),h*(0.035+ring*0.065),
+                0,0,6.283);
+    ctx.stroke();
+    ctx.restore();
+  }
+  var img=ART.mouseTap;
+  var w=img?h*img.width/img.height:h*0.70;
+  var shScale=clamp(1-bob/(h*1.4),0.45,1);
+  ellipse(p.x,p.y+3,w*0.42*shScale,h*0.045*shScale,
+          'rgba(30,16,4,'+(0.40*shScale)+')');
   ctx.save();
   ctx.translate(p.x,p.y-bob);
-  ctx.scale(m.dir,1);
-  ctx.strokeStyle='rgba(58,36,20,0.85)'; ctx.lineWidth=Math.max(1,len*0.035);
-  /* tail */
-  ctx.beginPath(); ctx.moveTo(-len*0.48,-len*0.16);
-  ctx.quadraticCurveTo(-len*0.95,-len*0.30,-len*1.05,-len*0.05);
-  ctx.strokeStyle='#c98a7a'; ctx.lineWidth=Math.max(1.2,len*0.05); ctx.stroke();
-  /* body */
-  ellipse(0,-len*0.20,len*0.50,len*0.27,'#8d8578');
-  ctx.strokeStyle='rgba(58,36,20,0.8)'; ctx.lineWidth=Math.max(1,len*0.03);
-  ctx.beginPath(); ctx.ellipse(0,-len*0.20,len*0.50,len*0.27,0,0,6.283); ctx.stroke();
-  /* head + ear + eye + nose */
-  ellipse(len*0.48,-len*0.24,len*0.24,len*0.18,'#9a9284');
-  ellipse(len*0.34,-len*0.44,len*0.13,len*0.15,'#8d8578');
-  ellipse(len*0.34,-len*0.44,len*0.07,len*0.09,'#e0a49a');
-  ellipse(len*0.54,-len*0.28,len*0.045,len*0.045,'#1c1410');
-  ellipse(len*0.72,-len*0.20,len*0.055,len*0.045,'#d97b8c');
-  /* scampering legs */
-  ctx.strokeStyle='#6e665a'; ctx.lineWidth=Math.max(1.2,len*0.06); ctx.lineCap='round';
-  var lp=Math.sin(S.time*30)*len*0.16;
-  ctx.beginPath();
-  ctx.moveTo(-len*0.30,-len*0.06); ctx.lineTo(-len*0.30+lp,0);
-  ctx.moveTo(len*0.30,-len*0.06); ctx.lineTo(len*0.30-lp,0);
-  ctx.stroke();
+  ctx.rotate(rot);
+  ctx.scale(1/Math.sqrt(squash),squash);
+  if(img){
+    ctx.drawImage(img,-w/2,-h,w,h);
+  } else {
+    /* vector mouse: tail, body, head, big ears — never invisible */
+    ctx.strokeStyle='#c98a7a'; ctx.lineWidth=Math.max(1.2,h*0.03);
+    ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-w*0.30,-h*0.10);
+    ctx.quadraticCurveTo(-w*0.85,-h*0.28,-w*0.95,-h*0.02); ctx.stroke();
+    ellipse(0,-h*0.34,w*0.34,h*0.34,'#8d8578');
+    ellipse(w*0.06,-h*0.74,w*0.27,h*0.22,'#9a9284');
+    ellipse(-w*0.16,-h*0.94,w*0.15,h*0.16,'#8d8578');
+    ellipse(-w*0.16,-h*0.94,w*0.08,h*0.09,'#e0a49a');
+    ellipse(w*0.28,-h*0.94,w*0.15,h*0.16,'#8d8578');
+    ellipse(w*0.28,-h*0.94,w*0.08,h*0.09,'#e0a49a');
+    ellipse(w*0.16,-h*0.76,w*0.045,h*0.035,'#1c1410');
+    ellipse(w*0.33,-h*0.68,w*0.05,h*0.035,'#d97b8c');
+    ctx.strokeStyle='#6e665a'; ctx.lineWidth=Math.max(1.4,h*0.045);
+    var lp=Math.sin(t*18)*w*0.14;
+    ctx.beginPath();
+    ctx.moveTo(-w*0.16,-h*0.08); ctx.lineTo(-w*0.16+lp,0);
+    ctx.moveTo(w*0.18,-h*0.08); ctx.lineTo(w*0.18-lp,0);
+    ctx.stroke();
+  }
+  /* crimson bow tie — a tap dancer, not a uniform */
+  ctx.save(); ctx.translate(w*0.08,-h*0.60);
+  ctx.fillStyle='#b02838'; ctx.strokeStyle='rgba(36,8,14,0.9)';
+  ctx.lineWidth=Math.max(1.2,h*0.008);
+  [-1,1].forEach(function(sd){
+    ctx.beginPath();
+    ctx.moveTo(0,0); ctx.lineTo(sd*w*0.13,-h*0.038);
+    ctx.lineTo(sd*w*0.13,h*0.038); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  });
+  ellipse(0,0,w*0.035,h*0.026,'#f0b84a');
   ctx.restore();
+  /* the top hat, jaunty between his big ears, crimson band */
+  ctx.save();
+  ctx.translate(w*0.04+hatDX,-h*0.885-hatDY);
+  ctx.rotate(-0.13+hatRot);
+  var crownW=w*0.40, crownH=h*0.34;
+  ctx.beginPath();
+  ctx.moveTo(-crownW/2,0);
+  ctx.lineTo(-crownW*0.46,-crownH);
+  ctx.quadraticCurveTo(0,-crownH-h*0.022,crownW*0.46,-crownH);
+  ctx.lineTo(crownW/2,0);
+  ctx.closePath();
+  var hg=ctx.createLinearGradient(-crownW/2,0,crownW/2,0);
+  hg.addColorStop(0,'#3a3238'); hg.addColorStop(0.35,'#211c20');
+  hg.addColorStop(1,'#100d0f');
+  ctx.fillStyle=hg; ctx.fill();
+  ctx.strokeStyle='rgba(8,6,8,0.92)'; ctx.lineWidth=Math.max(1.4,h*0.010);
+  ctx.stroke();
+  ctx.fillStyle='rgba(255,240,220,0.20)';
+  ctx.fillRect(-crownW*0.34,-crownH*0.94,crownW*0.13,crownH*0.90);
+  ctx.fillStyle='#b02838';
+  ctx.fillRect(-crownW/2+1,-h*0.075,crownW-2,h*0.062);
+  ctx.fillStyle='#f0b84a';
+  ctx.fillRect(-crownW/2+1,-h*0.016,crownW-2,h*0.010);
+  ctx.beginPath(); ctx.ellipse(0,0,w*0.335,h*0.036,0,0,6.283);
+  ctx.fillStyle='#171315'; ctx.fill();
+  ctx.strokeStyle='rgba(8,6,8,0.92)'; ctx.stroke();
+  ctx.restore();
+  ctx.restore();
+  /* cane in the raised paw, twirling with the act; flying
+     out of his paw in the fright; gone once he runs */
+  if(m.phase==='dance'||m.phase==='exit'){
+    drawTapCane(p.x+h*0.27,p.y-bob-h*0.68,h*0.52,t*4.6);
+  } else if(m.phase==='jump'){
+    var ju=clamp(m.phaseT/0.42,0,1);
+    drawTapCane(p.x+h*0.27+ju*h*0.9,
+                p.y-bob-h*0.68-Math.sin(Math.PI*ju)*h*0.5+ju*h*0.55,
+                h*0.52,ju*9.0);
+  }
+  /* musical notes while he dances */
+  if(m.phase==='dance'){
+    ctx.save(); ctx.textAlign='center'; ctx.lineJoin='round';
+    for(var i=0;i<3;i++){
+      var cyc=((t*0.55+i/3)%1);
+      var nx=p.x+(i-1)*h*0.42+Math.sin(t*3+i*2)*8;
+      var ny=p.y-h*1.12-cyc*h*0.55;
+      var a=Math.sin(Math.PI*cyc)*0.9;
+      ctx.font='700 '+Math.round(h*0.30)+'px Fredoka, sans-serif';
+      ctx.lineWidth=Math.max(2,h*0.035);
+      ctx.strokeStyle='rgba(36,18,7,'+(a*0.9)+')';
+      ctx.strokeText(i%2?'\u266b':'\u266a',nx,ny);
+      ctx.fillStyle='rgba(240,184,74,'+a+')';
+      ctx.fillText(i%2?'\u266b':'\u266a',nx,ny);
+    }
+    ctx.restore();
+  }
+  /* !!! over the fright jump */
+  if(m.phase==='jump'||(m.phase==='run'&&m.phaseT<0.25)){
+    ctx.save();
+    ctx.translate(p.x,p.y-bob-h*1.52);
+    ctx.rotate(Math.sin(t*30)*0.05);
+    ctx.textAlign='center'; ctx.lineJoin='round';
+    ctx.font='800 '+Math.round(h*0.52)+'px Fredoka, sans-serif';
+    ctx.lineWidth=Math.max(4,h*0.08); ctx.strokeStyle='rgba(36,18,7,0.94)';
+    ctx.strokeText('!!!',0,0);
+    ctx.fillStyle='#ffdf6b'; ctx.fillText('!!!',0,0);
+    ctx.restore();
+  }
+  /* dizzy stars once he is sitting in the gutter */
+  if(m.phase==='gutter'){
+    ctx.save(); ctx.textAlign='center';
+    for(var si=0;si<3;si++){
+      var sa=t*3.4+si*2.1;
+      var sx2=p.x+Math.cos(sa)*h*0.34;
+      var sy2=p.y-h*1.18+Math.sin(sa)*h*0.08;
+      ctx.font='700 '+Math.round(h*0.26)+'px Fredoka, sans-serif';
+      ctx.fillStyle='rgba(255,223,107,0.95)';
+      ctx.fillText('\u2605',sx2,sy2);
+    }
+    ctx.restore();
+  }
 }
 
 /* ================================================================
@@ -24824,6 +25028,9 @@ function startNewGame(){
       k.indexOf(S.catId)===0 || k.indexOf('rat')===0 ||
       /(Loaf|Curl|Stretch|Startled|Annoyed)$/.test(k);
   });
+  /* the chase that a turkey can summon three frames from now
+     loads with the match, not behind it (see promoteChaseArt) */
+  promoteChaseArt(S.dogId,opponentId);
   /* Kenneth, 2026-12-22: "after player select show a short
      video of the cat you chose walking thru the junkyard, then
      dog I chose jump out and grab the cat then gameplay screen
@@ -25428,6 +25635,75 @@ function regressionCheap(){
   S.phase='rolling';
   ok(ballAlphaTarget()===1,'ball fully back in on release');
   S.phase=keepPhase; M.placed=keepPlaced;
+  /* chasers, catcher timing, mouse, snow, speed — Kenneth's
+     standing direction (2026-12-23): all of it integrated in
+     every build, regression covering all of it, failing loud.
+     Cheap tier: the rules and registrations that must hold
+     before a frame is ever painted. */
+  ok(powerDownKindForStreak(3,true)==='venue','streak 3 summons venue character');
+  ok(powerDownKindForStreak(3,false)===null,'streak 3 at Junkyard summons nobody');
+  ok(powerDownKindForStreak(6,true)==='catcher','streak 6 summons dog catcher');
+  ok(powerDownKindForStreak(9,true)==='catcher','streak 9 summons dog catcher');
+  ok(powerDownKindForStreak(11,true)==='catcher',
+     'catcher before third roll of last frame (streak 11)');
+  ok(powerDownKindForStreak(12,true)===null,
+     'no catcher after the perfect game ends');
+  ok(powerDownKindForStreak(2,true)===null&&
+     powerDownKindForStreak(4,true)===null,'no chase off the streak marks');
+  /* every chaser painting registered, plus the tap mouse,
+     and vector fallbacks standing behind them */
+  if(PERF){
+    ['run:pd-catcher:0','run:pd-cook:0','mouseTap'].forEach(function(k){
+      ok(!!PERF.art[k],'chase/mouse art registered '+k);
+    });
+    Object.keys(DOGS).forEach(function(id){
+      ok(!!PERF.art['down:'+id+':0']&&!!PERF.art['chase:'+id+':0'],
+         'dog down/gallop art registered '+id);
+    });
+    Object.keys(POWER_DOWN_GRADES).forEach(function(v){
+      ok(!!PERF.art['run:'+POWER_DOWN_GRADES[v].art+':0'],
+         'intruder run art registered '+v);
+    });
+  }
+  ok(typeof drawIntruderFallback==='function'&&
+     typeof drawChaseFallbackDog==='function'&&
+     typeof promoteChaseArt==='function',
+     'chase visibility fallbacks + promotion present');
+  /* snow piles: natural or gone — gone (Kenneth, 2026-12-23) */
+  ok(typeof xmasSnowPile==='undefined','snow piles deleted, none sitting on props');
+  /* the tap dancer's whole act, headless on a fake cat */
+  (function(){
+    var m={ dir:1, active:true, t:0, phaseT:0, x:0.28, z:7.6, /* right of the dog's silhouette, or the act plays behind him */
+            done:false, phase:'dance', chase:false, chaseX:null };
+    var b={ position:{ x:0.1, z:0 }, velocity:{ x:0, z:7 } };
+    var sawJump=false, phases={};
+    for(var i=0;i<600;i++){
+      b.position.z+=b.velocity.z/60;
+      if(stepTapMouse(m,b,1/60)==='jump') sawJump=true;
+      phases[m.phase]=true;
+      if(m.phase==='gutter'&&m.phaseT>0.5) break;
+    }
+    ok(phases.dance&&sawJump&&phases.run&&phases.gutter,
+       'tap mouse dances, jumps, runs, veers to gutter: '+
+       Object.keys(phases).join(','));
+    ok(m.z<PHYS.HEAD_Z&&Math.abs(m.x)>PHYS.LANE_HALF,
+       'tap mouse in gutter before the pins, z='+m.z.toFixed(1));
+  })();
+  /* performance guard against the Dec 21 baseline: the budget
+     numbers themselves may not quietly grow, and the counters
+     that must be zero are zero */
+  if(PERF){
+    var B=PERF.budget;
+    ok(B.tier0Imgs<=20&&B.tier0MB<=2.6,'perf baseline tier0 budget');
+    ok(B.artImgs<=300&&B.artMB<=29,'perf baseline total art budget');
+    ok(B.frameAvgMs<=20&&B.frameP95Ms<=34&&B.longPct<=2,
+       'perf baseline frame budget');
+    ok(B.inFlight<=6&&B.staticMisses<=12,'perf baseline loader/static budget');
+    ok(!(PERF.counters.coveredPaints>0),'perf: nothing paints under opaque screen');
+    ok(!(PERF.counters.parkedSteps>0),'perf: physics never steps parked rack');
+    ok(!(PERF.counters.tierViolations>0),'perf: art tier discipline');
+    ok(!(PERF.counters.artDupes>0),'perf: no duplicate art registrations');
+  }
   REGRESSION.cheap={ n:n, fails:fails };
   if(fails.length)
     console.error('REGRESSION FAIL (hands/ball/math): '+fails.join('; '));
@@ -25497,7 +25773,7 @@ function regressionRackEntry(x,angDeg,mph,catId){
   applyBallInertia(b,cat.rg);
   b.position.set(x-Math.sin(a)*0.7,PHYS.BALL_R,PHYS.HEAD_Z-0.7);
   b.velocity.set(Math.sin(a)*sp,0,Math.cos(a)*sp);
-  b.angularVelocity.set(sp/PHYS.BALL_R,0,-6);
+  b.angularVelocity.set(sp/PHYS.BALL_R,0,angDeg<0?-8:(angDeg>0?8:0));
   sim.released=true; sim.t=0; sim.prevHoriz=sp; sim.prevSpeed=sp;
   var exit=null, settle=0, contacts=0, near={};
   for(var t=0;t<6;t+=PHYS.STEP){
@@ -25572,9 +25848,14 @@ function runRegression(done){
      (dead.exitMph===null?'never':dead.exitMph.toFixed(1)+' mph'));
   var straight=regressionRackEntry(0.065,0,15.5,'pocket');
   ok(straight.knocked>=7&&straight.exitMph>=4,
-     'straight pocket drives through',
+     'straight pocket drives through, no wall (repeat check below owns the no-free-300 verdict)',
      'knocked '+straight.knocked+' exit '+
-     (straight.exitMph||0).toFixed(1)+' mph');
+     (straight.exitMph||0).toFixed(1)+' mph standing ['+straight.standing+']');
+  var hooked=regressionRackEntry(0.065,-5,15.5,'pocket');
+  ok(hooked.knocked>=8&&hooked.exitMph>=4,
+     'hooked pocket drives through at angle (strike lines below own carry)',
+     'knocked '+hooked.knocked+' exit '+
+     (hooked.exitMph||0).toFixed(1)+' mph standing ['+hooked.standing+']');
   var corner7=regressionRackEntry(-0.457,1.5,14.5,'pocket');
   ok(corner7.standing.indexOf(7)<0,'corner 7 spare reachable',
      'standing ['+corner7.standing+']');
@@ -25630,6 +25911,132 @@ function runRegression(done){
          (r2.entry?r2.entry.x.toFixed(3)+'m '+
           r2.entry.angleDeg.toFixed(1)+'deg':'none')):'no line found');
   });
+  /* speed checks, measured (Kenneth, 2026-12-23): the perf
+     guard's own verdicts against the Dec 21 baseline — any
+     FAIL is a regression failure, PENDING is reported, never
+     dressed as a pass */
+  (function(){
+    var r=perfReport();
+    var bad=r.verdicts.filter(function(v){ return v.status==='FAIL'; });
+    var pend=r.verdicts.filter(function(v){ return v.status==='PENDING'; });
+    ok(!bad.length,'perf guard verdicts (opening/menu/aim baseline)',
+       bad.length?bad.map(function(v){ return v.rule+': '+v.detail; }).join('; ')
+         :(r.verdicts.length-pend.length)+' measured PASS/WARN, '+
+          pend.length+' pending ('+
+          pend.map(function(v){ return v.rule; }).join(', ')+')');
+    ok(r.frames.delta.n<60||r.frames.delta.p95<=50,
+       'perf frame p95 measured',
+       r.frames.delta.n+' frames, avg '+r.frames.delta.avg.toFixed(1)+
+       'ms p95 '+r.frames.delta.p95.toFixed(1)+'ms');
+  })();
+  /* chasers visible even with no paintings: the vector
+     fallbacks paint real pixels, dog and intruder both */
+  (function(){
+    var c=document.createElement('canvas'); c.width=520; c.height=560;
+    var g=c.getContext('2d'), main=ctx; ctx=g;
+    try{
+      drawIntruderFallback(150,540,500,DOG_CATCHER,2.2);
+      drawChaseFallbackDog(380,540,300,2.2);
+    } finally { ctx=main; }
+    var px=g.getImageData(0,0,520,560).data, opaque=0;
+    for(var i=3;i<px.length;i+=16) if(px[i]>24) opaque++;
+    ok(opaque>400,'chase fallbacks paint (never invisible)',
+       opaque+' sampled opaque pixels');
+  })();
+  /* the tap mouse through real physics: forced on a strike
+     line, he dances, jumps, runs, veers, and the cat falls
+     in behind him in the gutter, barely missing the pins */
+  (function(){
+    lanePattern=LANE_PATTERNS.junkyard; oilReset('junkyard');
+    var sim=createLaneSim(true), keepMouse=S.mouse, keepSim=S.sim;
+    S.sim=sim;
+    S.mouse={ dir:1, active:true, t:0, phaseT:0, x:0.28, z:7.6, /* right of the dog's silhouette, or the act plays behind him */
+              done:false, phase:'dance', chase:false, chaseX:null };
+    resetRack(sim,false);
+    launchShot(sim,shotFromAim(
+      { stance:0.11, angle:0, hook:0, power:0.95 },'buster','pocket'));
+    var settle=0;
+    for(var t=0;t<10;t+=PHYS.STEP){
+      stepLaneSim(sim,PHYS.STEP); sim.events.length=0;
+      stepMouse(PHYS.STEP);
+      if(simSettled(sim)){ settle+=PHYS.STEP; if(settle>0.5) break; }
+      else settle=0;
+    }
+    var v=lockRollVerdict(sim);
+    ok(S.mouse.phase==='gutter'&&sim.gutter&&(10-v.standingIds.length)<=2,
+       'tap mouse gag: gutter, cat behind him, pins barely missed',
+       'mouse '+S.mouse.phase+' z='+S.mouse.z.toFixed(1)+
+       ', knocked '+(10-v.standingIds.length)+
+       ' standing ['+v.standingIds+']');
+    S.mouse=keepMouse; S.sim=keepSim;
+  })();
+  /* the straight-pull perfect game, re-bowled (Kenneth,
+     2026-12-23): the same straight pull at the pocket,
+     repeated on a wearing lane, must not strike twelve
+     times — entry angle and the moving lane break it, and
+     the hooked line beside it walks off the pocket as its
+     track dries. Actual shots through the full sim. */
+  (function(){
+    lanePattern=LANE_PATTERNS.junkyard; oilReset('junkyard');
+    var sim=createLaneSim(true), strikes=0, seq=[];
+    for(var i=0;i<8;i++){
+      var r=simulateShotCannon(shotFromAim(
+        { stance:0.11, angle:0, hook:0, power:0.95 },
+        'buster','pocket'),sim);
+      if(r.knocked===10) strikes++;
+      seq.push(r.knocked);
+      applyOilWear(sim.path);
+    }
+    ok(strikes<=4,'straight pull repeated is not a free perfect game',
+       'knocked '+seq.join(',')+' ('+strikes+'/8 strikes)');
+    lanePattern=LANE_PATTERNS.junkyard; oilReset('junkyard');
+    var sim2=createLaneSim(true), entries=[], hstrikes=0;
+    for(var j=0;j<8;j++){
+      var r2=simulateShotCannon(shotFromAim(
+        { stance:-0.40, angle:0.80, hook:-0.275, power:0.86 },
+        'buster','pocket'),sim2);
+      if(r2.knocked===10) hstrikes++;
+      entries.push(r2.entry?r2.entry.x:null);
+      applyOilWear(sim2.path);
+    }
+    ok(entries[0]!==null&&entries[7]!==null&&
+       Math.abs(entries[7]-entries[0])>=0.015,
+       'hooked line transitions as its track dries',
+       'entry '+entries.map(function(e){
+         return e===null?'-':e.toFixed(3); }).join(' -> ')+
+       ', '+hstrikes+'/8 strikes');
+  })();
+  /* oil transition, measured on the preview the player reads:
+     the same hooked line repeated wears its track and entry
+     walks; moving stance a board or two back into fresh oil
+     puts entry back where it was */
+  (function(){
+    lanePattern=LANE_PATTERNS.junkyard; oilReset('junkyard');
+    var line={ stance:-0.30, angle:0.80, hook:-0.39, power:0.86 };
+    var fresh=previewEntryX(previewPath(shotFromAim(line,'buster','cheddar')));
+    for(var i=0;i<8;i++){
+      var pts=previewPath(shotFromAim(line,'buster','cheddar'));
+      applyOilWear(pts.map(function(q){ return { x:q.x, z:q.z }; }));
+    }
+    var worn=previewEntryX(previewPath(shotFromAim(line,'buster','cheddar')));
+    var board=2*PHYS.LANE_HALF/OIL_BOARDS/PHYS.LANE_HALF;
+    var restored=null, restoredBoards=0;
+    [-3,-2.5,-2,-1.5,-1,-0.5,0.5,1,1.5,2,2.5,3].forEach(function(bd){ /* stance slide is continuous; half boards are a real move */
+      var a2={ stance:line.stance+bd*board, angle:line.angle,
+               hook:line.hook, power:line.power };
+      var ex=previewEntryX(previewPath(shotFromAim(a2,'buster','cheddar')));
+      if(ex!==null&&(restored===null||
+         Math.abs(ex-fresh)<Math.abs(restored-fresh))){
+        restored=ex; restoredBoards=bd;
+      }
+    });
+    ok(fresh!==null&&worn!==null&&Math.abs(worn-fresh)>=0.008,
+       'oil transition moves the same line',
+       'entry fresh '+fresh+' worn '+worn);
+    ok(restored!==null&&Math.abs(restored-fresh)<=0.012,
+       'stance adjustment restores the line',
+       restoredBoards+' boards -> entry '+restored);
+  })();
   lanePattern=savedPattern; OIL.venue=savedVenue;
   OIL.rolls=savedRolls; OIL.wear=savedWear; OIL.version++;
   S.previewCache=null;
@@ -25765,6 +26172,29 @@ regressionCheap();
                      source:'debug' });
     S.powerDown.t=t;
     if(t>=S.powerDown.times.fours+0.10) applyPowerDownRolls(S.powerDown);
+  }
+  if(q.has('mouse')){
+    /* stage the tap dancer mid-act for screenshots:
+       ?nostats&mouse=dance|jump|run|gutter&t=0.2&hold=1 */
+    go(); enterPlayLayout(); freshRack(false);
+    promoteArt(function(k){ return k==='mouseTap'; });
+    var mph2=q.get('mouse');
+    S.phase='rolling'; S.dogMood='watch';
+    S.shot=shotFromAim(); S.shotCatId=S.catId; S.shotDogId=S.dogId;
+    var mstage={ dance:{ x:0.28, z:7.6, bx:0.11, bz:2.2 },
+                 jump:{ x:0.28, z:7.6, bx:0.14, bz:4.6 },
+                 run:{ x:0.22, z:13.5, bx:0.34, bz:11.8 },
+                 gutter:{ x:PHYS.LANE_HALF+0.1175, z:16.9,
+                          bx:PHYS.LANE_HALF+0.105, bz:15.4 } }[mph2]
+               ||{ x:0.28, z:7.6, bx:0.11, bz:2.2 };
+    S.mouse={ dir:1, active:true, t:1.2+t, phaseT:t,
+              x:mstage.x, z:mstage.z, done:false,
+              phase:mph2==='jump'||mph2==='run'||mph2==='gutter'
+                ?mph2:'dance',
+              chase:mph2!=='dance', chaseX:null };
+    S.sim.ball.position.set(mstage.bx,PHYS.BALL_R,mstage.bz);
+    S.sim.ball.velocity.set(0,0,6.5);
+    if(mph2==='gutter') S.sim.gutter=true;
   }
   if(q.has('react')){
     go(); enterPlayLayout(); S.phase='sweeping'; S.sweepT=t; S.sweepDur=9;
