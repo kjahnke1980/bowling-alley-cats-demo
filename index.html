@@ -18662,7 +18662,7 @@ function ratNote(t,dur,midi,voice,o){
 var HALF_VOCALS=(function(){
   /* the quartet, written in C and squeaked a tritone up:
      [bass, baritone, lead, tenor] per chord */
-  var qPan={ scruffy:-0.5, patch:-0.18, tiny:0.18, bronzo:0.5, inky:0.68 };
+  var qPan={ scruffy:-0.5, patch:-0.18, tiny:0.18, bronzo:0.5, inky:0 };
   var qVol={ bronzo:0.115, tiny:0.09, patch:0.11, scruffy:0.085, inky:0.075 };
   var quartet=[ ratNote(0.90,0.17,73,'patch',
                   { pan:qPan.patch, vol:0.07, scoop:1.2 }) ];  /* the pitch */
@@ -20698,6 +20698,7 @@ function drawShowQuartet(t,show){
              {id:'tiny',x:laneX(0.28,848),y:848,part:'baritone'} ];
   var sing=smooth(1.0,1.4,t);
   var bigChord=smooth(4.4,4.8,t)*(1-smooth(5.4,5.9,t));
+  var quartetTags=[];   /* all four tags, drawn after Inky */
   four.forEach(function(m,i){
     var e=enterFrom(t,i,m.x,m.y);
     var sway=sing*Math.sin(t*2.2+i*0.5)*10;
@@ -20736,12 +20737,23 @@ function drawShowQuartet(t,show){
       }});
     if(sing>0.3) musicNotes(m.x+sway,m.y-215,t+i*0.7,400+i*17,3,
                            ['#ffb3c9','#ffe08a','#8fe3c0','#7ec8ff'][i]);
-    nameTag(m.x,m.y+40,crewRat(m.id).short+' \u00b7 '+m.part,
-      Math.min(smooth(0.8+i*0.12,1.2+i*0.12,t),1-smooth(2.8,3.3,t)),'#ffb3c9',
-      laneScaleAtY(m.y)*0.92);
+    /* every tag steps outward and waits for Inky: centered
+       under their rats the front pair's pills overlap each
+       other, the back pair's get sliced by the front pair, and
+       Inky's row in front would slice the front pair's */
+    var tag=[m.x+(m.x<CX?-65:65),m.y+40,
+      crewRat(m.id).short+' \u00b7 '+m.part,
+      Math.min(smooth(0.8+i*0.12,1.2+i*0.12,t),1-smooth(2.8,3.3,t)),
+      laneScaleAtY(m.y)*0.92];
+    quartetTags.push(tag);
   });
-  /* Inky is the fifth rat in a quartet and will not be moved */
-  var e5=enterFrom(t,4,laneX(1.22,882),882);
+  /* Inky is the fifth rat in a quartet, and Kenneth moved him
+     out of the gutter on 2026-12-23: front center, his own row
+     in front of Patch and Tiny, where the bottle crate used to
+     sit. The crate shifts right to his old side (below) so the
+     big-chord crack still reads beside him instead of behind
+     him, and his late high note pans center with him. */
+  var e5=enterFrom(t,4,CX,928);
   showRat('inky',e5.x+sing*Math.sin(t*2.2+2)*8,e5.y,150*e5.k,{ walk:e5.walk,
     lift:e5.bob+bigChord*Math.abs(Math.sin(t*8))*16,
     front:function(hh){
@@ -20751,24 +20763,29 @@ function drawShowQuartet(t,show){
       ctx.fillStyle='#7e1a2e'; ctx.fillRect(-hh*0.12,-hh*0.04,hh*0.24,hh*0.04);
       ctx.restore();
     }});
-  nameTag(laneX(1.22,882),932,'Inky \u00b7 also here',
+  quartetTags.forEach(function(tag){
+    nameTag(tag[0],tag[1],tag[2],tag[3],'#ffb3c9',tag[4]);
+  });
+  nameTag(CX,952,'Inky \u00b7 front and center',
     Math.min(smooth(1.2,1.6,t),1-smooth(3.0,3.5,t)),'#ffb3c9',0.92);
-  /* the big chord cracks a milk bottle clean in half */
+  /* the big chord cracks a milk bottle clean in half, on its
+     crate beside Inky's row, clear of him and the barber pole */
   if(t>4.2){
     var u=smooth(4.65,5.0,t);
-    ctx.save(); ctx.translate(CX,902);
+    var bx=CX+196;
+    ctx.save(); ctx.translate(bx,928);
     ctx.fillStyle='#5b4630'; ctx.fillRect(-34,-58,68,58);
     ctx.strokeStyle='rgba(30,20,10,0.9)'; ctx.lineWidth=2.6; ctx.strokeRect(-34,-58,68,58);
     ctx.restore();
     if(u<1){
       ctx.save();
       ctx.translate(Math.sin(t*60)*3*bigChord,0);
-      drawBottleShape(CX,844,0.66,0,1);
+      drawBottleShape(bx,870,0.66,0,1);
       ctx.restore();
     } else {
-      drawBottleShape(CX-46,902,0.66,-1.35,0.8);
-      drawBottleShape(CX+52,902,0.60,1.5,0.8);
-      showStars(CX,808,t,9,4);
+      drawBottleShape(bx-46,928,0.66,-1.35,0.8);
+      drawBottleShape(bx+52,928,0.60,1.5,0.8);
+      showStars(bx,834,t,9,4);
     }
     /* sound rings */
     ctx.save(); ctx.strokeStyle='rgba(255,220,160,'+(0.7*bigChord)+')';
