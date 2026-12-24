@@ -4662,7 +4662,7 @@ window.BACPerf=BACPerf;
           <li><b>Ten frames.</b> Regulation scoring, perfect game 300. The score pops up between frames, so nothing covers the bottles while the dogs bowl.</li>
           <li><b>The clock.</b> Off in the Junkyard, the dogs' own place. Everywhere else you've got 25 seconds to line up each frame, the box gets angrier as they run down, and at five seconds left your phone buzzes. Don't want the buzz? The vibration button under the speaker turns every buzz off, and the clock itself switches off from Pause.</li>
           <li><b>The dogs.</b> You don't pick your VS opponent; the game brings one of the dogs you've opened, never your own bowler, and introduces them at the start of the match. Shorty unlocks with Uptown Bowl at 500 profile points, Sarge with the Theater at 2,000, Madame Fifi with Park Avenue Alley at 5,500, and Rudy the reindeer, the special guest at the front of the row, at 6,500.</li>
-          <li><b>The Pin Rats</b> set the rack from their manhole and put on a halftime show after frame five. Tap to skip the show.</li>
+          <li><b>The Pin Rats</b> set the rack from their manhole and put on a halftime show after frame five. Tap to skip the show. Miss a 7-10 split clean through the middle and their referee rat makes the call before they clean up.</li>
           <li><b>Venues and the ladder.</b> The Junkyard plays from the start — the dogs' own place, and the one venue with nobody to chase them out of it. Downtown Dive and Pocket arrive at 100 profile points, Neighborhood Lanes and Cheddar at 200, Behind the Vet at 350, Uptown Bowl and Shorty at 500, the Fish Market at 1,000, the Theater and Sarge at 2,000, City Club at 3,500, Park Avenue Alley and Madame Fifi at 5,500, and Rudy at 6,500 — and the points keep climbing past him, to something unnamed at 8,000. This is the demo, though: tap any shaded dog, cat, or alley and it opens anyway, without touching your points.</li>
         </ul>
       </details>
@@ -4674,7 +4674,7 @@ window.BACPerf=BACPerf;
       <details class="how">
         <summary>Credits &amp; licenses</summary>
         <ul>
-          <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Cash, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet, with their purple-and-gold dance squad uniforms painted onto those same poses, and painterly chase sprites for the power-down grades, the dog catcher, and every bowler down on all fours, painted from his power-down concept sheet, the Fish Market alley and its fishmonger swinging a whole fish by its tail, and the Theater stage-door alley and its silent usher, flashlight first, both carried in from their power-up mocks.</li>
+          <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Cash, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet, with their purple-and-gold dance squad uniforms painted onto those same poses, the referee rat painted from his 7-10 concept (striped shirt, whistle, no uprights), and painterly chase sprites for the power-down grades, the dog catcher, and every bowler down on all fours, painted from his power-down concept sheet, the Fish Market alley and its fishmonger swinging a whole fish by its tail, and the Theater stage-door alley and its silent usher, flashlight first, both carried in from their power-up mocks.</li>
           <li><b>The Pin Rats:</b> their pitter-patter feet while they're getting pins, and their singing — the barbershop quartet, the punk band, and Patch's stadium number — are synthesized in the browser, note by note, one voice per rat, and so are the drum rolls and rim shots under seven of the shows. No rats were recorded.</li>
           <li><b>Ball rolling:</b> a synthesized rumble generated in the browser — filtered noise, no recording, so it can never clack or chug like a train.</li>
           <li><b>Dog howl:</b> a real dog, not a synth — &ldquo;Dog single howl&rdquo; by <a href="https://freesound.org/people/Jace/sounds/155322/">Jace on Freesound</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">Creative Commons 0</a> (public domain; trimmed to 1.7s and normalized for the game).</li>
@@ -7484,6 +7484,22 @@ loadArt('alley7','assets/theater-alley.jpg');
    teeth just peeking, relaxed waving paw, jolly while he
    tosses presents at rat scale */
 loadArt('ratSanta','assets/sprites/rat-santa.webp');
+/* The referee rat (Kenneth, 2026-12-23: "if you miss a 7 10
+   split before the pin rats come out and clean up, another rat
+   comes out in front of them dressed like a NFL referee and
+   throws his hands up in the air and goes it's good. You know
+   like you just made a field goal" — uprights proposed, then
+   cut by Kenneth: "Lose the uprights"). Another rat, not one of
+   the crew moonlighting: striped shirt, black pants, striped
+   cap, whistle on a lanyard, painted in the crew's own design
+   language at crew scale. Two poses off the same painting —
+   arms down, knowing smirk, for the scamper in and out; arms
+   thrown straight up, huge grin, for the call — feet-aligned
+   on one canvas so the throw is a throw, not a swap of rats.
+   The 'rat' key prefix puts both in the Start Bowling art
+   promotion with the rest of the crew. */
+loadArt('ratRefDown','assets/sprites/rat-ref-down.webp');
+loadArt('ratRefUp','assets/sprites/rat-ref-up.webp');
 ['rudy','buster','pip','cash','shorty','sarge','fifi'].forEach(function(id){
   loadArt(id+'Front','assets/'+id+'-front.png');   /* select/rival cards; in game the bowler is a pose rig */
 });
@@ -8970,6 +8986,10 @@ function launchCommon(shot,dogId,catId,status){
   S.preview=null; clearArrowTouch(); hideScorePop();
   resetRack(S.sim,true);   /* no fallen bottle may haunt this roll */
   S.pinsBefore=standingCount();
+  /* which bottles, not just how many — the referee rat's whole
+     act depends on the leave being the 7 and the 10 by name */
+  S.standingBefore=standingBottles(S.sim).map(function(b){
+    return b.userData.id; });
   S.dogMood='approach'; S.bubble=null;
   updateTimerUI();   /* phase left 'aim': the clock flash dies with the launch */
   setStatus(status);
@@ -9256,6 +9276,15 @@ function finishRoll(){
                   standingIds:verdict.standingIds.slice(),
                   downIds:verdict.downIds.slice() };
   var knocked=S.pinsBefore-verdict.standingIds.length;
+  /* the 7-10, missed clean through the middle: the referee
+     rat's cue (see startRatRef). Judged on the same locked
+     verdict as the score, plus the two things that make it a
+     field goal instead of any old whiff — she stayed on the
+     boards, and she actually reached the deck. A gutter ball
+     past the 10 or a dying roll that never got there earns no
+     call; the uprights were never there to miss between. */
+  var refGag=isRefereeGag(S.standingBefore,verdict.standingIds,
+                          S.sim.gutter,S.sim.ball.position.z);
   /* Exactly 100% power pays quietly (Kenneth, 2026-12-21:
      "Every 100% +1 start level 1 increasing +5 every level
      player points no mention and only after unlocking first
@@ -9306,7 +9335,13 @@ function finishRoll(){
   }
   else if(isSpare){ showBanner('SPARE!',true); sndStrike(); setMood('wag'); say('dog',lines.spare,1.7); burstConfetti(34); }
   else if(knocked===0 && S.sim.gutter){ showBanner('GUTTER CAT',true); setMood('howl'); sndHowl(); say('cat','I meant that.',2.2); }
-  else if(knocked===0){ showBanner('WHIFF',true); setMood('sad'); say('cat','The bottles moved.',2.2); }
+  else if(knocked===0){
+    /* a missed 7-10 gets no WHIFF banner — the referee rat is
+       about to make the call himself, and his bubble lands
+       better without the game heckling over him first */
+    if(!refGag) showBanner('WHIFF',true);
+    setMood('sad'); say('cat','The bottles moved.',2.2);
+  }
   else {
     /* the count, and what the thumb actually threw. Shane
        Bennett couldn't tell whether flicking harder did
@@ -9379,7 +9414,7 @@ function finishRoll(){
     ? { mock:true, big:next.type!=='keep',
         clean:standingBottles(S.sim).every(function(b){
           return !bottleDisplaced(b); }) }
-    : null);
+    : (refGag?{ referee:true }:null));
   /* the spin finishes before setup starts; the frame clock only
      runs while aiming, so it stays paused through the turkey */
   if(isTurkey) S.sweepDur=Math.max(S.sweepDur,TURKEY_DUR+0.25);
@@ -9388,14 +9423,16 @@ function finishRoll(){
   var who=isAiTurn()?S.opponent.name:'You';
   if(next.type==='keep')
     setStatus(knocked+' down, '+left+' standing. '
-      +(tenStanding?'The Pin Rats ran out, found nothing to do, and ran back giggling. ':'')
+      +(refGag?'Right through the 7-10 — the referee rat calls it good. '
+        :tenStanding?'The Pin Rats ran out, found nothing to do, and ran back giggling. ':'')
       +(isAiTurn()?who+' lines up the spare…'
                   :'The spare is yours.'));
   else if(next.type==='reset')
     setStatus('Fresh rack coming up — the Pin Rats are on it. Bonus roll for '+who.toLowerCase()+' next.');
   else if(next.type==='frame')
     setStatus('Frame '+(S.frame+1)+' in the books for '+who.toLowerCase()+'. '
-      +(tenStanding?'The Pin Rats ran out, found all ten still standing, and ran back giggling'
+      +(refGag?'Right through the 7-10 — the referee rat calls it good, then the Pin Rats clear the deck'
+        :tenStanding?'The Pin Rats ran out, found all ten still standing, and ran back giggling'
                    :'Rats clear the deck')
       +(isVersus()?(isAiTurn()?'. Your turn next.':'. '+S.opponent.name+' bowls next.')
                   :', then set the next rack.'));
@@ -9541,8 +9578,103 @@ function stepRatGiggle(){
     if(S.sweepT-n.t<0.30) ratSqueak(n.midi,n.dur,n);
   }
 }
+/* ================================================================
+   The referee rat (Kenneth, 2026-12-23)
+
+   "If you miss a 7 10 split before the pin rats come out and
+   clean up, another rat comes out in front of them dressed
+   like a NFL referee and throws his hands up in the air and
+   goes it's good. You know like you just made a field goal."
+   Uprights were proposed and cut by Kenneth the same breath —
+   "Lose the uprights" — so there is no goalpost, no crossbar,
+   nothing over his head but the call itself. The 7 and the 10
+   standing either side of him are the uprights, and everybody
+   who has ever watched football reads it anyway.
+
+   The order is the joke's spine: he comes out FIRST, alone,
+   in front of where the crew will work, makes the call at
+   center deck between the two bottles, and only once he's
+   headed back down the hole do The Pin Rats climb out and
+   clean up after him. Cleanup is the ordinary sweep with its
+   delays shifted whole — same jobs, same paths, same bottles,
+   just later — so nothing about scoring, respots, or the
+   stuck-rat roll changes underneath the gag. He works the
+   crew's own door and the crew's own scale (a hair over, like
+   the mocking run, so the signal reads on a phone at deck
+   depth), scampering on the same run cycle the halftime crew
+   uses, because a referee who slides in like a cardboard
+   cutout has no authority. The whistle is two squeaked notes
+   in the crew's register — Bronzo would be proud, Inky
+   actually blew it — and the bubble says what Kenneth said
+   he goes: IT'S GOOD!
+   ================================================================ */
+function isRefereeGag(beforeIds,standingIds,gutter,ballZ){
+  if(gutter || !beforeIds || beforeIds.length!==2
+     || standingIds.length!==2) return false;
+  if(ballZ<PHYS.HEAD_Z+0.5) return false;   /* she never got there */
+  var b=beforeIds.slice().sort(function(a,c){ return a-c; });
+  var s=standingIds.slice().sort(function(a,c){ return a-c; });
+  return b[0]===7 && b[1]===10 && s[0]===7 && s[1]===10;
+}
+var REF_T={ climb:0.26, arrive:0.72, signal:0.86,
+            holdEnd:1.72, home:2.12, end:2.34, crewAt:2.20 };
+function refPose(job){
+  var tt=S.sweepT-job.delay;
+  if(tt<0||tt>job.endT+0.02) return null;
+  var T=REF_T;
+  var hole=doorPoint(job);
+  /* center lane, in front of the rack: he hustles out past
+     the bottles and makes the call facing the bowler with the
+     7 and the 10 flanking him behind — in front of the crew's
+     workplace, the way Kenneth staged it, and clear of the
+     barrier sign so the signal reads against the lane */
+  var spot=ratLanePoint(0,PHYS.HEAD_Z-1.5);
+  var ratH=0.75*PHYS.PIN_H*spot.pxM*1.35;
+  var dist=Math.hypot(spot.x-hole.x,(spot.y-hole.y)*2.6)+70;
+  var pos, moving=true, sink=0, walk=null, up=false, hop=0, squash=1;
+  if(tt<T.climb){                        /* out of the crew's door */
+    pos=hole; moving=false; sink=1-smooth(0,T.climb,tt);
+  } else if(tt<T.arrive){                /* scamper to his mark */
+    var u=smooth(T.climb,T.arrive,tt);
+    pos=mixPoint(hole,spot,u);
+    walk=tripWalk(u,dist,-1,0.7,ratH);
+  } else if(tt<T.signal){                /* plant, crouch, gather */
+    pos=spot; moving=false;
+    squash=1-0.10*Math.sin(Math.PI*(tt-T.arrive)/(T.signal-T.arrive));
+  } else if(tt<T.holdEnd){               /* IT'S GOOD! */
+    pos=spot; moving=false; up=true;
+    var st=tt-T.signal;
+    hop=Math.sin(Math.min(1,st/0.30)*Math.PI)*ratH*0.17
+       +Math.abs(Math.sin(st*7.5))*ratH*0.045*Math.exp(-st*1.6);
+    squash=1+0.05*Math.sin(Math.min(1,st/0.30)*Math.PI);
+  } else if(tt<T.home){                  /* call made, back he goes */
+    var u2=smooth(T.holdEnd,T.home,tt);
+    pos=mixPoint(spot,hole,u2);
+    walk=tripWalk(u2,dist,1,2.9,ratH);
+  } else {                               /* down the hole */
+    pos=hole; moving=false; sink=smooth(T.home,T.end,tt);
+  }
+  pos.t=tt; pos.moving=moving; pos.sink=sink; pos.face=tt<T.holdEnd?-1:1;
+  pos.bottle=null; pos.walk=walk; pos.up=up; pos.hop=hop;
+  pos.squash=squash; pos.ratH=ratH;
+  pos.signalU=up?clamp((tt-T.signal)/0.14,0,1)
+                *(1-smooth(T.holdEnd-0.16,T.holdEnd,tt)):0;
+  return pos;
+}
+function stepReferee(){
+  var r=S.ratRef;
+  if(!r || S.phase!=='sweeping' || r.signaled) return;
+  if(S.sweepT<REF_T.signal) return;
+  r.signaled=true;
+  audioLog.push('referee:its-good');
+  /* a debug jump past the call doesn't blast the whistle late */
+  if(S.sweepT-REF_T.signal>0.30) return;
+  ratSqueak(93,0.09,{ voice:'inky', vol:0.065, pan:0, scoop:2.5 });
+  ratSqueak(98,0.20,{ voice:'inky', vol:0.075, pan:0, when:0.11,
+                      scoop:2.5, vibDepth:60 });
+}
 function startRatSweep(next,opt){
-  S.ratMock=null;
+  S.ratMock=null; S.ratRef=null;
   if(opt && opt.mock){ startRatMock(next,opt); return; }
   var collectAll=(next.type!=='keep');
   var deadDesigns=['bronzo','patch','scruffy','inky'];
@@ -9582,10 +9714,28 @@ function startRatSweep(next,opt){
       job.helper=designs[(designs.indexOf(job.design)+1)%designs.length];
     job.endT=2.72;   /* wedged, tugged free, then drags it down the hole */
   }
-  S.sweepDur=S.rats.length
-    ? Math.max.apply(null,S.rats.map(function(j){
+  /* the referee goes first, the crew after him: every cleanup
+     job keeps its path and its bottle, just starts once he is
+     diving home. If his paintings somehow haven't landed yet
+     the gag sits this one out rather than delaying the sweep
+     for a rat who isn't there — they ride the Start Bowling
+     promotion with the crew, so that is a first-frame-only
+     possibility, and a 7-10 can't be left before ball two. */
+  var referee=!!(opt && opt.referee && ART.ratRefDown && ART.ratRefUp);
+  if(referee){
+    S.rats.forEach(function(j){ j.delay+=REF_T.crewAt; });
+    S.rats.unshift({ id:201, kind:'ref', design:'ref',
+      dead:false, respot:false, holeOff:0, delay:0,
+      endT:REF_T.end });
+    S.ratRef={ signaled:false };
+    audioLog.push('referee:7-10');
+  }
+  var crewJobs=S.rats.filter(function(j){ return j.kind!=='ref'; });
+  S.sweepDur=crewJobs.length
+    ? Math.max.apply(null,crewJobs.map(function(j){
         return j.delay+j.endT/RAT_SWEEP_RATE; }))+0.04
     : 0.05;   /* nothing to collect: next rats/aim 0.5 s sooner (Kenneth) */
+  if(referee) S.sweepDur=Math.max(S.sweepDur,REF_T.end+0.04);
 }
 /* New frame (and tenth-frame fresh rack): the crew climbs out of
    the door carrying bottles, sets the full rack of ten on
@@ -9597,7 +9747,7 @@ function startRatSweep(next,opt){
 function startRatSetup(afterStatus,duringStatus){
   freshRack(false);
   S.phase='setup'; S.setupT=0; S.afterSetupStatus=afterStatus||null;
-  S.ratMock=null;
+  S.ratMock=null; S.ratRef=null;
   if(S.rackStillFresh){
     /* the last bowler left all ten standing untouched and the
        crew already ran back giggling, so there's no rack to
@@ -10909,6 +11059,7 @@ function stepPhysics(dt){
   if(S.phase==='sweeping'){
     S.sweepT+=dt;
     stepRatGiggle();   /* ten standing: the giggle rides the sweep clock */
+    stepReferee();     /* the 7-10 call rides it too */
     if(S.sweepT>(S.sweepDur||1.85)) applyNext();   /* rat crew, clock holds (aim only) */
   }
   if(S.phase==='setup'){
@@ -16760,7 +16911,7 @@ function drawBottles(catZ){
   });
   if(catZ!==undefined && !catPainted) drawCatBall();
 }
-var RAT_SCALE={ scruffy:1.0, bronzo:1.15, patch:1.28, tiny:1.20, inky:0.85 };
+var RAT_SCALE={ scruffy:1.0, bronzo:1.15, patch:1.28, tiny:1.20, inky:0.85, ref:1.35 };   /* biggest rat on the crew, signal reads at deck depth */
 /* Rat choreography, screen space: every job starts by climbing
    out of the door behind the pins and ends back through it —
    collect jobs drag their dead bottle down with them, setup
@@ -16812,7 +16963,7 @@ function ratMockPose(job){
   } else if(tt<T.stop){                 /* scamper for a rack that needs nothing */
     var u=smooth(T.climb,T.stop,tt);
     pos=mixPoint(hole,skidTo,u);
-    walk=tripWalk(u,dist,-1,job.id*1.7);
+    walk=tripWalk(u,dist,-1,job.id*1.7,ratH*1.10);
     /* leaning into the run, then the skid throws him back */
     rot=lerp(-0.11,0.15,smooth(T.stop-0.09,T.stop,tt));
   } else if(tt<backT){                  /* stopped. Ten bottles. All standing. */
@@ -16826,7 +16977,7 @@ function ratMockPose(job){
   } else if(tt<holeT){                  /* home again, still going */
     var u2=smooth(backT,holeT,tt);
     pos=mixPoint(stop,hole,u2);
-    walk=tripWalk(u2,dist,1,job.id*1.7+2.4);
+    walk=tripWalk(u2,dist,1,job.id*1.7+2.4,ratH*1.10);
     rot=0.08;
   } else {                              /* down the hole */
     pos=hole; moving=false; sink=smooth(holeT,job.endT,tt);
@@ -16850,6 +17001,7 @@ function ratMockPose(job){
 }
 function ratJobPose(job){
   if(job.kind==='mock') return ratMockPose(job);
+  if(job.kind==='ref') return refPose(job);
   var t=(S.phase==='setup'?(S.setupT-job.delay)*RAT_SETUP_RATE
                            :(S.sweepT-job.delay)*RAT_SWEEP_RATE);
   if(t<0||t>job.endT+0.02) return null;
@@ -16961,6 +17113,88 @@ function applyManholeClimb(pose,ratH){
   ctx.beginPath(); ctx.rect(0,0,W,MANHOLE.y+3); ctx.clip();
   ctx.translate(0,pose.sink*ratH*1.05);
 }
+/* The referee at deck depth. His two paintings share one canvas
+   and one feet line; the body is 0.933 of that canvas (the rest
+   is raised paws and air), so the drawn height divides by it
+   and he stands exactly crew scale whichever pose he's in.
+   Scampering, he runs on cut legs like the halftime crew;
+   making the call, the whole painting throws both arms up and
+   bounces on planted feet. No uprights anywhere — Kenneth cut
+   them, and the 7 and 10 do that job. */
+function drawRefRat(pose,ratH){
+  var img=pose.up?ART.ratRefUp:ART.ratRefDown;
+  if(!img) return;
+  var hTot=ratH/0.933, w=img.width*hTot/img.height;
+  var wk=(!pose.up&&pose.walk&&pose.walk.amt>0.02)?pose.walk:null;
+  var layers=wk?ratLayers('ref',img,'ref'):null;
+  ctx.save();
+  ctx.translate(pose.x,pose.y-(pose.hop||0));
+  if(wk) ctx.rotate(wk.dir*0.09*wk.amt+0.05*wk.amt*Math.sin(wk.ph));
+  else if(pose.up) ctx.rotate(Math.sin(S.time*7.5)*0.03);
+  ctx.scale(1,pose.squash||1);
+  if(!layers){
+    ctx.drawImage(img,-w/2,-hTot,w,hTot);
+    ctx.restore();
+    return;
+  }
+  var ph=wk.ph, amt=wk.amt, dir=wk.dir, rig=RAT_RIG.ref;
+  var bob=amt*hTot*0.044*(0.5-0.5*Math.cos(2*ph));
+  var sway=amt*hTot*0.030*Math.sin(ph);
+  if(layers.tail){
+    ctx.save();
+    ctx.translate(sway*0.7,-bob*0.7);
+    var bx=(rig.tail.base[0]-0.5)*w, by=(rig.tail.base[1]-1)*hTot;
+    ctx.translate(bx,by);
+    ctx.rotate(amt*(0.22*Math.sin(ph-1.25)-dir*0.13));
+    ctx.translate(-bx,-by);
+    ctx.drawImage(layers.tail,-w/2,-hTot,w,hTot);
+    ctx.restore();
+  }
+  rig.legs.forEach(function(leg,i){
+    var lc=ratLegCycle(ph,leg.off,leg.side,amt,dir,false,hTot);
+    var hx=(leg.hip[0]-0.5)*w, hy=(leg.hip[1]-1)*hTot;
+    ctx.save();
+    ctx.translate(sway*0.35+lc.tx,-bob*0.45+lc.ty);
+    ctx.translate(hx,hy);
+    ctx.rotate(lc.rot);
+    ctx.scale(1,lc.scaleY);
+    ctx.translate(-hx,-hy);
+    ctx.drawImage(layers.legs[i],-w/2,-hTot,w,hTot);
+    ctx.restore();
+  });
+  ctx.save();
+  ctx.translate(sway,-bob);
+  ctx.rotate(amt*(0.065*Math.sin(ph)+dir*0.10));
+  ctx.drawImage(layers.body,-w/2,-hTot,w,hTot);
+  ctx.restore();
+  ctx.restore();
+}
+/* the call, in the same white bubble the crew talks in */
+function drawRefBubble(pose,ratH){
+  if(!pose || pose.signalU<=0) return;
+  var pop=pose.signalU;
+  var text="IT'S GOOD!";
+  ctx.save();
+  ctx.globalAlpha=clamp(pop,0,1);
+  ctx.font='700 25px Fredoka, sans-serif';
+  var w=ctx.measureText(text).width+38, bh=46;
+  var bx=clamp(pose.x-w/2,10,W-w-10);
+  var by=pose.y-ratH/0.933-bh-30-(1-pop)*10;
+  ctx.translate(bx+w/2,by+bh/2);
+  ctx.rotate(Math.sin(S.time*9)*0.02);
+  var sc=0.7+0.3*pop+Math.sin(pop*Math.PI)*0.08;
+  ctx.scale(sc,sc);
+  ctx.translate(-(bx+w/2),-(by+bh/2));
+  ctx.shadowColor='rgba(12,6,2,0.45)'; ctx.shadowBlur=12; ctx.shadowOffsetY=5;
+  rr(bx,by,w,bh,15); ctx.fillStyle='#ffffff'; ctx.fill();
+  ctx.shadowColor='rgba(0,0,0,0)'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+  ctx.strokeStyle='rgba(23,50,59,0.35)'; ctx.lineWidth=2; ctx.stroke();
+  var tx=clamp(pose.x,bx+22,bx+w-22);
+  poly([[tx-9,by+bh-2],[tx+11,by+bh-2],[tx+2,by+bh+15]],'#ffffff');
+  ctx.fillStyle='#17323b'; ctx.textAlign='center';
+  ctx.fillText(text,bx+w/2,by+bh/2+9);
+  ctx.restore();
+}
 function drawRats(){
   if(!((S.phase==='sweeping'||S.phase==='setup')&&S.rats)) return;
   var jobs=S.rats.map(function(job){ return { job:job, pose:ratJobPose(job) }; })
@@ -17006,6 +17240,12 @@ function drawRats(){
         { noExit:true, noSink:true, noShadow:true, walk:pose.walk,
           rot:pose.rot, lift:pose.hop, squash:pose.squash });
       ctx.restore();
+      return;
+    }
+    if(job.kind==='ref'){
+      drawRefRat(pose,ratH);
+      ctx.restore();
+      drawRefBubble(pose,ratH);
       return;
     }
     /* stuck rat: wedged headfirst in the bottle neck, legs
@@ -17290,7 +17530,17 @@ var RAT_RIG={
       { hip:[0.57,0.80], off:Math.PI, side:1,
         poly:[[0.49,0.77],[0.65,0.79],[0.67,1.0],[0.49,1.0]] },
       { hip:[0.82,0.76], off:0, side:1,
-        poly:[[0.75,0.73],[0.89,0.75],[0.97,1.0],[0.77,1.0]] } ] }
+        poly:[[0.75,0.73],[0.89,0.75],[0.97,1.0],[0.77,1.0]] } ] },
+  /* the referee, arms-down painting: black pants, black shoes,
+     tail out to his left. He only ever scampers on this rig —
+     the signal pose is a whole painting, feet planted. */
+  ref:{ legs:[
+      { hip:[0.33,0.62], off:0, side:-1,
+        poly:[[0.20,0.60],[0.47,0.60],[0.46,0.78],[0.44,1.0],[0.15,1.0],[0.18,0.80]] },
+      { hip:[0.65,0.62], off:Math.PI, side:1,
+        poly:[[0.52,0.60],[0.78,0.60],[0.80,0.80],[0.84,1.0],[0.54,1.0],[0.52,0.78]] } ],
+    tail:{ base:[0.47,0.72],
+        poly:[[0.44,0.69],[0.62,0.79],[0.97,0.77],[0.98,0.84],[0.64,0.88],[0.46,0.80]] } }
 };
 var RAT_LAYERS={};
 function ratLayers(id,img,key){
@@ -17326,17 +17576,65 @@ function ratLayers(id,img,key){
   return out;
 }
 /* A trip of `dist` effective ground pixels, `u` of the way along
-   its eased path. Phase comes from distance alone (a step about
-   every 58 px, which is a rat scamper at stage scale), and the
-   stride's size follows the easing's own speed, so legs wind up
-   from a standstill and settle back into the painting on arrival
-   instead of snapping. `dir` is the lateral share of the travel:
-   -1 crossing left, 0 coming straight at the camera, 1 right. */
-function tripWalk(u,dist,dir,ph0){
+   its eased path. Phase comes from distance alone, and the step
+   length is the rat's own: about half his drawn height a step,
+   which is a running stride for legs that are two-fifths of him
+   (Kenneth, 2026-12-23: "smoother running animation. Real run
+   cycle, legs moving, no sliding or cardboard cutouts, all
+   thirteen shows"). The old fixed 58 px step was the slide he
+   saw — at deck depth it was longer than the whole rat, and by
+   the time an entrance reached the camera the same 58 px had
+   shrunk to a quarter of him, so the legs cycled two and three
+   times faster than the ground passing under them and the crew
+   skittered in place on top of their own travel. Callers pass
+   the height the rat will be drawn at where he's headed; the
+   effective distance already counts depth travel extra, so the
+   stride stays honest in ground units the whole way down the
+   lane. `amt` follows the easing's own derivative (every trip
+   here is smoothstep-eased, whose speed goes as u(1-u)), so the
+   legs wind up exactly as fast as the ground does and settle
+   back into the painting on arrival instead of flailing through
+   the creep at either end. `dir` is the lateral share of the
+   travel: -1 crossing left, 0 coming straight at the camera,
+   1 right. */
+function tripWalk(u,dist,dir,ph0,hPx){
   if(!(u>0&&u<1)) return null;
-  return { ph:(ph0||0)+u*dist/58*Math.PI,
-           amt:clamp(Math.sqrt(4*u*(1-u))*1.2,0,1),
+  var stride=hPx?clamp(0.52*hPx,26,165):58;
+  return { ph:(ph0||0)+u*dist/stride*Math.PI,
+           amt:clamp(4.4*u*(1-u),0,1),
            dir:clamp(dir||0,-1,1) };
+}
+/* One leg of the run cycle, as a transform around its hip.
+   The cycle is written the way legs actually move: swing
+   (sin>0) carries the foot forward with the knee bent — leg
+   foreshortened, foot tucked up — reaching full extension just
+   before it plants; stance (sin<0) is the planted foot
+   travelling backward under the body at ground speed, leg long,
+   ending in a push-off flick as it leaves. Sideways travel
+   swings the leg in the plane of travel, and the stance leg
+   also translates a little, because rotation alone arcs the
+   foot through less ground than a running step covers and the
+   difference is exactly the slide. Coming at the camera there
+   is no plane to swing in, so the read is lift, tuck, and the
+   stance foot drifting down-screen as the body passes over it.
+   Inky trots the same cycle on diagonal pairs, reaching
+   further and tucking less, the way a real rat runs. */
+function ratLegCycle(ph,off,side,amt,dir,trot,h){
+  var s=Math.sin(ph+off), fwd=-Math.cos(ph+off);
+  var swing=Math.max(0,s), stance=Math.max(0,-s);
+  var liftK=Math.pow(swing,0.8);
+  var pushK=clamp((-fwd-0.45)/0.55,0,1)*stance;   /* late stance */
+  var reach=amt*(trot?0.52:0.50);
+  return {
+    rot:dir*fwd*reach
+        -(trot?0:side*0.10*liftK*amt*(1-Math.abs(dir)))
+        +dir*0.16*pushK*amt,
+    scaleY:1-amt*(trot?0.34:0.42)*liftK
+             +amt*0.045*stance+amt*0.03*pushK,
+    tx:dir*fwd*0.050*h*amt,
+    ty:-liftK*0.055*h*amt
+       +(1-dir*dir)*stance*0.018*h*amt
+  };
 }
 function showRat(id,x,y,h,o){
   o=o||{};
@@ -17405,15 +17703,20 @@ function showRat(id,x,y,h,o){
     return;
   }
   var ph=wk.ph, amt=wk.amt, dir=wk.dir;
-  /* the body rides the stride: lowest as a foot plants, up over
-     the stance leg twice a stride, rolling and swaying toward
-     whichever leg is carrying him, leaning into sideways travel */
-  var bob=amt*h*(rig.trot?0.020:0.028)*(0.5-0.5*Math.cos(2*ph));
-  var sway=amt*h*0.024*Math.sin(ph);
-  var roll=amt*(0.055*Math.sin(ph)+dir*0.07);
+  /* the body rides the stride like a runner's, not a cutout's:
+     a real flight bob twice a cycle, weight swaying over the
+     stance leg, shoulders rolling against the hips, a lean into
+     sideways travel, and a small landing squash each time a
+     foot plants (the cos(2ph) crest is the plant). Inky's spine
+     flexes with his trot instead of rolling. */
+  var bob=amt*h*(rig.trot?0.034:0.044)*(0.5-0.5*Math.cos(2*ph));
+  var sway=amt*h*0.030*Math.sin(ph);
+  var roll=amt*((rig.trot?0.075:0.065)*Math.sin(ph)+dir*0.10);
+  var land=amt*0.030*Math.pow(Math.max(0,Math.cos(2*ph)),2);
   function bodySpace(k){
     ctx.translate(sway*k,-bob*k);
     ctx.rotate(roll*k);
+    ctx.scale(1+land*0.6*k,1-land*k);
   }
   if(o.back){ ctx.save(); bodySpace(1); o.back(h,w); ctx.restore(); }
   /* tail first, a beat behind the body and swinging freer */
@@ -17421,26 +17724,22 @@ function showRat(id,x,y,h,o){
     ctx.save(); bodySpace(0.7);
     var bx=(rig.tail.base[0]-0.5)*w, by=(rig.tail.base[1]-1)*h;
     ctx.translate(bx,by);
-    ctx.rotate(amt*(0.16*Math.sin(ph-1.25)-dir*0.10));
+    ctx.rotate(amt*(0.22*Math.sin(ph-1.25)-dir*0.13));
     ctx.translate(-bx,-by);
     ctx.drawImage(layers.tail,-w/2,-h,w,h);
     ctx.restore();
   }
-  /* legs: the swinging one lifts and foreshortens around its hip
-     while it reaches, the stance one stays planted and long.
-     Sideways travel swings them in the plane of travel; coming
-     at the camera, the lift and a little splay carry the read. */
+  /* legs on the run cycle (ratLegCycle): swing tucks and
+     reaches, stance plants and pushes off, feet travelling
+     with the ground instead of skating over it */
   rig.legs.forEach(function(leg,i){
-    var s=Math.sin(ph+leg.off), c=Math.cos(ph+leg.off);
-    var swing=Math.max(0,s);
-    var liftK=Math.pow(swing,0.75);
+    var lc=ratLegCycle(ph,leg.off,leg.side,amt,dir,rig.trot,h);
     var hx=(leg.hip[0]-0.5)*w, hy=(leg.hip[1]-1)*h;
     ctx.save();
-    ctx.translate(sway*0.35,-bob*0.45);
+    ctx.translate(sway*0.35+lc.tx,-bob*0.45+lc.ty);
     ctx.translate(hx,hy);
-    ctx.rotate(amt*((rig.trot?0.34:0.42)*dir*c
-                    -(rig.trot?0:leg.side*0.09*liftK)));
-    ctx.scale(1,1-amt*(rig.trot?0.30:0.36)*liftK);
+    ctx.rotate(lc.rot);
+    ctx.scale(1,lc.scaleY);
     ctx.translate(-hx,-hy);
     ctx.drawImage(layers.legs[i],-w/2,-h,w,h);
     ctx.restore();
@@ -17689,7 +17988,7 @@ function halftimeExit(id,x,y,h,o){
   no.airborne=false;   /* walking home is ground work, however he arrived */
   no.rot=(o.rot||0)*(1-u);
   no.lift=(o.lift||0)*(1-u);
-  no.walk=tripWalk(u,dist,clamp((tx-x)/280,-1,1),idx*1.9);
+  no.walk=tripWalk(u,dist,clamp((tx-x)/280,-1,1),idx*1.9,h);
   no.alpha=(o.alpha===undefined?1:o.alpha);   /* down the hole, never a fade */
   no.shadow=(o.shadow===undefined?1:o.shadow)*(1-u*0.5);
   return { x:cx, y:cy, h:lerp(h,th,u), o:no };
@@ -17885,7 +18184,8 @@ function enterFrom(t,i,x,y,t0){
   var dist=Math.hypot(dx,dy*2.6)+220;
   return { x:cx, y:cy,
            k:RAT_LANE_K*laneScaleAtY(cy), u:u, bob:0,
-           walk:tripWalk(uu,dist,dx/Math.max(1,Math.hypot(dx,dy*2.6)),i*1.7) };
+           walk:tripWalk(uu,dist,dx/Math.max(1,Math.hypot(dx,dy*2.6)),i*1.7,
+                        RAT_CREW[i%RAT_CREW.length].h*RAT_LANE_K*laneScaleAtY(y)) };
 }
 function pomPom(x,y,r,t,seed){
   /* the squad's own pom-poms, purple and gold like the uniforms
@@ -19670,7 +19970,7 @@ function drawShowDance(t,show){
                     p.squash||1,toPyr);
     showRat(id,x,y,h,{ walk:(toPyr>0&&toPyr<1)
         ?tripWalk(toPyr,Math.hypot(p.x-sp.x,(p.y-sp.y)*1.6)+80,
-                  (p.x-sp.x)/Math.max(1,Math.hypot(p.x-sp.x,p.y-sp.y)),oi*2.1)
+                  (p.x-sp.x)/Math.max(1,Math.hypot(p.x-sp.x,p.y-sp.y)),oi*2.1,h)
         :e.walk,
       rot:rot*(1-toPyr)+toPyr*Math.sin(t*5.2+oi)*0.02,
       lift:e.bob+hop*(1-toPyr)+toPyr*(id==='inky'?Math.abs(Math.sin(t*6))*8:0),
@@ -20023,7 +20323,7 @@ function drawShowDunk(t,show){
     var u2=smooth(1.6,2.85,t);
     tx=lerp(startX,trampX,u2); ty=lerp(962,905,u2); trot=0.08;
     th=248*RAT_LANE_K*laneScaleAtY(ty);
-    twalk=tripWalk(u2,430,0.6,0.5);
+    twalk=tripWalk(u2,430,0.6,0.5,th);
     if(twalk) twalk.amt=clamp(twalk.amt*1.25,0,1);
   } else if(t<impact){
     var u3=(t-2.85)/(impact-2.85);
@@ -20722,8 +21022,8 @@ function drawShowBreak(t,show){
        move in the middle gets to leave the ground */
     var inU=smooth(m.t0,m.t0+0.35,t), outU=smooth(m.t1-0.3,m.t1,t);
     var tripD=Math.abs(CX-m.home)+50, tripDir=CX>m.home?1:-1;
-    var bwalk=(outU>0&&outU<1)?tripWalk(outU,tripD,-tripDir,2.2)
-             :(inU>0&&inU<1)?tripWalk(inU,tripD,tripDir,0.4)
+    var bwalk=(outU>0&&outU<1)?tripWalk(outU,tripD,-tripDir,2.2,crewRat(m.id).h*RAT_LANE_K*laneScaleAtY(862))
+             :(inU>0&&inU<1)?tripWalk(inU,tripD,tripDir,0.4,crewRat(m.id).h*RAT_LANE_K*laneScaleAtY(862))
              :e.walk;
     var pivotX=x, pivotY=y-90*active, spinNow=spin*active;
     /* Inky's freeze is the rim shot's frame, not a pose near it.
@@ -20751,7 +21051,7 @@ function drawShowBreak(t,show){
         spinNow=final*(1-ru); lift=Math.sin(ru*Math.PI)*18;
         x=lerp(CX-64,m.home,ru); y=lerp(862,m.homeY,ru);
         pivotX=lerp(pawX,x,ru); pivotY=lerp(pawY,y-70,ru);
-        bwalk=tripWalk(ru,tripD,-tripDir,2.2);
+        bwalk=tripWalk(ru,tripD,-tripDir,2.2,crewRat(m.id).h*RAT_LANE_K*laneScaleAtY(862));
       }
     }
     ctx.save();
@@ -25001,6 +25301,18 @@ function regressionCheap(){
   ok(mono,'bend monotonic');
   ok(Math.abs(bendCont(bendNotchD(2))-2)<0.01,'bend notch inverse');
   ok(powerPct(0.95)===100&&powerPct(9)===110,'power pct cap 110');
+  /* the referee rat only calls a true missed 7-10: both corners
+     before and after, on the boards, ball reached the deck */
+  ok(isRefereeGag([7,10],[10,7],false,PHYS.HEAD_Z+1),'referee calls missed 7-10');
+  ok(!isRefereeGag([7,10],[7],false,PHYS.HEAD_Z+1),'referee silent when 10 falls');
+  ok(!isRefereeGag([7,10],[7,10],true,PHYS.HEAD_Z+1),'referee silent on gutter');
+  ok(!isRefereeGag([7,10],[7,10],false,PHYS.HEAD_Z-2),'referee silent short of deck');
+  ok(!isRefereeGag([4,7,10],[7,10],false,PHYS.HEAD_Z+1),'referee silent on wider leave');
+  /* the run cycle's stride is the rat's own height, and the
+     legs wind with the easing: mid-trip full, ends settled */
+  var twMid=tripWalk(0.5,520,0,0,200), twEnd=tripWalk(0.02,520,0,0,200);
+  ok(Math.abs(twMid.ph-Math.PI*2.5)<0.01,'run stride half rat height: '+twMid.ph);
+  ok(twMid.amt===1&&twEnd.amt<0.1,'run amt follows easing speed');
   ok(pullPct(9)<=110,'pull pct cap 110');
   ok(arrowPower(0)<arrowPower(0.5)&&arrowPower(0.5)<arrowPower(1),
      'pull power monotonic');
@@ -25308,10 +25620,32 @@ regressionCheap();
       startRatSweep(q.get('rats')==='mockbig'?{type:'frame'}:{type:'keep'},
         { mock:true, big:q.get('rats')==='mockbig', clean:true });
       S.sweepT=t;
+    } else if(q.get('rats')==='referee'){
+      /* the missed 7-10: only the corner bottles standing, the
+         referee wherever t puts him, cleanup queued behind him.
+         His paintings ride the promotion and the staging waits
+         for them, since startRatSweep won't delay a sweep for
+         a rat who isn't there yet */
+      promoteArt(function(k){ return k.indexOf('rat')===0; });
+      var stageRef=function(){
+        if(!(ART.ratRefDown&&ART.ratRefUp)){ setTimeout(stageRef,200); return; }
+        enterPlayLayout();
+        freshRack(false); S.phase='sweeping';
+        S.sim.bottles.forEach(function(b){
+          if(b.userData.id===7||b.userData.id===10) return;
+          b.userData.verdict='down'; b.userData.down=true;
+          if(b.world===S.sim.world) S.sim.world.removeBody(b);
+        });
+        S.dogMood='sad'; S.dogAlpha=1;
+        S.shot=shotFromAim(); S.shotCatId=S.catId; S.shotDogId=S.dogId;
+        startRatSweep({type:'frame'},{ referee:true });
+        S.sweepT=t;
+      };
+      stageRef();
     } else { startRatSetup(null,null); S.setupT=t; }
   }
   if(q.has('halftime')){
-    go(); S.frame=5;
+    go(); enterPlayLayout(); S.frame=5;
     S.frames=[[10],[9,1],[8,1],[10],[7,2],[],[],[],[],[]];
     freshRack(false);
     startHalftime(null,q.get('halftime'));
