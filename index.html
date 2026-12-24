@@ -7482,18 +7482,24 @@ loadArt('ratSanta','assets/sprites/rat-santa.webp');
 });
 ['cheddar','pocket','mochi','raccoon'].forEach(function(id){
   loadArt(id,'assets/'+id+'.png');
-  /* the plain ball: a head that stays up and one plain curled
-     ball of fur, in the paw and rolling alike (Kenneth,
-     2026-12-23: "Just a plain cat form like a ball like it
-     always has been", and later that day, of the tail hanging
-     off her side: "get rid of the cat's tail hanging off the
-     side. I think we've established that it's a cat"). No
-     crossed arms, no grip paw baked into her, no tail hanging
-     off her — her own front paws cross inside the ball so she
-     looks annoyed, and the only hand on her is the bowler's.
-     See the cat ball block by drawCatSprite */
+  /* the ball: a head that stays up and one curled ball of fur
+     with her own front paws crossed inside it, in the paw and
+     rolling alike (Kenneth, 2026-12-23: "get rid of the cat's
+     tail hanging off the side. I think we've established that
+     it's a cat", then "put the front paws crossed in front of
+     the cat again, inside the ball — so they look annoyed",
+     then, of the code-drawn paws that followed, "the cat's
+     paws still look generic"). So the paws are not drawn in
+     code at all: the body is each animal's own painting, the
+     one where her front legs cross in her own fur and
+     markings — Pocket's white socks and pink pads, Mochi's
+     dark brown points, Cheddar's thick striped orange legs
+     ending in cream paws, Bandit's long dark raccoon hands.
+     No tail hanging off her, no grip paw baked into her, and
+     the only hand on her is the bowler's. See the cat ball
+     block by drawCatSprite */
   loadArt(id+'Head','assets/'+id+'-head.webp');
-  loadArt(id+'Body','assets/'+id+'-ball.webp');
+  loadArt(id+'Body','assets/'+id+'-held.webp');
 });
 /* Bench cats are full cats (Kenneth: "only ball when they're in
    their hands"). Each cat has a loaf and a full stretch with a
@@ -23711,142 +23717,33 @@ function cbStep(){
   r=cbSpring(CB.lift,CB.liftV,speed,16,4.2,dt); CB.lift=r[0]; CB.liftV=r[1];
   r=cbSpring(CB.tilt,CB.tiltV,clamp(vx*0.14,-0.22,0.22),36,6.5,dt); CB.tilt=r[0]; CB.tiltV=r[1];
 }
-/* Head placement, the flat-face crop, and her own leg and paw
-   colors for the crossed front paws, per animal. No tail
-   hangs off her side (Kenneth, 2026-12-23); the paws are
-   crossed inside the ball instead, so she looks annoyed
-   about the whole arrangement. */
-/* leg, paw, and fur tones sampled off each animal's own
-   paintings (Kenneth, 2026-12-23: "fix the cat's paws to
-   match. Crossed front paws inside the ball, same style,
-   scale, and fur as each cat, annoyed read, no mismatch
-   between paws and body"): Pocket's matte black legs and
-   warm-white paws, Mochi's cream legs darkening to her
-   brown points, Cheddar's striped orange and cream paws,
-   Bandit's grizzled grey-brown and dark raccoon hands */
+/* Head placement, the flat-face crop, and — for the
+   regression check — two sample points on each animal's own
+   painted crossed paws, per animal. No tail hangs off her
+   side (Kenneth, 2026-12-23); her front paws cross inside
+   the ball instead, so she looks annoyed about the whole
+   arrangement. The paws are painted, not drawn: a code-drawn
+   pair, however carefully colored, was still one generic
+   shape in four colorways, and Kenneth said so twice
+   ("fix the cat's paws to match", then "the cat's paws
+   still look generic"). Each body painting carries her own
+   crossed front legs in her own fur — Pocket's white socks
+   with the pink pads showing, Mochi's dark brown point
+   legs, Cheddar's heavy orange-striped legs with cream
+   paws, Bandit's long dark raccoon hands with fingers —
+   and pawCheck pins two points on those paws (ball-radius
+   units, with the painted color there) so the regression
+   check fails if her paws ever stop being hers. */
 var CB_ANIMALS={
   pocket:{ headW:1.54, headY:-0.50, face:[0.500,0.555,0.335,0.300],
-    leg:'#26292d', legDark:'#14161a', paw:'#f3ead9',
-    pawShade:'#d8cbb2', pawLine:'rgba(10,11,14,0.55)',
-    legHi:'rgba(122,128,140,0.40)' },
+    pawCheck:[[-0.231,0.491,'#faf2e9'],[0.157,0.511,'#faf0e2']] },
   mochi:{ headW:1.46, headY:-0.48, face:[0.500,0.525,0.345,0.305],
-    leg:'#ecd6a8', legDark:'#a87c42', paw:'#4a3421',
-    pawShade:'#33220f', pawLine:'rgba(32,20,12,0.50)',
-    legHi:'rgba(255,244,214,0.55)' },
+    pawCheck:[[-0.247,0.440,'#57351a'],[0.244,0.542,'#3b2914']] },
   cheddar:{ headW:1.60, headY:-0.50, face:[0.500,0.520,0.365,0.320],
-    leg:'#e07f1a', legDark:'#a85408', paw:'#f6e3c2',
-    pawShade:'#e0c491', pawLine:'rgba(74,36,8,0.55)',
-    legHi:'rgba(255,205,145,0.55)' },
+    pawCheck:[[-0.300,0.275,'#f9de8f'],[0.395,0.380,'#feeaa6']] },
   raccoon:{ headW:1.64, headY:-0.52, face:[0.500,0.525,0.355,0.325],
-    leg:'#97866e', legDark:'#5f5240', paw:'#332c24',
-    pawShade:'#1e1a15', pawLine:'rgba(22,18,14,0.55)',
-    legHi:'rgba(240,230,212,0.45)' }
+    pawCheck:[[-0.418,0.555,'#34332d'],[0.365,0.579,'#4b3f31']] }
 };
-/* The crossed front paws (Kenneth, 2026-12-23: "put the front
-   paws crossed in front of the cat again, inside the ball
-   frame, inside the ball — so they look annoyed"). Two
-   forearms folded across her chest under her chin, paw ends
-   tucked out to opposite sides, drawn over the body and the
-   flat face and clipped to the ball's own circle so nothing
-   ever hangs outside her outline — no tail, no stray paw.
-   They rotate at the body's rot, painted on the ball like
-   the face, in the paw, on the walk-up, and rolling alike.
-   These are her paws, folded; the only hand holding her is
-   still the bowler's cup under her. Bold shapes on purpose:
-   at rack size she is ~25 px across on a phone and the cross
-   has to read in one glance. */
-function cbDrawCrossedPaws(g,cfg,r,rot){
-  g.save();
-  g.rotate(rot||0);
-  g.beginPath(); g.arc(0,0,r*0.985,0,6.283); g.clip();
-  g.lineCap='round'; g.lineJoin='round';
-  function arm(dir,over){
-    /* folded low across her belly, under the chin — the
-       first cut crossed at her mouth and read as straps;
-       at cat scale a forearm is slimmer than the strap it
-       was drawn as, and the paw tucks out at her side */
-    var sx=dir*r*0.86, sy=r*0.34,
-        cx=dir*r*0.26, cy=r*0.58,
-        ex=-dir*r*0.40, ey=r*0.76;
-    /* tapered, the way a forearm actually is: full at the
-       shoulder where it leaves her body, slim at the wrist
-       where the paw tucks — a constant-width stroke read
-       as a tube or a strap on every cat */
-    function ptAt(t,dy){
-      var mt=1-t;
-      return [mt*mt*sx+2*mt*t*cx+t*t*ex,
-              mt*mt*(sy+dy)+2*mt*t*(cy+dy)+t*t*(ey+dy)];
-    }
-    function stroke(w0,w1,style,dy){
-      g.strokeStyle=style;
-      var SEG=9, prev=ptAt(0,dy);
-      for(var si=1;si<=SEG;si++){
-        var t=si/SEG, pt=ptAt(t,dy);
-        g.lineWidth=r*lerp(w0,w1,(t-0.5/SEG));
-        g.beginPath(); g.moveTo(prev[0],prev[1]);
-        g.lineTo(pt[0],pt[1]); g.stroke();
-        prev=pt;
-      }
-    }
-    if(over) stroke(0.34,0.26,'rgba(24,14,6,0.30)',r*0.05);
-    /* soft painted edge, not an ink tube: a translucent
-       dark pass a breath wider than the leg, then the fur */
-    stroke(0.325,0.235,cfg.pawLine,0);
-    stroke(0.285,0.20,cfg.leg,0);
-    /* shading under, light over, the way her body painting
-       is lit — the forearm sits in the same light */
-    stroke(0.14,0.10,cfg.legDark,r*0.06);
-    g.strokeStyle=cfg.legHi; g.lineWidth=r*0.075;
-    g.beginPath(); g.moveTo(sx,sy-r*0.065);
-    g.quadraticCurveTo(cx,cy-r*0.065,ex+dir*r*0.12,ey-r*0.065);
-    g.stroke();
-    /* fur lying along the forearm toward the paw, seeded
-       still so it doesn't shimmer — short strokes in her
-       own light and dark tones, the painterly grain the
-       body has and a flat tube doesn't */
-    for(var i=0;i<9;i++){
-      var t=0.10+i*0.10, mt=1-t;
-      var px=mt*mt*sx+2*mt*t*cx+t*t*ex,
-          py=mt*mt*sy+2*mt*t*cy+t*t*ey;
-      var dx=2*mt*(cx-sx)+2*t*(ex-cx), dy=2*mt*(cy-sy)+2*t*(ey-cy);
-      var dl=Math.hypot(dx,dy)||1; dx/=dl; dy/=dl;
-      var hsh=Math.sin(i*37.7+dir*11.3)*43758.5, rr=hsh-Math.floor(hsh);
-      var off=(rr-0.5)*r*0.13, len=r*(0.10+rr*0.07);
-      g.strokeStyle=(i%3===0)?cfg.legHi:cfg.legDark;
-      g.globalAlpha*=0.55; g.lineWidth=Math.max(0.8,r*0.028);
-      g.beginPath();
-      g.moveTo(px-dy*off,py+dx*off);
-      g.quadraticCurveTo(px+dx*len*0.55-dy*(off+r*0.012),
-                         py+dy*len*0.55+dx*(off+r*0.012),
-                         px+dx*len-dy*off,py+dy*len+dx*off);
-      g.stroke(); g.globalAlpha/=0.55;
-    }
-    /* the paw itself, tucked at the end of the fold at her
-       own scale, shaded like her body and toe-grooved so
-       it reads as a paw and not a mitten */
-    var ang=Math.atan2(ey-cy,ex-cx);
-    g.save(); g.translate(ex,ey); g.rotate(ang);
-    var pg=g.createRadialGradient(-r*0.05,-r*0.06,r*0.02,
-                                  0,0,r*0.20);
-    pg.addColorStop(0,cfg.paw); pg.addColorStop(1,cfg.pawShade);
-    g.fillStyle=pg; g.strokeStyle=cfg.pawLine;
-    g.lineWidth=Math.max(1,r*0.035);
-    g.beginPath(); g.ellipse(0,0,r*0.21,r*0.16,0,0,6.283);
-    g.fill(); g.stroke();
-    g.strokeStyle=cfg.pawLine; g.lineWidth=Math.max(0.9,r*0.032);
-    [-0.45,0,0.45].forEach(function(off){
-      g.beginPath();
-      g.moveTo(r*0.21*Math.cos(off),r*0.16*Math.sin(off));
-      g.quadraticCurveTo(r*0.145*Math.cos(off),r*0.115*Math.sin(off),
-                         r*0.095*Math.cos(off),r*0.075*Math.sin(off));
-      g.stroke();
-    });
-    g.restore();
-  }
-  arm(-1,false);   /* her right forearm, under */
-  arm(1,true);     /* her left folded over it */
-  g.restore();
-}
 /* One routine for every surface that shows a rolled-up animal:
    the paw, the walk-up, the roll, the AI's turns, the chase drop,
    Bandit's reveal lap, and — through window.CATBALL below — the
@@ -23893,16 +23790,14 @@ function cbDrawAnimal(g,id,x,y,r,rot,opts){
   var sq=m.rolling?Math.sin(m.time*17)*0.018*m.lift:0;
   g.scale(1+sq,1-sq); g.rotate(rot||0);
   var bd=r*2.10, bh=bd*body.height/body.width;
-  /* Plain curled ball, in the paw and rolling alike (Kenneth,
-     2026-12-23: "it looks like there's a paw holding it before
-     there is one holding it. Just a plain cat form like a ball
-     like it always has been. Redo all the balls/cats"). The
-     crossed-arm held paintings and the grip paws baked into
-     the old rolling bodies are retired: every cat, Bandit
-     included, is one smooth ball of fur with her head on top
-     and her front paws crossed inside the ball (2026-12-23,
-     annoyed), so the only hand on her is the bowler's own
-     cup under her — one hand, setting in the ball correctly. */
+  /* Curled ball with her own front paws crossed inside it, in
+     the paw and rolling alike. The body painting is hers —
+     fur, markings, leg shape, paw shape — so the cross reads
+     as this cat annoyed, not as a generic pair of arms laid
+     over her (Kenneth, 2026-12-23: "the cat's paws still look
+     generic"). No tail hangs off her and no grip paw is baked
+     into her; the only hand on her is the bowler's own cup
+     under her — one hand, setting in the ball correctly. */
   g.drawImage(body,-bd/2,-bh/2,bd,bh);
   g.restore();
   /* the face, flat on the ball, going around with the roll.
@@ -23930,26 +23825,32 @@ function cbDrawAnimal(g,id,x,y,r,rot,opts){
        body visibly go around together the way they did before
        the flat-face change. Same spin, same beats. */
     var faceScale=opts.faceScale||1, faceTop=opts.faceTop||0;
-    var fw=r*1.58*fBoost*faceScale, fh=r*1.46*fBoost*faceScale;
+    /* the face sits high on the ball, a touch smaller than it
+       was, so her painted crossed paws show under her chin
+       rolling the same as held — at the old size and center
+       the face ellipse swallowed the cross whole and only
+       paw tips peeked out under it */
+    var fw=r*1.30*fBoost*faceScale, fh=r*1.20*fBoost*faceScale,
+        fcy=-r*0.36;
     var fc=cfg.face;
     var sx=(fc[0]-fc[2])*head.width,
         sy=(fc[1]-fc[3]*(1+faceTop))*head.height;
     var sw=fc[2]*2*head.width, sh=fc[3]*(2+faceTop)*head.height;
-    var fh2=fh*(1+faceTop/2), fy=-r*0.04-fh/2-fh*faceTop/2;
+    var fh2=fh*(1+faceTop/2), fy=fcy-fh/2-fh*faceTop/2;
     g.save();
     g.globalAlpha*=faceAmt;
     g.rotate(rot||0);
-    g.beginPath(); g.ellipse(0,-r*0.04,fw/2,fh2/2,0,0,6.283); g.clip();
+    g.beginPath(); g.ellipse(0,fcy,fw/2,fh2/2,0,0,6.283); g.clip();
     g.drawImage(head,sx,sy,sw,sh,-fw/2,fy,fw,fh2);
     if(opts.faceRing!==false){
-      var rim=g.createRadialGradient(0,-r*0.04,fw*0.30,0,-r*0.04,fw*0.54);
+      var rim=g.createRadialGradient(0,fcy,fw*0.30,0,fcy,fw*0.54);
       rim.addColorStop(0,'rgba(0,0,0,0)');
       rim.addColorStop(0.78,'rgba(0,0,0,0)');
       rim.addColorStop(1,'rgba(20,12,6,0.38)');
       g.fillStyle=rim; g.fillRect(-fw/2,fy,fw,fh2);
     }
-    var sheen=g.createRadialGradient(-fw*0.22,-r*0.04-fh*0.24,2,
-                                     -fw*0.22,-r*0.04-fh*0.24,fw*0.42);
+    var sheen=g.createRadialGradient(-fw*0.22,fcy-fh*0.24,2,
+                                     -fw*0.22,fcy-fh*0.24,fw*0.42);
     sheen.addColorStop(0,'rgba(255,255,255,0.20)');
     sheen.addColorStop(1,'rgba(255,255,255,0)');
     g.fillStyle=sheen; g.fillRect(-fw/2,fy,fw,fh2);
@@ -23958,16 +23859,16 @@ function cbDrawAnimal(g,id,x,y,r,rot,opts){
       g.save();
       g.globalAlpha*=faceAmt*0.55;
       g.rotate(rot||0);
-      g.beginPath(); g.ellipse(0,-r*0.04,fw/2,fh/2,0,0,6.283);
+      g.beginPath(); g.ellipse(0,fcy,fw/2,fh/2,0,0,6.283);
       g.strokeStyle='rgba(24,14,6,0.8)';
       g.lineWidth=Math.max(1.2,r*0.035); g.stroke();
       g.restore();
     }
   }
-  /* front paws crossed inside the ball, under her chin, in
-     the paw, on the walk-up, and rolling — annoyed the whole
-     way, nothing outside her outline */
-  cbDrawCrossedPaws(g,cfg,r,rot);
+  /* her front paws are already crossed inside the ball, in
+     her own painting, under her chin — in the paw, on the
+     walk-up, and rolling, annoyed the whole way, nothing
+     outside her outline */
   /* ears, in the paw only. They shrink and fade as the
      release animation begins — gone before she leaves the
      hand, not popped off at release. */
@@ -25039,7 +24940,7 @@ function regressionCheap(){
   });
   Object.keys(CATS).forEach(function(id){
     var c=CB_ANIMALS[id];
-    ok(!!(c&&c.face&&c.leg&&c.paw),'ball config '+id);
+    ok(!!(c&&c.face&&c.pawCheck&&c.pawCheck.length===2),'ball config '+id);
   });
   ok(bendCont(0)===0&&bendCont(BEND_DEAD)===0,'bend dead zone');
   ok(bendCont(BEND_FULL)===HOOK_MAX&&bendCont(-BEND_FULL)===-HOOK_MAX,
@@ -25094,13 +24995,16 @@ function regressionBall(){
       }
       n++; if(stray>0) fails.push(id+' face='+face+
         ' pixels outside ball outline: '+stray+' (tail?)');
-      /* crossed paws inside, in her own paw color */
-      var paw=hexRGB(CB_ANIMALS[id].paw), pawHits=0;
-      [[76,146],[124,146]].forEach(function(pt){
-        var rgb=rgbAt(pt[0],pt[1]);
+      /* her own crossed paws inside the ball, sampled on the
+         painted paw itself — each animal's points and colors
+         are hers, so a generic pair laid over her fails here */
+      var pawHits=0;
+      CB_ANIMALS[id].pawCheck.forEach(function(pt){
+        var px2=100+pt[0]*60, py2=100+pt[1]*60, paw=hexRGB(pt[2]);
+        var rgb=rgbAt(px2,py2);
         var dist=Math.abs(rgb[0]-paw[0])+Math.abs(rgb[1]-paw[1])+
                  Math.abs(rgb[2]-paw[2]);
-        if(alphaAt(pt[0],pt[1])>200&&dist<150) pawHits++;
+        if(alphaAt(px2,py2)>200&&dist<150) pawHits++;
       });
       n++; if(pawHits<2) fails.push(id+' face='+face+
         ' crossed paws not found inside ball ('+pawHits+'/2)');
@@ -26245,7 +26149,7 @@ function titleArt(src,high){
    Patch, Tiny, and Inky in their off-duty show poses */
 /* Cheddar's head and plain curled ball, so the title rolls
    the same animal the game does */
-['cheddar-head','cheddar-ball'].forEach(function(n){
+['cheddar-head','cheddar-held'].forEach(function(n){
   var i = titleArt('assets/'+n+'.webp',true);
   i.onload = function(){ IMG[n]=gradeSprite(i,512); draw(currentT); };
   IMG[n]=i;
@@ -26815,9 +26719,9 @@ function drawCat(t){
      no rim ring, a bigger face (see cbDrawAnimal, 2026-12-21:
      the ring read as a static circle inside the ball and the
      spin disappeared into it). */
-  var drawn=window.CATBALL && IMG['cheddar-head'].width && IMG['cheddar-ball'].width
+  var drawn=window.CATBALL && IMG['cheddar-head'].width && IMG['cheddar-held'].width
     && window.CATBALL.draw(ctx,'cheddar',c.x,c.y-c.r*0.92,c.r,spin+wobble,{
-      head:IMG['cheddar-head'], body:IMG['cheddar-ball'],
+      head:IMG['cheddar-head'], body:IMG['cheddar-held'],
       scale:appear, side:-1, time:t,
       faceRing:false, faceScale:1.16, faceTop:0.55,
       rolling:t<T.strike+0.25,
