@@ -4622,7 +4622,7 @@ window.BACPerf=BACPerf;
       <h2 class="player-title">Player select</h2>
       <div class="select-sep sep-dogs"><h2 data-dogs-title>Choose <span>bowler</span></h2></div>
       <div class="dog-select roster-grid" role="group" aria-label="Dog roster" data-roster></div>
-      <p class="locked-note">Every dog can be your bowler, and every dog you've opened can turn up as your VS opponent. Shorty, Sarge, and Madame Fifi stay locked until 500 / 2,000 / 5,500 cumulative profile points, and Rudy the reindeer — first in the row, special guest — until 6,500. Then they join both sides.</p>
+      <p class="locked-note">Every dog can be your bowler, and every dog you've opened can turn up as your VS opponent. Shorty, Sarge, and Madame Fifi stay locked until 500 / 2,000 / 5,500 cumulative profile points, Rudy the reindeer — first in the row, special guest — until 6,500, and Frosty the snowman, the second special guest, until 7,250. Then they join both sides.</p>
       <div class="profile-line" id="profileLinePanel">Profile total: <b>0</b> points</div>
       <div class="unlock-bar"><div id="unlockFillPanel" style="width:0%"></div></div>
       <p class="unlock-next" id="unlockNextPanel"></p>
@@ -4661,9 +4661,9 @@ window.BACPerf=BACPerf;
         <ul>
           <li><b>Ten frames.</b> Regulation scoring, perfect game 300. The score pops up between frames, so nothing covers the bottles while the dogs bowl.</li>
           <li><b>The clock.</b> Off in the Junkyard, the dogs' own place. Everywhere else you've got 25 seconds to line up each frame, the box gets angrier as they run down, and at five seconds left your phone buzzes. Don't want the buzz? The vibration button under the speaker turns every buzz off, and the clock itself switches off from Pause.</li>
-          <li><b>The dogs.</b> You don't pick your VS opponent; the game brings one of the dogs you've opened, never your own bowler, and introduces them at the start of the match. Shorty unlocks with Uptown Bowl at 500 profile points, Sarge with the Theater at 2,000, Madame Fifi with Park Avenue Alley at 5,500, and Rudy the reindeer, the special guest at the front of the row, at 6,500.</li>
+          <li><b>The dogs.</b> You don't pick your VS opponent; the game brings one of the dogs you've opened, never your own bowler, and introduces them at the start of the match. Shorty unlocks with Uptown Bowl at 500 profile points, Sarge with the Theater at 2,000, Madame Fifi with Park Avenue Alley at 5,500, Rudy the reindeer, the special guest at the front of the row, at 6,500, and Frosty the snowman right behind him at 7,250.</li>
           <li><b>The Pin Rats</b> set the rack from their manhole and put on a halftime show after frame five. Tap to skip the show. Miss a 7-10 split clean through the middle and their referee rat makes the call before they clean up.</li>
-          <li><b>Venues and the ladder.</b> The Junkyard plays from the start — the dogs' own place, and the one venue with nobody to chase them out of it. Downtown Dive and Pocket arrive at 100 profile points, Neighborhood Lanes and Cheddar at 200, Behind the Vet at 350, Uptown Bowl and Shorty at 500, the Fish Market at 1,000, the Theater and Sarge at 2,000, City Club at 3,500, Park Avenue Alley and Madame Fifi at 5,500, and Rudy at 6,500 — and the points keep climbing past him, to something unnamed at 8,000. This is the demo, though: tap any shaded dog, cat, or alley and it opens anyway, without touching your points.</li>
+          <li><b>Venues and the ladder.</b> The Junkyard plays from the start — the dogs' own place, and the one venue with nobody to chase them out of it. Downtown Dive and Pocket arrive at 100 profile points, Neighborhood Lanes and Cheddar at 200, Behind the Vet at 350, Uptown Bowl and Shorty at 500, the Fish Market at 1,000, the Theater and Sarge at 2,000, City Club at 3,500, Park Avenue Alley and Madame Fifi at 5,500, Rudy at 6,500, and Frosty at 7,250 — and the points keep climbing past them, to something unnamed at 8,000. This is the demo, though: tap any shaded dog, cat, or alley and it opens anyway, without touching your points.</li>
         </ul>
       </details>
 
@@ -6226,7 +6226,24 @@ var DOGS = {
      raised cupped hand on the line. */
   rudy:  { name:'Rudy', breed:'Reindeer', trait:'Holiday',
            powerAdd:0.04, hookMul:1.18, angleMul:0.90, hMul:1.14, width:0.80,
-           control:0.88, lineOff:0.24 }
+           control:0.88, lineOff:0.24 },
+  /* Frosty the snowman (Kenneth, 2026-12-23: "let's create a
+     Frosty character as a bowler", then "Add him to the game"),
+     painted from his character art: black top hat with the red
+     plaid band, carrot nose, pipe, red-and-cream scarf, teal
+     bowling shirt with FROSTY and a snowflake across the back,
+     twig arms, coal buttons, mismatched red-and-navy shoes.
+     He is the second special guest — Rudy stays first in the
+     row and first on the ladder. Stats sit in the family
+     between Cash and Rudy: a steadier hand than Rudy, a
+     little less power and hook, nobody's pro. hMul carries
+     the hat on top of the round body under it, the way
+     Rudy's carries the antlers; lineOff keeps the cat in
+     his raised twig hand on the line, wider than the dogs'
+     because the belly is. */
+  frosty:{ name:'Frosty', breed:'Snowman', trait:'Jolly',
+           powerAdd:0.02, hookMul:1.08, angleMul:0.92, hMul:1.06, width:1.05,
+           control:0.86, lineOff:0.33 }
 };
 function shotFromAim(override,dogId,catId,stanceOverride){
   var a=override||aim;
@@ -6325,11 +6342,26 @@ var OPPONENTS=[
     dogId:'rudy', catId:'cheddar', range:'~115–175',
     baseAim:{ stance:-0.30, angle:0.80, hook:-0.31, power:0.86 },
     skill:{ stanceErr:0.09, angleErr:0.16, hookErr:0.16,
-            power:0.90, powerErr:0.06 } }
+            power:0.90, powerErr:0.06 } },
+  /* Frosty takes the rung between Rudy and the unnamed
+     8,000, splitting that last named stretch in half at
+     7,250 — past the first special guest, before whatever
+     the question marks are hiding, and no older threshold
+     moves, so an old save keeps everything it had and
+     simply finds a snowman on the ladder. He hauls Cheddar,
+     the orange cat asleep in his arms in his character art.
+     OPPONENTS stays in unlock order for nextUnlock; ROSTER
+     below is display order, and he stands second in it,
+     right behind Rudy. */
+  { id:'frosty', name:'Frosty', shortName:'Frosty', title:'Jolly Special Guest', unlock:7250,
+    dogId:'frosty', catId:'cheddar', range:'~125–185',
+    baseAim:{ stance:-0.30, angle:0.80, hook:-0.34, power:0.88 },
+    skill:{ stanceErr:0.07, angleErr:0.12, hookErr:0.12,
+            power:0.89, powerErr:0.045 } }
 ];
 /* the roster, in select-screen order, with the words each card
    carries when the dog is on your side of the lane */
-var ROSTER=['rudy','buster','pip','cash','shorty','sarge','fifi'];   /* Rudy first: special guest (Kenneth, 2026-12-23) */
+var ROSTER=['rudy','frosty','buster','pip','cash','shorty','sarge','fifi'];   /* Rudy first, Frosty second: the special guests lead the row (Kenneth, 2026-12-23) */
 var DOG_CARD={
   buster:{ meta:'Bulldog · Power', desc:'Extra ball speed, a touch less finesse',
            blurb:'Buster it is — extra speed on the cat, mind the finesse.' },
@@ -6344,7 +6376,9 @@ var DOG_CARD={
   fifi:  { meta:'Poodle · Pro', desc:'The pro — steadiest release in the alley',
            blurb:'Madame Fifi it is — the steadiest release in the alley. Naturally.' },
   rudy:  { meta:'Reindeer · Special Guest', desc:'Holiday power, lively hook, bell and all',
-           blurb:'Rudy it is — special guest, red nose lit. Mind the antlers.' }
+           blurb:'Rudy it is — special guest, red nose lit. Mind the antlers.' },
+  frosty:{ meta:'Snowman · Special Guest', desc:'Jolly power, slippery hook, hat and all',
+           blurb:'Frosty it is — happy birthday! Mind the carrot.' }
 };
 function dogEarned(id){
   var o=opponentById(id);
@@ -6887,12 +6921,13 @@ function renderSetup(){
       var dog=DOGS[id], card=DOG_CARD[id], opp=opponentById(id);
       var unlocked=dogUnlocked(id), demo=unlocked&&!dogEarned(id);
       var picked=S.dogId===id;
-      var guest=(id==='rudy');
+      var guest=(id==='rudy'||id==='frosty');   /* the two special guests, Rudy first */
       var badge=(vs && picked) ? '<span class="side-badge you">YOU</span>' : '';
-      /* Rudy leads the row as the special guest (Kenneth,
-         2026-12-23): garland lights over his frame and a
-         SPECIAL GUEST badge, locked or not — the treatment
-         is the announcement, the ladder still does the rest */
+      /* Rudy leads the row as the special guest and Frosty
+         stands right behind him (Kenneth, 2026-12-23):
+         garland lights over the frame and a SPECIAL GUEST
+         badge, locked or not — the treatment is the
+         announcement, the ladder still does the rest */
       if(guest) badge='<span class="guest-badge">\u2605 Special Guest \u2605</span>'
         +'<span class="guest-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>'+badge;
       /* no breed line (Kenneth, 2026-12-19: "we don't need to
@@ -7500,7 +7535,7 @@ loadArt('ratSanta','assets/sprites/rat-santa.webp');
    promotion with the rest of the crew. */
 loadArt('ratRefDown','assets/sprites/rat-ref-down.webp');
 loadArt('ratRefUp','assets/sprites/rat-ref-up.webp');
-['rudy','buster','pip','cash','shorty','sarge','fifi'].forEach(function(id){
+['rudy','frosty','buster','pip','cash','shorty','sarge','fifi'].forEach(function(id){
   loadArt(id+'Front','assets/'+id+'-front.png');   /* select/rival cards; in game the bowler is a pose rig */
 });
 ['cheddar','pocket','mochi','raccoon'].forEach(function(id){
@@ -7589,7 +7624,7 @@ var POSE_NAMES=['stance','stanceR','push','stepA','stepB','backswing',
    (stance/walk/release/celebration; the baked-in cat is erased so
    Mochi sits in her paw), with a painted howl sheet for the
    gutter howl and arms-down wag. */
-['rudy','buster','pip','cash','shorty','sarge','fifi'].forEach(function(id){
+['rudy','frosty','buster','pip','cash','shorty','sarge','fifi'].forEach(function(id){
   POSE_NAMES.forEach(function(p){
     loadArt('sprite:'+id+':'+p,'assets/sprites/'+id+'-'+p+'.webp');
   });
@@ -7712,7 +7747,7 @@ function powerDownGrade(){
    every dog down on all fours in his own shirt with the worry
    all over his face. */
 ['pd-cook','pd-neighbor','pd-cafe','pd-catcher',
- 'rudy','buster','pip','cash','shorty','sarge','fifi'].forEach(function(id){
+ 'rudy','frosty','buster','pip','cash','shorty','sarge','fifi'].forEach(function(id){
   [0,1].forEach(function(i){
     loadArt('chase:'+id+':'+i,'assets/sprites/'+id+'-chase'+i+'.webp');
   });
@@ -7728,7 +7763,7 @@ function powerDownGrade(){
    two old sprint frames were nearly the same drawing and the
    code bobbed and tilted the whole cutout to fake a run; each
    man now has a four-frame cycle with real leg positions. */
-['rudy','buster','pip','cash','shorty','sarge','fifi'].forEach(function(id){
+['rudy','frosty','buster','pip','cash','shorty','sarge','fifi'].forEach(function(id){
   [0,1,2,3].forEach(function(i){
     loadArt('down:'+id+':'+i,'assets/sprites/'+id+'-down'+i+'.webp');
   });
@@ -8700,7 +8735,7 @@ function sndHowl(){
    toggle controls it like every other sound. */
 var barkSrcs=[];
 function sndBarks(){
-  var rate={ sarge:0.78, buster:0.82, rudy:0.88, cash:1.0, fifi:1.14,
+  var rate={ sarge:0.78, buster:0.82, rudy:0.88, frosty:0.94, cash:1.0, fifi:1.14,
              pip:1.22, shorty:1.30 }[displayDogId()]||1.0;
   audioLog.push('bark@'+rate,'bark@'+rate);
   if(!S.sound) return;
@@ -9248,7 +9283,8 @@ var DOG_LINES={
   shorty:{ strike:'SMALL DOG, BIG LANE!', spare:'I did it? I DID IT!' },
   sarge: { strike:'Objective complete.', spare:'Mop-up done.' },
   fifi:  { strike:'Naturally.', spare:'You may applaud.' },
-  rudy:  { strike:'NOSE KNOWS!', spare:'Wrapped it up.' }
+  rudy:  { strike:'NOSE KNOWS!', spare:'Wrapped it up.' },
+  frosty:{ strike:'HAPPY BIRTHDAY!', spare:'Thumpty-thump-thump.' }
 };
 function strikeStreak(frames){
   /* every ball in order, judged by the scoring code's own test:
@@ -10199,7 +10235,16 @@ var RUNAWAY_BARKS={
     offset:0.025, slice:0.18, attack:0.008, hold:0.55, vol:0.5,
     hp:80, lp:3200, peakHz:760, peakGain:4,
     steps:[1,1.02,1.04], accents:[1,0.97,1.04],
-    breath:{ at:0.16, dur:0.1, hz:1200, q:0.8, vol:0.06 } }
+    breath:{ at:0.16, dur:0.1, hz:1200, q:0.8, vol:0.06 } },
+  /* Frosty — jolly even bolting, a round unhurried call with
+     the pipe still clenched; the guest is enjoying the run */
+  frosty:{
+    gaps:[0.48,0.44,0.52], jitter:0.02, catcherGap:0.88,
+    rate:0.94, glide:0.93, pitchJitter:0.01,
+    offset:0.025, slice:0.17, attack:0.008, hold:0.55, vol:0.5,
+    hp:85, lp:3400, peakHz:840, peakGain:4,
+    steps:[1,1.03,1.05], accents:[1,0.98,1.05],
+    breath:{ at:0.15, dur:0.1, hz:1300, q:0.8, vol:0.06 } }
 };
 function runawayBarkGap(pd,index){
   var v=RUNAWAY_BARKS[pd.dogId]||RUNAWAY_BARKS.sarge;
@@ -10243,7 +10288,7 @@ function runawayBarkPlan(dogId,catcher){
    synth stand-in. */
 var CHASE_FILES={ buster:'chaseBuster', pip:'chasePip', cash:'chaseCash',
                   shorty:'chaseShorty', sarge:'chaseSarge', fifi:'chaseFifi',
-                  rudy:'chaseCash' };   /* bell and all, he borrows Cash's bay at his own pitch */
+                  rudy:'chaseCash', frosty:'chaseCash' };   /* the guests borrow Cash's bay at their own pitch */
 function runawayBark(pd,pan,delay,index){
   if(!S.sound) return;
   var ac=audio(); if(!ac||ac.state!=='running') return;
@@ -10687,7 +10732,7 @@ function drawPowerDown(){
      low, and worried, upright in normal play and properly on
      all fours here. The worry was already on every face and
      stays. */
-  var dogH={ buster:218,pip:196,cash:228,shorty:174,sarge:232,fifi:232,rudy:238 }[pd.dogId]||218;
+  var dogH={ buster:218,pip:196,cash:228,shorty:174,sarge:232,fifi:232,rudy:238,frosty:218 }[pd.dogId]||218;
   var chaseImg=ART['chase:'+pd.dogId+':0'];
   var dogW=chaseImg?dogH*chaseImg.width/chaseImg.height:400;
   function upright(alpha,crouch,lean,shake){
@@ -10715,7 +10760,7 @@ function drawPowerDown(){
        frame waits on all fours, trembling, before anyone bursts
        in. Canvas heights are set per dog so the crouch lands a
        little taller than the stretched gallop it launches into. */
-    var downH={ buster:398,pip:376,cash:438,shorty:304,sarge:380,fifi:382,rudy:400 }[pd.dogId]||392;
+    var downH={ buster:398,pip:376,cash:438,shorty:304,sarge:380,fifi:382,rudy:400,frosty:395 }[pd.dogId]||392;
     var fi=t<T.down+0.18?0:t<T.down+0.38?1:t<T.fours?2:3;
     var dimg=ART['down:'+pd.dogId+':'+fi];
     if(dimg){
@@ -15747,7 +15792,10 @@ var DOG_HEAD={
   /* Rudy was missing here and fell back to Buster's skull
      (2026-12-23 mechanics pass): his head sits lower under
      the antlers and narrower than the bulldog's */
-  rudy:  { dx:0.000, up:0.845, rx:0.130, ry:0.125, sl:-0.12, sr:0.11, sup:0.72 }
+  rudy:  { dx:0.000, up:0.845, rx:0.130, ry:0.125, sl:-0.12, sr:0.11, sup:0.72 },
+  /* Frosty's head sits under the hat, lower and rounder
+     than any dog's skull */
+  frosty:{ dx:0.017, up:0.750, rx:0.150, ry:0.117, sl:-0.16, sr:0.15, sup:0.68 }
 };
 function headGeom(pose){
   var d=DOG_HEAD[pose.dogId]||DOG_HEAD.buster;
@@ -19725,7 +19773,7 @@ function introDogSprite(name,x,feetY,h,squash,rot){
      paintings. His hMul and each painting's own scale
      correction ride here too, so stance, hop, and landing
      are one size and the cut to gameplay keeps it. */
-  var sizeMul=(S.dogId==='rudy'?DOGS.rudy.hMul:1)
+  var sizeMul=((S.dogId==='rudy'||S.dogId==='frosty')?DOGS[S.dogId].hMul:1)   /* the guests keep their lane size in the intro, hat and antlers and all */
               *spritePoseScale(S.dogId,name);
   var dispH=h*img.height/((SPRITE_META[S.dogId]||{}).stanceH||img.height)
             *sizeMul*sy;
@@ -22154,7 +22202,10 @@ var DOG_STYLE={
          tailLen:0.14, tailW:0.050, shoeL:'#141218', shoeR:'#141218', brace:false },
   rudy:{ fur:'#b06a2e', furDark:'#7e4c20', patch:'#f3e6cf', ear:'#7e4c20',
          shirt:'#1f8a7d', shirtDark:'#14665c', yoke:'#f3e6cf', text:'RUDY',
-         tailLen:0.12, tailW:0.052, shoeL:'#c23b2e', shoeR:'#c23b2e', brace:false }
+         tailLen:0.12, tailW:0.052, shoeL:'#c23b2e', shoeR:'#c23b2e', brace:false },
+  frosty:{ fur:'#eef4f8', furDark:'#b9cbd8', patch:'#ffffff', ear:'#dfeaf2',
+         shirt:'#2aa7a0', shirtDark:'#177a76', yoke:'#f3e6cf', text:'FROSTY',
+         tailLen:0.02, tailW:0.030, shoeL:'#c23b2e', shoeR:'#24406e', brace:false }
 };
 function limb(x1,y1,x2,y2,x3,y3,w,fill,outline){
   ctx.lineCap='round'; ctx.lineJoin='round';
@@ -22364,7 +22415,23 @@ var SPRITE_META={
     slide:{ax:0.49,paw:[0.91,0.72],s:0.99}, follow:{ax:0.48,s:1.01},
     wag:{ax:0.50,s:0.98}, wagR:{ax:0.50,s:0.98},
     jump:{ax:0.50,s:1.01}, jumpR:{ax:0.50,s:1.04},
-    howl:{ax:0.50,s:0.98}, howlMid:{ax:0.50,s:0.99} } }
+    howl:{ax:0.50,s:0.98}, howlMid:{ax:0.50,s:0.99} } },
+  /* Frosty, sliced from his painted sheets: stance twig hand
+     cupped high beside the hat, the scarf ends doing the
+     tail's job — swinging left in stance/wag/jump, right in
+     the R frames — walk-up hand riding at his hip, slide
+     hand down near the boards, finish and celebration both
+     back to camera, hat staying on through all of it.
+     Anchors read off the paintings: ax is his spine, paw is
+     the cup of the twig hand where she rests. */
+  frosty:{ stanceH:599, poses:{
+    stance:{ax:0.48,paw:[0.92,0.20]}, stanceR:{ax:0.47,paw:[0.92,0.20]},
+    push:{ax:0.48,paw:[0.92,0.49]}, stepA:{ax:0.47,paw:[0.90,0.60]},
+    stepB:{ax:0.47,paw:[0.94,0.49]},
+    backswing:{ax:0.49,paw:[0.83,0.09]},
+    slide:{ax:0.55,paw:[0.92,0.78]}, follow:{ax:0.50},
+    wag:{ax:0.51}, wagR:{ax:0.49}, jump:{ax:0.50}, jumpR:{ax:0.50},
+    howl:{ax:0.52}, howlMid:{ax:0.52} } }
 };
 function spritePoseScale(dogId,name){
   var meta=SPRITE_META[dogId]&&SPRITE_META[dogId].poses[name];
@@ -22419,7 +22486,10 @@ var HELD_CAT={
   shorty:{ contact:[0.92,0.31], arm:[0.82,0.29,1.00,0.47], sink:0.70 },
   sarge: { contact:[0.09,0.31], arm:[0.00,0.29,0.15,0.47], sink:0.66 },
   fifi:  { contact:[0.86,0.39], arm:[0.615,0.34,1.00,0.47], sink:0.80 },
-  rudy:  { contact:[0.90,0.19], arm:[0.80,0.16,1.00,0.40], sink:0.42, shift:0.22 }
+  rudy:  { contact:[0.90,0.19], arm:[0.80,0.16,1.00,0.40], sink:0.42, shift:0.22 },
+  /* she rests in the twig fingers, sunk into the cup of
+     them the way she sinks into a paw */
+  frosty:{ contact:[0.90,0.17], arm:[0.80,0.14,1.00,0.38], sink:0.55, shift:0.10 }
 };
 function stanceContact(dogId,h){
   var held=HELD_CAT[dogId], img=spriteImg(dogId,'stance');
@@ -22568,7 +22638,7 @@ function segmentPose(dogId,pose,segs,u,blendW,pawLate){
          two-thirds of a second, and a late window there is
          a lurch. */
       var b;
-      if(dogId==='rudy'){
+      if(dogId==='rudy'||dogId==='frosty'){   /* the guests' hands travel farthest */
         var dyBig=Math.abs(next.dy-paw.dy)>pose.h*0.18;
         b=dyBig ? smooth(pawLate?0.45:0.12,1,t)
                 : smooth(0.02,0.98,t);
@@ -22598,7 +22668,7 @@ function currentSpritePose(pose){
      as one body turning through the poses instead of two
      ghosts; the windup window stays the narrowest of his
      three because a thumb can park inside it. */
-  var bw=(dogId==='rudy') ? [0.035,0.050,0.055] : [0.026,0.042,0.050];
+  var bw=(dogId==='rudy'||dogId==='frosty') ? [0.035,0.050,0.055] : [0.026,0.042,0.050];
   if(S.phase==='approach'){
     var v=clamp(S.approachT/releaseDur(),0,1);
     if(S.approachFromPull && pullSwing(S.pullU)>=0.58)
@@ -22639,7 +22709,7 @@ function currentSpritePose(pose){
        every landing, jumpR through the top — and the head
        layers ride the same blend. The dogs keep their
        two-frame flip. */
-    if(dogId==='rudy'){
+    if(dogId==='rudy'||dogId==='frosty'){
       var hu=((S.reactT*6.5)%Math.PI)/Math.PI;
       var hw=0.5-0.5*Math.cos(hu*Math.PI*2);
       if(hw<=0.01) return { name:'jump' };
@@ -22683,7 +22753,7 @@ function drawTurkeySpin(pose){
   var th=turn*Math.PI*2;
   var cx=pose.x+Math.sin(th)*pose.h*0.10;
   var baseY=pose.baseY+(1-Math.cos(th))*pose.h*0.018-pose.hop;
-  var sideAx={buster:0.52,pip:0.48,cash:0.63,shorty:0.48,sarge:0.58,fifi:0.56,rudy:0.55};
+  var sideAx={buster:0.52,pip:0.48,cash:0.63,shorty:0.48,sarge:0.58,fifi:0.56,rudy:0.55,frosty:0.50};
   /* Every dog forced through this spin, locked ones included
      (Kenneth, 2026-12-19: "make sure all dogs spin and run away
      is correct even locked out dogs"), and the locked three were
@@ -22706,7 +22776,7 @@ function drawTurkeySpin(pose){
      draw at its sheet ratio while the side and front got 3-4%
      on top of the pose, which meant Buster and Sarge grew
      visibly as they turned and shrank again coming home. */
-  var frontAx={buster:0.50,pip:0.50,cash:0.40,shorty:0.52,sarge:0.57,fifi:0.57,rudy:0.50};
+  var frontAx={buster:0.50,pip:0.50,cash:0.40,shorty:0.52,sarge:0.57,fifi:0.57,rudy:0.50,frosty:0.50};
   var back=spriteImg(pose.dogId,'wag');
   var backMeta=SPRITE_META[pose.dogId].poses.wag;
   var spinH=pose.h*0.99;
@@ -22719,7 +22789,9 @@ function drawTurkeySpin(pose){
      taller canvases painted larger, and spinH is their
      tuned answer; only Rudy's ratios ride here. */
   var rudyViewH=(pose.dogId==='rudy')
-    ? { wag:1, side:721/773, front:729/773 } : null;
+    ? { wag:1, side:721/773, front:729/773 }
+    : (pose.dogId==='frosty')
+    ? { wag:1, side:586/597, front:601/597 } : null;   /* Frosty's views keep their paintings' relative heights too */
   var views=[
     { img:back, flip:1, ax:backMeta.ax,
       h:spinH*(rudyViewH?rudyViewH.wag:1), name:'wag' },
@@ -22794,7 +22866,7 @@ function drawTurkeySpin(pose){
    go see-through for aiming, but the boards still know he's
    standing on them. A hop still shrinks and lightens it. */
 function spriteGroundDrop(dogId,name,img,dispH){
-  var pad={ buster:6,pip:6,cash:6,shorty:3,sarge:3,fifi:1.5,rudy:3 }[dogId]||0;
+  var pad={ buster:6,pip:6,cash:6,shorty:3,sarge:3,fifi:1.5,rudy:3,frosty:3 }[dogId]||0;
   if((name==='howl'||name==='howlMid')
      && (dogId==='buster'||dogId==='pip'||dogId==='cash')) pad=1;
   /* Sole sink (Kenneth, 2026-12-22: "Buster floating in
@@ -22813,7 +22885,7 @@ function spriteGroundDrop(dogId,name,img,dispH){
      venue shares this approach geometry, so one sink plants
      him in all eight alleys. Jump poses keep the old drop:
      airborne feet owe the boards nothing. */
-  var sink={ buster:3.2,pip:0.6,cash:1.6,shorty:0.8,sarge:0.6,fifi:0.5,rudy:0.6 }[dogId]||0;
+  var sink={ buster:3.2,pip:0.6,cash:1.6,shorty:0.8,sarge:0.6,fifi:0.5,rudy:0.6,frosty:0.6 }[dogId]||0;
   if(name==='jump'||name==='jumpR') sink=0;
   return (pad+sink)*dispH/img.height;
 }
@@ -22990,7 +23062,7 @@ var TURN_DEPTH=[[0,0.62],[0.16,0.55],[0.25,0.50],[0.55,0.52],[1,0.55]];
 var DOG_TURN={ buster:{w:1.00,arm:1}, pip:{w:0.82,arm:1},
                cash:{w:0.70,arm:1}, shorty:{w:0.95,arm:1},
                sarge:{w:0.78,arm:-1}, fifi:{w:0.58,arm:1},
-               rudy:{w:0.85,arm:1} };
+               rudy:{w:0.85,arm:1}, frosty:{w:1.05,arm:1} };   /* Frosty turns like the barrel he is */
 function dogTurnNotches(){
   if(isAiTurn()) return 0;   /* the rival's hook is his business */
   if(S.phase==='aim'||S.phase==='setup') return M.hookShown;
