@@ -15439,10 +15439,23 @@ var GATE_DY=48, PULL_FULL_DY=336, BUMP_DX=10, COMMIT_U=0.055;
    readout, fill, and arrow arrive together because they
    read the same u, and there is no floor past 110% for the
    thumb to wander into. The clamps keep a grab at the very
-   top or bottom of the dog from making the road absurd. */
-var PULL_FLOOR_Y=1104;
+   top or bottom of the dog from making the road absurd.
+   The clamps were the remaining lie (Kenneth, 2026-12-23:
+   "there's space open in the pull back area being unused").
+   He was measuring right again: a grab on Frosty's hat or
+   the raised cat starts near y=480, where the 520 cap put
+   110% at y=1048 with approach floor still open under the
+   thumb, and a grab on the shoes started so low the 260
+   floor pushed 110% past the bottom of the glass entirely.
+   Now the road is the whole area, every grab: gate to
+   floor is 0 to 110%, the readout, fill, and arrow reading
+   that same fraction, and the only clamps left are sanity
+   rails no real grab on the bowler can reach — his hat is
+   the highest start, his shoes the lowest, and both land
+   110% on the same floor. */
+var PULL_FLOOR_Y=1112;
 function pullTravelDY(startY){
-  return clamp(PULL_FLOOR_Y-(startY+GATE_DY),260,520);
+  return clamp(PULL_FLOOR_Y-(startY+GATE_DY),120,700);
 }
 /* How far back the pull has walked him, 0 on the foul line
    to 1 at the old stance. M.slide only exists while the shot
@@ -22621,13 +22634,20 @@ var SPRITE_META={
     jump:{ax:0.50,s:1.01}, jumpR:{ax:0.50,s:1.04},
     howl:{ax:0.50,s:0.98}, howlMid:{ax:0.50,s:0.99} } },
   /* Frosty, sliced from his painted sheets: stance twig hand
-     cupped high beside the hat, the scarf ends doing the
-     tail's job — swinging left in stance/wag/jump, right in
-     the R frames — walk-up hand riding at his hip, slide
-     hand down near the boards, finish and celebration both
-     back to camera, hat staying on through all of it.
-     Anchors read off the paintings: ax is his spine, paw is
-     the cup of the twig hand where she rests. */
+     cupped high beside the hat, walk-up hand riding at his
+     hip, slide hand down near the boards, finish and
+     celebration both back to camera, hat staying on through
+     all of it. The R frames swing his scarf ends to the
+     right the way a tail swings, and that wag is gone
+     (Kenneth, 2026-12-23: "Frosty. Doesn't need to wag cuz
+     he doesn't have a tail") — currentSpritePose never
+     selects stanceR/wagR/jumpR for him, so the scarf hangs
+     on his left where the stance painting puts it, in
+     stance, watch, celebration, and jump alike. The R
+     paintings stay registered so the art set stays whole;
+     nothing paints them. Anchors read off the paintings:
+     ax is his spine, paw is the cup of the twig hand where
+     she rests. */
   frosty:{ stanceH:599, poses:{
     stance:{ax:0.48,paw:[0.92,0.20]}, stanceR:{ax:0.47,paw:[0.92,0.20]},
     push:{ax:0.48,paw:[0.92,0.49]}, stepA:{ax:0.47,paw:[0.90,0.60]},
@@ -22812,8 +22832,44 @@ function segmentPose(dogId,pose,segs,u,blendW,pawLate){
   var i=0;
   while(i<segs.length-1 && u>=segs[i+1][0]) i++;
   var name=segs[i][1];
+  var blend=null, blendIn=false, W=blendW||0.05;
+  if(i<segs.length-1 && segs[i+1][0]-u<W && segs[i+1][1]!==name){
+    blend={ name:segs[i+1][1],
+            w:smooth(segs[i+1][0]-W,segs[i+1][0]+W,u) };
+    blendIn=true;
+  } else if(i>0 && u-segs[i][0]<W && segs[i-1][1]!==name){
+    blend={ name:segs[i-1][1],
+            w:1-smooth(segs[i][0]-W,segs[i][0]+W,u) };
+  }
+  if(blend && (blend.w<=0.01||blend.w>=0.99)) blend=null;
   var paw=pawOffset(dogId,name,pose.h);
-  if(i<segs.length-1 && paw){
+  /* Frosty's cat stays in the twig hand the whole pull
+     (Kenneth, 2026-12-23: his drawback "looks like he's
+     throwing the ball up and catching it"). It did: his
+     hand travels farther than any dog's paw — cupped high
+     beside the hat at stance, down at his hip through the
+     steps, back up over his head at the backswing — and on
+     the guests' travel window she started each leg of that
+     trip while the painting still showed the old arm, so
+     mid-pull she floated in open air beside his shoulder
+     with his hand hanging empty below her, then landed in
+     the backswing cup like she'd been tossed there. Now
+     her travel IS the crossfade: she rests in the painted
+     cup until the next painting's arm starts arriving, and
+     rides between the two cups at exactly the blend weight
+     the paintings themselves are mixing at, so at every
+     depth of the pull — parked thumb included — the hand
+     under her is a hand that's actually on screen. Same
+     clock on the walk-up and release, so she never leaves
+     the twig fingers until she leaves them for the lane. */
+  if(paw && dogId==='frosty' && blend){
+    var other=pawOffset(dogId,blend.name,pose.h);
+    if(other){
+      var fb=blendIn ? blend.w : 1-blend.w;
+      var from=blendIn ? paw : other, to=blendIn ? other : paw;
+      paw={ dx:lerp(from.dx,to.dx,fb), dy:lerp(from.dy,to.dy,fb) };
+    }
+  } else if(dogId!=='frosty' && i<segs.length-1 && paw){
     var segEnd=segs[i+1][0];
     var t=(u-segs[i][0])/(segEnd-segs[i][0]);
     var next=pawOffset(dogId,segs[i+1][1],pose.h);
@@ -22842,7 +22898,7 @@ function segmentPose(dogId,pose,segs,u,blendW,pawLate){
          two-thirds of a second, and a late window there is
          a lurch. */
       var b;
-      if(dogId==='rudy'||dogId==='frosty'){   /* the guests' hands travel farthest */
+      if(dogId==='rudy'){   /* the glove travels farthest */
         var dyBig=Math.abs(next.dy-paw.dy)>pose.h*0.18;
         b=dyBig ? smooth(pawLate?0.45:0.12,1,t)
                 : smooth(0.02,0.98,t);
@@ -22850,15 +22906,6 @@ function segmentPose(dogId,pose,segs,u,blendW,pawLate){
       paw={ dx:lerp(paw.dx,next.dx,b), dy:lerp(paw.dy,next.dy,b) };
       }
   }
-  var blend=null, W=blendW||0.05;
-  if(i<segs.length-1 && segs[i+1][0]-u<W && segs[i+1][1]!==name){
-    blend={ name:segs[i+1][1],
-            w:smooth(segs[i+1][0]-W,segs[i+1][0]+W,u) };
-  } else if(i>0 && u-segs[i][0]<W && segs[i-1][1]!==name){
-    blend={ name:segs[i-1][1],
-            w:1-smooth(segs[i][0]-W,segs[i][0]+W,u) };
-  }
-  if(blend && (blend.w<=0.01||blend.w>=0.99)) blend=null;
   return { name:name, paw:paw, blend:blend };
 }
 function currentSpritePose(pose){
@@ -22872,7 +22919,14 @@ function currentSpritePose(pose){
      as one body turning through the poses instead of two
      ghosts; the windup window stays the narrowest of his
      three because a thumb can park inside it. */
-  var bw=(dogId==='rudy'||dogId==='frosty') ? [0.035,0.050,0.055] : [0.026,0.042,0.050];
+  /* Frosty's windup window runs wider than Rudy's: his cat
+     travels on the crossfade itself (segmentPose), so the
+     window is the arm swing, and at Rudy's narrow width the
+     cup whipped from hip to over his head in a thumb's
+     twitch. A twentieth of the pull each side of the
+     boundary is a swing a thumb can pace. */
+  var bw=(dogId==='frosty') ? [0.050,0.050,0.055]
+       : (dogId==='rudy') ? [0.035,0.050,0.055] : [0.026,0.042,0.050];
   if(S.phase==='approach'){
     var v=clamp(S.approachT/releaseDur(),0,1);
     if(S.approachFromPull && pullSwing(S.pullU)>=0.58)
@@ -22882,6 +22936,14 @@ function currentSpritePose(pose){
   if((S.phase==='aim'||S.phase==='setup') && !isAiTurn() && aimPullU()>0.02)
     return segmentPose(dogId,pose,WINDUP_SEGMENTS,aimPullU(),bw[0],true);
   if(S.phase==='aim'||S.phase==='menu'||S.phase==='setup'){
+    /* Frosty doesn't wag — no tail (Kenneth, 2026-12-23).
+       The stance flip below swings the scarf ends side to
+       side like a tail, so he holds the one stance painting,
+       scarf hanging on his left, for as long as he stands
+       there. The blink still says he's the grab. */
+    if(dogId==='frosty')
+      return { name:'stance',
+               paw:pawOffset(dogId,'stance',pose.h), blend:null };
     /* the stance tail-wag flips every half second; soften the
        flip itself so the tail swings instead of teleporting */
     var flip=Math.floor(S.time/0.5)%2, local=S.time%0.5;
@@ -22898,10 +22960,16 @@ function currentSpritePose(pose){
   }
   var mood=S.dogMood;
   if(mood==='follow') return { name:'follow' };
+  /* watch and wag flip the tail frames; Frosty has no tail
+     to flip, so he holds the arms-down painting and lets
+     the hop in dogPose do the celebrating (Kenneth,
+     2026-12-23) */
   if(mood==='watch')
-    return { name:(Math.floor(S.time/0.30)%2?'wagR':'wag') };
+    return { name:(dogId==='frosty'?'wag'
+      :(Math.floor(S.time/0.30)%2?'wagR':'wag')) };
   if(mood==='wag')
-    return { name:(Math.floor(S.time/0.16)%2?'wagR':'wag') };
+    return { name:(dogId==='frosty'?'wag'
+      :(Math.floor(S.time/0.16)%2?'wagR':'wag')) };
   if(mood==='jump'){
     /* Rudy's two jump paintings crossfade on the hop's own
        clock instead of hard-flipping every 0.18s (Kenneth,
@@ -22912,8 +22980,11 @@ function currentSpritePose(pose){
        turn; one smooth wag per hop — jump at takeoff and at
        every landing, jumpR through the top — and the head
        layers ride the same blend. The dogs keep their
-       two-frame flip. */
-    if(dogId==='rudy'||dogId==='frosty'){
+       two-frame flip. Frosty holds the one jump painting —
+       jumpR swings his scarf like a tail, and he doesn't
+       wag (Kenneth, 2026-12-23); the hop itself is his. */
+    if(dogId==='frosty') return { name:'jump' };
+    if(dogId==='rudy'){
       var hu=((S.reactT*6.5)%Math.PI)/Math.PI;
       var hw=0.5-0.5*Math.cos(hu*Math.PI*2);
       if(hw<=0.01) return { name:'jump' };
@@ -24097,7 +24168,10 @@ function drawDogRig(){
   ctx.textBaseline='alphabetic';
   drawPinEmblem(0,-h*0.472,h);
 
-  /* tail through the shirt slit, wagging clear of the body */
+  /* tail through the shirt slit, wagging clear of the body —
+     Frosty has no tail and doesn't wag (Kenneth, 2026-12-23),
+     rig included: no slit, no tail, nothing swinging */
+  if(pose.dogId!=='frosty'){
   var wagA=Math.sin(S.time*pose.wagSpeed)*pose.wagAmp*0.55;
   /* Sarge wags left only, even in the loading rig — the painted
      frames lost their right swing on 2026-12-20 and the fallback
@@ -24116,6 +24190,7 @@ function drawDogRig(){
        st.tailW*h,st.fur,'rgba(58,36,20,0.9)');
   ellipse(tailTip.x,tailTip.y,st.tailW*h*0.62,st.tailW*h*0.62,
           pose.dogId==='pip'?'#f6ecd4':st.furDark);
+  }
 
   /* head, back view: fur, blaze, ears — no face to camera */
   var headCY=-h*(0.888+0.045*pose.howlP), headW=h*0.345*width, headH=h*0.230;
@@ -25612,6 +25687,54 @@ function regressionCheap(){
   ok(pullPct(9)<=110,'pull pct cap 110');
   ok(arrowPower(0)<arrowPower(0.5)&&arrowPower(0.5)<arrowPower(1),
      'pull power monotonic');
+  /* the pull area is the whole area (Kenneth, 2026-12-23:
+     unused space in the pull-back area): from a hat grab to
+     a shoe grab, gate plus travel lands 110% on the same
+     floor — no clamp leaving floor under the thumb, none
+     pushing the max past the glass */
+  [440,520,620,720,820,880].forEach(function(gy){
+    ok(Math.abs(gy+GATE_DY+pullTravelDY(gy)-PULL_FLOOR_Y)<0.001,
+       'pull area full from grab y='+gy);
+  });
+  /* Frosty doesn't wag, no tail (Kenneth, 2026-12-23): no
+     stance/watch/wag/jump frame ever selects an R painting
+     for him, across the whole flip clock. State borrowed
+     and restored in the same tick */
+  (function(){
+    var kPhase=S.phase, kMood=S.dogMood, kTime=S.time,
+        kReact=S.reactT, kSlide=M.slide;
+    M.slide=null;
+    var names={};
+    S.phase='menu';
+    for(var tt=0;tt<2;tt+=0.07){ S.time=tt;
+      names[currentSpritePose({dogId:'frosty',h:400}).name]=true; }
+    S.phase='rolling';
+    ['watch','wag','jump'].forEach(function(mood){
+      S.dogMood=mood;
+      for(var tt2=0;tt2<2;tt2+=0.07){ S.time=tt2; S.reactT=tt2;
+        names[currentSpritePose({dogId:'frosty',h:400}).name]=true; }
+    });
+    ok(!names.stanceR&&!names.wagR&&!names.jumpR,
+       'Frosty never wags: '+Object.keys(names).join(','));
+    /* and his cat stays in the twig hand the whole pull:
+       before the stepB->backswing crossfade opens she rests
+       in the stepB cup, not rising ahead of it toward the
+       backswing — the throw-and-catch Kenneth saw. Only
+       measurable once his paintings are in; before that the
+       paw anchor is null and the check waits for a probe */
+    var stepBPaw=pawOffset('frosty','stepB',500);
+    if(stepBPaw){
+      var mid=segmentPose('frosty',{h:500},WINDUP_SEGMENTS,0.52,0.05,true);
+      ok(mid.paw&&Math.abs(mid.paw.dy-stepBPaw.dy)<0.001,
+         'Frosty cat rests in stepB cup before crossfade');
+      var backPaw=pawOffset('frosty','backswing',500);
+      var late=segmentPose('frosty',{h:500},WINDUP_SEGMENTS,0.70,0.05,true);
+      ok(late.paw&&backPaw&&Math.abs(late.paw.dy-backPaw.dy)<0.001,
+         'Frosty cat rests in backswing cup after crossfade');
+    }
+    S.phase=kPhase; S.dogMood=kMood; S.time=kTime;
+    S.reactT=kReact; M.slide=kSlide;
+  })();
   var perfect=frameTotals([[10],[10],[10],[10],[10],[10],[10],[10],[10],[10,10,10]]);
   ok(perfect[9]===300,'300 possible in scoring: '+perfect[9]);
   ok(rollSymbol(9,1,[[],[],[],[],[],[],[],[],[],[0,10,10]])==='/',
@@ -26611,6 +26734,8 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              totals:frameTotals, standing:standingCount,
              simulateShot:simulateShotCannon, previewPath:previewPath, RELEASE_T:RELEASE_T, ART:ART, PHYS:PHYS, audioLog:audioLog,
              pose:dogPose, heldCatR:heldCatR, spritePose:function(){ return currentSpritePose(dogPose()).name; },
+             segmentPose:segmentPose, pawOffset:pawOffset,
+             WINDUP_SEGMENTS:WINDUP_SEGMENTS, currentSpritePose:currentSpritePose,
              project:project, lanePoint:lanePoint, screenYAtZ:screenYAtZ,
              catBallCheat:catBallCheat,
              deckTimeScale:deckTimeScale, stepMouse:stepMouse,
