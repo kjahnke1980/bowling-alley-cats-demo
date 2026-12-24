@@ -5970,7 +5970,7 @@ var S = {
   shake:0, time:0, sweepT:0, pendingNext:null, rackSpawnT:9,
   preview:null, previewCache:null,
   catRot:0, rollT:0, settleT:0, message:'', sound:true, vibration:true, catGone:false, catGoneT:0,
-  dogAlpha:1, rats:null, mouse:null, forceMouse:false, sweepDur:1.85, timeScale:1,
+  dogAlpha:1, ballAlpha:1, rats:null, mouse:null, forceMouse:false, sweepDur:1.85, timeScale:1,
   mouseRolls:0, mouseHits:0,
   mode:'solo', opponent:null, turn:'player',
   /* what player select has picked for the NEXT game (Kenneth,
@@ -6204,8 +6204,15 @@ var DOGS = {
      choose your bowler line, special guest treatment").
      Painted from his concept frame and character sheet: teal
      snowflake shirt with RUDY across the back, red collar and
-     gold bell, taped antler, red nose, red-and-white shoes,
-     no pants like the boys. Stats sit in the family between
+     gold bell, red nose, red-and-white shoes,
+     no pants like the boys. No bandage or tape on either
+     antler in any painting (Kenneth, 2026-12-23: "the bandage
+     on Rudy's antler keeps moving sides, get rid of it") —
+     it sat on the right antler in the back poses, the left
+     in wag/jumpR/front, and was already absent in slide,
+     jump, howl, and the later chase/down frames; the wrap
+     is repainted out of all fourteen paintings that had it,
+     select card, intro, and celebration included. Stats sit in the family between
      Sarge and Madame Fifi — real power and lively hook, a
      steadier hand than Cash, not the pro. hMul carries the
      antlers AND the body under them (Kenneth, 2026-12-23:
@@ -9782,7 +9789,7 @@ function startPowerDown(due){
   S.pendingPowerDown=null;
   if(due.source==='vs-demo') S.demoVsPowerDone=true;
   S.shotDogId=dogId; S.shotCatId=catId;
-  S.phase='powerdown'; S.rats=null; S.bubble=null; S.dogAlpha=1;
+  S.phase='powerdown'; S.rats=null; S.bubble=null; S.dogAlpha=1; S.ballAlpha=1;
   /* Bandit keeps watching from wherever he is — deleting him
      as the chase starts was a pop-out (2026-12-22) */
   hideScorePop();
@@ -11543,16 +11550,18 @@ function drawScene(){
      dog blinks, not just his head. */
   drawDog();
   /* the hook arrow paints over the faded bowler and under
-     the solid cat (2026-12-21 rework): behind him, his body
+     the cat (2026-12-21 rework): behind him, his body
      and the cat in his paw covered the stance line for most
      of the pull and the arrow's growth — the whole read —
      was invisible until it was nearly connected. Over a
      bowler who is see-through until release, the ribbon
-     reads as the aiming layer it is, root to tip, while
-     the cat stays solid on top of it */
+     reads as the aiming layer it is, root to tip. The cat
+     herself fades with him on the pull now (2026-12-23,
+     ballAlphaTarget), so the arrow reads through her too,
+     and she comes fully back as she rolls */
   if(M.placed && S.phase==='aim' && !isAiTurn()) drawBendArrow();
   drawMouse();
-  if(!ballDeep) drawCatBall();   /* cat opaque, on top of the dog */
+  if(!ballDeep) drawCatBall();   /* on top of the dog, fading back in off the release */
   drawParticles();
   /* letters and the grab cue in front of him: furniture a faded
      dog can swallow isn't instruction. The rival gets none of
@@ -11567,16 +11576,35 @@ function drawScene(){
    the cat leaves his paw — the solid dog is the reward for
    letting go. The old rules this replaced (partway solid under a
    thumb, faded again while his body blocked the rolling cat) went
-   with it: the cat stays solid the whole time because the cat is
-   the thing the player needs to see, and at release she's already
-   past him. The fade stops at a little over half on purpose. The
+   with it. The fade stops at a little over half on purpose. The
    bowler's blink and especially his turn have to read
    through it, since at levels 4-6 that turn is the only readout
    of the hook. His shadow doesn't fade at all, so the boards
    still know where he's standing. The rival fades too — he's a
-   bowler, and the rule didn't say "yours." */
+   bowler, and the rule didn't say "yours."
+
+   The ball fades with him on the pull-back (Kenneth,
+   2026-12-23: "Let's have the ball fade on pull back and then
+   you know release it. It fades all fully back in."). She is
+   solid at placement, where the player has to see her to grab
+   her; once the pull opens she eases down to the bowler's own
+   0.55 on his own curve, stays faded in his paw through the
+   walk-up, and on release she fades all the way back to full
+   as she rolls — same target, same rates, so ball and bowler
+   come back together. Easing the pull back up and calling the
+   shot off brings her back solid in the paw. The rival never
+   pulls, so his ball fades on his walk-up instead. Every cat,
+   every bowler: the alpha rides the two gameplay draw sites
+   (the paw and the roll), never the animal herself, so the
+   bench, the select cards, the intro grab, and Bandit's
+   reveal stay solid. */
 function dogAlphaTarget(){
   return (S.phase==='setup'||S.phase==='aim'||S.phase==='approach') ? 0.55 : 1;
+}
+function ballAlphaTarget(){
+  if(S.phase==='approach') return 0.55;
+  if((S.phase==='aim'||S.phase==='setup') && M.placed) return 0.55;
+  return 1;
 }
 /* Rounded gutters (Kenneth, playing 2026-12-17: they sat even
    with the lane and read squared-off; real gutters are rounded
@@ -15768,9 +15796,10 @@ document.addEventListener('pointerdown',function(e){
    thumb has to leave the glass to ask for full hook.
 
    The shaft paints behind the dog and the furniture in front
-   of him. The cat stays solid in his paw through the whole
-   windup, and the letters come after him, because instruction
-   furniture a faded dog can swallow isn't instruction. */
+   of him. The cat fades with him once the pull opens
+   (2026-12-23), and the letters come after him, because
+   instruction furniture a faded dog can swallow isn't
+   instruction. */
 /* Kenneth, 2026-12-21: the arrow going down the lane doesn't
    have to be as wide, and it can narrow as it gets to the end.
    Slimmer shaft tapering toward the tip, head flare cut nearly
@@ -23198,8 +23227,8 @@ function drawDog(){
      sprite again, brighter and more solid than his faded aim
      self, because the whole dog is the grab now and a head
      blinking on its own would point at a rule that doesn't
-     exist anymore. The cat paints after this and stays solid
-     through it — she's not the thing being asked for yet. */
+     exist anymore. The cat paints after this — solid at
+     placement, faded with him once the pull opens. */
   var blink=bowlerBlinkAmount();
   if(blink>0.02){
     ctx.save();
@@ -23261,7 +23290,7 @@ function drawDog(){
     var pawMeta=SPRITE_META[pose.dogId].poses[sp.name];
     var pawSide=(pawMeta&&pawMeta.paw&&pawMeta.paw[0]<0.5)?-1:1;
     /* inboard a touch, not a third of her width (2026-12-23
-       mechanics pass): at 0.38r the solid cat swallowed the
+       mechanics pass): at 0.38r the cat swallowed the
        faded hand whole through the walk-up and she read as
        floating beside the arm, worst on Sarge and Pip. At
        0.20r the painted hand peeks outboard under her edge
@@ -23317,8 +23346,12 @@ function drawDog(){
     S.heldCatScreen={ x:catCx, y:catCy, r:r };
     var faceAmt=S.phase==='approach'
       ? smooth(0,0.20,clamp(S.approachT/releaseDur(),0,1)) : 0;
+    /* faded with the bowler once the pull opens, solid at
+       placement (2026-12-23, ballAlphaTarget) */
+    ctx.save(); ctx.globalAlpha=S.ballAlpha;
     drawCatSprite(catCx,catCy,r,pose.cat.rot,null,
       { side:pose.dogId==='sarge'?-1:1, held:1-faceAmt, face:faceAmt });
+    ctx.restore();
     /* No paw, forearm, or grip paints back over her (Kenneth,
        2026-12-23: "there are still like a hand imprint painted
        on the ball"). The stance arm slice and the grip cup both
@@ -23578,8 +23611,9 @@ function drawDogRig(){
   });
   ctx.restore(); /* upper body */
 
-  /* cat in the paw, face showing, fully opaque; paw over the bottom */
-  ctx.globalAlpha=1;
+  /* cat in the paw, face showing; solid at placement, faded
+     with the bowler on the pull, same as the sprite path */
+  ctx.globalAlpha=S.ballAlpha;
   if(pose.cat){
     var faceAmtV=S.phase==='approach'
       ? smooth(0,0.20,clamp(S.approachT/releaseDur(),0,1)) : 0;
@@ -23959,19 +23993,26 @@ function drawCatBall(){
      simulating behind the backstop and pin action and scoring
      settle exactly as they did; only her presence ends. */
   if(S.catGone) return;
+  /* she leaves the paw at the bowler's faded 0.55 and fades
+     all the way back in as she rolls (2026-12-23,
+     ballAlphaTarget) — shadow and speed lines ride the same
+     alpha, so nothing of her is solid before she is. Her
+     speech bubble below stays full: furniture, not ball */
   var shScale=(1-clamp(Math.max(0,heightPx)/130,0,0.55));
   if(shScale>0.02)
     ellipse(p.x,p.y-Math.min(0,heightPx)+catR*0.16,catR*0.92*shScale,catR*0.26*shScale,
-            'rgba(40,24,8,'+(0.40*shScale)+')');
+            'rgba(40,24,8,'+(0.40*shScale*S.ballAlpha)+')');
   var cy=p.y-heightPx-catR;
   if(S.phase==='rolling' && b.position.y>PHYS.BALL_R+0.04){
+    ctx.save(); ctx.globalAlpha=S.ballAlpha;
     ctx.strokeStyle='rgba(255,255,255,0.55)'; ctx.lineWidth=3; ctx.lineCap='round';
     for(var i=0;i<3;i++){
       var yy=cy-catR*0.4+i*catR*0.42;
       ctx.beginPath(); ctx.moveTo(p.x-catR*1.7,yy); ctx.lineTo(p.x-catR*1.05,yy+5); ctx.stroke();
     }
+    ctx.restore();
   }
-  ctx.save();
+  ctx.save(); ctx.globalAlpha=S.ballAlpha;
   drawCatSprite(p.x,cy,catR,S.phase==='rolling'?S.catRot:Math.sin(S.time*1.6)*0.05,null,
     { side:displayDogId()==='sarge'?-1:1,
       /* ears already gone in the walk-up; the face is on the
@@ -24158,6 +24199,13 @@ function loop(ts){
   S.time+=dt;
   var alphaTo=dogAlphaTarget();
   S.dogAlpha+=(alphaTo-S.dogAlpha)*Math.min(1,dt*(alphaTo>S.dogAlpha?11:7));
+  /* the ball rides the bowler's curve (see ballAlphaTarget):
+     down to his 0.55 once the pull opens, held through the
+     walk-up, all the way back to full as she rolls. The snap
+     is what makes "fully" literal instead of asymptotic */
+  var ballTo=ballAlphaTarget();
+  S.ballAlpha+=(ballTo-S.ballAlpha)*Math.min(1,dt*(ballTo>S.ballAlpha?11:7));
+  if(Math.abs(ballTo-S.ballAlpha)<0.002) S.ballAlpha=ballTo;
   /* while the thumb pulls, his body follows it continuously, head
      to shoes, detents or no detents; the shot is the notch, the dog
      is live. Off the pull he eases to the notch itself. */
@@ -24901,9 +24949,11 @@ requestAnimationFrame(function(){ scrollRowsToSelected(false); });
    for a physics matrix to open the menu:
    - Every load, cheap and silent unless broken: every
      bowler's hand anchors, head geometry, lines, and style
-     present; every cat's ball config present; pull, bend,
-     and power math monotonic with their caps; scoring exact
-     including the 300. A failure is a console.error, which
+     present; every cat's ball config present; the ball's
+     fade with the bowler on the pull-back and back in on
+     release; pull, bend, and power math monotonic with
+     their caps; scoring exact including the 300. A failure
+     is a console.error, which
      the build audit treats as a broken page — that is the
      build failing.
    - The ball itself, once her paintings land: each cat and
@@ -24960,6 +25010,23 @@ function regressionCheap(){
      'tenth gutter-then-ten is a spare');
   ok(rollSymbol(9,2,[[],[],[],[],[],[],[],[],[],[10,10,10]])==='X',
      'tenth third strike is X');
+  /* the ball fades with the bowler on the pull-back and all
+     the way back in on release (2026-12-23): solid at
+     placement, the bowler's own 0.55 once the pull opens and
+     through the walk-up, full again rolling. State borrowed
+     and restored inside the same tick, so a mid-game call
+     never paints the borrowed frame */
+  var keepPhase=S.phase, keepPlaced=M.placed;
+  S.phase='aim'; M.placed=false;
+  ok(ballAlphaTarget()===1,'ball solid at placement');
+  M.placed=true;
+  ok(ballAlphaTarget()===0.55&&ballAlphaTarget()===dogAlphaTarget(),
+     'ball fades with bowler on pull-back');
+  S.phase='approach';
+  ok(ballAlphaTarget()===0.55,'ball faded through walk-up');
+  S.phase='rolling';
+  ok(ballAlphaTarget()===1,'ball fully back in on release');
+  S.phase=keepPhase; M.placed=keepPlaced;
   REGRESSION.cheap={ n:n, fails:fails };
   if(fails.length)
     console.error('REGRESSION FAIL (hands/ball/math): '+fails.join('; '));
@@ -25347,6 +25414,9 @@ regressionCheap();
       if(q.has('hold')) setInterval(applySlide,250);
     }
     S.dogAlpha=0.55; S.previewCache=null;
+    /* a staged pull shows the ball faded with the bowler; a
+       staged stance (no slide, not placed) keeps her solid */
+    S.ballAlpha=M.placed?0.55:1;
   }
   if(q.has('aim')){ go(); enterPlayLayout(); S.phase='aim'; freshRack(false); S.dogMood='stance';
     promoteArt(function(k){
@@ -25366,13 +25436,17 @@ regressionCheap();
     });
     if(q.has('follow')){
       S.phase='rolling'; S.dogMood='follow';
-      S.followT=parseFloat(q.get('follow'))||0; S.dogAlpha=1;
+      S.followT=parseFloat(q.get('follow'))||0;
+      /* both fade back in off the release on the live curve
+         (rate 11 from 0.55), so a staged early follow frame
+         shows the ball mid-fade exactly as the roll does */
+      S.dogAlpha=S.ballAlpha=1-0.45*Math.exp(-11*S.followT);
       S.sim.ball.position.set(0.05,PHYS.BALL_R,3);
     } else {
       S.phase='approach'; S.dogMood='stance';
       S.approachFromPull=true; S.pullU=1; S.releaseDur=RELEASE_T;
       S.approachT=clamp(parseFloat(q.get('walk'))||0,0,1)*RELEASE_T;
-      S.dogAlpha=0.55;
+      S.dogAlpha=0.55; S.ballAlpha=0.55;
     }
   }
   if(q.has('intro')){
@@ -25712,6 +25786,7 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              hookArrowReach:hookArrowReach, hookArrowPath:hookArrowPath,
              aimPullU:aimPullU, pullSwing:pullSwing, approachSwing:approachSwing, releaseDur:releaseDur,
              onBowler:onBowler, bowlerBlinkAmount:bowlerBlinkAmount,
+             dogAlphaTarget:dogAlphaTarget, ballAlphaTarget:ballAlphaTarget,
              teachWordsWanted:teachWordsWanted, syncTeachWords:syncTeachWords,
              bendSpine:bendSpine, bendPerp:bendPerp, pullHalf:pullHalf, PULL_T:PULL_T,
              dogSpriteDraw:dogSpriteDraw,
