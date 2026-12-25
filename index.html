@@ -6,7 +6,6 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>Bowling Alley Cats</title>
-<link rel="preload" href="assets/title/caveat700.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="assets/title/luckiest.ttf" as="font" type="font/ttf" crossorigin>
 <!-- No font CDN (2026-12-21, the slow beginning): the Google
      Fonts stylesheet was render-blocking, so first paint —
@@ -28,8 +27,9 @@
    existed before this — DEMO further down only holds which
    locked cards a tester has tapped open this session, so it
    can't tell a demo from a store build. Flip this one line to
-   false for the store version and demo-only copy like the
-   thank-you around "Tap to play" never paints. */
+   false for the store version and demo-only copy never
+   paints. (The demo thank-you it once gated is gone —
+   Kenneth, 2026-12-24: no tap screen before the opening.) */
 var DEMO_BUILD=true;
 if(DEMO_BUILD) document.documentElement.setAttribute('data-build','demo');
 /* ================================================================
@@ -3335,9 +3335,10 @@ window.BACPerf=BACPerf;
   /* ================================================================
      The title opening, home at last (Kenneth, 2026-12-19). This is
      the sequence he approved in its own preview space, carried over
-     as built: the paw and "Tap to play" with nothing else on
-     screen, no skip before the opening starts, a small "Skip" once
-     it's running, and the ending Kenneth added on 2026-12-19: the
+     as built, minus the tap screen Kenneth cut on 2026-12-24:
+     a fresh load opens straight into the sequence, a small
+     "Skip" rides it from the first frame, and the ending he
+     added on 2026-12-19: the
      poster fades to black, a cat meows in the dark, and the black
      screen folds in thirds before it fades into the real menu
      underneath — the same menu, already drawn in one of its four
@@ -3354,13 +3355,6 @@ window.BACPerf=BACPerf;
      never waits on a font CDN and the game's own Fredoka is left alone */
   @font-face{ font-family:"Title Fredoka"; src:url(assets/title/fredoka500.ttf); font-weight:500 600; font-display:swap; }
   @font-face{ font-family:"Title Fredoka"; src:url(assets/title/fredoka700.ttf); font-weight:700; font-display:swap; }
-  /* Caveat, only for the demo thank-you (Kenneth, 2026-12-19).
-     That's him talking to whoever opened the link, not the game
-     announcing something, so it gets real handwriting and its own
-     ink instead of the poster lettering. Self-hosted and subset
-     like the rest of the title faces, so the first screen never
-     waits on a font CDN to say thanks. */
-  @font-face{ font-family:"Caveat"; src:url(assets/title/caveat700.ttf); font-weight:700; font-display:swap; }
   body.title-up{ overflow:hidden; }
   #titleOpening{
     position:fixed; inset:0; z-index:200; overflow:hidden;
@@ -3471,29 +3465,20 @@ window.BACPerf=BACPerf;
       linear-gradient(90deg, rgba(0,0,0,.40), rgba(140,185,215,.16) 14%, rgba(140,185,215,.16) 86%, rgba(0,0,0,.40));
     box-shadow:inset 1px 0 0 rgba(255,236,196,.50), inset -1px 0 0 rgba(255,236,196,.50), inset 0 2px 0 rgba(255,236,196,.34), inset 0 -2px 0 rgba(255,236,196,.22);
   }
-  /* the stage is the sizing reference for the thank-you: its width
-     is the phone on a phone, but only a portrait slice of a desktop
-     window, so viewport units would oversize the note there */
   /* The first paint has to be the finished paint (Kenneth,
-     2026-12-19: right before the thank-you screen there's "one
-     with same wiring and everything just formatted more
-     differently"). There was only ever one gate — his phone was
-     catching it before the page finished dressing it, because
-     the stage had no size until fit() ran at the end of a very
-     large file, the sunburst lived only in canvas drawing, and
-     Caveat and Luckiest Guy arrived with swap. A cold load
-     painted the words oversized on flat blue, and a first-time
-     tester opening the demo cold is exactly who'd see that.
-     So the stage carries its shape and its sky in CSS now: the
-     same 720x1280 fit fit() computes, the same radial blue,
-     the same twelve rays at the canvas's own angle, and the
-     same haze at the bottom, all underneath the canvas where
-     drawBg paints over them identically once the script runs.
-     The rays here don't rotate, which nobody can catch — the
-     canvas starts at this same angle and takes over before a
-     degree would show. The note itself waits for its two fonts
-     in the head script below, with a short timeout so a slow
-     font can never lock anybody out. */
+     2026-12-19). The stage had no size until fit() ran at the
+     end of a very large file, the sunburst lived only in
+     canvas drawing, and the poster face arrived with swap, so
+     a cold load painted an undressed screen before the real
+     one. The stage carries its shape and its sky in CSS now:
+     the same 720x1280 fit fit() computes, the same radial
+     blue, the same twelve rays at the canvas's own angle, and
+     the same haze at the bottom, all underneath the canvas
+     where drawBg paints over them identically once the script
+     runs. The rays here don't rotate, which nobody can catch —
+     the canvas starts at this same angle and takes over before
+     a degree would show. Since 2026-12-24 this first paint is
+     the opening itself: no tap screen in front of it. */
   #titleStage{
     position:relative; flex:none; container-type:inline-size;
     /* full height always: on a tall phone the canvas paints its
@@ -3509,70 +3494,10 @@ window.BACPerf=BACPerf;
         rgba(255,252,240,.14) 0deg 11.4deg, rgba(30,110,170,.05) 11.4deg 30deg),
       radial-gradient(circle at 50% 40%, #e9f9ff 0%, #b7e6fb 34%, #79c6ef 68%, #439cd8 100%);
   }
-  /* only the words wait; the paw and the tap target are live
-     from the first frame, so nobody taps a screen that isn't
-     listening yet */
-  html.title-wait #titleTap .demo-thanks,
-  html.title-wait #titleTap .big{ visibility:hidden; }
-  #titleCanvas{ display:block; width:100%; height:100%; }
-  #titleTap{
-    position:absolute; inset:0; border:0; cursor:pointer; background:transparent;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
-    font-family:inherit; padding:0;
-  }
-  #titleTap:focus-visible{ outline:3px solid #173a4d; outline-offset:-8px; }
-  #titleTap .paw{ width:86px; height:86px; animation:titlePawPulse 1.6s ease-in-out infinite;
-    filter:drop-shadow(0 7px 0 rgba(16,48,70,.28)) drop-shadow(0 14px 14px rgba(16,64,98,.30)); }
-  #titleTap .big{
-    position:relative;
-    font-family:"Luckiest Guy", "Title Fredoka", sans-serif; letter-spacing:.02em;
-    font-size:clamp(30px,7.5vmin,46px); line-height:1; color:#fff3d6;
-    text-shadow:0 3px 0 #14344a, 3px 0 0 #14344a, -3px 0 0 #14344a, 0 -3px 0 #14344a,
-      2px 2px 0 #14344a, -2px 2px 0 #14344a, 2px -2px 0 #14344a, -2px -2px 0 #14344a,
-      0 10px 0 rgba(16,48,70,.22), 0 16px 22px rgba(16,64,98,.35);
-  }
-  /* the same warm cream-to-amber face the poster's Bowling
-     wears, laid over the shadowed base — a clipped gradient on
-     the element itself would sit under its own text-shadow and
-     the navy edge would swallow the face */
-  #titleTap .big::before{
-    content:attr(data-text); position:absolute; inset:0;
-    background:linear-gradient(180deg,#fffdf4 0%,#ffeec9 46%,#ffd98f 78%,#f2b45c 100%);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-    text-shadow:none; pointer-events:none;
-  }
-  @keyframes titlePawPulse{ 0%,100%{transform:scale(1) rotate(-6deg) translateY(0)} 50%{transform:scale(1.12) rotate(6deg) translateY(-4px)} }
-  /* Demo-only thank-you (Kenneth, 2026-12-19). He'd killed a
-     volume-up line here so the paw and "Tap to play" stood
-     alone; this is the one thing coming back, and only for
-     people who opened the demo link. Half of it sits above the
-     prompt and half below, so the paw and "Tap to play" stay
-     together in the middle with the note around them. Caveat in
-     plum ink — a face and a color nothing else on this screen
-     uses, because this is Kenneth, not the poster. No card and
-     no button styling, and both halves live inside the tap
-     button itself, so the whole screen still takes the tap.
-     DEMO_BUILD up in the head gates them — a store build never
-     paints either one. The size tracks the stage, not the
-     window, which is what keeps each half on one line from a
-     small phone up to a desktop slice. */
-  #titleTap .demo-thanks{
-    display:none; padding:0 10px;
-    font-family:"Caveat", "Segoe Print", cursive; font-weight:700;
-    font-size:26px; font-size:clamp(21px,6.7cqw,31px);
-    line-height:1.15; text-align:center;
-    color:#7c1d40; transform:rotate(-1.2deg);
-    text-shadow:0 1px 0 rgba(255,252,244,.55), 0 3px 10px rgba(20,70,110,.28);
-  }
-  /* a little air between the note and the prompt, on top of the
-     button's own gap — the bottom half also has to clear the
-     poster's drop shadow */
-  #titleTap .demo-thanks.top{ margin-bottom:10px; }
-  html[data-build="demo"] #titleTap .demo-thanks{ display:block; }
-  /* No skip before the opening (Kenneth, 2026-12-19). The Skip
-     button only appears once someone has tapped to play, and it
-     just says "Skip". The button itself is the tap target, so a
-     stray tap elsewhere on the stage won't cut the sequence off. */
+  /* Skip rides the opening from its first frame (Kenneth,
+     2026-12-24: no tap screen before it any more — the game
+     opens straight into the sequence, and Skip is the only
+     button on it). It just says "Skip". */
   /* Skip lives on the opening layer itself now, not inside the
      stage, because the trifold panels cover the stage and the
      stage is hidden once the screen is black. fit() publishes how
@@ -3597,7 +3522,7 @@ window.BACPerf=BACPerf;
   }
   @keyframes titleSkipBreathe{ 0%,100%{opacity:.78} 50%{opacity:1} }
   @media (prefers-reduced-motion: reduce){
-    #titleTap .paw, #titleSkip .skip-pill{ animation:none; }
+    #titleSkip .skip-pill{ animation:none; }
     #titleOpening, #titleOpening.leaving.fast{ transition-duration:.01s; }
   }
 
@@ -4443,10 +4368,17 @@ window.BACPerf=BACPerf;
     padding:13px;text-align:left;color:inherit;width:100%;display:flex;flex-direction:column;gap:6px;
     position:relative;cursor:pointer;font:inherit}
   .bac-item:active{transform:scale(.985)}
-  .bac-item .icon{height:68px;border-radius:13px;display:grid;place-items:center;
-    background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.18),transparent 65%),var(--tint,#0f766e)}
-  .bac-item .icon svg{width:50px;height:50px;stroke:#fff7e8;fill:none;stroke-width:2.4;
-    stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+  /* every item its own card picture (Kenneth, 2026-12-24): the
+     chaser himself, the shirt, the shoes — real thumbnails,
+     lazy-loaded only once the store is open */
+  .bac-thumb{height:118px;border-radius:13px;overflow:hidden;position:relative;flex:none;
+    background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.20),transparent 65%),var(--tint,#0f766e)}
+  .bac-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .bac-item.is-chaser .bac-thumb img{object-fit:contain;padding:5px;box-sizing:border-box;
+    filter:drop-shadow(0 4px 5px rgba(0,0,0,.45))}
+  .bac-pv-chip{position:absolute;right:7px;bottom:7px;background:rgba(23,15,9,.88);color:#ffd98a;
+    border:1.5px solid #f0b84a;border-radius:999px;font-size:10.5px;font-weight:900;
+    letter-spacing:.05em;padding:4px 9px;text-transform:uppercase}
   .bac-item h4{margin:2px 0 0;font-size:16.5px;line-height:1.15;color:#fff7e8}
   .bac-item .bac-venue{color:#d8b98a;font-size:12px;font-weight:800}
   .bac-item .effect{color:#f3dfb8;font-size:13px;line-height:1.35;font-weight:600;flex:1}
@@ -4466,10 +4398,24 @@ window.BACPerf=BACPerf;
   .bac-sheet-in{width:min(560px,100%);max-height:90vh;overflow:auto;background:#2e1c0f;
     border-top:4px solid #f2b53a;border-radius:24px 24px 0 0;color:#fff7e8;
     padding:20px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .bac-sheet-in .icon{height:110px;border-radius:16px;display:grid;place-items:center;
-    background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.18),transparent 65%),var(--tint,#0f766e)}
-  .bac-sheet-in .icon svg{width:80px;height:80px;stroke:#fff7e8;fill:none;stroke-width:2.2;
-    stroke-linecap:round;stroke-linejoin:round}
+  /* the preview stage: a chaser mid-chase after the opponent,
+     or the bowler wearing the shirt or shoes, before buying */
+  .bac-preview{position:relative;height:216px;border-radius:16px;overflow:hidden;
+    border:2px solid #6d4520;
+    background:linear-gradient(180deg,#3a2412 0 60%,#8a5a2b 60% 62.5%,#c98d4b 62.5%,#9c652c 100%)}
+  .bac-preview::before{content:"";position:absolute;inset:62.5% 0 0;
+    background:repeating-linear-gradient(90deg,rgba(90,50,16,.35) 0 2px,transparent 2px 46px)}
+  .bac-preview .pv-tag{position:absolute;top:10px;left:10px;z-index:3;background:rgba(23,15,9,.88);
+    color:#ffd98a;border:1.5px solid #f0b84a;border-radius:999px;font-size:10.5px;font-weight:900;
+    letter-spacing:.08em;padding:4px 10px;text-transform:uppercase}
+  .bac-preview .pv-chaser{position:absolute;left:1%;bottom:7%;height:84%;z-index:2;
+    filter:drop-shadow(0 5px 6px rgba(0,0,0,.5));animation:bacPvBob .3s ease-in-out infinite alternate}
+  .bac-preview .pv-dog{position:absolute;right:1%;bottom:5%;height:50%;z-index:1;
+    filter:drop-shadow(0 5px 6px rgba(0,0,0,.5));animation:bacPvBob .3s ease-in-out infinite alternate-reverse}
+  .bac-preview canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  @keyframes bacPvBob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+  .bac-pv-cap{margin:10px 2px 0;color:#ffe9c4;font-weight:800;line-height:1.45;font-size:14.5px}
+  .bac-pv-cap b{color:#ffd98a}
   .bac-sheet-in h3{font-family:Fredoka,sans-serif;font-size:30px;margin:14px 0 2px;color:#fff7e8}
   .bac-sheet-in .bac-venue{color:#d8b98a;font-weight:800;font-size:13px}
   .bac-sheet-in p{color:#f3dfb8;line-height:1.5;font-weight:600}
@@ -4492,60 +4438,15 @@ window.BACPerf=BACPerf;
     box-shadow:0 4px 14px rgba(0,0,0,.45)}
   .bac-pace.show{display:block}
   .bac-pace b{color:#ffd98a}
-  @media (prefers-reduced-motion:reduce){.bac-item:active{transform:none}}
+  @media (prefers-reduced-motion:reduce){.bac-item:active{transform:none}
+    .bac-preview .pv-chaser,.bac-preview .pv-dog{animation:none}}
 </style>
-<script>
-/* Hold the thank-you's words until Caveat and Luckiest Guy are
-   actually in, so they never paint in a fallback face at the
-   wrong size. Both files are preloaded up top and self-hosted,
-   so this normally resolves in a blink; the 600ms ceiling is
-   for the bad-connection case, where showing the note in a
-   fallback beats holding a tester at a blank sunburst. */
-(function(){
-  var root=document.documentElement;
-  root.classList.add('title-wait');
-  var done=false;
-  function reveal(){ if(done) return; done=true; root.classList.remove('title-wait'); }
-  setTimeout(reveal,600);
-  if(document.fonts && document.fonts.load){
-    Promise.all([
-      document.fonts.load('700 30px "Caveat"'),
-      document.fonts.load('30px "Luckiest Guy"')
-    ]).then(reveal,reveal);
-  } else reveal();
-})();
-</script>
 </head>
 <body>
 <div id="titleOpening">
   <div id="titleStage">
     <canvas id="titleCanvas" width="720" height="1280" role="img"
       aria-label="Animated title opening: the tap pokes a sleepy cat awake and he trills a little questioning meow, then a bowling lane slides in and milk bottle pins start dropping into place, Buster the bulldog appears with the first of them and doesn't wait for the rack — he gives a little ruff ruff as he twangs like a spring doorstop and releases a curled-up cat while bottles are still falling, the cat meows just before he reaches them, and the crash cuts him off as he strikes them just as the last pin lands. The title Bowling Alley Cats builds itself, The Pin Rats run in the moment their gold star appears and their feet take over halfway in, and after a short hold the title fades to black, a cat meows in the dark, and the black screen folds in thirds and fades into the menu."></canvas>
-    <button id="titleTap" type="button">
-      <span class="demo-thanks top">Thanks for taking the time to play.</span>
-      <svg class="paw" viewBox="0 0 100 100" aria-hidden="true">
-        <defs>
-          <radialGradient id="pawPad" cx="38%" cy="30%" r="85%">
-            <stop offset="0%" stop-color="#ffb03a"/>
-            <stop offset="52%" stop-color="#f97b1e"/>
-            <stop offset="100%" stop-color="#e04e12"/>
-          </radialGradient>
-        </defs>
-        <g fill="url(#pawPad)" stroke="#14344a" stroke-width="4">
-          <ellipse cx="50" cy="68" rx="24" ry="19"/>
-          <ellipse cx="16" cy="46" rx="10" ry="14" transform="rotate(-22 16 46)"/>
-          <ellipse cx="36" cy="28" rx="11" ry="15" transform="rotate(-7 36 28)"/>
-          <ellipse cx="63" cy="28" rx="11" ry="15" transform="rotate(7 63 28)"/>
-          <ellipse cx="84" cy="46" rx="10" ry="14" transform="rotate(22 84 46)"/>
-        </g>
-        <g fill="rgba(255,244,214,.65)">
-          <ellipse cx="42" cy="60" rx="10" ry="5.5" transform="rotate(-14 42 60)"/>
-          <ellipse cx="33" cy="22" rx="4" ry="6" transform="rotate(-7 33 22)"/>
-          <ellipse cx="60" cy="22" rx="4" ry="6" transform="rotate(7 60 22)"/>
-        </g>
-      </svg>
-      <span class="big" data-text="Tap to play">Tap to play</span>
-    </button>
   </div>
   <div id="titleTrifold" aria-hidden="true">
     <div class="tf-panel tf-left"><i></i></div>
@@ -4816,7 +4717,7 @@ window.BACPerf=BACPerf;
         <summary>Credits &amp; licenses</summary>
         <ul>
           <li><b>Challenge a friend.</b> Finish a game and tap Challenge a friend under the final score: you get a link carrying your name, bowler, cat, venue, every frame, and your score. Whoever opens it bowls against that finished score frame by frame on the scoreboard, then sends a result link back. No account, nothing to install — the score travels in the link itself.</li>
-          <li><b>The store.</b> The Pro Shop on the menu opens at 8,000 profile points (tap it early and it demo-opens for a look, like every shaded card). Venue chasers cost 8,500 to 11,500 points and the dog catcher 15,000: in VS or a challenge, tap Send a chaser during your turn and the opponent loses one roll — the catcher takes both rolls and the frame, and still never catches anybody. Shirts and shoes dress your bowler on the lane. Spending points never drops your unlock ladder; your store balance is your profile total minus what you've spent.</li>
+          <li><b>The store.</b> The Pro Shop on the menu opens at 8,000 profile points (tap it early and it demo-opens for a look, like every shaded card). Venue chasers cost 8,500 to 11,500 points and the dog catcher 15,000: in VS or a challenge, tap Send a chaser during your turn and the opponent loses one roll — the catcher takes both rolls and the frame, and still never catches anybody. Shirts and shoes dress your bowler on the lane. Every item has its own card with its picture — tap a card to preview the chase, or your bowler wearing it, before you buy. Spending points never drops your unlock ladder; your store balance is your profile total minus what you've spent.</li>
           <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Cash, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet, with their purple-and-gold dance squad uniforms painted onto those same poses, the referee rat painted from his 7-10 concept (striped shirt, whistle, no uprights), and painterly chase sprites for the power-down grades, the dog catcher, and every bowler down on all fours, painted from his power-down concept sheet, the Fish Market alley and its fishmonger swinging a whole fish by its tail, and the Theater stage-door alley and its silent usher, flashlight first, both carried in from their power-up mocks.</li>
           <li><b>The Pin Rats:</b> their pitter-patter feet while they're getting pins, and their singing — the barbershop quartet, the punk band, and Patch's stadium number — are synthesized in the browser, note by note, one voice per rat, and so are the drum rolls and rim shots under seven of the shows. No rats were recorded.</li>
           <li><b>Ball rolling:</b> a synthesized rumble generated in the browser — filtered noise, no recording, so it can never clack or chug like a train.</li>
@@ -4867,6 +4768,9 @@ window.BACPerf=BACPerf;
 </div>
 <div class="bac-modal" id="challengeModal" role="dialog" aria-modal="true" aria-label="Friend challenge">
   <div class="bac-card" id="challengeCard"></div>
+</div>
+<div class="bac-modal" id="gameOverModal" role="dialog" aria-modal="true" aria-label="Game over">
+  <div class="bac-card" id="gameOverCard"></div>
 </div>
 <div class="bac-sheet" id="shareSheet" role="dialog" aria-modal="true" aria-label="Share challenge link">
   <div class="bac-sheet-in" id="shareSheetIn"></div>
@@ -11471,34 +11375,41 @@ function drawPowerDown(){
   }
 }
 
-/* Game over collapses to player select by itself (Kenneth,
-   2026-12-17 evening: scrolling up from the lane is difficult, so
-   the screen does it for him). The final banner lands first and
-   gets a beat — a tap anywhere that isn't a control hurries it —
-   then the score / venue / clock strip pins to the top and the
-   select screen slides up to just under it. New Game, Pause, and
-   Stop Timer ride at the top of the select block, above the dogs,
-   so the collapse can't strand them. Same end state versus or
-   solo; only the final line changes. */
+/* Game over pops up (Kenneth, 2026-12-24: "game over needs to
+   pop up after game final. Then option to rematch or menu
+   select"). The sequence reads in order: the last ball settles,
+   the final banner lands, the bowler moon-dances his whole
+   dance on the lane — nothing cuts it off, no tap hurries it —
+   and then the GAME OVER popup arrives over the lane with the
+   final score and waits. Rematch starts a fresh game with the
+   same bowler, cat, venue, and mode (same opponent in VS, the
+   same challenge score in a challenge); Menu select collapses
+   to player select with the picks kept, the way the old
+   auto-collapse did. Challenge a friend rides the popup too,
+   and Send result back in a challenge game. The popup never
+   auto-dismisses and a tap outside it does nothing, so no
+   stray touch can throw the final away. */
 var overCollapseT=null, overCollapsePending=false;
+var gameOverInfo=null;
+function hideGameOverPopup(){
+  var m=document.getElementById('gameOverModal');
+  if(m) m.classList.remove('open');
+}
 function clearOverCollapse(){
   overCollapsePending=false;
   if(overCollapseT){ clearTimeout(overCollapseT); overCollapseT=null; }
+  hideGameOverPopup();
   document.body.classList.remove('over-collapsed');
   overlayEl.classList.remove('over-entering');
   var fin=document.getElementById('finalLine'); if(fin) fin.hidden=true;
 }
 
 function collapseToSelect(){
-  /* The raccoon reveal outranks the collapse (integration,
-     2026-12-17): crossing 8,000 starts the reveal 1.9 s after
-     the final banner, and the banner's own 2.8 s collapse timer
-     used to fire mid-reveal, bail out on the phase check, and
-     clear the pending flag — so the one game that earns Bandit
-     was the one game that never collapsed to select. While a
-     reveal is pending
-     or playing, the collapse simply waits; finishReveal gives
-     it a fresh beat once he's introduced himself. */
+  /* The raccoon reveal outranks the menu (integration,
+     2026-12-17): while a reveal is pending or playing, the
+     collapse simply waits; finishReveal gives the popup a
+     fresh beat once he's introduced himself, and Menu select
+     on the popup is what lands here. */
   if(S.phase==='reveal' || S.pendingReveal>0){
     if(overCollapseT){ clearTimeout(overCollapseT); overCollapseT=null; }
     return;
@@ -11506,8 +11417,9 @@ function collapseToSelect(){
   if(S.phase!=='over'){ overCollapsePending=false; return; }
   overCollapsePending=false;
   if(overCollapseT){ clearTimeout(overCollapseT); overCollapseT=null; }
+  hideGameOverPopup();
   exitPlayLayout();
-  bannerEl.classList.remove('show','over-banner');   /* the final line carries it now; a hurried collapse shouldn't wear the banner over the menu */
+  bannerEl.classList.remove('show','over-banner');   /* the final line carries it now; the menu shouldn't wear the banner */
   renderScoreboard(); renderProfile(); updateTimerUI();
   overlayEl.classList.add('over-entering');
   document.body.classList.add('over-collapsed');
@@ -11519,15 +11431,82 @@ function collapseToSelect(){
     overlayEl.classList.remove('over-entering');   /* slide up under the strip */
     }); });
 }
+function showGameOverPopup(){
+  /* the reveal outranks the popup too: finishReveal reschedules
+     it once Bandit has introduced himself */
+  if(S.phase==='reveal' || S.pendingReveal>0){
+    if(overCollapseT){ clearTimeout(overCollapseT); overCollapseT=null; }
+    return;
+  }
+  if(S.phase!=='over' || !gameOverInfo){ overCollapsePending=false; return; }
+  overCollapsePending=false;
+  if(overCollapseT){ clearTimeout(overCollapseT); overCollapseT=null; }
+  var info=gameOverInfo;
+  var big=info.oppScore===null||info.oppScore===undefined
+    ? String(info.score) : info.score+'–'+info.oppScore;
+  var meta=info.oppScore===null||info.oppScore===undefined
+    ? 'final score'
+    : 'You '+info.score+' · '+escHtml(info.oppName)+' '+info.oppScore;
+  document.getElementById('gameOverCard').innerHTML=
+    '<div class="kick">Game over</div>'
+    +'<h2>'+escHtml(info.title)+'</h2>'
+    +'<div class="bac-bigscore">'+big+'</div>'
+    +'<div class="bac-meta">'+meta+'</div>'
+    +(info.sub?'<p>'+info.sub+'</p>':'')
+    +'<button class="bac-btn" id="gameOverRematch" type="button">Rematch</button>'
+    +'<button class="bac-btn teal" id="gameOverMenu" type="button">Menu select</button>'
+    +'<button class="bac-ghost" id="gameOverChallenge" type="button">Challenge a friend</button>'
+    +(S.lastFinished&&S.lastFinished.challenge
+      ? '<button class="bac-ghost" id="gameOverReturn" type="button">Send result back</button>' : '');
+  document.getElementById('gameOverModal').classList.add('open');
+  document.getElementById('gameOverRematch')
+    .addEventListener('click',function(){ audio(); rematchGame(); });
+  document.getElementById('gameOverMenu')
+    .addEventListener('click',function(){ audio(); menuSelectFromGameOver(); });
+  document.getElementById('gameOverChallenge')
+    .addEventListener('click',function(){ audio(); openShareSheet('c'); });
+  var ret=document.getElementById('gameOverReturn');
+  if(ret) ret.addEventListener('click',function(){ audio(); openShareSheet('r'); });
+  var rb=document.getElementById('gameOverRematch');
+  if(rb&&rb.focus) rb.focus({ preventScroll:true });
+}
+/* Rematch: a fresh game right now, same bowler, cat, venue,
+   and mode. VS keeps the same opponent; a challenge bowls
+   again against the same challenge score. No intro, no menu —
+   the Pin Rats set up frame one. */
+function rematchGame(){
+  hideGameOverPopup();
+  overCollapsePending=false;
+  if(overCollapseT){ clearTimeout(overCollapseT); overCollapseT=null; }
+  overlayEl.hidden=true;
+  S.started=true;
+  if(S.lastFinished&&S.lastFinished.challenge&&S.lastChallenge){
+    S.challengePending={ name:S.lastChallenge.name, dog:S.lastChallenge.dog,
+      cat:S.lastChallenge.cat, venue:S.lastChallenge.venue,
+      frames:S.lastChallenge.frames.map(function(f){ return f.slice(); }),
+      score:S.lastChallenge.score, active:false };
+    S.challenge=null;
+    newGame('solo');
+  } else if(isVersus()){
+    newGame('versus',S.opponent.id);
+  } else {
+    newGame('solo');
+  }
+  if(typeof syncChallengeUI==='function') syncChallengeUI();
+}
+function menuSelectFromGameOver(){
+  hideGameOverPopup();
+  collapseToSelect();
+}
 function scheduleOverCollapse(finalLine){
   var fin=document.getElementById('finalLine');
   if(fin){ fin.innerHTML=finalLine; fin.hidden=false; }
   overCollapsePending=true;
   bannerEl.classList.add('over-banner');   /* final score in the viewport, wherever he scrolled */
   if(overCollapseT) clearTimeout(overCollapseT);
-  overCollapseT=setTimeout(collapseToSelect,MOON_DUR*1000+500);
-  /* the banner's beat is the Moon dance's beat now — collapse
-     lands after he settles facing away (a tap still hurries) */
+  /* the banner's beat is the Moon dance's beat: the popup lands
+     after he settles facing away, and then it waits */
+  overCollapseT=setTimeout(showGameOverPopup,MOON_DUR*1000+500);
 }
 document.addEventListener('pointerdown',function(e){
   if(!overCollapsePending) return;
@@ -11535,9 +11514,10 @@ document.addEventListener('pointerdown',function(e){
      goes to the menu through returnToMenu, Pause still pauses */
   if(e.target.closest && e.target.closest('button,input,select,textarea,a,summary')) return;
   /* a tap while the reveal is still pending hurries the raccoon
-     out instead of collapsing past him */
-  if(S.pendingReveal>0){ S.pendingReveal=Math.min(S.pendingReveal,0.05); return; }
-  collapseToSelect();
+     out instead of popping up past him. Any other tap during
+     the Moon dance does nothing: the dance plays whole and the
+     popup arrives on its own beat. */
+  if(S.pendingReveal>0) S.pendingReveal=Math.min(S.pendingReveal,0.05);
 });
 function unlockedText(unlockedNow){
   if(!unlockedNow.length) return '';
@@ -11591,9 +11571,18 @@ function gameOver(){
       +' Your '+score+' joins the profile total: '
       +S.profile.total.toLocaleString()+' points.'
       +unlockedText(unlockedNow)
-      +' Hit Send result back below the menu, or Challenge a friend with this game.');
+      +' Send the result back from the popup, or Challenge a friend with this game.');
     setMood('moon'); say('dog',cwon?'We eat tonight!':'Rematch. Now.',3);
     if(cwon) burstConfetti(110);
+    /* kept whole so Rematch bowls against the same score */
+    S.lastChallenge={ name:S.challenge.name, dog:S.challenge.dog,
+      cat:S.challenge.cat, venue:S.challenge.venue,
+      frames:S.challenge.frames.map(function(f){ return f.slice(); }),
+      score:S.challenge.score };
+    gameOverInfo={ title:cwon?'You win':ctied?'Tied':S.challenge.name+' wins',
+      score:score, oppName:S.challenge.name, oppScore:target,
+      sub:S.profile.total.toLocaleString()+' profile points'
+        +unlockedSuffix(unlockedNow) };
     S.challenge.active=false; S.challengePending=null;
     renderScoreboard(); renderProfile();
     scheduleOverCollapse('<b>'+cTitle+'</b> &middot; '
@@ -11622,10 +11611,14 @@ function gameOver(){
       +S.profile.total.toLocaleString()+' points.'
       +unlockedText(unlockedNow)
       +' And the bowler moon-dances, name on his back.'
-      +' Hit New game to run it back.');
+      +' Rematch or Menu select on the popup.');
     setMood('moon');   /* the Moon dance ends every game */
     say('dog', won?'We eat tonight!':'Rematch. Now.',3);
     if(won) burstConfetti(110);
+    gameOverInfo={ title:won?'You win':tied?'Tied':S.opponent.name+' wins',
+      score:score, oppName:S.opponent.name, oppScore:aiScore,
+      sub:S.profile.total.toLocaleString()+' profile points'
+        +unlockedSuffix(unlockedNow) };
     renderScoreboard(); renderProfile();
     scheduleOverCollapse('<b>'+finalTitle+'</b> &middot; '
       +S.profile.total.toLocaleString()+' profile pts'+unlockedSuffix(unlockedNow));
@@ -11645,10 +11638,14 @@ function gameOver(){
   setStatus(verdict+' Profile total: '+S.profile.total.toLocaleString()+' points.'
     +unlockedText(unlockedNow)
     +' And the bowler moon-dances, name on his back.'
-    +' Hit New game to run it back.');
+    +' Rematch or Menu select on the popup.');
   setMood('moon');   /* the Moon dance ends every game, guttered last ball or not */
   say('dog', score>=170?'We eat tonight!':'Rematch. Now.',3);
   if(score>=170) burstConfetti(110);
+  gameOverInfo={ title:score===300?'Perfect 300!':'Game over',
+    score:score, oppName:null, oppScore:null,
+    sub:verdict+'<br>'+S.profile.total.toLocaleString()+' profile points'
+      +unlockedSuffix(unlockedNow) };
   renderScoreboard(); renderProfile();
   scheduleOverCollapse('<b>'+finalTitle+'</b> &middot; '
     +S.profile.total.toLocaleString()+' profile pts'+unlockedSuffix(unlockedNow));
@@ -22729,15 +22726,13 @@ function finishReveal(){
   S.reveal=null; S.phase='over';
   selectBall('raccoon',true);
   renderProfile();
-  setStatus('Bandit the raccoon is yours — 15 lb, wildest hook in the alley, and already in your paws for the next game. He lives on the ball rack now if you want a cat instead. Hit New game, Boss.');
-  /* now the end-of-game collapse gets its turn (see
-     collapseToSelect): a short beat on the lane with him in
-     your paws, then select slides up with his card on the rack.
-     A tap that closed the reveal collapses at once through the
-     document tap handler, which clears this timer. */
+  setStatus('Bandit the raccoon is yours — 15 lb, wildest hook in the alley, and already in your paws for the next game. He lives on the ball rack now if you want a cat instead. Rematch or Menu select, Boss.');
+  /* now the game-over popup gets its turn: a short beat on the
+     lane with him in your paws, then the popup with Rematch
+     and Menu select, his card already on the rack behind it. */
   if(overCollapsePending){
     if(overCollapseT) clearTimeout(overCollapseT);
-    overCollapseT=setTimeout(collapseToSelect,1400);
+    overCollapseT=setTimeout(showGameOverPopup,1400);
   }
 }
 function stepReveal(dt){
@@ -25969,35 +25964,23 @@ function resultBannerText(knocked,pct,venueId){
    minus what has been spent — so spending never drops the
    unlock ladder or takes an earned dog, alley, cat, or Bandit
    back. Purchases and equipped clothing ride in the save. */
-var STORE_ICONS={
-  cook:'<path d="M18 38a10 10 0 1 1 4-19 12 12 0 0 1 20 0 10 10 0 1 1 4 19v8H18z"/><path d="M18 54h28"/>',
-  neighbor:'<path d="M12 30 32 14l20 16"/><path d="M18 28v24h28V28"/><path d="M27 52V40h10v12"/>',
-  cafe:'<path d="M14 24h30v14a12 12 0 0 1-12 12h-6A12 12 0 0 1 14 38z"/><path d="M44 28h4a7 7 0 0 1 0 14h-5"/><path d="M22 16c0-3 4-3 4-6M32 16c0-3 4-3 4-6"/>',
-  fish:'<path d="M8 32c8-10 18-15 28-15 8 0 14 5 20 15-6 10-12 15-20 15-10 0-20-5-28-15z"/><circle cx="44" cy="28" r="2.5" fill="#fff7e8"/>',
-  usher:'<path d="M10 22h44v8a6 6 0 0 0 0 12v8H10v-8a6 6 0 0 0 0-12z"/><path d="M38 22v28" stroke-dasharray="3 5"/>',
-  valet:'<circle cx="22" cy="32" r="11"/><path d="M30 24 52 8M44 14l6 6M38 19l5 5"/>',
-  doorman:'<path d="M18 56V12a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v44"/><path d="M12 56h40"/><circle cx="39" cy="33" r="2.5" fill="#fff7e8"/>',
-  catcher:'<circle cx="26" cy="24" r="13"/><path d="M17 15l18 18M35 15L17 33M35 33 54 52"/><path d="M46 52h10"/>',
-  shirt:'<path d="M22 12 10 22l8 9 4-3v26h20V28l4 3 8-9-12-10a10 10 0 0 1-20 0z"/><path d="M22 44h20"/>',
-  shoes:'<path d="M8 42c10 0 16-2 22-8l6-6c4 5 10 7 18 8v10H8z"/><path d="M8 52h46M30 34l5 5M36 28l5 5"/>'
-};
 var STORE_ITEMS=[
- {id:'cook',cat:'chasers',name:'The Cook',venue:'Downtown Dive',price:8500,tint:'#b45309',icon:'cook',gradeVenue:'downtown',effect:'Opponent loses one roll.',detail:'The cook comes out of the kitchen after your opponent. One roll, gone.'},
- {id:'neighbor',cat:'chasers',name:'The Neighbor',venue:'Neighborhood',price:9000,tint:'#15803d',icon:'neighbor',gradeVenue:'neighborhood',effect:'Opponent loses one roll.',detail:'The neighbor leans over the fence at exactly the wrong moment. Your opponent loses one roll.'},
- {id:'cafe',cat:'chasers',name:'The Café Owner',venue:'Uptown',price:9500,tint:'#0f766e',icon:'cafe',gradeVenue:'uptown',effect:'Opponent loses one roll.',detail:'The café owner has had enough of the noise. Your opponent loses one roll.'},
- {id:'fishmonger',cat:'chasers',name:'The Fishmonger',venue:'Fish Market',price:10000,tint:'#0369a1',icon:'fish',gradeVenue:'fishmarket',effect:'Opponent loses one roll.',detail:'The fishmonger gives chase through the market. Your opponent loses one roll.'},
- {id:'usher',cat:'chasers',name:'The Usher',venue:'Theater',price:10500,tint:'#7e22ce',icon:'usher',gradeVenue:'theater',effect:'Opponent loses one roll.',detail:'The usher shines the flashlight and shows your opponent out. One roll, gone.'},
- {id:'valet',cat:'chasers',name:'The Valet',venue:'City Club',price:11000,tint:'#9d174d',icon:'valet',gradeVenue:'city',effect:'Opponent loses one roll.',detail:'The valet takes the keys — and one of your opponent\u2019s rolls with them.'},
- {id:'doorman',cat:'chasers',name:'The Doorman',venue:'Park Avenue',price:11500,tint:'#854d0e',icon:'doorman',gradeVenue:'park',effect:'Opponent loses one roll.',detail:'The doorman holds the door for everybody except your opponent. One roll, gone.'},
- {id:'catcher',cat:'chasers',name:'The Dog Catcher',venue:'Anywhere',price:15000,tint:'#991b1b',icon:'catcher',gradeVenue:null,effect:'Opponent loses BOTH rolls and the frame.',detail:'The big one. The dog catcher runs your opponent clean out of the frame — both rolls and the frame itself. He still never catches anybody.'},
- {id:'shirt-teal',cat:'shirts',name:'Teal Paw Classic',venue:'Shirt',price:8250,tint:'#0f766e',icon:'shirt',color:'#0f766e',trim:'#f3e2ba',effect:'Teal and cream, paw on the chest.',detail:'The house shirt. Teal panels, cream trim, one big paw. Your bowler wears it on the lane.'},
- {id:'shirt-milk',cat:'shirts',name:'Milk-Bottle Cream',venue:'Shirt',price:8750,tint:'#a16207',icon:'shirt',color:'#f0dfba',trim:'#93301c',effect:'Cream with milk bottles and paws.',detail:'Cream shirt patterned with milk bottles — the pins, worn proud. Your bowler wears it on the lane.'},
- {id:'shirt-mustard',cat:'shirts',name:'Mustard Lane',venue:'Shirt',price:9250,tint:'#b45309',icon:'shirt',color:'#d99a16',trim:'#6e1423',effect:'Mustard gold, burgundy trim.',detail:'Mustard gold with burgundy trim. Hard to miss down the lane. Your bowler wears it on the lane.'},
- {id:'shirt-burgundy',cat:'shirts',name:'Burgundy City Club',venue:'Shirt',price:9750,tint:'#881337',icon:'shirt',color:'#6e1423',trim:'#f3e2ba',effect:'Deep burgundy, cream paw.',detail:'City Club burgundy. Dresses a bowler up without slowing him down. Your bowler wears it on the lane.'},
- {id:'shoes-cream',cat:'shoes',name:'Cream & Teal',venue:'Shoes',price:8400,tint:'#0f766e',icon:'shoes',color:'#f0dfba',trim:'#0f766e',effect:'Cream leather, teal stripe.',detail:'The everyday pair. Cream leather with a teal stripe. Your bowler wears them on the lane.'},
- {id:'shoes-mustard',cat:'shoes',name:'Mustard Two-Tone',venue:'Shoes',price:9100,tint:'#b45309',icon:'shoes',color:'#d99a16',trim:'#6e1423',effect:'Mustard and burgundy two-tone.',detail:'Mustard two-tone with burgundy panels. Slides smooth. Your bowler wears them on the lane.'},
- {id:'shoes-burgundy',cat:'shoes',name:'Burgundy Pro',venue:'Shoes',price:9800,tint:'#881337',icon:'shoes',color:'#6e1423',trim:'#f3e2ba',effect:'Burgundy pro finish.',detail:'The pro finish — burgundy, broken in, ready for a 300. Your bowler wears them on the lane.'},
- {id:'shoes-navy',cat:'shoes',name:'Navy Park Avenue',venue:'Shoes',price:10400,tint:'#1e3a8a',icon:'shoes',color:'#1e3a8a',trim:'#f3e2ba',effect:'Navy, Park Avenue polish.',detail:'Park Avenue navy with a mirror polish. Top shelf. Your bowler wears them on the lane.'}
+ {id:'cook',cat:'chasers',name:'The Cook',venue:'Downtown Dive',price:8500,tint:'#b45309',gradeVenue:'downtown',img:'assets/store-cards/cook.webp',alt:'The cook running with a big pot raised over his head',effect:'Opponent loses one roll.',detail:'The cook comes out of the kitchen after your opponent. One roll, gone.'},
+ {id:'neighbor',cat:'chasers',name:'The Neighbor',venue:'Neighborhood',price:9000,tint:'#15803d',gradeVenue:'neighborhood',img:'assets/store-cards/neighbor.webp',alt:'The neighbor running in his bathrobe and slippers, rake in hand',effect:'Opponent loses one roll.',detail:'The neighbor leans over the fence at exactly the wrong moment. Your opponent loses one roll.'},
+ {id:'cafe',cat:'chasers',name:'The Café Owner',venue:'Uptown',price:9500,tint:'#0f766e',gradeVenue:'uptown',img:'assets/store-cards/cafe.webp',alt:'The café owner running with a rolled-up newspaper raised',effect:'Opponent loses one roll.',detail:'The café owner has had enough of the noise. Your opponent loses one roll.'},
+ {id:'fishmonger',cat:'chasers',name:'The Fishmonger',venue:'Fish Market',price:10000,tint:'#0369a1',gradeVenue:'fishmarket',img:'assets/store-cards/fishmonger.webp',alt:'The fishmonger running, swinging a whole fish by its tail',effect:'Opponent loses one roll.',detail:'The fishmonger gives chase through the market. Your opponent loses one roll.'},
+ {id:'usher',cat:'chasers',name:'The Usher',venue:'Theater',price:10500,tint:'#7e22ce',gradeVenue:'theater',img:'assets/store-cards/usher.webp',alt:'The usher running after the bowler, flashlight first',effect:'Opponent loses one roll.',detail:'The usher shines the flashlight and shows your opponent out. One roll, gone.'},
+ {id:'valet',cat:'chasers',name:'The Valet',venue:'City Club',price:11000,tint:'#9d174d',gradeVenue:'city',img:'assets/store-cards/valet.webp',alt:'The valet running in his red jacket, keys swinging at his belt',effect:'Opponent loses one roll.',detail:'The valet takes the keys — and one of your opponent\u2019s rolls with them.'},
+ {id:'doorman',cat:'chasers',name:'The Doorman',venue:'Park Avenue',price:11500,tint:'#854d0e',gradeVenue:'park',img:'assets/store-cards/doorman.webp',alt:'The doorman running in his long coat and cap, umbrella raised',effect:'Opponent loses one roll.',detail:'The doorman holds the door for everybody except your opponent. One roll, gone.'},
+ {id:'catcher',cat:'chasers',name:'The Dog Catcher',venue:'Anywhere',price:15000,tint:'#991b1b',gradeVenue:null,img:'assets/store-cards/catcher.webp',alt:'The dog catcher running with his catch pole, loop open',effect:'Opponent loses BOTH rolls and the frame.',detail:'The big one. The dog catcher runs your opponent clean out of the frame — both rolls and the frame itself. He still never catches anybody.'},
+ {id:'shirt-teal',cat:'shirts',name:'Teal Paw Classic',venue:'Shirt',price:8250,tint:'#0f766e',color:'#0f766e',trim:'#f3e2ba',img:'assets/store-cards/shirt-teal.webp',alt:'Teal bowling shirt with cream trim and a cream paw on the chest',effect:'Teal and cream, paw on the chest.',detail:'The house shirt. Teal panels, cream trim, one big paw. Your bowler wears it on the lane.'},
+ {id:'shirt-milk',cat:'shirts',name:'Milk-Bottle Cream',venue:'Shirt',price:8750,tint:'#a16207',color:'#f0dfba',trim:'#93301c',img:'assets/store-cards/shirt-milk.webp',alt:'Cream bowling shirt patterned with milk bottles and paws',effect:'Cream with milk bottles and paws.',detail:'Cream shirt patterned with milk bottles — the pins, worn proud. Your bowler wears it on the lane.'},
+ {id:'shirt-mustard',cat:'shirts',name:'Mustard Lane',venue:'Shirt',price:9250,tint:'#b45309',color:'#d99a16',trim:'#6e1423',img:'assets/store-cards/shirt-mustard.webp',alt:'Mustard-gold bowling shirt with burgundy trim and paw',effect:'Mustard gold, burgundy trim.',detail:'Mustard gold with burgundy trim. Hard to miss down the lane. Your bowler wears it on the lane.'},
+ {id:'shirt-burgundy',cat:'shirts',name:'Burgundy City Club',venue:'Shirt',price:9750,tint:'#881337',color:'#6e1423',trim:'#f3e2ba',img:'assets/store-cards/shirt-burgundy.webp',alt:'Deep burgundy bowling shirt with cream trim and paw',effect:'Deep burgundy, cream paw.',detail:'City Club burgundy. Dresses a bowler up without slowing him down. Your bowler wears it on the lane.'},
+ {id:'shoes-cream',cat:'shoes',name:'Cream & Teal',venue:'Shoes',price:8400,tint:'#0f766e',color:'#f0dfba',trim:'#0f766e',img:'assets/store-cards/shoes-cream.webp',alt:'Cream bowling shoes with a teal stripe',effect:'Cream leather, teal stripe.',detail:'The everyday pair. Cream leather with a teal stripe. Your bowler wears them on the lane.'},
+ {id:'shoes-mustard',cat:'shoes',name:'Mustard Two-Tone',venue:'Shoes',price:9100,tint:'#b45309',color:'#d99a16',trim:'#6e1423',img:'assets/store-cards/shoes-mustard.webp',alt:'Mustard and burgundy two-tone bowling shoes',effect:'Mustard and burgundy two-tone.',detail:'Mustard two-tone with burgundy panels. Slides smooth. Your bowler wears them on the lane.'},
+ {id:'shoes-burgundy',cat:'shoes',name:'Burgundy Pro',venue:'Shoes',price:9800,tint:'#881337',color:'#6e1423',trim:'#f3e2ba',img:'assets/store-cards/shoes-burgundy.webp',alt:'Burgundy bowling shoes with cream trim',effect:'Burgundy pro finish.',detail:'The pro finish — burgundy, broken in, ready for a 300. Your bowler wears them on the lane.'},
+ {id:'shoes-navy',cat:'shoes',name:'Navy Park Avenue',venue:'Shoes',price:10400,tint:'#1e3a8a',color:'#1e3a8a',trim:'#f3e2ba',img:'assets/store-cards/shoes-navy.webp',alt:'Navy bowling shoes with cream trim',effect:'Navy, Park Avenue polish.',detail:'Park Avenue navy with a mirror polish. Top shelf. Your bowler wears them on the lane.'}
 ];
 function storeItemById(id){
   for(var i=0;i<STORE_ITEMS.length;i++) if(STORE_ITEMS[i].id===id) return STORE_ITEMS[i];
@@ -26026,8 +26009,154 @@ function cleanStoreProfile(){
   S.profile.spent=Math.max(0,Math.floor(S.profile.spent)||0);
 }
 var storeTab='chasers', storeSheetItem=null, storeSheetStage='detail';
-function storeSvg(icon){ return '<svg viewBox="0 0 64 64" aria-hidden="true">'+STORE_ICONS[icon]+'</svg>'; }
+var storePreviewTimer=null;
 function fmtPts(n){ return n.toLocaleString('en-US'); }
+/* Every item its own card (Kenneth, 2026-12-24): a picture of
+   the item itself, what it does in plain words, the price, and
+   a Preview chip — tapping the card opens the preview sheet,
+   owned or not, before any buying. Card pictures are small
+   thumbnails under assets/store-cards/, lazy-loaded, and the
+   shelves only render once the store is opened, so nothing
+   here loads before the tap screen. */
+function storeCardHtml(it,bal){
+  var isOwned=ownedItem(it.id);
+  var isEq=isOwned&&it.cat!=='chasers'&&S.profile.equipped[it.cat]===it.id;
+  var short=!isOwned&&bal<it.price;
+  var state=isEq?'Equipped':isOwned?'Owned':short?fmtPts(it.price-bal)+' short':'Tap to preview & buy';
+  var cls=isOwned?'owned':short?'short':'can';
+  var badge=isOwned?'<span class="bac-badge'+(isEq?' equipped':'')+'">'+(isEq?'Equipped':'Owned')+'</span>':'';
+  var desc=it.effect+(it.cat==='chasers'?'':' Worn on the lane.');
+  return '<button class="bac-item'+(it.cat==='chasers'?' is-chaser':'')
+    +(isOwned?' is-owned':'')+(short?' is-short':'')
+    +'" type="button" data-store-id="'+it.id+'" style="--tint:'+it.tint+'"'
+    +' aria-label="'+escHtml(it.name)+'. '+escHtml(desc)+' '+fmtPts(it.price)
+    +' points. Tap for preview.">'
+    +badge+'<span class="bac-thumb"><img src="'+it.img+'" alt="'+escHtml(it.alt)
+    +'" loading="lazy" decoding="async" draggable="false">'
+    +'<span class="bac-pv-chip">Preview</span></span>'
+    +'<h4>'+it.name+'</h4><span class="bac-venue">'+it.venue+'</span>'
+    +'<span class="effect">'+desc+'</span>'
+    +'<span class="bac-price"><i></i>'+fmtPts(it.price)+'</span>'
+    +'<span class="bac-state '+cls+'">'+state+'</span></button>';
+}
+/* The preview itself. A chaser runs his real chase frames
+   after a fleeing opponent bowler, the way he does in a game;
+   a shirt or shoes are painted onto your bowler's back with
+   the same shapes and colors the lane uses (see
+   drawEquippedClothing), so the preview is the thing itself. */
+function storePreviewHtml(it){
+  if(it.cat==='chasers'){
+    var frames=[0,1,2,3].map(function(n){
+      return 'assets/sprites/pd-'+it.id+'-run'+n+'.webp'; });
+    var opp=['buster','pip','cash'].filter(function(d){ return d!==S.dogId; })[0];
+    var dogFrames=[0,1].map(function(n){
+      return 'assets/sprites/'+opp+'-chase'+n+'.webp'; });
+    var cap=it.id==='catcher'
+      ? '<b>Preview:</b> he comes for your opponent — opponent loses '
+        +'both rolls and the frame. He still never catches anybody.'
+      : '<b>Preview:</b> he comes for your opponent — opponent loses one roll.';
+    return '<div class="bac-preview"><span class="pv-tag">Preview</span>'
+      +'<img class="pv-chaser" src="'+frames[0]+'" alt="'+escHtml(it.alt)
+      +'" decoding="async" draggable="false" data-frames="'+frames.join('|')+'">'
+      +'<img class="pv-dog" src="'+dogFrames[0]+'" alt="'
+      +escHtml(DOGS[opp].name)+' the bowler running away on all fours'
+      +'" decoding="async" draggable="false" data-frames="'+dogFrames.join('|')+'">'
+      +'</div><p class="bac-pv-cap">'+cap+'</p>';
+  }
+  var worn=it.cat==='shirts'?'wearing it':'wearing them';
+  return '<div class="bac-preview"><span class="pv-tag">Preview</span>'
+    +'<canvas class="pv-worn" width="700" height="432" role="img" aria-label="'
+    +escHtml(DOGS[S.dogId].name)+' '+worn+' on the lane"></canvas></div>'
+    +'<p class="bac-pv-cap"><b>Preview:</b> '+escHtml(DOGS[S.dogId].name)
+    +' '+worn+' on the lane.</p>';
+}
+function stopStorePreview(){
+  if(storePreviewTimer){ clearInterval(storePreviewTimer); storePreviewTimer=null; }
+}
+function startStorePreview(it){
+  stopStorePreview();
+  var box=document.getElementById('storeSheetIn');
+  if(it.cat==='chasers'){
+    var imgs=box.querySelectorAll('.bac-preview img[data-frames]');
+    if(!imgs.length) return;
+    var sets=[];
+    imgs.forEach(function(img){
+      var frames=img.getAttribute('data-frames').split('|');
+      frames.forEach(function(src){ var pre=new Image(); pre.src=src; });
+      sets.push({ img:img, frames:frames });
+    });
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)
+      return;   /* still picture, same preview */
+    var tick=0;
+    storePreviewTimer=setInterval(function(){
+      tick++;
+      sets.forEach(function(s){ s.img.src=s.frames[tick%s.frames.length]; });
+    },150);
+  } else {
+    var cv=box.querySelector('canvas.pv-worn');
+    if(cv) paintWornPreview(cv,it);
+  }
+}
+/* your bowler from behind, wearing the item — the stance
+   painting with the lane's own clothing shapes over it */
+function paintWornPreview(cv,it){
+  var dogId=S.dogId, img=new Image();
+  img.onload=function(){
+    var c=cv.getContext('2d');
+    var h=404, baseY=420, cx=cv.width/2;
+    var w=h*(img.naturalWidth/img.naturalHeight);
+    c.clearRect(0,0,cv.width,cv.height);
+    c.drawImage(img,cx-w/2,baseY-h,w,h);
+    var shirt=it.cat==='shirts'?it:equippedItem('shirts');
+    var shoes=it.cat==='shoes'?it:equippedItem('shoes');
+    var bw=h*0.235*(DOGS[dogId].width||1);
+    c.save(); c.translate(cx,baseY);
+    if(shirt){
+      var top=-h*0.71, bot=-h*0.38;
+      c.beginPath();
+      c.moveTo(-bw*0.80,top+h*0.05);
+      c.quadraticCurveTo(0,top-h*0.03,bw*0.80,top+h*0.05);
+      c.lineTo(bw,bot);
+      c.quadraticCurveTo(0,bot+h*0.035,-bw,bot);
+      c.closePath();
+      c.fillStyle=shirt.color; c.fill();
+      c.lineWidth=Math.max(3,h*0.012); c.strokeStyle=shirt.trim; c.stroke();
+      c.fillStyle=shirt.trim;
+      c.beginPath(); c.ellipse(0,-h*0.52,bw*0.30,h*0.055,0,0,6.283); c.fill();
+      [[-0.30,-0.585],[-0.10,-0.605],[0.10,-0.605],[0.30,-0.585]].forEach(function(t){
+        c.beginPath();
+        c.ellipse(t[0]*bw,t[1]*h,bw*0.11,h*0.028,0,0,6.283); c.fill();
+      });
+      c.font='700 '+Math.max(13,h*0.045)+'px Fredoka, sans-serif';
+      c.textAlign='center';
+      c.fillStyle=shirt.trim;
+      c.fillText(DOGS[dogId].name.toUpperCase(),0,-h*0.415);
+    }
+    if(shoes){
+      [-1,1].forEach(function(side){
+        var fx=side*bw*0.52;
+        c.beginPath();
+        c.ellipse(fx,-h*0.016,bw*0.34,h*0.026,0,0,6.283);
+        c.fillStyle=shoes.color; c.fill();
+        c.lineWidth=Math.max(3,h*0.010); c.strokeStyle=shoes.trim; c.stroke();
+        c.beginPath();
+        c.ellipse(fx,-h*0.034,bw*0.24,h*0.016,0,0,6.283);
+        c.fillStyle=shoes.trim; c.fill();
+      });
+    }
+    c.restore();
+  };
+  img.onerror=function(){   /* no stance painting: the item itself */
+    var c=cv.getContext('2d'), item=new Image();
+    item.onload=function(){
+      var h=380, w=h*(item.naturalWidth/item.naturalHeight);
+      c.clearRect(0,0,cv.width,cv.height);
+      c.drawImage(item,(cv.width-w)/2,(cv.height-h)/2,w,h);
+    };
+    item.src=it.img;
+  };
+  img.src='assets/sprites/'+dogId+'-stance.webp';
+}
 function renderStore(){
   cleanStoreProfile();
   var bal=storeBalance();
@@ -26040,9 +26169,9 @@ function renderStore(){
   document.querySelectorAll('#storeTabs button').forEach(function(b){
     b.setAttribute('aria-pressed',String(b.getAttribute('data-tab')===storeTab)); });
   var shelves={
-    chasers:{ title:'Venue Chasers', lede:'Send a chaser after your opponent in VS or a challenge and they lose one roll. The Dog Catcher is the exception — both rolls and the whole frame. You trigger it; it never fires on its own. Each owned chaser works once a game.', img:null },
-    shirts:{ title:'Shirts', lede:'Different shirts for your dog bowler. Buy one, equip it, and he wears it on the lane.', img:'assets/store-shirts.webp', alt:'Rack of colorful bowling shirts with paw and milk-bottle motifs' },
-    shoes:{ title:'Shoes', lede:'Different shoes for your dog bowler. Buy a pair, equip them, and he wears them on the lane.', img:'assets/store-shoes.webp', alt:'Shelves of colorful retro bowling shoes' },
+    chasers:{ title:'Venue Chasers', lede:'Send a chaser after your opponent in VS or a challenge and they lose one roll. The Dog Catcher is the exception — both rolls and the whole frame. You trigger it; it never fires on its own. Each owned chaser works once a game. Tap a card to preview the chase.', img:null },
+    shirts:{ title:'Shirts', lede:'Different shirts for your dog bowler. Tap a card to see it on him, then buy and equip it and he wears it on the lane.', img:'assets/store-shirts.webp', alt:'Rack of colorful bowling shirts with paw and milk-bottle motifs' },
+    shoes:{ title:'Shoes', lede:'Different shoes for your dog bowler. Tap a card to see them on him, then buy and equip them and he wears them on the lane.', img:'assets/store-shoes.webp', alt:'Shelves of colorful retro bowling shoes' },
     owned:{ title:'Owned', lede:'Everything you have bought, in one place. Chasers are ready to send; shirts and shoes equip from here.', img:null }
   };
   var sh=shelves[storeTab];
@@ -26053,19 +26182,7 @@ function renderStore(){
   if(sh.img) html+='<img class="bac-shelf-img" src="'+sh.img+'" alt="'+sh.alt+'">';
   if(items.length){
     html+='<div class="bac-grid">'+items.map(function(it){
-      var isOwned=ownedItem(it.id);
-      var isEq=isOwned&&it.cat!=='chasers'&&S.profile.equipped[it.cat]===it.id;
-      var short=!isOwned&&bal<it.price;
-      var state=isEq?'Equipped':isOwned?'Owned':short?fmtPts(it.price-bal)+' short':'Tap to buy';
-      var cls=isOwned?'owned':short?'short':'can';
-      var badge=isOwned?'<span class="bac-badge'+(isEq?' equipped':'')+'">'+(isEq?'Equipped':'Owned')+'</span>':'';
-      return '<button class="bac-item'+(isOwned?' is-owned':'')+(short?' is-short':'')
-        +'" type="button" data-store-id="'+it.id+'" style="--tint:'+it.tint+'">'
-        +badge+'<span class="icon">'+storeSvg(it.icon)+'</span>'
-        +'<h4>'+it.name+'</h4><span class="bac-venue">'+it.venue+'</span>'
-        +'<span class="effect">'+it.effect+'</span>'
-        +'<span class="bac-price"><i></i>'+fmtPts(it.price)+'</span>'
-        +'<span class="bac-state '+cls+'">'+state+'</span></button>';
+      return storeCardHtml(it,bal);
     }).join('')+'</div>';
   } else {
     html+='<p class="bac-lede">Nothing here yet. Buy a chaser, a shirt, or a pair of shoes and it lands on this shelf.</p>';
@@ -26098,6 +26215,7 @@ function openStoreSheet(id){
   document.getElementById('storeSheet').classList.add('open');
 }
 function closeStoreSheet(){
+  stopStorePreview();
   document.getElementById('storeSheet').classList.remove('open');
   storeSheetItem=null;
 }
@@ -26108,7 +26226,8 @@ function drawStoreSheet(){
   var isOwned=ownedItem(it.id);
   var isEq=isOwned&&it.cat!=='chasers'&&S.profile.equipped[it.cat]===it.id;
   if(storeSheetStage==='done'){
-    box.innerHTML='<div class="bac-success"><div class="bac-tick">✓</div>'
+    box.innerHTML=storePreviewHtml(it)
+      +'<div class="bac-success"><div class="bac-tick">✓</div>'
       +'<h3>'+it.name+' is yours</h3>'
       +'<p>'+(it.cat==='chasers'
         ? 'Ready to send after your opponent — tap Send a chaser during your turn in VS or a challenge.'
@@ -26132,7 +26251,7 @@ function drawStoreSheet(){
       action='<button class="bac-btn teal" id="storeBuyBtn" type="button">Confirm — pay '+fmtPts(it.price)+' points</button>';
     else
       action='<button class="bac-btn" id="storeBuyBtn" type="button">Buy for '+fmtPts(it.price)+' points</button>';
-    box.innerHTML='<div class="icon">'+storeSvg(it.icon)+'</div>'
+    box.innerHTML=storePreviewHtml(it)
       +'<h3>'+it.name+'</h3><div class="bac-venue">'+it.venue+(it.cat==='chasers'?' · Opponent power-up':'')+'</div>'
       +'<p>'+it.detail+'</p>'
       +'<div class="bac-rows"><div><span>Price</span><b>'+fmtPts(it.price)+' points</b></div>'
@@ -26142,6 +26261,7 @@ function drawStoreSheet(){
       +'<button class="bac-ghost" id="storeSheetClose" type="button">'
       +(storeSheetStage==='confirm'?'Not yet':'Close')+'</button>';
   }
+  startStorePreview(it);
   document.getElementById('storeSheetClose').addEventListener('click',closeStoreSheet);
   var buy=document.getElementById('storeBuyBtn');
   if(buy) buy.addEventListener('click',function(){
@@ -27413,6 +27533,146 @@ function regressionCheap(){
        'nothing in store costs 8,000 or under');
     ok(STORE_BASE===8000,'store opens at 8,000');
   })();
+  /* store cards (Kenneth, 2026-12-24): every item — all eight
+     chasers, four shirts, four shoes — has its own card with a
+     picture of the item, a preview, and a description. String
+     checks only: building the card and preview markup must not
+     load a single image before the store is opened. */
+  (function(){
+    ok(STORE_ITEMS.length===16,'sixteen store items, sixteen cards');
+    STORE_ITEMS.forEach(function(it){
+      ok(!!it.img&&it.img==='assets/store-cards/'+it.id+'.webp',
+         'store card image '+it.id);
+      ok(!!it.alt&&!!it.effect&&!!it.detail,
+         'store card description '+it.id);
+      var card=storeCardHtml(it,99999);
+      ok(card.indexOf('<img src="'+it.img+'"')>=0
+         &&card.indexOf('loading="lazy"')>=0
+         &&card.indexOf(it.name)>=0&&card.indexOf(it.effect)>=0
+         &&card.indexOf(fmtPts(it.price))>=0
+         &&card.indexOf('Preview')>=0,
+         'store card renders image, description, price, preview '+it.id);
+      var pv=storePreviewHtml(it);
+      var says=it.cat==='chasers'
+        ? (it.id==='catcher'?'both rolls and the frame'
+                            :'opponent loses one roll')
+        : 'on the lane';
+      ok(pv.indexOf('Preview')>=0&&pv.indexOf(says)>=0,
+         'store preview says what it does '+it.id);
+      ok(it.cat==='chasers'
+         ? pv.indexOf('assets/sprites/pd-'+it.id+'-run0.webp')>=0
+           &&pv.indexOf('-chase0.webp')>=0
+         : pv.indexOf('pv-worn')>=0,
+         'store preview art '+it.id);
+    });
+  })();
+  /* No thank-you screen, game-over popup with Rematch / Menu
+     select (Kenneth, 2026-12-24). The boot path carries no tap
+     gate at all, and a finished game pops up after the Moon
+     dance beat with both options working. Borrowed state is
+     restored whole, save included. */
+  ok(!document.getElementById('titleTap'),
+     'no thank-you tap screen in the boot path');
+  ok(!document.querySelector('.demo-thanks')
+     &&document.body.innerText.indexOf('Thanks for taking')<0,
+     'no thank-you copy anywhere in the page');
+  ok(typeof showGameOverPopup==='function'
+     &&typeof rematchGame==='function'
+     &&typeof menuSelectFromGameOver==='function',
+     'game-over popup, rematch, menu select present');
+  (function(){
+    var keep={ frames:S.frames, aiFrames:S.aiFrames, frame:S.frame,
+      phase:S.phase, mode:S.mode, opponent:S.opponent,
+      setupMode:S.setupMode, setupOpponentId:S.setupOpponentId,
+      dogId:S.dogId, catId:S.catId, venue:S.venue,
+      challenge:S.challenge, challengePending:S.challengePending,
+      lastFinished:S.lastFinished, lastChallenge:S.lastChallenge,
+      profile:S.profile, profileCounted:S.profileCounted,
+      powerBonus:S.powerBonus, pendingReveal:S.pendingReveal,
+      reveal:S.reveal, dogMood:S.dogMood, reactT:S.reactT,
+      started:S.started, turn:S.turn, paused:S.paused, timer:S.timer,
+      usedChasers:S.usedChasers, armedChaser:S.armedChaser,
+      halftime:S.halftime, intro:S.intro, powerDown:S.powerDown,
+      pendingNext:S.pendingNext, bubble:S.bubble,
+      scoreHalf:S.scoreHalf, strikeCeleb:S.strikeCeleb,
+      demoVsPowerFrame:S.demoVsPowerFrame, shotDogId:S.shotDogId,
+      message:S.message };
+    function fakeProfile(){
+      return { total:1000, games:0, wins:0, venue:'junkyard', bandit:false,
+        ladder:'8000', downtownEarned:true, vibration:true,
+        earned:{ dogs:{}, venues:{}, cats:{} }, spent:0, owned:{},
+        equipped:{ shirts:null, shoes:null }, playerName:'',
+        resetBuild:RESET_BUILD };
+    }
+    var doneFrames=[[10],[9,1],[10],[8,2],[10],[9,0],[10],[7,3],[10],[10,9,1]];
+    var doneScore=frameTotals(doneFrames)[9];
+    /* VS final: popup scheduled on the Moon dance beat, shows
+       both scores, Menu select returns to the menu with picks
+       kept, Rematch restarts the same match */
+    S.profile=fakeProfile(); S.profileCounted=false; S.powerBonus=0;
+    S.mode='versus'; S.opponent=opponentById('pip');
+    S.frames=doneFrames.map(function(f){ return f.slice(); });
+    S.aiFrames=[[9,0],[9,0],[9,0],[9,0],[9,0],[9,0],[9,0],[9,0],[9,0],[9,0,0]];
+    S.challenge=null; S.challengePending=null; S.pendingReveal=0;
+    S.phase='rolling';
+    gameOver();
+    ok(S.phase==='over'&&overCollapsePending,
+       'game-over popup scheduled after frame 10 final');
+    ok(gameOverInfo&&gameOverInfo.score===doneScore
+       &&gameOverInfo.oppScore===90&&gameOverInfo.oppName==='Pip',
+       'popup carries final and opponent scores');
+    showGameOverPopup();
+    var card=document.getElementById('gameOverCard');
+    ok(document.getElementById('gameOverModal').classList.contains('open')
+       &&card.textContent.indexOf('Rematch')>=0
+       &&card.textContent.indexOf('Menu select')>=0
+       &&card.textContent.indexOf('Challenge a friend')>=0
+       &&card.textContent.indexOf(String(doneScore))>=0,
+       'game-over popup shows score, rematch, menu, challenge');
+    menuSelectFromGameOver();
+    ok(!document.getElementById('gameOverModal').classList.contains('open')
+       &&!overlayEl.hidden&&S.phase==='over'
+       &&S.dogId===keep.dogId&&S.catId===keep.catId&&S.venue===keep.venue,
+       'menu select returns to menu, selections kept');
+    showGameOverPopup();
+    rematchGame();
+    ok(S.frame===0&&S.frames.every(function(f){ return f.length===0; })
+       &&S.mode==='versus'&&S.opponent&&S.opponent.id==='pip'
+       &&S.dogId===keep.dogId&&S.catId===keep.catId&&S.venue===keep.venue
+       &&overlayEl.hidden
+       &&!document.getElementById('gameOverModal').classList.contains('open'),
+       'rematch restarts same bowler, cat, venue, mode, opponent');
+    /* challenge final: Send result back on the popup, Rematch
+       bowls again against the same challenge score */
+    S.profile=fakeProfile(); S.profileCounted=false; S.powerBonus=0;
+    S.mode='solo'; S.opponent=null;
+    S.frames=doneFrames.map(function(f){ return f.slice(); });
+    S.challenge={ name:'Boss', dog:'buster', cat:'pocket', venue:S.venue,
+      frames:doneFrames.map(function(f){ return f.slice(); }),
+      score:doneScore, active:true };
+    S.challengePending=null; S.pendingReveal=0; S.phase='rolling';
+    gameOver();
+    showGameOverPopup();
+    ok(card.textContent.indexOf('Send result back')>=0
+       &&gameOverInfo.oppName==='Boss'
+       &&gameOverInfo.oppScore===doneScore,
+       'challenge popup shows challenger score and send-back');
+    rematchGame();
+    ok(S.challenge&&S.challenge.active
+       &&S.challenge.score===doneScore
+       &&S.frames.every(function(f){ return f.length===0; }),
+       'challenge rematch bowls against the same score');
+    /* restore the borrowed game whole */
+    Object.keys(keep).forEach(function(k){ S[k]=keep[k]; });
+    clearOverCollapse(); hideGameOverPopup();
+    exitPlayLayout();
+    bannerEl.classList.remove('show','over-banner');
+    overlayEl.hidden=false;
+    renderScoreboard(); renderProfile(); updateTimerUI();
+    if(typeof syncFinalActions==='function') syncFinalActions();
+    saveProfile();
+    setStatus(keep.message);
+  })();
   (function(){
     var keepProfile=S.profile, keepLast=S.lastFinished, keepMsg=S.message;
     S.profile={ total:40000, games:0, wins:0, venue:'junkyard', bandit:true,
@@ -27434,7 +27694,7 @@ function regressionCheap(){
     S.profile.total=7000;
     ok(!storeIsOpen()&&buyStoreItem('neighbor')===false,
        'store shut under 8,000, no buying');
-    S.profile=keepProfile; saveProfile();
+    S.profile=keepProfile; saveProfile(); renderProfile();
     S.lastFinished=keepLast; setStatus(keepMsg);
     closeStoreSheet();
   })();
@@ -28448,6 +28708,8 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              regression:runRegression, REGRESSION:REGRESSION, GAME_VERSION:GAME_VERSION,
              STORE_ITEMS:STORE_ITEMS, storeBalance:storeBalance, storeIsOpen:storeIsOpen,
              openStore:openStore, closeStore:closeStore, buyStoreItem:buyStoreItem,
+             openStoreSheet:openStoreSheet, storeCardHtml:storeCardHtml,
+             storePreviewHtml:storePreviewHtml,
              equipStoreItem:equipStoreItem, ownedItem:ownedItem, equippedItem:equippedItem,
              encodeChallenge:encodeChallenge, decodeChallenge:decodeChallenge,
              challengeLink:challengeLink, openShareSheet:openShareSheet,
@@ -28486,6 +28748,8 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              canvasPos:canvasPos,
              inputArmed:inputArmed, armInputSoon:armInputSoon, finishRoll:finishRoll,
              gameOver:gameOver, collapseToSelect:collapseToSelect, applyNext:applyNext,
+             showGameOverPopup:showGameOverPopup, rematchGame:rematchGame,
+             menuSelectFromGameOver:menuSelectFromGameOver,
              shotFromAim:shotFromAim, arrowShot:arrowShot, arrowPower:arrowPower,
              arrows:M, fadeStage:fadeStage, headPt:headPt, onHead:onHead,
              GATE_DY:GATE_DY, PULL_FULL_DY:PULL_FULL_DY, PULL_FLOOR_Y:PULL_FLOOR_Y, pullTravelDY:pullTravelDY, COMMIT_U:COMMIT_U, BUMP_DX:BUMP_DX,
@@ -30506,11 +30770,14 @@ function scheduleRats(t0){
      volume. Inky is still coming on and joins when he arrives.
      Every tap still belongs to a rat who is genuinely
      moving at that moment, and the taps thin out as he skids. */
+  var now=AC?AC.currentTime:0;
   RATS.forEach(function(r){
     var start=T.ratsIn[0]+r.at, tt=Math.max(start+0.03,STAR_SOUND_END);
     while(tt<start+r.dur-0.05){
       var pose=ratPose(r,tt);
-      if(pose && pose.x>-40){
+      /* sound joining mid-sequence (first tap unlocks it):
+         taps already past stay silent instead of stacking */
+      if(pose && pose.x>-40 && t0+tt>now+0.02){
         var vol=0.20*(1-pose.skid*0.45)*(0.75+Math.random()*0.5);
         ratFootTap(t0+tt,r.id,pose.x,vol);
         if(Math.random()<0.45) ratFootTap(t0+tt+0.036+Math.random()*0.02,r.id,pose.x+14,vol*0.8);
@@ -30519,8 +30786,10 @@ function scheduleRats(t0){
       tt += (1/(r.hz*1.15))*(0.8+Math.random()*0.45)*(1+clamp((f-0.72)/0.28,0,1)*1.6);
     }
     /* the skid itself, then a soft landing thock as he plants */
-    whoosh(t0+start+r.dur*0.74,0.24,2600,900,0.045);
-    thump(t0+start+r.dur,190+Math.random()*60,0.10,0.10);
+    if(t0+start+r.dur*0.74>now+0.02)
+      whoosh(t0+start+r.dur*0.74,0.24,2600,900,0.045);
+    if(t0+start+r.dur>now+0.02)
+      thump(t0+start+r.dur,190+Math.random()*60,0.10,0.10);
   });
 }
 /* Buster's little ruff ruff (Kenneth, 2026-12-19). This is the
@@ -30584,6 +30853,17 @@ function scheduleSound(t0){
   if(!AC) return;
   stopSound();
   master=AC.createGain(); master.gain.value=0.9; master.connect(AC.destination);
+  /* Since 2026-12-24 the opening plays picture-first on a fresh
+     load and sound joins at the first tap, whenever that lands
+     (browsers only unlock audio on a gesture). t0 is then in
+     the past by however long the picture has run, so every
+     beat checks live() first: beats still ahead play on their
+     joints, beats already gone stay silent — nothing stacks,
+     nothing freezes, the score just starts where the picture
+     is. On a load where audio is already allowed, t0 is ahead
+     and every beat is live, exactly as before. */
+  var now=AC.currentTime;
+  function live(at){ return at>now+0.02; }
   /* The whoosh rides the slide and the thump lands when the lane
      does, at 0.38, rather than at the end of the settle — the
      elastic overshoot after it is silent, and the first bottle
@@ -30594,9 +30874,9 @@ function scheduleSound(t0){
      that and every other place sounds still share the room. */
   /* the finger pokes a cat awake before anything else happens;
      he's done asking about it before the bottles fall */
-  tapMeow(t0+T.tapMeow[0], t0+T.tapMeow[1]);
-  whoosh(t0+T.laneIn[0],0.40,240,900,0.18);
-  thump(t0+T.laneIn[0]+0.36,92,0.36,0.13);
+  if(live(t0+T.tapMeow[0])) tapMeow(t0+T.tapMeow[0], t0+T.tapMeow[1]);
+  if(live(t0+T.laneIn[0])) whoosh(t0+T.laneIn[0],0.40,240,900,0.18);
+  if(live(t0+T.laneIn[0]+0.36)) thump(t0+T.laneIn[0]+0.36,92,0.36,0.13);
   /* a clink on each bottle's first touch of the deck, row by row
      through Buster's ruffs — the rain and the barks share the
      stretch, and the timing comment above says so out loud. The
@@ -30607,6 +30887,7 @@ function scheduleSound(t0){
      of it arriving. */
   PINS.forEach(function(p,i){
     if(p.row===0) return;
+    if(!live(t0+pinDropStart(p)+PIN_CONTACT)) return;
     clink(t0+pinDropStart(p)+PIN_CONTACT, 1150+rng(i+5)*700, 0.075,
           p.row===1 ? t0+T.meow : null);
   });
@@ -30619,14 +30900,17 @@ function scheduleSound(t0){
   var ruffToken=playToken;
   setTimeout(function(){
     if(!AC||!master||ruffToken!==playToken) return;
-    ruff(Math.max(AC.currentTime, t0+T.ruffs[0]), 0.50);
-    ruff(Math.max(AC.currentTime, t0+T.ruffs[1]), 0.56);
+    if(t0+T.ruffs[0]>AC.currentTime+0.02) ruff(t0+T.ruffs[0], 0.50);
+    if(t0+T.ruffs[1]>AC.currentTime+0.02) ruff(t0+T.ruffs[1], 0.56);
   }, Math.max(0,(t0-AC.currentTime+T.ruffs[0]-0.15)*1000));
   /* the recorded crash may still be decoding on the first tap, so
      decide at strike time rather than at schedule time */
   var token=playToken;
   setTimeout(function(){
     if(!AC||!master||token!==playToken) return;
+    /* sound joined after the strike: the crash stays silent
+       rather than landing late on the title words */
+    if(t0+T.strike<AC.currentTime-0.02) return;
     /* decided a beat early but pinned to t0, the way the ruffs
        are — the crash has to start on the frame the meow ends,
        and a timer firing a few milliseconds late would put a
@@ -30670,8 +30954,8 @@ function scheduleSound(t0){
      retime can't open a gap or an overlap by editing one side of
      a joint. The billing still stamps in silence over the skids,
      the way the title words do. */
-  meow(t0+T.meow, t0+T.strike);
-  popExplosion(t0+T.starPop, t0+STAR_SOUND_END);
+  if(live(t0+T.meow)) meow(t0+T.meow, t0+T.strike);
+  if(live(t0+T.starPop)) popExplosion(t0+T.starPop, t0+STAR_SOUND_END);
   scheduleRats(t0);
   /* and then, after the crew, the hold, and the fade, the cat.
      Pinned to the same t0 and to T.darkMeow, whose start is the
@@ -30679,25 +30963,22 @@ function scheduleSound(t0){
      however the sequence gets retimed later. Skipping kills the
      master gain, so a skip at any point — before the dark, in it,
      or mid-fold — takes this with it. */
-  closingMeow(t0+T.darkMeow[0], t0+T.darkMeow[1]);
+  if(live(t0+T.darkMeow[0])) closingMeow(t0+T.darkMeow[0], t0+T.darkMeow[1]);
 }
 
 
-var startAt=null, raf=null, playToken=0, fading=false, phase='tap', menuPrepared=false;
+var startAt=null, raf=null, playToken=0, fading=false, phase='boot', menuPrepared=false;
+var soundJoined=false, soundWanted=true;
 var opening=document.getElementById('titleOpening'),
-    tap=document.getElementById('titleTap'),
     skip=document.getElementById('titleSkip');
 
 /* The hand-off. The real menu has been sitting underneath the whole
-   time — drawn before the page painted in one of its four
-   backgrounds, carousels already scrolled to what's selected — so
-   the trifold doesn't build anything or draw a new theme. It just
-   uncovers the arrival that was already made, which is why the
-   rotation stays honest: this load keeps the background it drew,
-   and every later trip back to the menu draws a different one. The
-   carousels get settled as the fade to black begins, while the
-   panels are covering everything, so nothing jumps while the fold
-   is uncovering it. */
+   time — drawn before the page painted, carousels already scrolled
+   to what's selected — so the trifold doesn't build anything or
+   draw a new theme. It just uncovers the arrival that was already
+   made. The carousels get settled as the fade to black begins,
+   while the panels are covering everything, so nothing jumps
+   while the fold is uncovering it. */
 /* the game waits its turn: while the title is up, nothing behind
    it takes taps, tabs, or a screen reader's attention */
 var behindTitle=[document.querySelector('.wrap')];
@@ -30730,7 +31011,7 @@ function removeTitle(){
 function leaveTitle(fast){
   if(fading || done) return;
   fading=true; phase='leaving';
-  skip.style.display='none'; tap.style.display='none';
+  skip.style.display='none';
   landOnMenu();
   document.body.classList.remove('title-up');
   opening.classList.toggle('fast',!!fast);
@@ -30744,44 +31025,50 @@ function skipToMenu(){
   cancelAnimationFrame(raf);
   leaveTitle(true);
 }
+/* Sound joins when it can (Kenneth, 2026-12-24: the tap screen
+   is gone, the game opens straight into the opening). Browsers
+   only unlock audio on a user gesture, so the picture starts at
+   once and the score joins from wherever the picture has got
+   to: scheduleSound is handed a t0 in the past and its live()
+   checks keep every beat still ahead on its joint and every
+   beat already gone silent — never frozen on a suspended clock,
+   never stacked. If this load is allowed audio from the start,
+   the join lands before the first beat and the whole score
+   plays. The first tap or key anywhere is the unlock; there is
+   no gate screen, popup, or OK button in front of it. */
+function joinSound(){
+  if(soundJoined || !soundWanted || done || phase!=='playing') return;
+  var token=playToken;
+  initAudio().then(function(){
+    if(soundJoined || done || token!==playToken || phase!=='playing') return;
+    if(!AC || AC.state!=='running') return;   /* still locked; next gesture asks again */
+    soundJoined=true;
+    var elapsed=startAt===null ? 0 : performance.now()/1000-startAt;
+    scheduleSound(AC.currentTime+0.03-elapsed);
+  },function(){});
+}
 function play(withSound){
   if(done || phase==='playing') return;
   playToken++;
   phase='playing';
+  soundWanted=withSound!==false;
   /* settle the menu's carousels now, under the opaque poster —
      not at the fade's first frame, where the panels are still
      transparent and a carousel jump shows through them as a
      flicker on the way into the menu (2026-12-22) */
   prepareMenu();
-  tap.style.display='none';
-  skip.style.display='block';   /* Skip appears now, and only now — after the tap to play */
+  skip.style.display='block';   /* Skip rides the opening from its first frame */
   cancelAnimationFrame(raf);
   draw(0);
-  var token=playToken, begun=false;
-  function begin(){
-    if(begun||done||token!==playToken||phase!=='playing') return;
-    begun=true;
-    startAt=performance.now()/1000+0.05;
-    if(AC && withSound!==false) scheduleSound(AC.currentTime+0.05);
-    raf=requestAnimationFrame(frame);
-  }
-  /* The tap starts picture and sound together, so it first
-     gives the context a beat to actually run and the meows a
-     beat to decode — normally a few milliseconds, capped at
-     450 so a webview that refuses audio still gets its
-     opening, silent, and the game's every-touch unlock keeps
-     asking from the menu on. Scheduling into a suspended
-     context was the silent-opening half of "no sound": the
-     score sat on a frozen clock while the picture played. */
-  if(withSound!==false){
-    var ready=initAudio();
-    if(AC&&AC.state==='running') begin();
-    else{
-      setTimeout(begin,450);
-      if(ready&&ready.then) ready.then(begin,begin);
-    }
-  } else begin();
+  /* the clock starts on the first painted frame, not here: on a
+     slow load the scripts after this one can hold the main
+     thread, and a wall clock started now would eat the first
+     beats before anybody saw them */
+  startAt=null;
+  raf=requestAnimationFrame(frame);
+  if(soundWanted) joinSound();
   function frame(){
+    if(startAt===null) startAt=performance.now()/1000+0.02;
     var t=performance.now()/1000-startAt;
     /* Skip stays up and stays live through the black and the fold;
        phase doesn't leave 'playing' until the menu has actually
@@ -30792,9 +31079,11 @@ function play(withSound){
     if(!done) raf=requestAnimationFrame(frame);
   }
 }
-tap.addEventListener('click',function(){ play(true); });
 skip.addEventListener('click',skipToMenu);
+/* the first gesture anywhere unlocks the opening's sound */
+document.addEventListener('pointerdown',joinSound);
 document.addEventListener('keydown',function(e){
+  joinSound();
   if((e.key==='Escape'||e.key===' ') && skip.style.display==='block'){ e.preventDefault(); skipToMenu(); }
 });
 
@@ -30805,20 +31094,22 @@ fit();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ LETTER_CACHE={}; wordMetrics={}; if(!done) draw(currentT); });
 /* The opening belongs to a fresh load, and only to a fresh load.
    It lives in the markup once, the fade removes it, and nothing in
-   the game ever puts it back — New Game, the game-over collapse,
-   and the raccoon reveal all go straight to the menu. The debug
-   params keep working the way they always did, because a probe
-   screenshot of frame five shouldn't have to sit through the
-   title first: ?nostats alone skips it, and ?nostats&title=4.3
-   freezes the sequence at a beat for judging. Reduced motion goes
-   straight to the menu too, the way the preview did. */
+   the game ever puts it back — New Game, the game-over popup's
+   menu select, and the raccoon reveal all go straight to the
+   menu. A fresh load opens straight into it (Kenneth,
+   2026-12-24): no tap screen, no thank-you, picture first and
+   sound joining at the first touch. The debug params keep
+   working the way they always did, because a probe screenshot
+   of frame five shouldn't have to sit through the title first:
+   ?nostats alone skips it, and ?nostats&title=4.3 freezes the
+   sequence at a beat for judging. Reduced motion goes straight
+   to the menu too, the way the preview did. */
 if(q.has('nostats') && q.has('title')){
   var tv=q.get('title');
   if(tv==='play'){ play(false); }
   else{
     var tt=parseFloat(tv)||0;
     phase='playing';
-    tap.style.display='none';
     skip.style.display='block';
     if(tt>=T.fade[0]) prepareMenu();
     draw(tt);
@@ -30827,14 +31118,13 @@ if(q.has('nostats') && q.has('title')){
 } else if(q.has('nostats') || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
   removeTitle();
 } else {
-  draw(0);
-  /* warm the bakes while the tap screen sits still (2026-12-21):
-     the lane painting and the title letters used to be made
-     inside the opening's first seconds, in the middle of the
-     beats Kenneth timed. The tap screen has nothing to do but
-     wait, so it does the baking. */
+  /* warm the bakes in the opening's first idle moments
+     (2026-12-21): the lane painting and the title letters used
+     to be made inside the beats Kenneth timed. The words don't
+     arrive until the star, so idle time before that does the
+     baking instead of a tap screen sitting still. */
   var warmTitle=function(){
-    if(done || phase!=='tap') return;
+    if(done) return;
     if(!laneCanvas) paintLane();
     [['Bowling',500,['#fffdf4','#ffefc9','#ffd98f','#f0b45e']],
      ['Alley',360,['#a8fff2','#3fd8cf','#0ea5b7','#076b8c']],
@@ -30843,20 +31133,21 @@ if(q.has('nostats') && q.has('title')){
       w[0].split('').forEach(function(ch){ bakeLetter(ch,size,w[2]); });
     });
   };
-  if(window.requestIdleCallback) requestIdleCallback(warmTitle,{timeout:3000});
-  else setTimeout(warmTitle,700);
+  if(window.requestIdleCallback) requestIdleCallback(warmTitle,{timeout:1200});
+  else setTimeout(warmTitle,300);
+  play(true);
 }
 window.BACTitle={
   timing:T, busterFrame:busterFrame,
   state:function(){ return { phase:phase, done:done, t:currentT,
-    ending:endingState(currentT),
+    ending:endingState(currentT), soundJoined:soundJoined,
     skipVisible:skip.style.display==='block',
     inPage:!!document.getElementById('titleOpening') }; },
   seek:function(t){ if(done) return; cancelAnimationFrame(raf);
-    phase='playing'; tap.style.display='none'; skip.style.display='block';
+    phase='playing'; skip.style.display='block';
     if(t>=T.fade[0]) prepareMenu();
     draw(t); },
-  play:play, skip:skipToMenu
+  play:play, skip:skipToMenu, joinSound:joinSound
 };
 })();
 
