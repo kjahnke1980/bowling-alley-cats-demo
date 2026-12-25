@@ -9681,44 +9681,46 @@ function finishRoll(){
   var bowlerId=displayDogId();
   var lines=DOG_LINES[bowlerId]||DOG_LINES.buster;
   var isTurkey=streak>=3;
+  /* Bottles and % only (Kenneth, 2026-12-24: "After each roll,
+     bottles and % only, no words"): every result banner is the
+     knocked count and the roll percentage — no TURKEY, GOOD
+     BOY, SPARE, GUTTER CAT, WHIFF, or "bottles" wording. The
+     celebrations themselves play exactly as before (turkey
+     spin, strike jump/robot, wag, howl, confetti, bubbles,
+     sounds); only the banner text changed. The % is the same
+     number the pull read (shotPullPct), falling back to the
+     power percentage for clock, keyboard, and AI shots.
+     Park Avenue keeps its earlier no-% rule — count alone
+     there — judged by venue id, not num: the old num<8 test
+     also stripped City Club after Theater slid into the
+     ladder ahead of it. */
+  var resultText=knocked+((S.shot&&curVenue().id!=='park')
+    ?('  ·  '+((S.shotPullPct!==null&&S.shotPullPct!==undefined)
+        ?S.shotPullPct:powerPct(S.shot.power))+'%'):'');
   if(isTurkey){
-    showBanner(streak===3?'TURKEY!':streak+' IN A ROW!',false,2400);
+    showBanner(resultText,false,2400);
     sndStrike(); sndBarks(); setMood('turkey');
     say('dog',streak===3?'THREE IN A ROW!':streak+' IN A ROW, BOSS!',2.8);
     burstConfetti(120);
   }
   else if(isStrike){
-    /* "Good Boy" for everyone — "Good Girl" for Madame Fifi
-       (Kenneth caught that himself) — and each dog's own line
-       in the bubble (Kenneth, 2026-12-18, lines approved) */
-    showBanner(bowlerId==='fifi'?'GOOD GIRL!':'GOOD BOY!');
+    /* each dog's own line in the bubble (Kenneth, 2026-12-18,
+       lines approved); the banner is bottles and % only now */
+    showBanner(resultText);
     sndStrike(); sndBarks(); setMood(nextStrikeCeleb(bowlerId));
     say('dog',lines.strike,1.7); burstConfetti(70);
   }
-  else if(isSpare){ showBanner('SPARE!',true); sndStrike(); setMood('wag'); say('dog',lines.spare,1.7); burstConfetti(34); }
-  else if(knocked===0 && S.sim.gutter){ showBanner('GUTTER CAT',true); setMood('howl'); sndHowl(); say('cat','I meant that.',2.2); }
+  else if(isSpare){ showBanner(resultText,true); sndStrike(); setMood('wag'); say('dog',lines.spare,1.7); burstConfetti(34); }
+  else if(knocked===0 && S.sim.gutter){ showBanner(resultText,true); setMood('howl'); sndHowl(); say('cat','I meant that.',2.2); }
   else if(knocked===0){
-    /* a missed 7-10 gets no WHIFF banner — the referee rat is
-       about to make the call himself, and his bubble lands
-       better without the game heckling over him first */
-    if(!refGag) showBanner('WHIFF',true);
+    /* a missed 7-10 still shows its count and % — plain numbers
+       don't heckle over the referee rat's call the way the old
+       WHIFF banner did, and every roll reads the same way */
+    showBanner(resultText,true);
     setMood('sad'); say('cat','The bottles moved.',2.2);
   }
   else {
-    /* the count, and what the thumb actually threw. Shane
-       Bennett couldn't tell whether flicking harder did
-       anything, and the power range got widened for him this
-       morning — but a player still had no way to see the
-       difference between a soft pull and a ripped one except
-       by watching the cat. Power rides the ordinary result
-       banner as a percentage of a good roll (Kenneth,
-       2026-12-21, mph retired), where there's something to
-       learn; a strike, a spare, and a gutter keep their
-       banners clean, because nobody needs a readout on a
-       celebration. Park Avenue gets no percentage at all. */
-    var pct=(S.shot&&curVenue().num<8)
-      ?('  ·  '+(S.shotPullPct!==null?S.shotPullPct:powerPct(S.shot.power))+'% of a good roll'):'';
-    showBanner(knocked+(knocked===1?' bottle':' bottles')+pct,true,1400);
+    showBanner(resultText,true,1400);
     setMood('wag');
   }
 
@@ -26786,11 +26788,14 @@ regressionCheap();
         k===S.dogId+'Front' || k.indexOf(S.catId)===0;
     });
     var kind=q.get('react'), lines=DOG_LINES[S.dogId]||DOG_LINES.buster;
+    /* staged banners read like real ones now: bottles and %
+       only, count alone at Park Avenue (Kenneth, 2026-12-24) */
+    var stagedPct=curVenue().id==='park'?'':'  ·  100%';
     if(kind==='turkey'){
       S.dogMood='turkey'; S.reactT=t;
       S.catStartleDone=true;
       S.catStartleAt=S.time-(q.has('cats')?parseFloat(q.get('cats'))||0:t+0.6);
-      showBanner('TURKEY!',false,60000); say('dog','THREE IN A ROW!',60);
+      showBanner('10'+stagedPct,false,60000); say('dog','THREE IN A ROW!',60);
     } else if(kind==='strike'){
       S.dogMood='jump'; S.reactT=t;
       /* the bench woke mid-crash, a beat before this verdict, so
@@ -26798,11 +26803,17 @@ regressionCheap();
          puts them in the annoyed glare, ?cats=2.6 back asleep */
       S.catStartleDone=true;
       S.catStartleAt=S.time-(q.has('cats')?parseFloat(q.get('cats'))||0:t+0.6);
-      showBanner(S.dogId==='fifi'?'GOOD GIRL!':'GOOD BOY!',false,60000);
+      showBanner('10'+stagedPct,false,60000);
       say('dog',lines.strike,60);
     } else if(kind==='spare'){
       S.dogMood='wag'; S.reactT=t;
-      showBanner('SPARE!',true,60000); say('dog',lines.spare,60);
+      showBanner('3'+stagedPct,true,60000); say('dog',lines.spare,60);
+    } else if(kind==='gutter'){
+      S.dogMood='howl'; S.reactT=t;
+      showBanner('0'+stagedPct,true,60000); say('cat','I meant that.',60);
+    } else if(kind==='ordinary'){
+      S.dogMood='wag'; S.reactT=t;
+      showBanner('7'+stagedPct,true,60000);
     }
   }
   if(q.has('over')){
