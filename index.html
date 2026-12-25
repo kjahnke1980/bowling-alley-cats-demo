@@ -3358,10 +3358,9 @@ window.BACPerf=BACPerf;
   body.title-up{ overflow:hidden; }
   #titleOpening{
     position:fixed; inset:0; z-index:200; overflow:hidden;
-    /* the letterbox above and below the stage on a tall phone is
-       the same sky, graded out to the same deep azure the stage
-       reaches at its edges, so there's no pale band where the
-       poster stops and the phone keeps going */
+    /* the sky behind the canvas, graded out to the same deep
+       azure the canvas reaches at its edges, so the first
+       paint and the first frame are one picture edge to edge */
     background:
       repeating-conic-gradient(from -5.7deg at 50% 44%,
         rgba(255,252,240,.115) 0deg 11.4deg, rgba(30,110,170,.04) 11.4deg 30deg),
@@ -3471,7 +3470,7 @@ window.BACPerf=BACPerf;
      canvas drawing, and the poster face arrived with swap, so
      a cold load painted an undressed screen before the real
      one. The stage carries its shape and its sky in CSS now:
-     the same 720x1280 fit fit() computes, the same radial
+     the whole viewport, the same radial
      blue, the same twelve rays at the canvas's own angle, and
      the same haze at the bottom, all underneath the canvas
      where drawBg paints over them identically once the script
@@ -3481,12 +3480,14 @@ window.BACPerf=BACPerf;
      the opening itself: no tap screen in front of it. */
   #titleStage{
     position:relative; flex:none; container-type:inline-size;
-    /* full height always: on a tall phone the canvas paints its
-       sky into what used to be the letterbox bands, so there's
-       no seam where the poster stops and the phone keeps going.
-       The sequence itself stays centered in its 720x1280 */
-    width:min(100vw,56.25vh); height:100vh;
-    width:min(100vw,56.25dvh); height:100dvh;
+    /* full-bleed always (Kenneth, 2026-12-25: "that opening
+       sequence is um not matching screen size"): the stage is
+       the whole viewport at every aspect, the canvas paints
+       its sky into whatever room the phone has around the
+       720x1280 sequence, and the sequence stays centered in
+       it — no letterbox slice, no seam where the poster stops
+       and the phone keeps going */
+    width:100%; height:100%;
     background:
       linear-gradient(180deg, rgba(255,255,255,0) 62%, rgba(23,92,140,.42) 100%),
       radial-gradient(circle at 50% 38%, rgba(255,240,205,.60) 0%, rgba(255,240,205,0) 46%),
@@ -3494,16 +3495,26 @@ window.BACPerf=BACPerf;
         rgba(255,252,240,.14) 0deg 11.4deg, rgba(30,110,170,.05) 11.4deg 30deg),
       radial-gradient(circle at 50% 40%, #e9f9ff 0%, #b7e6fb 34%, #79c6ef 68%, #439cd8 100%);
   }
+  /* The canvas's CSS size is the stage, full stop. fit() gives
+     it a backing store of up to three device pixels per CSS
+     pixel for sharpness, and a canvas with no CSS size displays
+     at its backing-store size — on Kenneth's phone that made
+     the opening render two to three times the screen and crop
+     to its top-left corner (2026-12-25). The backing store is
+     for the glass; the box is the viewport. */
+  #titleCanvas{
+    position:absolute; inset:0; display:block;
+    width:100%; height:100%;
+  }
   /* Skip rides the opening from its first frame (Kenneth,
      2026-12-24: no tap screen before it any more — the game
      opens straight into the sequence, and Skip is the only
      button on it). It just says "Skip". */
-  /* Skip lives on the opening layer itself now, not inside the
+  /* Skip lives on the opening layer itself, not inside the
      stage, because the trifold panels cover the stage and the
-     stage is hidden once the screen is black. fit() publishes how
-     far the stage sits from the window's edges, so the button
-     still lands in the stage's corner on a desktop slice and in
-     the screen's corner on a phone. */
+     stage is hidden once the screen is black. The stage is
+     the whole screen now, so the button lands in the screen's
+     corner on every size. */
   #titleSkip{
     position:absolute; z-index:10; cursor:pointer;
     right:calc(var(--title-inset-x,0px) + 14px);
@@ -27500,6 +27511,31 @@ function regressionCheap(){
      sign gone, and the whole challenge link + store. Borrowed
      state is restored in the same tick, save included. ---- */
   ok(GAME_VERSION==='2.0','version 2.0 baseline');
+  /* the opening is the screen (Kenneth, 2026-12-25: "that
+     opening sequence is um not matching screen size"): layer,
+     stage, and canvas box all equal the viewport bounds, on
+     the first paint before fit() even runs. The canvas once
+     had no CSS size, so it displayed at its device-pixel
+     backing size — two to three times the phone — and this
+     check is the one that would have caught it. Runs while
+     the opening is still in the page; after it folds away
+     there is nothing left to measure */
+  (function(){
+    var op=document.getElementById('titleOpening');
+    if(!op) return;
+    var vw=document.documentElement.clientWidth,
+        vh=document.documentElement.clientHeight;
+    ['titleOpening','titleStage','titleCanvas'].forEach(function(id){
+      var el=document.getElementById(id);
+      var r=el&&el.getBoundingClientRect();
+      ok(!!r&&Math.abs(r.x)<=1&&Math.abs(r.y)<=1
+         &&Math.abs(r.width-vw)<=1&&Math.abs(r.height-vh)<=1,
+         'opening bounds equal viewport: '+id+' '
+         +(r?Math.round(r.width)+'x'+Math.round(r.height)
+              +' at '+Math.round(r.x)+','+Math.round(r.y):'missing')
+         +' vs '+vw+'x'+vh);
+    });
+  })();
   (function(){ var vs=document.getElementById('versionStamp');
     ok(!!vs&&/2\.0/.test(vs.textContent),'version 2.0 stamped in menu'); })();
   ok(resultBannerText(8,97,'downtown')==='8  ·  97%',
@@ -29106,19 +29142,31 @@ var T = {
    1.317, which leaves 0.123 seconds before the crash cuts it. */
 T.meow = T.catRoll[0] + Math.pow(1-1/8, 1/CAT_ROLL_EASE) * (T.catRoll[1]-T.catRoll[0]);
 
-var titleOffY=0;   /* sequence units of sky above the 720x1280 on a tall phone */
+var titleOffX=0, titleOffY=0;   /* sequence units of sky around the 720x1280: above/below on a tall phone, either side on a wide one */
 var canvasScale=1.625;   /* device pixels per stage unit; fit() keeps it honest */
 function fit(){
   if(done) return;
-  var s = Math.min(window.innerWidth/W, window.innerHeight/H);
-  var st = document.getElementById('titleStage');
-  st.style.width = (W*s)+'px'; st.style.height = window.innerHeight+'px';
-  titleOffY = Math.max(0,(window.innerHeight-H*s)/2)/s;
-  /* Skip sits above the trifold, outside the stage; the stage is
-     full height now, so only the side inset still needs telling */
+  /* The opening is the viewport, exactly (Kenneth, 2026-12-25:
+     "that opening sequence is um not matching screen size").
+     The layer, the stage, and the canvas box are the window's
+     own size at every aspect; the 720x1280 sequence scales to
+     fit inside it untouched and centers in the sky the canvas
+     paints around it. Measured off the layer itself, so the
+     numbers are the ones the fixed box actually got — no
+     100dvh-versus-innerHeight disagreement to letterbox by. */
   var op = document.getElementById('titleOpening');
+  var vw = (op && op.clientWidth) || window.innerWidth;
+  var vh = (op && op.clientHeight) || window.innerHeight;
+  var s = Math.min(vw/W, vh/H);
+  var st = document.getElementById('titleStage');
+  st.style.width = vw+'px'; st.style.height = vh+'px';
+  cv.style.width = vw+'px'; cv.style.height = vh+'px';
+  titleOffX = Math.max(0,(vw-W*s)/2)/s;
+  titleOffY = Math.max(0,(vh-H*s)/2)/s;
+  /* Skip sits above the trifold, outside the stage, in the
+     screen's own corner now that the stage is the screen */
   if(op){
-    op.style.setProperty('--title-inset-x', Math.max(0,(window.innerWidth-W*s)/2)+'px');
+    op.style.setProperty('--title-inset-x', '0px');
     op.style.setProperty('--title-inset-y', '0px');
   }
   /* three device pixels where the phone has them, and
@@ -29133,7 +29181,10 @@ function fit(){
      speed is the trade he asked for. */
   var dpr = Math.min(window.devicePixelRatio||1,
     /; wv\)/.test(navigator.userAgent||'')?2:3);
-  var cw2=Math.round(W*s*dpr), ch2=Math.round(window.innerHeight*dpr);
+  /* the backing store is the whole viewport at that density —
+     the CSS box above is what keeps it from displaying at
+     this size (2026-12-25, the screen-size mismatch) */
+  var cw2=Math.round(vw*dpr), ch2=Math.round(vh*dpr);
   /* resizing a canvas clears it: a resize event that
      doesn't change the size must not blank the poster
      for a frame (the flicker, 2026-12-22) */
@@ -29146,12 +29197,17 @@ function fit(){
      nearly double the pixels the screen could show, shrunk
      back down at high quality every frame (2026-12-21) */
   canvasScale=s*dpr;
-  ctx.setTransform(s*dpr,0,0,s*dpr,0,titleOffY*s*dpr);
+  ctx.setTransform(s*dpr,0,0,s*dpr,titleOffX*s*dpr,titleOffY*s*dpr);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   draw(currentT);
 }
 window.addEventListener('resize', fit);
+/* rotation and the browser chrome sliding both change the
+   glass without always firing a window resize first; fit is
+   idempotent and only reallocates when the size truly moved */
+window.addEventListener('orientationchange', fit);
+if(window.visualViewport) window.visualViewport.addEventListener('resize', fit);
 
 var IMG = {}, loaded = 0;
 /* The painterly sprites arrive a little washed next to the
@@ -30265,41 +30321,45 @@ function drawRats(t){
    blue-teal falloff at the foot for the lane to sit in. The
    CSS stage behind the canvas carries the same grade, so the
    first paint and the first frame are the same picture. */
-var bgBaseCanvas=null, bgGlowCanvas=null, bgBakedOffY=null;
+var bgBaseCanvas=null, bgGlowCanvas=null, bgBakedOffX=null, bgBakedOffY=null;
 function drawBg(t){
   /* the sky's gradients are the same picture every frame;
      only the rays turn. The base and the glow are baked once
-     (re-baked if the phone's shape changes the sky's height)
+     (re-baked if the phone's shape changes the sky's size)
      and the rays keep their slow rotation between them,
      exactly where they always sat in the layering
-     (2026-12-21). */
-  var offY=Math.round(titleOffY);
-  if(!bgBaseCanvas || bgBakedOffY!==offY){
-    bgBakedOffY=offY;
-    var bh=H+offY*2+4, SS=1.5;
+     (2026-12-21). The bake covers the sky on all four sides
+     of the sequence (2026-12-25): tall phones grow it above
+     and below, wide ones either side, and either way the
+     canvas is sky edge to edge, never a slice with bars. */
+  var offX=Math.round(titleOffX), offY=Math.round(titleOffY);
+  if(!bgBaseCanvas || bgBakedOffX!==offX || bgBakedOffY!==offY){
+    bgBakedOffX=offX; bgBakedOffY=offY;
+    var bw=W+offX*2+4, bh=H+offY*2+4, SS=1.5;
     bgBaseCanvas=document.createElement('canvas');
-    bgBaseCanvas.width=W*SS; bgBaseCanvas.height=bh*SS;
+    bgBaseCanvas.width=bw*SS; bgBaseCanvas.height=bh*SS;
     var bg=bgBaseCanvas.getContext('2d');
-    bg.scale(SS,SS); bg.translate(0,offY+2);
+    bg.scale(SS,SS); bg.translate(offX+2,offY+2);
     var g=bg.createRadialGradient(W/2,H*0.40,60,W/2,H*0.40,920);
     g.addColorStop(0,'#e9f9ff'); g.addColorStop(.34,'#b7e6fb');
     g.addColorStop(.68,'#79c6ef'); g.addColorStop(1,'#439cd8');
-    bg.fillStyle=g; bg.fillRect(0,-offY-2,W,bh);
+    bg.fillStyle=g; bg.fillRect(-offX-2,-offY-2,bw,bh);
     bgGlowCanvas=document.createElement('canvas');
-    bgGlowCanvas.width=W*SS; bgGlowCanvas.height=bh*SS;
+    bgGlowCanvas.width=bw*SS; bgGlowCanvas.height=bh*SS;
     var gg=bgGlowCanvas.getContext('2d');
-    gg.scale(SS,SS); gg.translate(0,offY+2);
+    gg.scale(SS,SS); gg.translate(offX+2,offY+2);
     var sun=gg.createRadialGradient(W/2,H*0.38,10,W/2,H*0.38,470);
     sun.addColorStop(0,'rgba(255,240,205,.46)');
     sun.addColorStop(.55,'rgba(255,240,205,.16)');
     sun.addColorStop(1,'rgba(255,240,205,0)');
-    gg.fillStyle=sun; gg.fillRect(0,-offY-2,W,H*0.82+offY+2);
+    gg.fillStyle=sun; gg.fillRect(-offX-2,-offY-2,bw,H*0.82+offY+2);
     var hg=gg.createLinearGradient(0,H*0.62,0,H+offY);
     hg.addColorStop(0,'rgba(255,255,255,0)');
     hg.addColorStop(1,'rgba(23,92,140,.46)');
-    gg.fillStyle=hg; gg.fillRect(0,H*0.62,W,H*0.38+offY+2);
+    gg.fillStyle=hg; gg.fillRect(-offX-2,H*0.62,bw,H*0.38+offY+2);
   }
-  ctx.drawImage(bgBaseCanvas,0,-titleOffY-2,W,H+titleOffY*2+4);
+  ctx.drawImage(bgBaseCanvas,-titleOffX-2,-titleOffY-2,
+                W+titleOffX*2+4,H+titleOffY*2+4);
   ctx.save(); ctx.translate(W/2,H*0.40); ctx.rotate(t*0.022);
   for(var i=0;i<12;i++){
     ctx.rotate(Math.PI/6);
@@ -30311,29 +30371,35 @@ function drawBg(t){
     ctx.lineTo(1500,150); ctx.lineTo(1500,450); ctx.closePath(); ctx.fill();
   }
   ctx.restore();
-  ctx.drawImage(bgGlowCanvas,0,-titleOffY-2,W,H+titleOffY*2+4);
+  ctx.drawImage(bgGlowCanvas,-titleOffX-2,-titleOffY-2,
+                W+titleOffX*2+4,H+titleOffY*2+4);
 }
 /* the grade over everything: corners fall off deep blue, the
    top keeps a little warm light. Painted once, blitted last,
    under the trifold — the poster is a picture, not a screen */
-var gradeCanvas=null;
+var gradeCanvas=null, gradeBakedPadX=null;
 function drawGrade(){
-  if(!gradeCanvas){
+  /* the pad grows sideways on a wide screen so the grade
+     reaches the glass's edges too (2026-12-25); on a phone
+     it is the same 320 it always was */
+  var padX=Math.max(320,Math.ceil(titleOffX)+2);
+  if(!gradeCanvas || gradeBakedPadX!==padX){
+    gradeBakedPadX=padX;
     gradeCanvas=document.createElement('canvas');
-    gradeCanvas.width=W*1.5; gradeCanvas.height=(H+640)*1.5;
+    gradeCanvas.width=(W+padX*2)*1.5; gradeCanvas.height=(H+640)*1.5;
     var g=gradeCanvas.getContext('2d');
-    g.setTransform(1.5,0,0,1.5,0,320*1.5);
+    g.setTransform(1.5,0,0,1.5,padX*1.5,320*1.5);
     var v=g.createRadialGradient(W/2,H*0.44,H*0.30,W/2,H*0.44,H*0.82);
     v.addColorStop(0,'rgba(10,50,90,0)');
     v.addColorStop(.72,'rgba(10,50,90,.06)');
     v.addColorStop(1,'rgba(8,42,78,.30)');
-    g.fillStyle=v; g.fillRect(0,-320,W,H+640);
+    g.fillStyle=v; g.fillRect(-padX,-320,W+padX*2,H+640);
     var warm=g.createLinearGradient(0,-320,0,H*0.30);
     warm.addColorStop(0,'rgba(255,226,170,.14)');
     warm.addColorStop(1,'rgba(255,226,170,0)');
-    g.fillStyle=warm; g.fillRect(0,-320,W,H*0.30+320);
+    g.fillStyle=warm; g.fillRect(-padX,-320,W+padX*2,H*0.30+320);
   }
-  ctx.drawImage(gradeCanvas,0,-320,W,H+640);
+  ctx.drawImage(gradeCanvas,-padX,-320,W+padX*2,H+640);
 }
 
 var currentT=0;
@@ -30423,7 +30489,7 @@ function applyTitleEnding(t){
 function drawXmasOpening(t){
   /* bulb swags in the top corners, clear of the title */
   var cols=['#ff4a3c','#ffb03a','#ffe14d','#4ade6a','#3ec6e0','#ff7ab8'];
-  [[-30,-14,300,16,38],[750,-14,420,16,38]].forEach(function(sw,si){
+  [[-titleOffX-30,-14,300,16,38],[W+titleOffX+30,-14,W-300,16,38]].forEach(function(sw,si){
     ctx.save(); ctx.lineCap='round';
     ctx.strokeStyle='rgba(24,32,40,0.85)'; ctx.lineWidth=3;
     ctx.beginPath();
@@ -30490,7 +30556,7 @@ function drawXmasOpening(t){
      off the sequence clock so a frozen frame holds still */
   ctx.save(); ctx.fillStyle='#ffffff';
   for(var s=0;s<80;s++){
-    var sx=rng(s+400)*760-20;
+    var sx=-titleOffX-20+rng(s+400)*(W+titleOffX*2+40);
     var speed=34+rng(s+500)*46;
     var sy=((rng(s+600)*1400+t*speed)%1400)-60;
     var sway=Math.sin(t*0.9+s*1.7)*14;
@@ -30514,7 +30580,7 @@ function draw(t){
     if(TPERF) TPERF.frame('titlePaint',performance.now()-paintT0);
     return; }
   t=Math.min(t,T.fade[1]);   /* the poster stops at full black; the ending below runs on the real clock */
-  ctx.clearRect(0,-titleOffY-2,W,H+titleOffY*2+4);
+  ctx.clearRect(-titleOffX-2,-titleOffY-2,W+titleOffX*2+4,H+titleOffY*2+4);
   drawBg(t);
   var lf=seg(t,T.laneIn);
   if(lf>0) drawLane((1-backOut(lf,0.85))*-860,lf);
