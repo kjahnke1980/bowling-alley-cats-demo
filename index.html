@@ -4685,6 +4685,7 @@ window.BACPerf=BACPerf;
         <summary>Good to know</summary>
         <ul>
           <li><b>Ten frames.</b> Regulation scoring, perfect game 300. The score pops up between frames, so nothing covers the bottles while the dogs bowl.</li>
+          <li><b>The overpull penalty.</b> 100% is the shot. Pull past it and every extra percent costs you half a percent of power and half a percent of aim, off the 100% shot — pull 105% and you bowl at 97.5% power and aim, pull the 110% maximum and you bowl at 95%. Overpulling makes the shot weaker than 100%, never stronger. The red number beside your bowler shows the penalty while you pull, and the arrow shows the shot you'll actually get. Park Avenue shows no numbers at all, and the penalty still counts there.</li>
           <li><b>The clock.</b> Off in the Junkyard, the dogs' own place. Everywhere else you've got 25 seconds to line up each frame, the box gets angrier as they run down, and at five seconds left your phone buzzes. Don't want the buzz? The vibration button under the speaker turns every buzz off, and the clock itself switches off from Pause.</li>
           <li><b>Names and styles.</b> Every bowler wears his name on his back — read it as he walks up. Each bowls his own way, stance to finish, with strengths and weaknesses: Buster is the power drive with a coarse touch, Pip revs the biggest hook and jumps at soft shots, Cash is smooth control with no extra power, Shorty scrambles cheerfully on the lightest power, Sarge drills left-pawed down a straight line, Madame Fifi glides with the steadiest release and ordinary power, Rudy prances in with power and hook and a loose touch, and Frosty waddles, balanced at everything and master of nothing. The PWR / HOOK / CTL bars on each card are the same numbers the shot reads. Strikes alternate celebrations — jump, robot, jump, robot. And at the end of every game the bowler moon-dances — gliding backward, name on his back the whole way, finishing facing away.</li>
           <li><b>The dogs.</b> You don't pick your VS opponent; the game brings one of the dogs you've opened, never your own bowler, and introduces them at the start of the match. Shorty unlocks with Uptown Bowl at 500 profile points, Sarge with the Theater at 2,000, Madame Fifi with Park Avenue Alley at 5,500, Rudy the reindeer, the special guest at the front of the row, at 6,500, and Frosty the snowman right behind him at 7,250.</li>
@@ -15943,6 +15944,43 @@ function powerFillK(pct){
   pct=Math.min(pct,110);
   return pct<=100 ? pct/100 : 1-(pct-100)/10;
 }
+/* THE OVERPULL PENALTY (Kenneth, 2026-12-24: "For every %
+   you are over 100% have it subtract .5% from your power
+   and aim" — then "No. Create a penalty rule" — then,
+   settling the arithmetic, "No it should be 95%"). A formal
+   rule, not a silent tweak, and it subtracts from 100, not
+   from the pull: pull past 100% and every extra percent
+   costs half a percent of power and half a percent of aim
+   off the 100% shot. Effective power and aim =
+   100 − 0.5×(pull − 100). A 105% pull bowls at 97.5%
+   power and aim; the 110% maximum bowls at 95% — weaker
+   than 100, never stronger, so ripping it past green buys
+   less shot, not more. At or under 100% there is no
+   penalty at all. Every roll, every bowler, every venue;
+   Park Avenue shows no numbers and the penalty still
+   counts there. The red readout beside the bowler shows
+   the penalty and what the shot bowls at while the thumb
+   is still down, the arrow previews the penalized shot
+   itself, and the rule is written in Good to know. The
+   banner after the roll stays bottles and pull % only. */
+function overpullEffPct(pct){
+  return pct<=100 ? pct : 100-(pct-100)/2;
+}
+function overpullPenalty(pct){   /* points off the 100% shot */
+  return pct<=100 ? 0 : (pct-100)/2;
+}
+function overpullAimK(pct){      /* aim multiplier: 1 at 100, 0.95 at 110 */
+  return pct<=100 ? 1 : overpullEffPct(pct)/100;
+}
+/* the power the release actually bowls: at or under 100%
+   the pull's own power; past it, the power of the
+   effective pull — a 110% pull carries exactly a 95%
+   pull's power, on a full rack or a corner spare alike */
+function pullPowerEff(u){
+  var pct=pullPct(u);
+  if(pct<=100) return arrowPower(u);
+  return arrowPower(overpullEffPct(pct)/100*aimTarget().u100);
+}
 /* one spectrum, two separate measurements read on it:
    red, orange, yellow, green. The dog reads power on it,
    the arrow reads hook aim on it, and neither borrows the
@@ -16024,15 +16062,24 @@ function overBend(d){
   return a<=BEND_FULL?0:(d<0?-1:1)*clamp((a-BEND_FULL)/82,0,1);
 }
 function arrowShot(power){
+  /* the overpull penalty rides the aim here too, so the
+     shot the arrows describe is the penalized one */
+  var k=M.slide?overpullAimK(pullPct(M.slide.u)):1;
   return shotFromAim({ stance:aim.stance,
-                       angle:-M.hookStep*ANGLE_STEP-(M.over||0)*ANGLE_OVER,
-                       hook:M.hookStep*HOOK_STEP, power:power });
+                       angle:(-M.hookStep*ANGLE_STEP-(M.over||0)*ANGLE_OVER)*k,
+                       hook:M.hookStep*HOOK_STEP*k, power:power });
 }
 function bowlSlide(u){
   /* 110% max, every roll: the shot itself caps at the aim's
      own 110%, whatever depth the release came from */
   u=clamp(u,0,pullCapU());
-  aim.angle=-M.hookStep*ANGLE_STEP-(M.over||0)*ANGLE_OVER; aim.hook=M.hookStep*HOOK_STEP; aim.power=arrowPower(u);
+  /* THE OVERPULL PENALTY: past 100% the shot bowls at
+     100 − 0.5×(pull − 100) — power and aim both, 95% at
+     the 110% maximum. At or under 100%, k is 1 and the
+     power is the pull's own, exactly as it always was */
+  var aimK=overpullAimK(pullPct(u));
+  aim.angle=(-M.hookStep*ANGLE_STEP-(M.over||0)*ANGLE_OVER)*aimK;
+  aim.hook=M.hookStep*HOOK_STEP*aimK; aim.power=pullPowerEff(u);
   /* letting go doesn't teleport him to the line: the release
      walk starts exactly where the pull walked him back to,
      arm wherever the windup left it, and walks forward
@@ -16686,10 +16733,16 @@ var ARROW_ROOT_Z=0.45;   /* meters past the foul line: on the lane, clear of it 
    notch lines it sits between — twenty points lerped,
    never a preview rerun under a moving thumb */
 var hookArrowNotchCache={}, hookArrowNotchKeys=[];
-function hookArrowNotchPath(notch,overQ,stanceQ,powerQ,targetQ,targetZ){
+function hookArrowNotchPath(notch,overQ,stanceQ,powerQ,targetQ,targetZ,aimK){
+  /* aimK is the overpull penalty's aim multiplier (1 at or
+     under 100%, 0.95 at the 110% maximum): it rides in the
+     cache key so a penalized line never serves an honest
+     pull, or the other way around */
+  if(aimK===undefined) aimK=1;
   var key=[S.dogId,S.catId,stanceQ.toFixed(2),notch,
            overQ.toFixed(1),powerQ.toFixed(2),
-           targetQ.toFixed(2),S.venue,OIL.version].join('|');
+           targetQ.toFixed(2),S.venue,OIL.version,
+           aimK.toFixed(3)].join('|');
   if(hookArrowNotchCache[key]){
     var ki=hookArrowNotchKeys.indexOf(key);
     if(ki>=0){ hookArrowNotchKeys.splice(ki,1); hookArrowNotchKeys.push(key); }
@@ -16709,8 +16762,8 @@ function hookArrowNotchPath(notch,overQ,stanceQ,powerQ,targetQ,targetZ){
      a perfect corner line reads green instead of being
      graded against a pocket that isn't there anymore. */
   var shot=shotFromAim({ stance:stanceQ,
-    angle:-notch*ANGLE_STEP-overQ*ANGLE_OVER,
-    hook:notch*HOOK_STEP, power:powerQ });
+    angle:(-notch*ANGLE_STEP-overQ*ANGLE_OVER)*aimK,
+    hook:notch*HOOK_STEP*aimK, power:powerQ });
   var pts=previewPath(shot);
   var end=pts.length?pts[pts.length-1]:{ x:stanceQ*PHYS.LANE_HALF, z:0 };
   /* graded where she meets the bottles, extrapolated to the
@@ -16766,7 +16819,13 @@ function hookArrowPath(){
      power and over-bend blend between fine cached previews
      by their true values, so the line on the boards is the
      line she takes at any depth of pull. */
-  var pullPower=arrowPower(M.slide?aimPullU():0.85);
+  /* the arrow previews the true shot, penalty and all
+     (2026-12-24): past 100% the power it reads is the
+     effective pull's power and the aim carries the
+     overpull multiplier, the same numbers bowlSlide
+     releases — 95% power and aim at the 110% maximum */
+  var pullPower=M.slide?pullPowerEff(aimPullU()):arrowPower(0.85);
+  var aimK=M.slide?overpullAimK(pullPct(aimPullU())):1;
   var buckets=[0.55,0.70,0.80,0.88,0.95,1.045];
   var pLo=buckets[0], pHi=buckets[buckets.length-1];
   for(var i=1;i<buckets.length;i++){
@@ -16782,7 +16841,7 @@ function hookArrowPath(){
    [pLo,oHi,(1-pf)*of],[pHi,oHi,pf*of]].forEach(function(c){
     if(c[2]<=0.001) return;
     parts.push({ e:hookArrowNotchPath(M.hookStep,c[1],stanceQ,c[0],
-                                       targetQ,targetZ), w:c[2] });
+                                       targetQ,targetZ,aimK), w:c[2] });
   });
   if(parts.length===1) return parts[0].e;
   var pts=[], aimScore=0, endX=0, gutterW=0;
@@ -17067,11 +17126,41 @@ function drawBendFurniture(){
                   pose.baseY-pose.hop-pose.h,pose.baseY-pose.hop-24);
     ctx.save();
     ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
+    /* THE OVERPULL PENALTY, live while the thumb is down
+       (2026-12-24): past 100% a red readout under the pull
+       percentage names the penalty and what the shot bowls
+       at — "-2.5% → 97.5%" at 105%, "-5% → 95%" at the
+       110% maximum — so the rule is read before the
+       release, not discovered after it. Park Avenue never
+       reaches here: no arrow, no %, no readout, and the
+       penalty still counts. */
+    var penTxt=null;
+    if(pct>100){
+      var fmt=function(v){ return String(Math.round(v*10)/10).replace(/\.0$/,''); };
+      penTxt='-'+fmt(overpullPenalty(pct))+'% \u2192 '+fmt(overpullEffPct(pct))+'%';
+      ctx.font='800 28px Fredoka, sans-serif';
+      var penHalf=ctx.measureText(penTxt).width/2+8;
+      px2=clamp(px2,vis[0]+penHalf,vis[1]-penHalf);
+    }
     ctx.font='800 36px Fredoka, sans-serif';
     ctx.lineWidth=9; ctx.strokeStyle='rgba(28,14,3,0.92)';
     ctx.strokeText(pct+'%',px2,py2);
     ctx.fillStyle=spectrumCSS(powerFillK(pct),1,1.15);
     ctx.fillText(pct+'%',px2,py2);
+    if(penTxt){
+      ctx.font='800 28px Fredoka, sans-serif';
+      ctx.lineWidth=8;
+      ctx.strokeText(penTxt,px2,py2+42);
+      ctx.fillStyle=spectrumCSS(0,1,1.18);   /* the spectrum's red end */
+      ctx.fillText(penTxt,px2,py2+42);
+      ctx.font='700 13px Fredoka, sans-serif';
+      if('letterSpacing' in ctx) ctx.letterSpacing='3px';
+      ctx.lineWidth=5;
+      ctx.strokeText('OVERPULL',px2,py2+70);
+      ctx.fillStyle='#fff3d6';
+      ctx.fillText('OVERPULL',px2,py2+70);
+      if('letterSpacing' in ctx) ctx.letterSpacing='0px';
+    }
     ctx.restore();
   }
   /* letters in front of him, on purpose: furniture a faded
@@ -26043,6 +26132,28 @@ function regressionCheap(){
   ok(pullPct(9)<=110,'pull pct cap 110');
   ok(arrowPower(0)<arrowPower(0.5)&&arrowPower(0.5)<arrowPower(1),
      'pull power monotonic');
+  /* THE OVERPULL PENALTY (2026-12-24): subtracts from 100,
+     not from the pull — 105 bowls at 97.5, the 110 maximum
+     bowls at 95, weaker than 100 and never stronger, and
+     at or under 100 there is no penalty at all */
+  ok(overpullEffPct(90)===90&&overpullEffPct(100)===100,
+     'overpull none at or under 100');
+  ok(overpullEffPct(105)===97.5&&overpullEffPct(110)===95,
+     'overpull 105 bowls 97.5, 110 bowls 95');
+  ok(overpullPenalty(105)===2.5&&overpullPenalty(110)===5,
+     'overpull penalty -2.5 at 105, -5 at 110');
+  ok(overpullAimK(100)===1&&overpullAimK(110)===0.95,
+     'overpull aim full at 100, 95% at 110');
+  (function(){ var u100=aimTarget().u100;
+    ok(Math.abs(pullPowerEff(u100)-arrowPower(u100))<1e-9,
+       'overpull power untouched at exactly 100');
+    ok(Math.abs(pullPowerEff(u100*1.10)-arrowPower(u100*0.95))<1e-9,
+       'overpull max carries a 95% pull\'s power');
+    ok(Math.abs(pullPowerEff(u100*1.05)-arrowPower(u100*0.975))<1e-9,
+       'overpull 105 carries a 97.5% pull\'s power');
+    ok(pullPowerEff(u100*1.10)<arrowPower(u100),
+       'overpull weaker than 100, never stronger');
+  })();
   /* the pull area is the whole area (Kenneth, 2026-12-23:
      unused space in the pull-back area): from a hat grab to
      a shoe grab, gate plus travel lands 110% on the same
@@ -27263,6 +27374,8 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              arrows:M, fadeStage:fadeStage, headPt:headPt, onHead:onHead,
              GATE_DY:GATE_DY, PULL_FULL_DY:PULL_FULL_DY, PULL_FLOOR_Y:PULL_FLOOR_Y, pullTravelDY:pullTravelDY, COMMIT_U:COMMIT_U, BUMP_DX:BUMP_DX,
              pullPct:pullPct, powerPct:powerPct, pullCapU:pullCapU,
+             overpullEffPct:overpullEffPct, overpullPenalty:overpullPenalty,
+             overpullAimK:overpullAimK, pullPowerEff:pullPowerEff,
              powerFillK:powerFillK, aimTarget:aimTarget,
              hookArrowReach:hookArrowReach, hookArrowPath:hookArrowPath,
              aimPullU:aimPullU, pullSwing:pullSwing, approachSwing:approachSwing, releaseDur:releaseDur,
