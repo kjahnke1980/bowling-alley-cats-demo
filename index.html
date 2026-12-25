@@ -8647,20 +8647,105 @@ var SND_DEFERRED={ chaseBuster:1, chasePip:1, chaseCash:1,
                    chaseSarge:1, chaseFifi:1, santaRat:1 };
 var sndBufs={}, sndLoading={}, sndEls={}, sndDeferredStarted=false;
 Object.keys(SND_FILES).forEach(function(k){
-  if(SND_DEFERRED[k]) return;   /* no preload fetch for the chase tier */
-  try{ sndEls[k]=new Audio(SND_FILES[k]); sndEls[k].preload='auto'; }catch(e){}
+  try{
+    sndEls[k]=new Audio(SND_FILES[k]);
+    /* the chase tier still doesn't fetch at parse — preload
+       'none' keeps the element as a no-cost fallback door, so
+       a deferred clip whose buffer never landed can still be
+       played as an element instead of going silent */
+    sndEls[k].preload=SND_DEFERRED[k]?'none':'auto';
+  }catch(e){}
 });
+/* The whole chain, hardened (Kenneth, 2026-12-24: "I'm not
+   hearing any sound on the game"). What could silence
+   everything at once, in order: the toggle (defaults on every
+   fresh load and is never written to the save, so a mute can
+   never ride across loads — checked, that door was shut), a
+   context created on pointerdown and left 'suspended' or
+   'interrupted' because the one-shot unlock listeners had
+   already spent themselves, buffers that never decoded with
+   no element behind them, and the opening scheduling its
+   whole score into a frozen clock. The fixes live here and
+   at the tap: resume is attempted on EVERY touch until the
+   context is actually running (and again after it re-suspends
+   behind a call or a backgrounding), 'interrupted' resumes
+   too, a one-sample silent buffer is pushed through the
+   destination on the unlocking gesture the way iOS asks, a
+   closed context is replaced instead of trusted, and every
+   clip that starts is counted so a probe can prove sound
+   started instead of trusting that it did. There is no
+   master gain in the game to get stuck at zero — every game
+   sound connects to the destination at its own level; only
+   the title has a master, and it disconnects itself. */
+var sndStarted={}, sndDiag={ unlocks:0, resumes:0, resumeFails:0,
+                             elPlayOk:0, elPlayFail:0, kicks:0 };
+function markStarted(k){ sndStarted[k]=(sndStarted[k]||0)+1; }
+function playEl(el){
+  try{
+    var p=el.play();
+    if(p&&p.then) p.then(function(){ sndDiag.elPlayOk++; },
+                         function(){ sndDiag.elPlayFail++; });
+  }catch(e){ sndDiag.elPlayFail++; }
+}
 function audio(){
   if(!S.sound) return null;
-  if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } }
-  if(AC.state==='suspended') AC.resume();
+  sndDiag.unlocks++;
+  if(AC&&AC.state==='closed'){ AC=null; rollSrc=null; rollGain=null; }
+  if(!AC){
+    try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }
+    catch(e){ return null; }
+    if(AC.addEventListener) AC.addEventListener('statechange',function(){
+      audioLog.push('ctx:'+AC.state);
+    });
+  }
+  if(AC.state!=='running'){
+    sndDiag.resumes++;
+    try{
+      var rp=AC.resume();
+      if(rp&&rp.catch) rp.catch(function(){ sndDiag.resumeFails++; });
+    }catch(e){ sndDiag.resumeFails++; }
+    /* the silent kick: one sample through the destination on
+       the gesture itself. Some webviews only truly unlock
+       once a source has started inside the tap, and a resume
+       alone leaves the context suspended with every later
+       sound scheduled into a clock that never moves. */
+    try{
+      var kick=AC.createBufferSource();
+      kick.buffer=AC.createBuffer(1,1,AC.sampleRate);
+      kick.connect(AC.destination); kick.start(0);
+      sndDiag.kicks++;
+    }catch(e){}
+  }
   loadSounds(AC);
   return AC;
 }
+function audioDiag(){
+  var loaded=Object.keys(sndBufs), started={};
+  Object.keys(sndStarted).forEach(function(k){ started[k]=sndStarted[k]; });
+  return { soundOn:S.sound,
+           ctxState:AC?AC.state:'none',
+           ctxTime:AC?Math.round(AC.currentTime*1000)/1000:null,
+           sampleRate:AC?AC.sampleRate:null,
+           buffersLoaded:loaded.length,
+           buffers:loaded.sort(),
+           started:started,
+           unlocks:sndDiag.unlocks, resumes:sndDiag.resumes,
+           resumeFails:sndDiag.resumeFails, kicks:sndDiag.kicks,
+           elPlayOk:sndDiag.elPlayOk, elPlayFail:sndDiag.elPlayFail,
+           log:audioLog.slice(-24) };
+}
+var sndRetryAt={};
 function loadSoundKey(ac,k){
   if(sndBufs[k]||sndLoading[k]||!ac||!window.fetch) return;
+  /* a clip that failed (a webview that won't fetch local files
+     is the known case) retries on a later touch, not on every
+     touch — the element fallback carries the sound meanwhile */
+  if(sndRetryAt[k]&&Date.now()<sndRetryAt[k]) return;
   sndLoading[k]=true;
-  fetch(SND_FILES[k]).then(function(r){ return r.arrayBuffer(); })
+  fetch(SND_FILES[k]).then(function(r){
+      if(!r.ok) throw new Error('clip '+r.status);
+      return r.arrayBuffer();
+    })
     .then(function(bytes){
       return new Promise(function(resolve,reject){
         var p=ac.decodeAudioData(bytes,resolve,reject);
@@ -8668,7 +8753,7 @@ function loadSoundKey(ac,k){
       });
     })
     .then(function(buf){ sndBufs[k]=buf; })
-    .catch(function(){ sndLoading[k]=false; });
+    .catch(function(){ sndLoading[k]=false; sndRetryAt[k]=Date.now()+5000; });
 }
 function loadSounds(ac){
   Object.keys(SND_FILES).forEach(function(k){
@@ -8682,6 +8767,10 @@ function loadSounds(ac){
     };
     if(window.requestIdleCallback) requestIdleCallback(go,{timeout:4000});
     else setTimeout(go,2500);
+    /* belt to that suspenders: an idle callback a busy webview
+       never honors must not strand the chase tier forever —
+       loadSoundKey's own guard makes the second call free */
+    setTimeout(go,4500);
   }
 }
 function tone(freq0,freq1,dur,type,vol,when){
@@ -8938,12 +9027,13 @@ function sndPinCrash(impact,startT){
     g.gain.linearRampToValueAtTime(vol*0.6,t+Math.min(0.45,tail*0.6));
     g.gain.exponentialRampToValueAtTime(0.001,t+tail);
     src.connect(g).connect(ac.destination); src.start(t); src.stop(t+1.4);
+    markStarted('pin');
     pinCrash.src=src; pinCrash.gain=g; pinCrash.t0=t;
   } else if(sndEls.pin){
     try{
       sndEls.pin.pause(); sndEls.pin.currentTime=0;
       sndEls.pin.volume=Math.min(1,vol);
-      var p=sndEls.pin.play(); if(p&&p.catch) p.catch(function(){});
+      playEl(sndEls.pin); markStarted('pin-el');
       pinCrash.timer=setTimeout(function(){ try{sndEls.pin.pause();}catch(e){} },tail*1000);
     }catch(e){}
   }
@@ -8999,11 +9089,12 @@ function sndHowl(){
     howlSrc=ac.createBufferSource(); howlSrc.buffer=sndBufs.howl;
     var g=ac.createGain(); g.gain.value=0.85;
     howlSrc.connect(g).connect(ac.destination); howlSrc.start();
+    markStarted('howl');
   } else if(sndEls.howl){
     try{
       sndEls.howl.pause(); sndEls.howl.currentTime=0;
       sndEls.howl.volume=0.85;
-      var pr=sndEls.howl.play(); if(pr&&pr.catch) pr.catch(function(){});
+      playEl(sndEls.howl); markStarted('howl-el');
     }catch(e){}
   }
 }
@@ -9026,7 +9117,7 @@ function sndBarks(){
       src.playbackRate.value=rate;
       var g=ac.createGain(); g.gain.value=i?0.95:0.88;
       src.connect(g).connect(ac.destination);
-      src.start(ac.currentTime+when);
+      src.start(ac.currentTime+when); markStarted('bark');
       barkSrcs.push(src);
     });
   } else if(sndEls.bark){
@@ -9037,7 +9128,7 @@ function sndBarks(){
           var el=sndEls.bark.cloneNode();
           el.volume=0.92; el.playbackRate=rate;
           if('preservesPitch' in el) el.preservesPitch=false;
-          var pr=el.play(); if(pr&&pr.catch) pr.catch(function(){});
+          playEl(el); markStarted('bark-el');
         }catch(e){}
       },ms);
     });
@@ -9099,6 +9190,7 @@ function sndMenuVoice(key,delay){
     var g=ac.createGain(); g.gain.value=0.95;
     src.connect(g).connect(ac.destination);
     src.start(ac.currentTime+(delay||0));
+    markStarted('voice:'+key);
     menuVoiceSrc=src;
   } else if(sndEls[key]){
     setTimeout(function(){
@@ -9106,7 +9198,7 @@ function sndMenuVoice(key,delay){
       try{
         sndEls[key].pause(); sndEls[key].currentTime=0;
         sndEls[key].volume=0.95;
-        var pr=sndEls[key].play(); if(pr&&pr.catch) pr.catch(function(){});
+        playEl(sndEls[key]); markStarted('voice-el:'+key);
       }catch(e){}
     },(delay||0)*1000);
   }
@@ -9130,6 +9222,7 @@ function sndPadlock(){
 function sndMenuSelect(delay){
   audioLog.push('menu-select');
   if(!S.sound||!audio()) return;
+  markStarted('menu-click');
   tone(460,690,0.11,'triangle',0.09,delay||0);
 }
 function sndThud(volScale){ var v=volScale||1;
@@ -9171,6 +9264,7 @@ function rollSoundStart(){
   rollGain.gain.setTargetAtTime(0.10,ac.currentTime,0.10);
   rollSrc.connect(rollFilter).connect(rollGain).connect(ac.destination);
   rollSrc.start();
+  markStarted('roll');
   audioLog.push('roll-start');
 }
 function rollSoundLevel(speed,z,gutter,airborne){
@@ -10652,6 +10746,7 @@ function runawayBark(pd,pan,delay,index){
     g.gain.value=accent*(pd.catcher?1.05:1);
     src.connect(g).connect(live.gain);
     src.start(t);
+    markStarted('chase:'+pd.dogId);
     live.srcs.push(src);
   } else if(sndBufs.bark){
     /* the chase tier hasn't landed: his slice of the real
@@ -10675,7 +10770,15 @@ function runawayBark(pd,pan,delay,index){
     g2.gain.exponentialRampToValueAtTime(0.001,t+realDur);
     src2.connect(hp).connect(lp).connect(peak).connect(g2).connect(live.gain);
     src2.start(t,v.offset,v.slice+0.02);
+    markStarted('chase-slice:'+pd.dogId);
     live.srcs.push(src2);
+  } else if(key&&sndEls[key]){
+    /* neither buffer landed: the deferred file itself, as an
+       element — a chase is never silent for want of a decode */
+    try{
+      var el=sndEls[key].cloneNode();
+      el.volume=0.9; playEl(el); markStarted('chase-el:'+pd.dogId);
+    }catch(e){}
   }
   audioLog.push((pd.catcher?'scared-bark:':'yip:')+pd.dogId+'#'+i);
 }
@@ -11763,6 +11866,13 @@ function playSantaRat(){
     var g=ac.createGain(); g.gain.value=0.95;
     src.connect(g).connect(ac.destination);
     src.start();
+    markStarted('santa-rat');
+  } else if(sndEls.santaRat){
+    try{
+      sndEls.santaRat.pause(); sndEls.santaRat.currentTime=0;
+      sndEls.santaRat.volume=0.95;
+      playEl(sndEls.santaRat); markStarted('santa-rat-el');
+    }catch(e){}
   }
 }
 function stepSleigh(dt){
@@ -25424,10 +25534,62 @@ function loop(ts){
   }
 }
 
-/* unlock audio on the first interaction, wherever it lands */
-['pointerdown','touchend','keydown'].forEach(function(ev){
-  document.addEventListener(ev,function unlock(){ audio(); },{once:true});
+/* Unlock audio on interaction, wherever it lands — and keep
+   unlocking. This used to be three one-shot listeners: the
+   first pointerdown created the context, and if that gesture
+   didn't count where Kenneth plays (pointerdown alone doesn't
+   unlock everywhere; touchend/click are the reliable ones),
+   the context sat suspended and nothing ever asked again
+   until a menu click happened to call audio(). Now every
+   touch, tap-end, click, and key asks, cheaply: once the
+   context is running audio() is a state check and a guarded
+   loader pass, and if the context re-suspends behind a phone
+   call or a backgrounding, the next touch brings it back
+   instead of the rest of the game going quiet. Coming back
+   to the tab asks too, gesture or not. */
+['pointerdown','pointerup','touchend','click','keydown'].forEach(function(ev){
+  document.addEventListener(ev,function(){ audio(); },true);
 });
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden) audio();
+});
+window.addEventListener('pageshow',function(){ audio(); });
+/* ?audiodiag (or the 9 key) — the sound chain, readable on
+   the glass: context state and clock, buffers landed, clips
+   actually started. Dev-only like ?perf; players never see
+   it unless somebody goes looking for it. */
+var diagOn=/[?&]audiodiag(=|&|$)/.test(location.search), diagEl=null, diagTimer=null;
+function setAudioDiag(on){
+  diagOn=on;
+  if(on&&!diagEl){
+  diagEl=document.createElement('div');
+  diagEl.id='audioDiag';
+  diagEl.setAttribute('role','status');
+  diagEl.style.cssText='position:fixed;left:6px;top:6px;z-index:999;'+
+    'max-width:92vw;background:rgba(10,6,3,.88);color:#ffe9b8;'+
+    'font:11px/1.45 monospace;padding:8px 10px;border-radius:8px;'+
+    'white-space:pre-wrap;pointer-events:none';
+  document.body.appendChild(diagEl);
+  }
+  if(diagEl) diagEl.style.display=on?'block':'none';
+  if(!on){ if(diagTimer){ clearInterval(diagTimer); diagTimer=null; } return; }
+  var paintDiag=function(){
+    var d=audioDiag();
+    diagEl.textContent='AUDIO ctx='+d.ctxState+' t='+d.ctxTime+
+      ' sound='+(d.soundOn?'on':'OFF')+' buffers='+d.buffersLoaded+'/16'+
+      '\nstarted '+JSON.stringify(d.started)+
+      '\nunlocks='+d.unlocks+' resumes='+d.resumes+
+      ' resumeFails='+d.resumeFails+' kicks='+d.kicks+
+      ' elOk='+d.elPlayOk+' elFail='+d.elPlayFail+
+      '\nbuffers: '+d.buffers.join(',');
+  };
+  paintDiag();
+  if(!diagTimer) diagTimer=setInterval(paintDiag,400);
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='9') setAudioDiag(!diagOn);
+});
+if(diagOn) setAudioDiag(true);
 
 /* ---------- controls ---------- */
 /* No sliders anywhere. The swipe sets direction, hook, and
@@ -27414,11 +27576,11 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              HALFTIME_SHOWS:HALFTIME_SHOWS, RAT_CREW:RAT_CREW,
              startReveal:startReveal, finishReveal:finishReveal,
              selectBall:selectBall, raccoonUnlocked:raccoonUnlocked,
-             unlockAudio:audio, soundBuffers:sndBufs, scrollRowsToSelected:scrollRowsToSelected,
+             unlockAudio:audio, soundBuffers:sndBufs, audioDiag:audioDiag, markStarted:markStarted, scrollRowsToSelected:scrollRowsToSelected,
              forceCameo:forceCameo, stepCameo:stepCameo, CAMEO_MEAN:CAMEO_MEAN, CAMEO_FLOOR:CAMEO_FLOOR, nextCameoDelay:nextCameoDelay, catUnlocked:catUnlocked, catEarned:catEarned, dogEarned:dogEarned, venueEarned:venueEarned, powerDownGrade:powerDownGrade, renderProfile:renderProfile, CAMEO_SPOTS:CAMEO_SPOTS,
              howlReady:function(){ return !!sndBufs.howl; },
              barkReady:function(){ return !!sndBufs.bark; },
-             sndBarks:sndBarks,
+             sndBarks:sndBarks, sndHowl:sndHowl,
              OPPONENTS:OPPONENTS, aiAimFor:aiAimFor,
              VENUES:VENUES, setVenue:setVenue, venueUnlocked:venueUnlocked, DEMO:DEMO, STORE_BASE:STORE_BASE, RACCOON_UNLOCK:RACCOON_UNLOCK,
              profile:function(){ return { total:S.profile.total,
@@ -29193,19 +29355,31 @@ var soundBytes={};
     .then(function(r){ return r.ok ? r.arrayBuffer() : null; })
     .catch(function(){ return null; });
 });
+function mark(k){ if(window.BAC&&window.BAC.markStarted) window.BAC.markStarted(k); }
 function initAudio(){
-  if(AC){ if(AC.state==='suspended') AC.resume(); return; }
-  try{
-    AC=window.BAC ? window.BAC.unlockAudio()
-                  : new (window.AudioContext||window.webkitAudioContext)();
-  }catch(e){ AC=null; }
-  if(!AC) return;
+  /* returns a promise that settles when the context is running
+     and the opening's recordings are decoded, so the tap can
+     start picture and sound on the same clock instead of
+     scheduling the whole score into a suspended context whose
+     currentTime never moves (Kenneth, 2026-12-24: no sound) */
+  if(!AC){
+    try{
+      AC=window.BAC ? window.BAC.unlockAudio()
+                    : new (window.AudioContext||window.webkitAudioContext)();
+    }catch(e){ AC=null; }
+  } else if(window.BAC) window.BAC.unlockAudio();
+  if(!AC) return Promise.resolve(false);
+  var jobs=[];
+  if(AC.state!=='running'&&AC.resume)
+    jobs.push(AC.resume().then(function(){ return true; },
+                               function(){ return false; }));
   ['pin','bark','meowTap','meowYelp','meowDark'].forEach(function(k){
-    soundBytes[k].then(function(b){
+    jobs.push(soundBytes[k].then(function(b){
       return (b && !soundBufs[k]) ? AC.decodeAudioData(b) : null;
     }).then(function(buf){ if(buf && !soundBufs[k]) soundBufs[k]=buf; })
-      .catch(function(){});
+      .catch(function(){}));
   });
+  return Promise.all(jobs).then(function(){ return AC.state==='running'; });
 }
 function noiseBuf(){
   var b=AC.createBuffer(1,AC.sampleRate*1.2,AC.sampleRate), d=b.getChannelData(0);
@@ -29286,6 +29460,7 @@ function playMeow(key,at,until){
     g.gain.linearRampToValueAtTime(0,until);
     s.connect(g); g.connect(master);
     s.start(at,0,dur+0.02);
+    mark('opening:'+key);
     return;
   }
   var delayMs=Math.max(0,(at-AC.currentTime)*1000);
@@ -29295,6 +29470,7 @@ function playMeow(key,at,until){
       var el=meowEls[key]||(meowEls[key]=new Audio(MEOW_FILES[key]));
       el.pause(); el.currentTime=0; el.volume=0.9;
       var pr=el.play(); if(pr&&pr.catch) pr.catch(function(){});
+      mark('opening-el:'+key);
       setTimeout(function(){ try{ el.pause(); }catch(e){} },dur*1000);
     }catch(e){}
   },delayMs);
@@ -29311,6 +29487,7 @@ function closingMeow(at,until){ playMeow('meowDark',at,until); }
    same frame. No overlap, and no silence between them either. */
 function popExplosion(at,until){
   if(!AC) return; NB=NB||noiseBuf();
+  mark('opening:star');
   var bus=AC.createGain();
   bus.gain.setValueAtTime(1,at);
   bus.gain.setValueAtTime(1,until-0.018);
@@ -29423,6 +29600,7 @@ function ruff(at,vol){
     s.playbackRate.value=0.82;   /* Buster's pitch in the game */
     s.connect(g);
     s.start(at,0.015,0.26);      /* 0.26s of buffer at 0.82 is 0.32s of clock, just past the fade */
+    mark('opening:ruff');
     return;
   }
   /* Only if the recording never arrived: a short low rasp, so the
@@ -29517,6 +29695,7 @@ function scheduleSound(t0){
       g.gain.linearRampToValueAtTime(0,t0+T.starPop);
       s.connect(g); g.connect(master);
       s.start(at,0.14,T.starPop-T.strike);
+      mark('opening:pin');
     } else {
       /* the fallback clatter runs to the same joint, so a missing
          recording doesn't leave a silence before the star */
@@ -29620,13 +29799,34 @@ function play(withSound){
      transparent and a carousel jump shows through them as a
      flicker on the way into the menu (2026-12-22) */
   prepareMenu();
-  if(withSound!==false) initAudio();
   tap.style.display='none';
   skip.style.display='block';   /* Skip appears now, and only now — after the tap to play */
   cancelAnimationFrame(raf);
   draw(0);
-  startAt=performance.now()/1000+0.05;
-  if(AC && withSound!==false) scheduleSound(AC.currentTime+0.05);
+  var token=playToken, begun=false;
+  function begin(){
+    if(begun||done||token!==playToken||phase!=='playing') return;
+    begun=true;
+    startAt=performance.now()/1000+0.05;
+    if(AC && withSound!==false) scheduleSound(AC.currentTime+0.05);
+    raf=requestAnimationFrame(frame);
+  }
+  /* The tap starts picture and sound together, so it first
+     gives the context a beat to actually run and the meows a
+     beat to decode — normally a few milliseconds, capped at
+     450 so a webview that refuses audio still gets its
+     opening, silent, and the game's every-touch unlock keeps
+     asking from the menu on. Scheduling into a suspended
+     context was the silent-opening half of "no sound": the
+     score sat on a frozen clock while the picture played. */
+  if(withSound!==false){
+    var ready=initAudio();
+    if(AC&&AC.state==='running') begin();
+    else{
+      setTimeout(begin,450);
+      if(ready&&ready.then) ready.then(begin,begin);
+    }
+  } else begin();
   function frame(){
     var t=performance.now()/1000-startAt;
     /* Skip stays up and stays live through the black and the fold;
@@ -29637,7 +29837,6 @@ function play(withSound){
     draw(Math.max(0,t));
     if(!done) raf=requestAnimationFrame(frame);
   }
-  raf=requestAnimationFrame(frame);
 }
 tap.addEventListener('click',function(){ play(true); });
 skip.addEventListener('click',skipToMenu);
