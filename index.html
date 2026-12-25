@@ -594,6 +594,23 @@ window.BACPerf=BACPerf;
     overflow:hidden; text-overflow:ellipsis;
   }
   .sel-card .cdesc{ display:none; }
+  /* strengths and weaknesses on the plate (Kenneth, 2026-12-24):
+     power / hook / control bars read off the same numbers the
+     shot reads, so the card can't promise what the lane won't */
+  .sel-card .cstats{ display:block; margin-top:3px; }
+  .sel-card .cstat{ display:flex; align-items:center; gap:4px; margin-top:2px; }
+  .sel-card .cstat i{
+    flex:0 0 30px; text-align:right; font-style:normal;
+    font-size:8px; font-weight:900; letter-spacing:.06em; color:#e8bd7c;
+  }
+  .sel-card .cstat b{
+    flex:1 1 auto; height:5px; border-radius:3px; overflow:hidden;
+    background:rgba(20,10,3,.55); box-shadow:inset 0 1px 2px rgba(0,0,0,.6);
+  }
+  .sel-card .cstat u{ display:block; height:100%; border-radius:3px;
+    background:linear-gradient(180deg,#ffd98a,#e0a53c); }
+  .roster-card.locked .cstat i{ color:#b8a888; }
+  .roster-card.locked .cstat u{ background:linear-gradient(180deg,#cbb98a,#a68d5f); }
   .sel-card[aria-pressed="true"]{
     border-color:#f0b84a;
     background:
@@ -4669,6 +4686,7 @@ window.BACPerf=BACPerf;
         <ul>
           <li><b>Ten frames.</b> Regulation scoring, perfect game 300. The score pops up between frames, so nothing covers the bottles while the dogs bowl.</li>
           <li><b>The clock.</b> Off in the Junkyard, the dogs' own place. Everywhere else you've got 25 seconds to line up each frame, the box gets angrier as they run down, and at five seconds left your phone buzzes. Don't want the buzz? The vibration button under the speaker turns every buzz off, and the clock itself switches off from Pause.</li>
+          <li><b>Names and styles.</b> Every bowler wears his name on his back — read it as he walks up. Each bowls his own way, stance to finish, with strengths and weaknesses: Buster is the power drive with a coarse touch, Pip revs the biggest hook and jumps at soft shots, Cash is smooth control with no extra power, Shorty scrambles cheerfully on the lightest power, Sarge drills left-pawed down a straight line, Madame Fifi glides with the steadiest release and ordinary power, Rudy prances in with power and hook and a loose touch, and Frosty waddles, balanced at everything and master of nothing. The PWR / HOOK / CTL bars on each card are the same numbers the shot reads. Strikes alternate celebrations — jump, robot, jump, robot. And at the end of every game the bowler moon-dances — gliding backward, name on his back the whole way, finishing facing away.</li>
           <li><b>The dogs.</b> You don't pick your VS opponent; the game brings one of the dogs you've opened, never your own bowler, and introduces them at the start of the match. Shorty unlocks with Uptown Bowl at 500 profile points, Sarge with the Theater at 2,000, Madame Fifi with Park Avenue Alley at 5,500, Rudy the reindeer, the special guest at the front of the row, at 6,500, and Frosty the snowman right behind him at 7,250.</li>
           <li><b>The Pin Rats</b> set the rack from their manhole and put on a halftime show after frame five. Tap to skip the show. Miss a 7-10 split clean through the middle and their referee rat makes the call before they clean up.</li>
           <li><b>Streaks bring company.</b> Three strikes in a row and whoever's evening you're ruining comes out after your bowler — he drops the cat, gets down on all fours, and runs, with the intruder right behind him. Three more and it's the dog catcher. Keep a perfect game alive into the last frame and the catcher comes before the final roll, not after it. Nobody loses a turn in the demo.</li>
@@ -6293,8 +6311,16 @@ function shotFromAim(override,dogId,catId,stanceOverride){
            hook:clamp(a.hook*cat.hookMul*dog.hookMul,-1.25,1.25),
            /* the ceiling sits above the fastest ripped Buster
               flick (1.24+0.06), so it never flattens the dogs
-              into each other at the top the way 1.0 used to */
-           power:clamp(a.power+dog.powerAdd,0.40,1.32),
+              into each other at the top the way 1.0 used to.
+              control is touch (Kenneth, 2026-12-24: each bowler
+              his own style, with strengths and weaknesses): power
+              answers around a good roll at the dog's own rate, so
+              a steady hand (Madame Fifi, Cash) feathers a soft
+              spare and a jumpy one (Pip, Shorty) runs hot or
+              dies — same pull, same cat, every time, no dice.
+              At a good roll every dog reads the same power he
+              always did; the weakness lives away from it. */
+           power:clamp(0.95+(a.power-0.95)*dog.control+dog.powerAdd,0.40,1.32),
            ballMass:cat.massKg, ballRG:cat.rg };
 }
 /* The shot is the pull, exactly (Kenneth, 2026-12-20, moving to
@@ -6401,23 +6427,193 @@ var OPPONENTS=[
    carries when the dog is on your side of the lane */
 var ROSTER=['rudy','frosty','buster','pip','cash','shorty','sarge','fifi'];   /* Rudy first, Frosty second: the special guests lead the row (Kenneth, 2026-12-23) */
 var DOG_CARD={
-  buster:{ meta:'Bulldog · Power', desc:'Extra ball speed, a touch less finesse',
-           blurb:'Buster it is — extra speed on the cat, mind the finesse.' },
-  pip:   { meta:'Terrier · Revs', desc:'Stronger hook response, jumpy delivery',
-           blurb:'Pip it is — big revs, big hook. Hang on to the curve.' },
-  cash:  { meta:'Hound · Control', desc:'Steadier aim, smoother delivery',
-           blurb:'Cash it is — steady aim, smooth as you like.' },
-  shorty:{ meta:'Dachshund · Heart', desc:'Small dog, big lane — light speed, lively hook',
-           blurb:'Shorty it is — small dog, big lane. The hook is lively, so go easy.' },
-  sarge: { meta:'Shepherd · Steady', desc:'Left-pawed and steady — repeats his line',
-           blurb:'Sarge it is — left-pawed, disciplined, and he repeats his line.' },
-  fifi:  { meta:'Poodle · Pro', desc:'The pro — steadiest release in the alley',
-           blurb:'Madame Fifi it is — the steadiest release in the alley. Naturally.' },
-  rudy:  { meta:'Reindeer · Special Guest', desc:'Holiday power, lively hook, bell and all',
-           blurb:'Rudy it is — special guest, red nose lit. Mind the antlers.' },
-  frosty:{ meta:'Snowman · Special Guest', desc:'Jolly power, slippery hook, hat and all',
-           blurb:'Frosty it is — happy birthday! Mind the carrot.' }
+  buster:{ meta:'Bulldog · Power', desc:'Power drive — strongest arm; coarse touch, plain hook',
+           blurb:'Buster it is — power drive, name on his back. Strongest arm in the alley; coarse touch, so feather the spares.' },
+  pip:   { meta:'Terrier · Revs', desc:'Revs and bounce — biggest hook; jumpy, light power',
+           blurb:'Pip it is — revs and bounce, name on his back. Biggest hook there is; jumpy touch and light power, hang on to the curve.' },
+  cash:  { meta:'Hound · Control', desc:'Smooth control — steady aim; no extra power or hook',
+           blurb:'Cash it is — smooth control, name on his back. Steady aim and a soft touch; no extra power, no extra hook.' },
+  shorty:{ meta:'Dachshund · Heart', desc:'Cheerful scramble — lively hook; lightest power, jumpy',
+           blurb:'Shorty it is — cheerful scramble, name on his back. Lively hook and all heart; lightest power in the alley.' },
+  sarge: { meta:'Shepherd · Steady', desc:'Left-paw drill — repeats his line; straight, plain hook',
+           blurb:'Sarge it is — left-paw drill, name on his back. He repeats his line; the hook stays plain and straight.' },
+  fifi:  { meta:'Poodle · Pro', desc:'Pro glide — steadiest release; power is only ordinary',
+           blurb:'Madame Fifi it is — pro glide, name on her back. The steadiest release in the alley; the power is only ordinary. Naturally.' },
+  rudy:  { meta:'Reindeer · Special Guest', desc:'Prancing guest — power and hook; touch runs loose',
+           blurb:'Rudy it is — prancing guest, name on his back. Real power and a lively hook; the touch runs loose. Mind the antlers.' },
+  frosty:{ meta:'Snowman · Special Guest', desc:'Jolly waddle — balanced everything; master of nothing',
+           blurb:'Frosty it is — jolly waddle, name on his back. Balanced at everything, master of nothing. Happy birthday! Mind the carrot.' }
 };
+/* ================================================================
+   Each bowler his own style of bowling, with strengths and
+   weaknesses (Kenneth, 2026-12-24: "All bowlers have their name
+   on their back. And each have their own style of bowling" —
+   "With strengthens and weaknesses"). The names are painted on
+   the shirts now, every back pose: Buster, Pip, and Cash wore
+   team slogans (STRIKE KING / LUCKY ROLLERS / ALLEY MUTTS) and
+   wear their names in the same lettering, place, and arch as
+   Shorty, Sarge, Madame Fifi, Rudy, and Frosty always did.
+   The style is how the delivery itself reads, stance to finish:
+   - idle: the stance signature while he waits — Buster planted
+     and breathing slow, Pip bouncing on his toes, Cash calm,
+     Shorty wiggling, Sarge rigid, Madame Fifi poised, Rudy
+     prancing in place, Frosty rocking side to side (a waddle,
+     not a wag — he still has no tail).
+   - steps/stepAmp/gait: the walk-up — stride count, how deep
+     the steps land in his body, bob and hip sway per footfall.
+   - travel: how the approach covers ground — burst, metronome,
+     glide, heavy start.
+   - back/slide: when the arm goes back and when the slide
+     lands in the pose timeline — Pip snaps late, Madame Fifi
+     glides late, Buster winds up early and deep.
+   - tempo: the whole walk-up's duration. The shot never moves;
+     only how long his style takes to deliver it.
+   - finish: lean into the follow-through, how high the arm
+     holds, and how long he holds it before he settles to watch.
+   - blend: crossfade width between paintings — snappy for the
+     jumpy dogs, a glide for Madame Fifi.
+   The strengths and weaknesses are the stats underneath, read
+   straight off DOGS for the card bars: power (powerAdd), hook
+   (hookMul), control (control as touch, angleMul as aim
+   forgiveness). Nobody tops all three — Buster owns power and
+   pays in touch, Pip owns hook and pays everywhere else, Cash
+   and Madame Fifi own control and bring ordinary power, Rudy
+   is strong at two and loose at the third, Frosty is balanced
+   and master of nothing, Shorty is the beginner he is, and
+   Sarge repeats a straight line. */
+var BOWLER_STYLE={
+  buster:{ label:'Power drive',
+    idle:{ freq:1.0, bob:0.003, sway:0.005, lean:0.012 },
+    steps:3, stepAmp:0.80, gaitBob:1.30, gaitSway:0.80, tempo:1.08,
+    travel:[[0,0],[0.25,0.14],[0.55,0.48],[0.82,0.80],[1,1]],
+    back:0.52, slide:0.90, crouchMul:1.25, leanMul:1.20,
+    finishLean:0.040, finishArm:0.90, finishHold:1.25,
+    blend:[0.024,0.040,0.048] },
+  pip:{ label:'Revs and bounce',
+    idle:{ freq:2.6, bob:0.010, sway:0.010, lean:0.020 },
+    steps:6, stepAmp:1.25, gaitBob:1.20, gaitSway:1.30, tempo:0.88,
+    travel:[[0,0],[0.18,0.26],[0.45,0.55],[0.75,0.82],[1,1]],
+    back:0.68, slide:0.94, crouchMul:0.85, leanMul:1.15,
+    finishLean:0.015, finishArm:0.96, finishHold:0.85,
+    blend:[0.020,0.032,0.040] },
+  cash:{ label:'Smooth control',
+    idle:{ freq:1.2, bob:0.003, sway:0.003, lean:0.004 },
+    steps:4, stepAmp:0.75, gaitBob:0.70, gaitSway:0.60, tempo:1.00,
+    travel:[[0,0],[0.22,0.20],[0.52,0.50],[0.80,0.79],[1,1]],
+    back:0.60, slide:0.92, crouchMul:0.90, leanMul:0.85,
+    finishLean:0.010, finishArm:0.84, finishHold:1.05,
+    blend:[0.028,0.044,0.052] },
+  shorty:{ label:'Cheerful scramble',
+    idle:{ freq:2.2, bob:0.008, sway:0.014, lean:0.016 },
+    steps:6, stepAmp:1.15, gaitBob:1.00, gaitSway:1.20, tempo:0.92,
+    travel:[[0,0],[0.20,0.30],[0.50,0.58],[0.78,0.84],[1,1]],
+    back:0.56, slide:0.91, crouchMul:1.10, leanMul:1.10,
+    finishLean:0.030, finishArm:0.92, finishHold:0.90,
+    blend:[0.020,0.034,0.042] },
+  sarge:{ label:'Left-paw drill',
+    idle:{ freq:0.8, bob:0.0015, sway:0.0015, lean:0.000 },
+    steps:4, stepAmp:0.85, gaitBob:0.80, gaitSway:0.50, tempo:1.04,
+    travel:[[0,0],[0.25,0.25],[0.50,0.50],[0.75,0.75],[1,1]],
+    back:0.60, slide:0.92, crouchMul:0.80, leanMul:0.70,
+    finishLean:0.005, finishArm:0.88, finishHold:1.15,
+    blend:[0.022,0.036,0.044] },
+  fifi:{ label:'Pro glide',
+    idle:{ freq:0.9, bob:0.002, sway:0.004, lean:-0.012 },
+    steps:3, stepAmp:0.55, gaitBob:0.45, gaitSway:0.50, tempo:1.10,
+    travel:[[0,0],[0.28,0.16],[0.58,0.46],[0.85,0.78],[1,1]],
+    back:0.66, slide:0.94, crouchMul:0.70, leanMul:0.75,
+    finishLean:-0.020, finishArm:0.98, finishHold:1.35,
+    blend:[0.034,0.052,0.060] },
+  rudy:{ label:'Prancing guest',
+    idle:{ freq:1.8, bob:0.009, sway:0.009, lean:0.010 },
+    steps:5, stepAmp:1.10, gaitBob:1.50, gaitSway:1.20, tempo:0.96,
+    travel:[[0,0],[0.20,0.28],[0.48,0.54],[0.76,0.83],[1,1]],
+    back:0.58, slide:0.91, crouchMul:1.00, leanMul:1.05,
+    finishLean:0.025, finishArm:0.94, finishHold:1.00,
+    blend:[0.035,0.050,0.055] },
+  frosty:{ label:'Jolly waddle',
+    idle:{ freq:1.4, bob:0.005, sway:0.020, lean:0.006 },
+    steps:4, stepAmp:0.90, gaitBob:1.15, gaitSway:1.90, tempo:1.06,
+    travel:[[0,0],[0.24,0.18],[0.54,0.48],[0.82,0.79],[1,1]],
+    back:0.60, slide:0.92, crouchMul:1.15, leanMul:0.90,
+    finishLean:0.035, finishArm:0.86, finishHold:1.20,
+    blend:[0.050,0.050,0.055] }
+};
+function bowlerStyle(id){ return BOWLER_STYLE[id]||BOWLER_STYLE.buster; }
+/* the card bars, read off the same numbers the shot reads —
+   no separate rating table to drift away from the physics */
+function bowlerRatings(id){
+  var d=DOGS[id]||DOGS.buster;
+  return {
+    power:clamp(Math.round(50+d.powerAdd*600),4,100),
+    hook:clamp(Math.round(50+(d.hookMul-1)*150),4,100),
+    control:clamp(Math.round(50+(0.95-d.control)*160+(0.95-d.angleMul)*40),4,100)
+  };
+}
+/* pose timelines in his own timing: same paintings, same order,
+   boundaries where his style puts them. Frosty's windup keeps
+   the shared boundaries exactly — his cat rides the crossfade
+   into the twig hand, and that clock is not style, it's grip. */
+/* The Moon dance (Kenneth, 2026-12-24: "Bowler Moon dances at
+   the end of every game"). Every game, every bowler — Rudy and
+   Frosty included while Christmas stands — win, lose, or gutter
+   the last one. He never turns around: the glide runs backward
+   toward the camera on toe-steps that read as walking forward,
+   name on his back readable the whole way, a point at the top
+   of the glide, then he settles square to the pins, facing
+   away, name to the house. His own style sets the steps: Pip
+   and Shorty patter, Buster glides heavy, Madame Fifi glides
+   long, Frosty waddles through it (still no wag — no tail),
+   Sarge moonwalks like it's drill. */
+var MOON_DUR=3.6;
+function moonSegments(id){
+  var steps=bowlerStyle(id).steps, segs=[[0,'stance']];
+  for(var i=0;i<steps;i++)
+    segs.push([0.12+0.68*(i/steps), i%2?'stepB':'stepA']);
+  segs.push([0.80,'follow'],[0.92,'stance']);
+  return segs;
+}
+/* Strike celebrations alternate (Kenneth, 2026-12-24:
+   "Alternate between dog jumping after strike with dog doing
+   the robot"). Per bowler, per game: first strike he jumps,
+   second strike he does the robot, third jumps, and so on.
+   Turkey and streak beats keep their own celebration and don't
+   spend a turn in the alternation. The robot is all stiff
+   angles and snapped beats, back to camera the whole time —
+   name on his back readable, landing facing away. Every
+   bowler does it, Rudy and Frosty included; Frosty's twig
+   arms were practically built for it, and he still doesn't
+   wag. */
+var ROBOT_DUR=2.24, ROBOT_BEAT=0.28;
+var ROBOT_POSES=['stance','stepA','stance','stepB',
+                 'follow','stance','stepA','stance'];
+function robotSegments(){
+  return ROBOT_POSES.map(function(name,i){
+    return [i/ROBOT_POSES.length,name];
+  });
+}
+function nextStrikeCeleb(id){
+  if(!S.strikeCeleb) S.strikeCeleb={};
+  var n=S.strikeCeleb[id]||0;
+  S.strikeCeleb[id]=n+1;
+  return (n%2===0)?'jump':'robot';
+}
+function styleSegments(id,kind){
+  var st=bowlerStyle(id), back=st.back, slide=st.slide;
+  if(kind==='windup'){
+    if(id==='frosty') return WINDUP_SEGMENTS;
+    return [[0,'stance'],[back*0.20,'push'],[back*0.47,'stepA'],
+            [back*0.73,'stepB'],[back,'backswing']];
+  }
+  if(kind==='release'){
+    var sl=0.84+(slide-0.92)*1.5;
+    return [[0,'backswing'],[sl*0.24,'stepB'],[sl*0.50,'stepA'],
+            [sl*0.76,'stepB'],[sl,'slide']];
+  }
+  return [[0,'stance'],[back*0.17,'push'],[back*0.43,'stepA'],
+          [back*0.73,'stepB'],[back,'backswing'],
+          [(back+slide)/2+0.10,'stepB'],[slide,'slide']];
+}
 function dogEarned(id){
   var o=opponentById(id);
   return !!o && (S.profile.total>=o.unlock
@@ -6808,7 +7004,7 @@ function profileAddScore(score,won){
      then the reveal plays (see pendingReveal in stepPhysics) */
   if(before<RACCOON_UNLOCK && S.profile.total>=RACCOON_UNLOCK && !S.profile.bandit){
     S.profile.bandit=true; saveProfile();
-    S.pendingReveal=1.9;
+    S.pendingReveal=MOON_DUR+0.4;   /* Bandit waits for the Moon dance */
   }
   /* stamp everything this score just earned, so the unlock
      rides in the save itself and no later ladder move can
@@ -6977,8 +7173,14 @@ function renderSetup(){
       var label=!unlocked
         ? dog.name+(guest?', special guest,':'')+' locked until '
           +opp.unlock.toLocaleString()+' profile points. Demo: tap to bowl as '
-          +dog.name+' anyway, without changing your points.'
+          +dog.name+' anyway, without changing your points. '+card.desc+'.'
         : 'Bowl as '+dog.name+'. '+card.desc+'.';
+      var rt=bowlerRatings(id);
+      var stats='<span class="cstats" aria-hidden="true">'
+        +'<span class="cstat"><i>PWR</i><b><u style="width:'+rt.power+'%"></u></b></span>'
+        +'<span class="cstat"><i>HOOK</i><b><u style="width:'+rt.hook+'%"></u></b></span>'
+        +'<span class="cstat"><i>CTL</i><b><u style="width:'+rt.control+'%"></u></b></span>'
+        +'</span>';
       return '<button class="dog-card sel-card roster-card'+(guest?' guest-card':'')+(unlocked?'':' locked')
         +'" type="button" data-dog="'+id+'" '
         +'aria-pressed="'+(unlocked?picked:false)+'"'
@@ -6990,7 +7192,7 @@ function renderSetup(){
                       +'<span class="demo-shade" aria-hidden="true"><b>DEMO</b>tap to play anyway</span>'
                       +'<span class="padlock" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="#e8c37a" stroke-width="3"/><rect x="2.5" y="11" width="19" height="15" rx="3" fill="#c99a3f" stroke="#6e4d14" stroke-width="1.6"/><circle cx="12" cy="17.5" r="2.6" fill="#3a2a10"/><rect x="10.8" y="17.5" width="2.4" height="4.6" fill="#3a2a10"/></svg></span>')
         +'</span>'
-        +'<span class="card-plate"><span class="cname">'+dog.name+'</span></span>'
+        +'<span class="card-plate"><span class="cname">'+dog.name+'</span>'+stats+'</span>'
         +'<span class="cdesc">'+card.desc+'</span>'
         +'</button>';
     }).join('');
@@ -9045,7 +9247,7 @@ function newGame(mode,opponentId){
   S.aiFrames=[[],[],[],[],[],[],[],[],[],[]];
   S.frame=0; S.turn='player'; S.aiAim=null; S.aiTimer=0;
   M.teachFrame=-1;   /* a new game in the Junkyard teaches again, full then taper */
-  S.profileCounted=false; S.powerBonus=0;
+  S.profileCounted=false; S.powerBonus=0; S.strikeCeleb={};
   S.paused=false;
   /* the frame-clock toggle is a preference now, not a per-game
      button, so turning it off survives New Game */
@@ -9093,6 +9295,11 @@ function launchCommon(shot,dogId,catId,status){
   S.shotPullPct=(S.pendingPullPct!==undefined&&S.pendingPullPct!==null)
     ?S.pendingPullPct:null;
   S.pendingPullPct=null;
+  /* his style sets the walk-up's tempo (Kenneth, 2026-12-24):
+     Pip hurries, Madame Fifi glides, Buster takes his heavy
+     time. The shot itself never moves — only how long the
+     delivery takes to arrive at it. */
+  S.releaseDur=(S.releaseDur||RELEASE_T)*bowlerStyle(dogId).tempo;
   S.phase='approach'; S.approachT=0; S.followT=0; S.reactT=0;
   S.howlViaFollow=false;
   S.preview=null; clearArrowTouch(); hideScorePop();
@@ -9485,7 +9692,7 @@ function finishRoll(){
        (Kenneth caught that himself) — and each dog's own line
        in the bubble (Kenneth, 2026-12-18, lines approved) */
     showBanner(bowlerId==='fifi'?'GOOD GIRL!':'GOOD BOY!');
-    sndStrike(); sndBarks(); setMood('jump');
+    sndStrike(); sndBarks(); setMood(nextStrikeCeleb(bowlerId));
     say('dog',lines.strike,1.7); burstConfetti(70);
   }
   else if(isSpare){ showBanner('SPARE!',true); sndStrike(); setMood('wag'); say('dog',lines.spare,1.7); burstConfetti(34); }
@@ -9574,6 +9781,7 @@ function finishRoll(){
   /* the spin finishes before setup starts; the frame clock only
      runs while aiming, so it stays paused through the turkey */
   if(isTurkey) S.sweepDur=Math.max(S.sweepDur,TURKEY_DUR+0.25);
+  if(S.dogMood==='robot') S.sweepDur=Math.max(S.sweepDur,ROBOT_DUR+0.25);
   renderScoreboard();
   var left=verdict.standingIds.length;
   var who=isAiTurn()?S.opponent.name:'You';
@@ -11038,7 +11246,9 @@ function scheduleOverCollapse(finalLine){
   overCollapsePending=true;
   bannerEl.classList.add('over-banner');   /* final score in the viewport, wherever he scrolled */
   if(overCollapseT) clearTimeout(overCollapseT);
-  overCollapseT=setTimeout(collapseToSelect,2800);   /* the banner's beat */
+  overCollapseT=setTimeout(collapseToSelect,MOON_DUR*1000+500);
+  /* the banner's beat is the Moon dance's beat now — collapse
+     lands after he settles facing away (a tap still hurries) */
 }
 document.addEventListener('pointerdown',function(e){
   if(!overCollapsePending) return;
@@ -11075,6 +11285,7 @@ function unlockedSuffix(unlockedNow){
 }
 function gameOver(){
   hideScorePop();
+  S.shotDogId=S.dogId;   /* your bowler takes the Moon dance, VS or solo */
   S.phase='over'; updateTimerUI();   /* clock flash can't outlive the game */
   var totals=frameTotals(S.frames), score=totals[9]||0;
   if(!S.profileCounted) statScore(score);   /* once per finished game */
@@ -11098,8 +11309,9 @@ function gameOver(){
       +' Your '+score+' joins the profile total: '
       +S.profile.total.toLocaleString()+' points.'
       +unlockedText(unlockedNow)
+      +' And the bowler moon-dances, name on his back.'
       +' Hit New game to run it back.');
-    setMood(won?'jump':'watch');
+    setMood('moon');   /* the Moon dance ends every game */
     say('dog', won?'We eat tonight!':'Rematch. Now.',3);
     if(won) burstConfetti(110);
     renderScoreboard(); renderProfile();
@@ -11120,8 +11332,9 @@ function gameOver(){
   showBanner(finalTitle, score!==300, 3200);
   setStatus(verdict+' Profile total: '+S.profile.total.toLocaleString()+' points.'
     +unlockedText(unlockedNow)
+    +' And the bowler moon-dances, name on his back.'
     +' Hit New game to run it back.');
-  if(S.dogMood!=='howl') setMood(score>=170?'jump':'watch');
+  setMood('moon');   /* the Moon dance ends every game, guttered last ball or not */
   say('dog', score>=170?'We eat tonight!':'Rematch. Now.',3);
   if(score>=170) burstConfetti(110);
   renderScoreboard(); renderProfile();
@@ -11252,7 +11465,7 @@ function stepPhysics(dt){
          holds the follow-through a full beat before settling
          to watch. The turkey spin is the one front-facing
          exception, and it lands back-view like everyone. */
-      if(S.followT>1.05) setMood('watch');
+      if(S.followT>bowlerStyle(S.shotDogId).finishHold) setMood('watch');
     }
     S.rollT+=dt;
     stepMouse(pdt);
@@ -22283,6 +22496,7 @@ function dogPose(){
     : (isAiTurn() && S.aiAim) ? S.aiAim.stance : aim.stance;
   var stanceX = CX + stance*HALF_FOUL;
   var mood = S.dogMood, dogId = displayDogId();
+  var style = bowlerStyle(dogId);
   var hMul = DOGS[dogId].hMul;
   var lineOff = (DOGS[dogId].lineOff!==undefined)?DOGS[dogId].lineOff:0.30;
   var scr0 = approachScreen(STANCE_FT);
@@ -22299,7 +22513,13 @@ function dogPose(){
        in the most literal sense. The cat hand overrides the
        bowling arm in the rig; this is the counter-swing arm. */
     armR:{x:h0*0.31,y:-h0*0.43}, armL:{x:-h0*0.31,y:-h0*0.43},
-    hop:0, howlP:0, wagSpeed:5, wagAmp:0.4
+    hop:0, howlP:0, wagSpeed:5, wagAmp:0.4,
+    /* his stance signature while he waits (Kenneth, 2026-12-24):
+       idle bob/sway/lean in his own rhythm, read by drawDog as
+       a transform around his shoes so the cat rides it too */
+    idleBob:-Math.abs(Math.sin(S.time*style.idle.freq*Math.PI))*h0*style.idle.bob,
+    idleSway:Math.sin(S.time*style.idle.freq*Math.PI*2)*style.idle.sway,
+    idleLean:style.idle.lean, finishLean:0
   };
   if((S.phase==='aim'||S.phase==='setup') && !isAiTurn()){
     /* placement on the foul line, then the pull walks him
@@ -22312,11 +22532,16 @@ function dogPose(){
     var hp=scrP.dogH*hMul;
     p.h=hp; p.baseY=scrP.baseY; p.x=stanceX-hp*lineOff; p.laneHalf=scrP.half;
     p.pullU=pu; p.swing=sw;
-    p.crouch=keyLerp(sw,[[0,0.10],[0.18,0.16],[0.45,0.12],[0.70,0.20],[0.88,0.34],[1,0.38]]);
-    p.lean=keyLerp(sw,[[0,0.015],[0.4,-0.02],[0.62,-0.06],[0.85,0.05],[1,0.10]]);
-    /* stepping backward while the pull walks him back */
-    p.stepPhase=pu*Math.PI*3;
-    p.stepAmp=M.slide ? 0.55*smooth(0.02,0.14,pu) : 0;
+    p.crouch=keyLerp(sw,[[0,0.10],[0.18,0.16],[0.45,0.12],[0.70,0.20],[0.88,0.34],[1,0.38]])*style.crouchMul;
+    p.lean=keyLerp(sw,[[0,0.015],[0.4,-0.02],[0.62,-0.06],[0.85,0.05],[1,0.10]])*style.leanMul;
+    /* stepping backward while the pull walks him back, in his
+       own stride — Pip and Shorty patter, Buster and Madame
+       Fifi take long slow steps */
+    p.stepPhase=pu*Math.PI*style.steps*0.75;
+    p.stepAmp=(M.slide ? 0.55*smooth(0.02,0.14,pu) : 0)*style.stepAmp;
+    /* the stance signature settles as the pull takes him */
+    var idleKeep=1-smooth(0.02,0.20,pu);
+    p.idleBob*=idleKeep; p.idleSway*=idleKeep; p.idleLean*=idleKeep;
     var pcx=keyLerp(sw,[[0,0.30],[0.18,0.27],[0.38,0.34],[0.62,0.40],[0.82,0.33],[1,0.30]]);
     var pcy=keyLerp(sw,[[0,-0.80],[0.18,-0.74],[0.38,-0.50],[0.62,-0.60],[0.82,-0.50],[1,-0.68]]);
     p.cat={ x:(dogId==='sarge'?-1:1)*pcx*hp, y:pcy*hp,
@@ -22339,18 +22564,18 @@ function dogPose(){
        breath of gather, quicker through the middle steps, and
        settling into the slide instead of stopping dead on it.
        Position only — release timing and the shot never moved. */
-    var ft=lerp(startFt,SLIDE_FT,
-      keyLerp(u,[[0,0],[0.22,0.18],[0.52,0.50],[0.80,0.79],[1,1]]));
+    var ft=lerp(startFt,SLIDE_FT,keyLerp(u,style.travel));
     var scr=approachScreen(ft);
     var h=scr.dogH*hMul;
     p.h=h; p.baseY=scr.baseY; p.x=stanceX-h*lineOff; p.laneHalf=scr.half;
     p.pullU=S.pullU; p.swing=sw2;
-    p.crouch=keyLerp(sw2,[[0,0.10],[0.18,0.16],[0.45,0.12],[0.70,0.20],[0.88,0.34],[1,0.38]]);
-    p.lean=keyLerp(sw2,[[0,0.015],[0.4,-0.02],[0.62,-0.06],[0.85,0.05],[1,0.10]]);
-    /* approach steps: two full leg cycles, alternating lift
+    p.crouch=keyLerp(sw2,[[0,0.10],[0.18,0.16],[0.45,0.12],[0.70,0.20],[0.88,0.34],[1,0.38]])*style.crouchMul;
+    p.lean=keyLerp(sw2,[[0,0.015],[0.4,-0.02],[0.62,-0.06],[0.85,0.05],[1,0.10]])*style.leanMul;
+    /* approach steps in his own stride count, alternating lift
        and swing, settling into the slide */
-    p.stepPhase=u*Math.PI*4;
-    p.stepAmp=smooth(0.02,0.16,u)*(1-smooth(0.76,0.94,u));
+    p.stepPhase=u*Math.PI*style.steps;
+    p.stepAmp=smooth(0.02,0.16,u)*(1-smooth(0.76,0.94,u))*style.stepAmp;
+    p.idleBob=0; p.idleSway=0; p.idleLean=0;
     p.slide=smooth(0.78,1,sw2);
     /* arm swing through: wherever the windup left it, down
        and through to the release, cat in the paw the whole way */
@@ -22370,7 +22595,12 @@ function dogPose(){
     p.h=hs; p.baseY=scrS.baseY; p.x=stanceX-hs*lineOff; p.laneHalf=scrS.half; p.cat=null;
     if(mood==='follow'){
       var f=clamp(S.followT/0.45,0,1);
-      p.slide=lerp(1,0.85,f); p.crouch=lerp(0.38,0.20,f); p.lean=lerp(0.10,-0.03,f);
+      p.slide=lerp(1,0.85,f); p.crouch=lerp(0.38,0.20,f)*style.crouchMul;
+      p.lean=lerp(0.10,-0.03,f)*style.leanMul;
+      /* the finish is his: Buster drives through it, Madame Fifi
+         holds hers high and poised, Sarge barely leans at all */
+      p.finishLean=style.finishLean*f;
+      p.idleBob=0; p.idleSway=0; p.idleLean=0;
       /* the finish is the bowling arm's, held: right paw high
          for the right-handers, and Sarge — the lefty, cat in
          his left paw all the way through the walk-up and
@@ -22380,10 +22610,10 @@ function dogPose(){
          was rebuilt to match; this rig is the fallback and
          the arm anchors, so it holds the same side. */
       if(dogId==='sarge'){
-        p.armL={x:-hs*0.42,y:-hs*lerp(0.96,0.84,f)};
+        p.armL={x:-hs*0.42,y:-hs*lerp(0.96,style.finishArm,f)};
         p.armR={x:hs*0.40,y:-hs*0.60};
       } else {
-        p.armR={x:hs*0.42,y:-hs*lerp(0.96,0.84,f)};
+        p.armR={x:hs*0.42,y:-hs*lerp(0.96,style.finishArm,f)};
         p.armL={x:-hs*0.40,y:-hs*0.60};
       }
       p.wagSpeed=8; p.wagAmp=0.65;
@@ -22416,6 +22646,70 @@ function dogPose(){
         p.wagSpeed=0; p.wagAmp=0;
         p.armR={x:hs*0.34,y:-hs*0.40};
         p.armL={x:-hs*0.34,y:-hs*0.40};
+      } else if(mood==='moon'){
+        /* the Moon dance: glide backward toward the camera
+           while the toe-steps read forward, lean back a touch,
+           shoulders swaying on the beat, point at the top of
+           the glide, settle facing away. Position rides the
+           approach perspective, so he grows as he glides home
+           exactly like walking back does. */
+        var mu=clamp(S.reactT/MOON_DUR,0,1);
+        var glide=smooth(0.12,0.80,mu);
+        var ftM=lerp(SLIDE_FT,SLIDE_FT+2.4,glide);
+        var scrM=approachScreen(ftM);
+        p.h=scrM.dogH*hMul; p.baseY=scrM.baseY;
+        p.x=stanceX-p.h*lineOff
+           +Math.sin(mu*Math.PI*style.steps)*p.h*0.045*style.gaitSway;
+        p.laneHalf=scrM.half;
+        p.slide=0.25*(1-glide);
+        p.crouch=0.10+0.10*smooth(0.02,0.12,mu)*(1-smooth(0.12,0.30,mu))
+                +0.06*smooth(0.80,0.88,mu)*(1-smooth(0.92,1,mu));
+        p.lean=-0.035*smooth(0.12,0.30,mu)*(1-smooth(0.80,0.95,mu));
+        p.finishLean=Math.sin(mu*Math.PI*style.steps*2)*0.030*style.gaitSway
+                    *(smooth(0.10,0.25,mu)*(1-smooth(0.85,1,mu)));
+        p.idleBob=0; p.idleSway=0; p.idleLean=0;
+        p.stepPhase=mu*Math.PI*style.steps*2;
+        p.stepAmp=0.35*style.stepAmp*smooth(0.10,0.25,mu)
+                 *(1-smooth(0.78,0.90,mu));
+        p.hop=Math.sin(clamp((mu-0.80)/0.08,0,1)*Math.PI)*10
+             *smooth(0.79,0.81,mu)*(1-smooth(0.88,0.92,mu));
+        var point=smooth(0.80,0.88,mu)*(1-smooth(0.92,1,mu));
+        if(dogId==='sarge'){
+          p.armL={x:-p.h*0.42,y:-p.h*lerp(0.55,style.finishArm,point)};
+          p.armR={x:p.h*0.36,y:-p.h*0.48};
+        } else {
+          p.armR={x:p.h*0.42,y:-p.h*lerp(0.55,style.finishArm,point)};
+          p.armL={x:-p.h*0.36,y:-p.h*0.48};
+        }
+        p.wagSpeed=(dogId==='frosty')?0:20;
+        p.wagAmp=(dogId==='frosty')?0:0.9;
+      } else if(mood==='robot'){
+        /* the robot: every parameter snaps on the beat and
+           holds — crouch, lean, shoulder tilt, arm angles all
+           move like hinges, with one short mechanical settle
+           at the top of each beat. Back to camera throughout;
+           the last beat is stance, facing away. */
+        var beat=Math.min(ROBOT_POSES.length-1,
+                          Math.floor(S.reactT/ROBOT_BEAT));
+        var bt=clamp((S.reactT-beat*ROBOT_BEAT)/0.07,0,1);
+        var prev=Math.max(0,beat-1);
+        var crouches=[0.08,0.16,0.22,0.16,0.26,0.10,0.16,0.08];
+        var leans=[0,0.045,-0.02,-0.045,0.06,0.02,-0.045,0];
+        var tilts=[0,0.05,-0.06,-0.05,0.07,-0.04,0.05,0];
+        var shifts=[0,-0.035,0,0.035,-0.02,0.02,-0.035,0];
+        var armUp=[0.45,0.95,0.70,0.45,1.0,0.45,0.45,0.45];
+        var armUpL=[0.45,0.45,0.70,0.95,0.45,0.95,0.95,0.45];
+        function snap(arr){ return lerp(arr[prev],arr[beat],bt); }
+        p.x+=snap(shifts)*hs;
+        p.slide=0.15; p.hop=0; p.stepAmp=0;
+        p.crouch=snap(crouches); p.lean=snap(leans);
+        p.finishLean=snap(tilts);
+        p.idleBob=0; p.idleSway=0; p.idleLean=0;
+        var leadR=(dogId!=='sarge');
+        p.armR={x:hs*0.40,y:-hs*(leadR?snap(armUp):snap(armUpL))};
+        p.armL={x:-hs*0.40,y:-hs*(leadR?snap(armUpL):snap(armUp))};
+        p.wagSpeed=(dogId==='frosty')?0:14;
+        p.wagAmp=(dogId==='frosty')?0:0.5;
       } else if(mood==='sad'){
         p.crouch=0.30; p.lean=0.10; p.wagSpeed=3; p.wagAmp=0.16;
         p.armR={x:hs*0.30,y:-hs*0.40};
@@ -22427,13 +22721,13 @@ function dogPose(){
 }
 var DOG_STYLE={
   buster:{ fur:'#a96a33', furDark:'#7e4c20', patch:'#f3e6cf', ear:'#7e4c20',
-           shirt:'#57b7b2', shirtDark:'#3d8f8b', yoke:'#f3e6cf', text:'STRIKE KING',
+           shirt:'#57b7b2', shirtDark:'#3d8f8b', yoke:'#f3e6cf', text:'BUSTER',
            tailLen:0.085, tailW:0.058, shoeL:'#8a5a34', shoeR:'#8a5a34', brace:true },
   pip:{ fur:'#e8dcc4', furDark:'#c9b48c', patch:null, ear:'#a5662f',
         shirt:'#d94f3d', shirtDark:'#b32727', yoke:null, stripes:'#f5b53f',
-        text:'LUCKY ROLLERS', tailLen:0.21, tailW:0.045, shoeL:'#c23b2e', shoeR:'#c23b2e', brace:false },
+        text:'PIP', tailLen:0.21, tailW:0.045, shoeL:'#c23b2e', shoeR:'#c23b2e', brace:false },
   cash:{ fur:'#b3814a', furDark:'#8f6132', patch:null, ear:'#8f6132',
-         shirt:'#6fb8b2', shirtDark:'#4a918c', yoke:'#f3e6cf', text:'ALLEY MUTTS',
+         shirt:'#6fb8b2', shirtDark:'#4a918c', yoke:'#f3e6cf', text:'CASH',
          tailLen:0.36, tailW:0.038, shoeL:'#7a7f85', shoeR:'#c23b2e', brace:false },
   shorty:{ fur:'#9a5a28', furDark:'#6e3d16', patch:null, ear:'#6e3d16',
          shirt:'#f2b83b', shirtDark:'#c98a1e', yoke:'#6e3d16', text:'SHORTY',
@@ -22953,16 +23247,19 @@ function currentSpritePose(pose){
      cup whipped from hip to over his head in a thumb's
      twitch. A twentieth of the pull each side of the
      boundary is a swing a thumb can pace. */
-  var bw=(dogId==='frosty') ? [0.050,0.050,0.055]
-       : (dogId==='rudy') ? [0.035,0.050,0.055] : [0.026,0.042,0.050];
+  /* crossfade width and pose boundaries in his own timing
+     (Kenneth, 2026-12-24): the jumpy dogs cut snappy, Madame
+     Fifi glides, Frosty and Rudy keep the wide windows their
+     cat-in-hand clocks were built on */
+  var bw=bowlerStyle(dogId).blend;
   if(S.phase==='approach'){
     var v=clamp(S.approachT/releaseDur(),0,1);
     if(S.approachFromPull && pullSwing(S.pullU)>=0.58)
-      return segmentPose(dogId,pose,RELEASE_SEGMENTS,v,bw[2]);
-    return segmentPose(dogId,pose,APPROACH_SEGMENTS,approachSwing(v),bw[1]);
+      return segmentPose(dogId,pose,styleSegments(dogId,'release'),v,bw[2]);
+    return segmentPose(dogId,pose,styleSegments(dogId,'approach'),approachSwing(v),bw[1]);
   }
   if((S.phase==='aim'||S.phase==='setup') && !isAiTurn() && aimPullU()>0.02)
-    return segmentPose(dogId,pose,WINDUP_SEGMENTS,aimPullU(),bw[0],true);
+    return segmentPose(dogId,pose,styleSegments(dogId,'windup'),aimPullU(),bw[0],true);
   if(S.phase==='aim'||S.phase==='menu'||S.phase==='setup'){
     /* Frosty doesn't wag — no tail (Kenneth, 2026-12-23).
        The stance flip below swings the scarf ends side to
@@ -23020,6 +23317,19 @@ function currentSpritePose(pose){
       return { name:'jump', blend:{name:'jumpR',w:hw} };
     }
     return { name:(Math.floor(S.time/0.18)%2?'jumpR':'jump') };
+  }
+  if(mood==='moon'){
+    /* back paintings only, start to finish — stance, toe-steps,
+       the point, stance again — so the name on his back reads
+       through the whole dance and he ends facing away */
+    return segmentPose(dogId,pose,moonSegments(dogId),
+                       clamp(S.reactT/MOON_DUR,0,1),0.045);
+  }
+  if(mood==='robot'){
+    /* snapped cuts, barely a blend — a robot doesn't crossfade.
+       Back paintings only, stance to finish, name readable. */
+    return segmentPose(dogId,pose,robotSegments(),
+                       clamp(S.reactT/ROBOT_DUR,0,0.999),0.012);
   }
   if(mood==='turkey') return { name:'wag' };   /* drawDog spins him */
   if(mood==='howl'){
@@ -23312,7 +23622,7 @@ function dogSpriteDraw(pose){
    separately: his total apparent width shrinks as he turns,
    the panel of his back that's turning away compresses hard
    while the panel coming toward you opens up, and the spine —
-   the white blaze, "STRIKE KING," the pins on his shirt — walks
+   the white blaze, "BUSTER," the pins on his shirt — walks
    off center toward the compressed side. That last one is why
    a single notch is readable at all. Width alone barely moves
    in the first nine degrees, but the graphic shifting against
@@ -23811,9 +24121,11 @@ function drawDog(){
      again deeper, on the same step phase, so the steps
      land in his body; the cat rides the same bob below
      and never leaves the glove for it. */
-  var gait=(pose.dogId==='rudy')?1.5:1;
-  var walkBob=-Math.abs(Math.sin(pose.stepPhase))*h*0.011*gait*pose.stepAmp;
-  var walkSway=Math.sin(pose.stepPhase)*0.014*gait*pose.stepAmp;
+  var gaitStyle=bowlerStyle(pose.dogId);
+  var walkBob=-Math.abs(Math.sin(pose.stepPhase))*h*0.011*gaitStyle.gaitBob*pose.stepAmp
+              +(pose.idleBob||0);
+  var walkSway=Math.sin(pose.stepPhase)*0.014*gaitStyle.gaitSway*pose.stepAmp
+              +(pose.idleSway||0)+(pose.idleLean||0)+(pose.finishLean||0);
   var turn=dogTurnNotches();
   var sprite=turnedSprite(pose.dogId,sp.name,img,meta.ax,turn);
   var blend=drawn.blend||null;
@@ -25823,6 +26135,84 @@ function regressionCheap(){
     S.phase=kPhase; S.dogId=kDog; S.shotDogId=kShotDog;
     S.mode=kMode; S.turn=kTurn; S.dogMood=kMood;
   })();
+  /* names on backs, own style, strengths and weaknesses
+     (Kenneth, 2026-12-24): every bowler's shirt text is his
+     name, every style signature is distinct, no bowler tops
+     all three rating bars, and touch answers in the order the
+     cards promise — steady hands feather a soft shot, jumpy
+     hands run it hot or dead. Pose timelines stay ordered. */
+  (function(){
+    var sigs={}, labels={};
+    Object.keys(DOGS).forEach(function(id){
+      ok(DOG_STYLE[id].text===DOGS[id].name.toUpperCase(),
+         'name on back '+id+': '+DOG_STYLE[id].text);
+      var st=BOWLER_STYLE[id];
+      ok(!!st,'bowler style '+id);
+      if(st){
+        var sig=[st.steps,st.tempo,st.back,st.idle.freq,st.finishHold].join('/');
+        ok(!sigs[sig],'style signature distinct '+id);
+        sigs[sig]=id; labels[st.label]=id;
+        ['windup','approach','release'].forEach(function(kind){
+          var segs=styleSegments(id,kind), ordered=true;
+          for(var i=1;i<segs.length;i++)
+            if(segs[i][0]<=segs[i-1][0]) ordered=false;
+          ok(ordered,'style segments ordered '+id+'/'+kind);
+        });
+      }
+    });
+    ok(Object.keys(labels).length===8,'eight style labels');
+    var tops={ power:0, hook:0, control:0 };
+    Object.keys(DOGS).forEach(function(id){
+      var r=bowlerRatings(id);
+      ['power','hook','control'].forEach(function(k){
+        if(r[k]>tops[k]) tops[k]=r[k];
+      });
+    });
+    Object.keys(DOGS).forEach(function(id){
+      var r=bowlerRatings(id);
+      var n=(r.power>=tops.power)+(r.hook>=tops.hook)+(r.control>=tops.control);
+      ok(n<3,'no bowler best at everything '+id);
+    });
+    ok(bowlerRatings('buster').power===tops.power,'Buster owns power');
+    ok(bowlerRatings('pip').hook===tops.hook,'Pip owns hook');
+    ok(bowlerRatings('fifi').control===tops.control,'Madame Fifi owns control');
+    var soft={ stance:0, angle:0, hook:0, power:0.55 };
+    ok(shotFromAim(soft,'fifi','mochi').power>
+       shotFromAim(soft,'pip','mochi').power,
+       'steady touch feathers a soft shot, jumpy touch dies');
+    var good={ stance:0, angle:0, hook:0, power:0.95 };
+    ok(Math.abs(shotFromAim(good,'fifi','mochi').power-0.96)<0.001,
+       'good roll power unchanged by touch');
+    /* Moon dance ends every game: back paintings only, ordered,
+       and he finishes in stance facing away, name to camera */
+    ok(MOON_DUR>3,'moon dance duration');
+    Object.keys(DOGS).forEach(function(id){
+      var ms=moonSegments(id), ordered=true, backs=true;
+      for(var i=0;i<ms.length;i++){
+        if(i&&ms[i][0]<=ms[i-1][0]) ordered=false;
+        if(['stance','stepA','stepB','follow'].indexOf(ms[i][1])<0) backs=false;
+      }
+      ok(ordered&&backs,'moon dance backs only '+id);
+      ok(ms[ms.length-1][1]==='stance','moon dance ends facing away '+id);
+    });
+    /* strike celebrations alternate jump/robot per bowler;
+       robot is back paintings only and lands facing away */
+    (function(){
+      var keep=S.strikeCeleb; S.strikeCeleb={};
+      ok(nextStrikeCeleb('buster')==='jump','strike celeb 1 jumps');
+      ok(nextStrikeCeleb('buster')==='robot','strike celeb 2 robots');
+      ok(nextStrikeCeleb('buster')==='jump','strike celeb 3 jumps');
+      ok(nextStrikeCeleb('pip')==='jump','strike celeb is per bowler');
+      S.strikeCeleb=keep;
+      var rs=robotSegments(), ordered=true, backs=true;
+      for(var i=0;i<rs.length;i++){
+        if(i&&rs[i][0]<=rs[i-1][0]) ordered=false;
+        if(['stance','stepA','stepB','follow'].indexOf(rs[i][1])<0) backs=false;
+      }
+      ok(ordered&&backs,'robot backs only');
+      ok(rs[rs.length-1][1]==='stance','robot lands facing away');
+    })();
+  })();
   /* chasers, catcher timing, mouse, snow, speed — Kenneth's
      standing direction (2026-12-23): all of it integrated in
      every build, regression covering all of it, failing loud.
@@ -26490,6 +26880,38 @@ regressionCheap();
       S.dogAlpha=0.55; S.ballAlpha=0.55;
     }
   }
+  if(q.has('moon')){
+    /* stage the Moon dance at an exact beat for screenshots:
+       ?nostats&dog=fifi&moon=1.8&hold=1 (seconds into the dance) */
+    go(); enterPlayLayout(); freshRack(false);
+    S.shot=shotFromAim(); S.shotDogId=S.dogId; S.shotCatId=S.catId;
+    promoteArt(function(k){
+      return k===curVenue().art || k.indexOf('sprite:'+S.dogId+':')===0 ||
+        k.indexOf(S.catId)===0;
+    });
+    S.phase='over'; S.dogMood='moon';
+    var tc=document.getElementById('titleOpening'); if(tc) tc.remove();
+    overlayEl.hidden=true;
+    S.reactT=clamp(parseFloat(q.get('moon'))||0,0,MOON_DUR);
+    S.dogAlpha=1; S.ballAlpha=1;
+    S.catGone=true; S.sim.ball.position.set(0.05,PHYS.BALL_R,17);
+  }
+  if(q.has('robot')){
+    /* stage the robot at an exact beat for screenshots:
+       ?nostats&dog=rudy&robot=1.1&hold=1 (seconds in) */
+    go(); enterPlayLayout(); freshRack(false);
+    S.shot=shotFromAim(); S.shotDogId=S.dogId; S.shotCatId=S.catId; S.sweepDur=9;
+    promoteArt(function(k){
+      return k===curVenue().art || k.indexOf('sprite:'+S.dogId+':')===0 ||
+        k.indexOf(S.catId)===0;
+    });
+    S.phase='sweeping'; S.dogMood='robot';
+    var tc=document.getElementById('titleOpening'); if(tc) tc.remove();
+    overlayEl.hidden=true;
+    S.reactT=clamp(parseFloat(q.get('robot'))||0,0,ROBOT_DUR);
+    S.dogAlpha=1; S.ballAlpha=1;
+    S.catGone=true; S.sim.ball.position.set(0.05,PHYS.BALL_R,17);
+  }
   if(q.has('intro')){
     go(); enterPlayLayout();
     if(q.has('cat')) S.catId=q.get('cat');
@@ -26812,6 +27234,11 @@ window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
              selectDog:selectDog, drawRandomOpponent:drawRandomOpponent,
              setSetupMode:setSetupMode, showVsReveal:showVsReveal, hideVsReveal:hideVsReveal,
              dogUnlocked:dogUnlocked, renderSetup:renderSetup,
+             BOWLER_STYLE:BOWLER_STYLE, bowlerStyle:bowlerStyle,
+             bowlerRatings:bowlerRatings, styleSegments:styleSegments,
+             MOON_DUR:MOON_DUR, moonSegments:moonSegments,
+             ROBOT_DUR:ROBOT_DUR, robotSegments:robotSegments,
+             nextStrikeCeleb:nextStrikeCeleb,
              scoreHalfNow:scoreHalfNow, renderScoreboard:renderScoreboard, DOGS:DOGS, CATS:CATS,
              showScorePop:showScorePop, hideScorePop:hideScorePop, updateHUD:updateHUD,
              enterPlayLayout:enterPlayLayout, exitPlayLayout:exitPlayLayout, fitPlayScreen:fitPlayScreen,
