@@ -4357,6 +4357,142 @@ window.BACPerf=BACPerf;
        still nowhere near the rack */
     body.playing .banner{ top:19%; }
   }
+
+  /* ---------- Store + Challenge (Kenneth, 2026-12-24) ---------- */
+  .bac-final-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 2px}
+  .bac-final-actions[hidden]{display:none}
+  .bac-challenge-btn{border:2px solid #7c2d12;border-radius:999px;background:linear-gradient(180deg,#f6c453,#e08a1e);
+    color:#3a1c04;font-family:Fredoka,sans-serif;font-weight:700;font-size:15px;padding:10px 18px;cursor:pointer;
+    box-shadow:0 3px 0 #7c2d12}
+  .bac-challenge-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7c2d12}
+  .bac-challenge-btn.alt{background:linear-gradient(180deg,#2e7d73,#17534e);color:#fff7e8;border-color:#0d3531;box-shadow:0 3px 0 #0d3531}
+  .bac-challenge-chip{margin:8px auto 2px;max-width:460px;background:linear-gradient(180deg,#3a2412,#24160d);
+    border:2px solid #f0b84a;border-radius:14px;color:#ffe9c4;font-weight:800;font-size:13.5px;
+    padding:9px 12px;text-align:center;line-height:1.4}
+  .bac-challenge-chip[hidden]{display:none}
+  .bac-challenge-chip b{color:#ffd98a}
+  .bac-modal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;
+    background:rgba(8,4,2,.72);padding:16px}
+  .bac-modal.open{display:flex}
+  .bac-card{width:min(460px,100%);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#38220f,#24160d);
+    border:3px solid #f0b84a;border-radius:22px;color:#fff7e8;padding:22px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    box-shadow:0 24px 60px rgba(0,0,0,.6);text-align:center}
+  .bac-card .kick{font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#ffd98a}
+  .bac-card h2{font-family:Fredoka,sans-serif;font-size:32px;line-height:1.05;margin:8px 0 6px;color:#fff7e8}
+  .bac-card p{color:#f3dfb8;font-weight:700;line-height:1.5;margin:8px 0}
+  .bac-bigscore{font-family:Fredoka,sans-serif;font-size:64px;line-height:1;color:#ffd98a;margin:8px 0 2px;
+    text-shadow:0 3px 0 #7c2d12}
+  .bac-meta{color:#d8b98a;font-weight:800;font-size:13px}
+  .bac-btn{display:block;width:100%;border:0;border-radius:14px;background:#f2b53a;color:#3a2104;
+    font-family:Fredoka,sans-serif;font-weight:700;font-size:17px;padding:14px;margin-top:12px;cursor:pointer}
+  .bac-btn.teal{background:#0f766e;color:#fff}
+  .bac-btn:disabled{background:#57412a;color:#c9a86f;cursor:not-allowed}
+  .bac-ghost{display:block;width:100%;border:0;background:none;color:#ffe9c4;font-weight:900;
+    padding:12px;cursor:pointer;font-size:15px}
+  .bac-card label{display:block;text-align:left;font-weight:900;color:#d8b98a;font-size:12px;
+    letter-spacing:.08em;text-transform:uppercase;margin:14px 0 6px}
+  .bac-card input[type=text]{width:100%;border:2px solid #6d4520;border-radius:12px;background:#170f09;
+    color:#fff7e8;font:inherit;font-weight:800;font-size:16px;padding:12px}
+  .bac-linkrow{display:flex;gap:8px}
+  .bac-linkrow input{flex:1;min-width:0;font-size:12.5px!important}
+  .bac-linkrow button{flex:none;border:0;border-radius:12px;background:#0f766e;color:#fff;
+    font-family:Fredoka,sans-serif;font-weight:700;padding:0 16px;cursor:pointer}
+  .bac-note{font-size:12.5px!important;color:#c9a86f!important}
+  .bac-sheet-in label{display:block;text-align:left;font-weight:900;color:#d8b98a;font-size:12px;
+    letter-spacing:.08em;text-transform:uppercase;margin:14px 0 6px}
+  .bac-sheet-in input[type=text]{width:100%;border:2px solid #6d4520;border-radius:12px;background:#170f09;
+    color:#fff7e8;font:inherit;font-weight:800;font-size:16px;padding:12px}
+  /* store */
+  .bac-store{position:fixed;inset:0;z-index:110;display:none;background:#17100b;color:#fff7e8;overflow:auto}
+  .bac-store.open{display:block}
+  .bac-store-in{max-width:560px;margin:0 auto;background:#24160d;min-height:100%;box-shadow:0 0 60px rgba(0,0,0,.7);
+    padding-bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .bac-hero{position:relative}
+  .bac-hero img{width:100%;height:340px;object-fit:cover;object-position:center 30%;display:block}
+  .bac-hero::after{content:"";position:absolute;inset:auto 0 0;height:58%;
+    background:linear-gradient(transparent,#24160d)}
+  .bac-hero-copy{position:absolute;left:20px;right:20px;bottom:12px;z-index:2}
+  .bac-hero-copy h2{font-family:Fredoka,sans-serif;font-size:42px;line-height:.95;margin:4px 0 6px;
+    text-shadow:0 3px 14px #000;color:#fff7e8}
+  .bac-hero-copy p{margin:0;color:#ffe9c4;font-weight:700;line-height:1.4;max-width:40ch}
+  .bac-store-close{position:absolute;top:14px;right:14px;z-index:3;border:2px solid #f0b84a;border-radius:999px;
+    background:rgba(23,15,9,.88);color:#ffe9c4;font-family:Fredoka,sans-serif;font-weight:700;
+    font-size:15px;padding:9px 16px;cursor:pointer}
+  .bac-balance{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 16px;
+    background:rgba(23,15,9,.96);border-bottom:3px solid #8a5a2b}
+  .bac-coin{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;
+    background:radial-gradient(circle at 35% 30%,#fff0b3,#f2b53a 55%,#b96f12);color:#6b3b05;
+    font-weight:900;border:2px solid #ffe29a}
+  .bac-balance small{display:block;color:#d8b98a;font-weight:900;letter-spacing:.08em;
+    text-transform:uppercase;font-size:10px}
+  .bac-balance strong{font-size:24px;line-height:1}
+  .bac-balance .opens{margin-left:auto;text-align:right;color:#ffd98a;font-weight:800;
+    font-size:12px;line-height:1.3}
+  .bac-balance .opens b{display:block;color:#fff;font-size:13.5px}
+  .bac-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:14px 14px 4px}
+  .bac-tabs button{border:2px solid #6d4520;background:#2e1c0f;color:#ffe9c4;border-radius:999px;
+    padding:9px 2px;font-weight:900;font-size:13px;cursor:pointer}
+  .bac-tabs button[aria-pressed=true]{background:#f2b53a;color:#3a2104;border-color:#ffd98a}
+  .bac-shelf{padding:16px 14px 4px}
+  .bac-shelf h3{font-family:Fredoka,sans-serif;font-size:28px;margin:0;color:#fff7e8}
+  .bac-lede{color:#ecd3a6;line-height:1.45;margin:6px 0 14px;font-weight:600}
+  .bac-shelf-img{width:100%;height:180px;object-fit:cover;object-position:center 35%;
+    border-radius:18px;border:3px solid #8a5a2b;display:block;margin-bottom:14px}
+  .bac-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .bac-item{border:2px solid #6d4520;background:linear-gradient(180deg,#38220f,#2a180a);border-radius:18px;
+    padding:13px;text-align:left;color:inherit;width:100%;display:flex;flex-direction:column;gap:6px;
+    position:relative;cursor:pointer;font:inherit}
+  .bac-item:active{transform:scale(.985)}
+  .bac-item .icon{height:68px;border-radius:13px;display:grid;place-items:center;
+    background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.18),transparent 65%),var(--tint,#0f766e)}
+  .bac-item .icon svg{width:50px;height:50px;stroke:#fff7e8;fill:none;stroke-width:2.4;
+    stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+  .bac-item h4{margin:2px 0 0;font-size:16.5px;line-height:1.15;color:#fff7e8}
+  .bac-item .bac-venue{color:#d8b98a;font-size:12px;font-weight:800}
+  .bac-item .effect{color:#f3dfb8;font-size:13px;line-height:1.35;font-weight:600;flex:1}
+  .bac-price{display:flex;align-items:center;gap:6px;font-weight:900;color:#ffd98a;font-size:17px}
+  .bac-price i{width:20px;height:20px;border-radius:50%;flex:none;
+    background:radial-gradient(circle at 35% 30%,#fff0b3,#f2b53a 60%,#b96f12);border:1px solid #ffe29a}
+  .bac-state{font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+  .bac-state.owned{color:#5eead4}.bac-state.short{color:#fca5a5}.bac-state.can{color:#a7f3d0}
+  .bac-item.is-owned{border-color:#14b8a6}.bac-item.is-short{opacity:.8}
+  .bac-badge{position:absolute;top:10px;right:10px;background:#0f766e;color:#fff;font-size:10px;
+    font-weight:900;letter-spacing:.06em;padding:5px 8px;border-radius:999px;text-transform:uppercase}
+  .bac-badge.equipped{background:#f2b53a;color:#3a2104}
+  .bac-foot{padding:20px 18px 6px;color:#c9a86f;font-weight:700;line-height:1.5;font-size:13px;text-align:center}
+  .bac-sheet{position:fixed;inset:0;z-index:130;display:none;align-items:flex-end;justify-content:center;
+    background:rgba(8,4,2,.7)}
+  .bac-sheet.open{display:flex}
+  .bac-sheet-in{width:min(560px,100%);max-height:90vh;overflow:auto;background:#2e1c0f;
+    border-top:4px solid #f2b53a;border-radius:24px 24px 0 0;color:#fff7e8;
+    padding:20px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .bac-sheet-in .icon{height:110px;border-radius:16px;display:grid;place-items:center;
+    background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.18),transparent 65%),var(--tint,#0f766e)}
+  .bac-sheet-in .icon svg{width:80px;height:80px;stroke:#fff7e8;fill:none;stroke-width:2.2;
+    stroke-linecap:round;stroke-linejoin:round}
+  .bac-sheet-in h3{font-family:Fredoka,sans-serif;font-size:30px;margin:14px 0 2px;color:#fff7e8}
+  .bac-sheet-in .bac-venue{color:#d8b98a;font-weight:800;font-size:13px}
+  .bac-sheet-in p{color:#f3dfb8;line-height:1.5;font-weight:600}
+  .bac-rows{border-top:1px solid #6d4520;margin:14px 0}
+  .bac-rows div{display:flex;justify-content:space-between;padding:10px 0;
+    border-bottom:1px solid #6d4520;font-weight:800}
+  .bac-rows span{color:#d8b98a}
+  .bac-success{text-align:center}
+  .bac-tick{width:72px;height:72px;margin:0 auto;border-radius:50%;background:#0f766e;
+    display:grid;place-items:center;font-size:36px;font-weight:900;color:#fff}
+  /* chaser tray during play */
+  .bac-chaser-btn{position:fixed;right:12px;z-index:90;display:none;border:2px solid #7c2d12;border-radius:999px;
+    background:linear-gradient(180deg,#f6c453,#e08a1e);color:#3a1c04;font-family:Fredoka,sans-serif;
+    font-weight:700;font-size:14.5px;padding:11px 16px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5);
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .bac-chaser-btn.show{display:block}
+  .bac-pace{position:fixed;left:50%;transform:translateX(-50%);top:calc(58px + env(safe-area-inset-top,0px));
+    z-index:85;display:none;background:rgba(23,15,9,.92);border:2px solid #f0b84a;border-radius:999px;
+    color:#ffe9c4;font-weight:900;font-size:12.5px;padding:7px 14px;white-space:nowrap;
+    box-shadow:0 4px 14px rgba(0,0,0,.45)}
+  .bac-pace.show{display:block}
+  .bac-pace b{color:#ffd98a}
+  @media (prefers-reduced-motion:reduce){.bac-item:active{transform:none}}
 </style>
 <script>
 /* Hold the thank-you's words until Caveat and Luckiest Guy are
@@ -4516,6 +4652,12 @@ window.BACPerf=BACPerf;
           </div>
           <div class="menu-foot">
             <p class="final-line" id="finalLine" role="status" hidden></p>
+            <div class="bac-challenge-chip" id="challengeChip" hidden></div>
+            <div class="bac-final-actions" id="finalActions" hidden>
+              <button class="bac-challenge-btn" id="challengeBtn" type="button">Challenge a friend</button>
+              <button class="bac-challenge-btn alt" id="returnBtn" type="button" hidden>Send result back</button>
+            </div>
+            <div id="versionStamp" style="text-align:center;font-size:11px;font-weight:800;letter-spacing:.14em;color:#c9a86f;margin-top:6px">VERSION 2.0</div>
             <div class="select-sep sep-mode"><h2>Select <span>mode</span></h2>
               <div class="mode-row" role="group" aria-label="Game mode">
                 <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true" aria-label="Single Player">Single</button>
@@ -4528,7 +4670,7 @@ window.BACPerf=BACPerf;
                   <button class="tc-btn tc-new" type="button" data-action="start">Start Bowling</button>
                 </div>
               </div>
-            <button class="store-btn" id="storeBtn" type="button" aria-label="Store — coming soon. The store isn't open yet. Tap and it'll tell you to come back later.">
+            <button class="store-btn" id="storeBtn" type="button" aria-label="Store — the pro shop. Opens at 8,000 profile points.">
               <svg viewBox="0 0 116 96" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
                 <defs>
                   <linearGradient id="stRoofL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c0522f"/><stop offset="1" stop-color="#8a3018"/></linearGradient>
@@ -4602,39 +4744,8 @@ window.BACPerf=BACPerf;
                 <path d="M30 90v5M50 90v5M70 90v5M88 90v5" stroke="rgba(20,10,3,.55)" stroke-width="1.2"/>
                 <!-- two tiny cracks in the gable, because look what that nail is holding -->
                 <path d="M58 40l-4.5-2M58 40l4-3" stroke="rgba(8,32,30,.7)" stroke-width="1" fill="none"/>
-                <!-- the sign: one piece of string, top corner to top corner by way of the nail -->
-                <g class="hanging-sign" id="storeSign">
-                  <path d="M58 40 23.5 62M58 40 92.5 62" stroke="#3a2412" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-                  <path d="M58 40 23.5 62M58 40 92.5 62" stroke="#e0c08a" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-                  <path d="M58 40 23.5 62M58 40 92.5 62" stroke="rgba(90,62,30,.85)" stroke-width="1.5" stroke-dasharray="1.6 2.4" fill="none"/>
-                  <rect x="19" y="58.5" width="78" height="32" rx="4" fill="url(#stSign)" stroke="#4a2c12" stroke-width="2.2"/>
-                  <rect x="22.5" y="62" width="71" height="25" rx="2.5" fill="none" stroke="rgba(147,48,28,.5)" stroke-width="1.2"/>
-                  <path d="M21 67h74M21 84h74" stroke="rgba(122,82,44,.22)" stroke-width="1.4"/>
-                  <text x="58.4" y="75.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="15" letter-spacing=".6" fill="#93301c">COMING</text>
-                  <text x="61" y="87.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="12" letter-spacing="6" fill="#5d3c1a">SOON</text>
-                  <g>
-                    <circle cx="23.5" cy="62" r="2.7" fill="#a3803f" stroke="#4a2c12" stroke-width="1"/>
-                    <circle cx="92.5" cy="62" r="2.7" fill="#a3803f" stroke="#4a2c12" stroke-width="1"/>
-                    <circle cx="23.5" cy="62" r="1.2" fill="#2a190a"/>
-                    <circle cx="92.5" cy="62" r="1.2" fill="#2a190a"/>
-                  </g>
-                </g>
-                <!-- the nail. That's it. That's the whole hardware budget. -->
-                <ellipse cx="59" cy="41.6" rx="2.6" ry="1.2" fill="rgba(0,0,0,.4)"/>
-                <circle cx="58" cy="40" r="2.4" fill="#c8ccd2" stroke="#33383f" stroke-width="1"/>
-                <circle cx="57.2" cy="39.2" r=".8" fill="#f4f7fa"/>
-                <!-- the store's whole vocabulary -->
-                <g class="store-speech" id="storeSpeech">
-                  <path d="M27 40h14L48 53Z" fill="url(#stBubble)" stroke="#3a2412" stroke-width="2" stroke-linejoin="round"/>
-                  <rect x="-8" y="1" width="54" height="42" rx="11" fill="url(#stBubble)" stroke="#3a2412" stroke-width="2"/>
-                  <path d="M28.5 41.6h11" stroke="#f3e2ba" stroke-width="2.6"/>
-                  <g font-family="Fredoka,sans-serif" font-weight="600" font-size="12" fill="#3a2412" text-anchor="middle">
-                    <text x="19" y="14.5">come</text>
-                    <text x="19" y="26.5">back</text>
-                    <text x="19" y="38.5">later</text>
-                  </g>
-                </g>
-              </svg>
+                <text x="82.5" y="80" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="9" letter-spacing="2" fill="#f0c26a">OPEN</text>
+                </svg>
             </button>
             </div>
           </div>
@@ -4693,7 +4804,7 @@ window.BACPerf=BACPerf;
           <li><b>Streaks bring company.</b> Three strikes in a row and whoever's evening you're ruining comes out after your bowler — he drops the cat, gets down on all fours, and runs, with the intruder right behind him. Three more and it's the dog catcher. Keep a perfect game alive into the last frame and the catcher comes before the final roll, not after it. Nobody loses a turn in the demo.</li>
           <li><b>The lane moves.</b> Every roll wears the oil where the cat actually travelled, so the same line slowly stops striking — move your stance a board or two into fresh oil and it comes back. A straight pull with no bend and no entry angle leaves wood; the pocket wants angle.</li>
           <li><b>The mouse.</b> Rarely, a small mouse in a top hat is tap dancing halfway down the lane when you release. He jumps in fright, runs for the pins, veers into the gutter — and the cat falls in right behind him.</li>
-          <li><b>Venues and the ladder.</b> The Junkyard plays from the start — the dogs' own place, and the one venue with nobody to chase them out of it. Downtown Dive and Pocket arrive at 100 profile points, Neighborhood Lanes and Cheddar at 200, Behind the Vet at 350, Uptown Bowl and Shorty at 500, the Fish Market at 1,000, the Theater and Sarge at 2,000, City Club at 3,500, Park Avenue Alley and Madame Fifi at 5,500, Rudy at 6,500, and Frosty at 7,250 — and the points keep climbing past them, to something unnamed at 8,000. This is the demo, though: tap any shaded dog, cat, or alley and it opens anyway, without touching your points.</li>
+          <li><b>Venues and the ladder.</b> The Junkyard plays from the start — the dogs' own place, and the one venue with nobody to chase them out of it. Downtown Dive and Pocket arrive at 100 profile points, Neighborhood Lanes and Cheddar at 200, Behind the Vet at 350, Uptown Bowl and Shorty at 500, the Fish Market at 1,000, the Theater and Sarge at 2,000, City Club at 3,500, Park Avenue Alley and Madame Fifi at 5,500, Rudy at 6,500, and Frosty at 7,250 — and the points keep climbing past them, to something unnamed at 8,000 — where the Pro Shop store also opens. This is the demo, though: tap any shaded dog, cat, or alley and it opens anyway, without touching your points.</li>
         </ul>
       </details>
 
@@ -4704,6 +4815,8 @@ window.BACPerf=BACPerf;
       <details class="how">
         <summary>Credits &amp; licenses</summary>
         <ul>
+          <li><b>Challenge a friend.</b> Finish a game and tap Challenge a friend under the final score: you get a link carrying your name, bowler, cat, venue, every frame, and your score. Whoever opens it bowls against that finished score frame by frame on the scoreboard, then sends a result link back. No account, nothing to install — the score travels in the link itself.</li>
+          <li><b>The store.</b> The Pro Shop on the menu opens at 8,000 profile points (tap it early and it demo-opens for a look, like every shaded card). Venue chasers cost 8,500 to 11,500 points and the dog catcher 15,000: in VS or a challenge, tap Send a chaser during your turn and the opponent loses one roll — the catcher takes both rolls and the frame, and still never catches anybody. Shirts and shoes dress your bowler on the lane. Spending points never drops your unlock ladder; your store balance is your profile total minus what you've spent.</li>
           <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Cash, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, the Pin Rats crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet, with their purple-and-gold dance squad uniforms painted onto those same poses, the referee rat painted from his 7-10 concept (striped shirt, whistle, no uprights), and painterly chase sprites for the power-down grades, the dog catcher, and every bowler down on all fours, painted from his power-down concept sheet, the Fish Market alley and its fishmonger swinging a whole fish by its tail, and the Theater stage-door alley and its silent usher, flashlight first, both carried in from their power-up mocks.</li>
           <li><b>The Pin Rats:</b> their pitter-patter feet while they're getting pins, and their singing — the barbershop quartet, the punk band, and Patch's stadium number — are synthesized in the browser, note by note, one voice per rat, and so are the drum rolls and rim shots under seven of the shows. No rats were recorded.</li>
           <li><b>Ball rolling:</b> a synthesized rumble generated in the browser — filtered noise, no recording, so it can never clack or chug like a train.</li>
@@ -4721,6 +4834,48 @@ window.BACPerf=BACPerf;
   </div>
 </div>
 
+
+
+<div class="bac-store" id="storeOverlay" role="dialog" aria-modal="true" aria-label="The Pro Shop store" hidden>
+  <div class="bac-store-in">
+    <header class="bac-hero">
+      <img id="storeHeroImg" data-src="assets/store-pro-shop.webp" alt="Painterly bowling pro shop where dog bowlers shop and a hound shopkeeper works the counter">
+      <button class="bac-store-close" id="storeClose" type="button">Close</button>
+      <div class="bac-hero-copy">
+        <div class="kick" style="font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#ffd98a">Bowling Alley Cats</div>
+        <h2>The Pro Shop</h2>
+        <p>A pro shop in a world of dogs. Send a venue chaser after your opponent, or dress your bowler for the lane.</p>
+      </div>
+    </header>
+    <div class="bac-balance">
+      <div class="bac-coin" aria-hidden="true">P</div>
+      <div><small>Your points</small><strong id="storeBalance">0</strong></div>
+      <div class="opens" id="storeOpens">Store opens at<b>8,000 points</b></div>
+    </div>
+    <nav class="bac-tabs" id="storeTabs" aria-label="Store shelves">
+      <button data-tab="chasers" type="button" aria-pressed="true">Chasers</button>
+      <button data-tab="shirts" type="button" aria-pressed="false">Shirts</button>
+      <button data-tab="shoes" type="button" aria-pressed="false">Shoes</button>
+      <button data-tab="owned" type="button" aria-pressed="false">Owned <span id="storeOwnedCount">(0)</span></button>
+    </nav>
+    <main id="storeShelves"></main>
+    <footer class="bac-foot" id="storeFoot">Nothing on the shelves costs 8,000 or under — reaching 8,000 opens the door, then the saving starts.</footer>
+  </div>
+</div>
+<div class="bac-sheet" id="storeSheet" role="dialog" aria-modal="true" aria-label="Store item">
+  <div class="bac-sheet-in" id="storeSheetIn"></div>
+</div>
+<div class="bac-modal" id="challengeModal" role="dialog" aria-modal="true" aria-label="Friend challenge">
+  <div class="bac-card" id="challengeCard"></div>
+</div>
+<div class="bac-sheet" id="shareSheet" role="dialog" aria-modal="true" aria-label="Share challenge link">
+  <div class="bac-sheet-in" id="shareSheetIn"></div>
+</div>
+<div class="bac-sheet" id="chaserSheet" role="dialog" aria-modal="true" aria-label="Send a chaser">
+  <div class="bac-sheet-in" id="chaserSheetIn"></div>
+</div>
+<button class="bac-chaser-btn" id="chaserBtn" type="button">Send a chaser</button>
+<div class="bac-pace" id="challengePace" role="status"></div>
 
 <script src="assets/cannon-es.js"></script>
 <script>
@@ -6050,6 +6205,8 @@ var S = {
      separate from the character table below. */
   powerDown:null, pendingPowerDown:null,
   demoVsPowerFrame:null, demoVsPowerDone:false,
+  challenge:null, challengePending:null, lastFinished:null,
+  usedChasers:{}, armedChaser:null,
   catStartleAt:-99, catStartleDone:false   /* the strike startle, once a roll (see maybeStartleBenchCats) */
 };
 var aim = { stance:0.20, angle:0, hook:0, power:0.82 };   /* angle/hook/power are the last slide's; stance persists roll to roll */
@@ -6200,7 +6357,7 @@ function raccoonEarned(){
    renderProfile), and his cameos down on the lane stay the
    only hint anyone gets. He's earned at 8,000 or he isn't
    in the game. */
-var DEMO={ dogs:{}, venues:{}, cats:{} };
+var DEMO={ dogs:{}, venues:{}, cats:{}, store:false };
 function raccoonUnlocked(){
   return raccoonEarned();
 }
@@ -6894,7 +7051,8 @@ function freshProfile(){
   return { total:0, games:0, wins:0, venue:'junkyard', bandit:false,
            ladder:'8000', downtownEarned:false, vibration:true,
            earned:{ dogs:{}, venues:{}, cats:{} },
-           resetBuild:RESET_BUILD };
+           spent:0, owned:{}, equipped:{ shirts:null, shoes:null },
+           playerName:'', resetBuild:RESET_BUILD };
 }
 function cleanEarned(e){
   var out={ dogs:{}, venues:{}, cats:{} };
@@ -6921,6 +7079,12 @@ function loadProfile(){
                     from before the toggle has no pick, and no
                     pick means on, the way it always buzzed */
                  vibration:p.vibration!==false,
+                 spent:Math.max(0,Math.floor(p.spent)||0),
+                 owned:(p.owned&&typeof p.owned==='object')?p.owned:{},
+                 equipped:(p.equipped&&typeof p.equipped==='object')
+                   ?{ shirts:p.equipped.shirts||null, shoes:p.equipped.shoes||null }
+                   :{ shirts:null, shoes:null },
+                 playerName:(typeof p.playerName==='string')?p.playerName.slice(0,24):'',
                  resetBuild:p.resetBuild||'' };
         /* everyone's one reset (see RESET_BUILD): a save from
            before this build doesn't get read any further, and the
@@ -8140,7 +8304,7 @@ function scoreHalfNow(){
 }
 function scoreboardRow(frames,name,sub,isTurn,half){
   var totals=frameTotals(frames), html='';
-  if(isVersus())
+  if(isVersus() || (S.challenge && S.challenge.active))
     html += '<div class="sb-name"><span class="n1">'+name+'</span>'
           + '<span class="n2">'+sub+'</span></div>';
   for(var f=half*5;f<half*5+5;f++){
@@ -8177,11 +8341,22 @@ function renderScoreboard(){
       + scoreboardRow(S.aiFrames,S.opponent.shortName||S.opponent.name,
                       S.opponent.title,S.turn==='ai',half)
       + '</div>';
+  } else if(S.challenge && S.challenge.active){
+    board.className='scoreboard versus'+(half?' half2':'');
+    board.innerHTML=
+      '<div class="sb-row turn">'
+      + scoreboardRow(S.frames,'You',DOGS[S.dogId].name+' · '+CATS[S.catId].name,true,half)
+      + '</div>'
+      + '<div class="sb-row">'
+      + scoreboardRow(challengeMaskedFrames(),escHtml(S.challenge.name),
+                      DOGS[S.challenge.dog].name+' · '+CATS[S.challenge.cat].name,false,half)
+      + '</div>';
   } else {
     board.className='scoreboard'+(half?' half2':'');
     board.innerHTML=scoreboardRow(S.frames,'You','',true,half);
   }
   updateHUD();
+  if(typeof syncChallengeUI==='function') syncChallengeUI();
 }
 
 /* ---------- the lane gets the whole phone (Kenneth, 2026-12-19) ----------
@@ -9358,6 +9533,17 @@ function newGame(mode,opponentId){
   S.cameo=null; S.cameoNext=nextCameoDelay();
   S.powerDown=null; S.pendingPowerDown=null;
   S.demoVsPowerDone=false;
+  S.usedChasers={}; S.armedChaser=null;
+  if(S.challengePending && S.mode!=='versus'){
+    S.challenge=S.challengePending; S.challenge.active=true;
+    S.challenge.frames=S.challenge.frames.map(function(f){ return f.slice(); });
+    S.challenge.score=frameTotals(S.challenge.frames)[9]||0;
+  } else if(S.mode==='versus'){ S.challenge=null; }
+  if(S.challenge && S.challenge.active && S.mode!=='versus'){
+    /* the challenge venue is the venue, locked or not */
+    DEMO.venues[S.challenge.venue]=true;
+    if(S.venue!==S.challenge.venue) setVenue(S.challenge.venue);
+  }
   /* One VS showcase every game, always at the AI's expense
      (Kenneth, 2026-12-19). Frames two through eight only: frame
      one belongs to learning the lane, and the tenth shouldn't
@@ -9373,7 +9559,9 @@ function newGame(mode,opponentId){
   resetArrowRoll();
   startRatSetup(isVersus()
       ? 'Versus '+S.opponent.name+' — '+S.opponent.title+'. You bowl first.'
-      : 'Frame 1.',
+      : (S.challenge&&S.challenge.active)
+        ? 'Challenge: '+S.challenge.name+' bowled '+S.challenge.score+'. Beat it frame by frame.'
+        : 'Frame 1.',
                 'Pin Rats setting up Frame 1 — fresh milk, coming right up.');
   if(isVersus()) showVsReveal();   /* who the draw produced, before the clock starts */
   renderScoreboard(); updateTimerUI(); renderProfile();
@@ -9789,9 +9977,10 @@ function finishRoll(){
      there — judged by venue id, not num: the old num<8 test
      also stripped City Club after Theater slid into the
      ladder ahead of it. */
-  var resultText=knocked+((S.shot&&curVenue().id!=='park')
-    ?('  ·  '+((S.shotPullPct!==null&&S.shotPullPct!==undefined)
-        ?S.shotPullPct:powerPct(S.shot.power))+'%'):'');
+  var resultText=resultBannerText(knocked,
+    (S.shotPullPct!==null&&S.shotPullPct!==undefined)
+      ?S.shotPullPct:(S.shot?powerPct(S.shot.power):null),
+    curVenue().id);
   if(isTurkey){
     showBanner(resultText,false,2400);
     sndStrike(); sndBarks(); setMood('turkey');
@@ -10245,7 +10434,7 @@ function finishRatSetup(){
      cat. This is the one honest moment for a demo chase: the
      celebration is over, the clock hasn't started, and the
      roll on the table is the roll the character can take. */
-  var due=demoPowerDownDue();
+  var due=ownedChaserDue()||demoPowerDownDue();
   if(due){ startPowerDown(due); return; }
   /* No dead window here anymore. The arming delay exists for
      layout changes and closing taps, where a thumb already in
@@ -10393,10 +10582,10 @@ function demoPowerDownDue(){
 function startPowerDown(due){
   due=due||{ kind:'venue', source:'debug' };
   var catcher=due.kind==='catcher';
-  var grade=catcher?DOG_CATCHER:powerDownGrade();
+  var grade=due.grade||(catcher?DOG_CATCHER:powerDownGrade());
   if(!grade) return null;   /* the Junkyard: no venue character to send */
-  var dogId=isAiTurn()?S.opponent.dogId:S.dogId;
-  var catId=isAiTurn()?S.opponent.catId:S.catId;
+  var dogId=due.dogId||(isAiTurn()?S.opponent.dogId:S.dogId);
+  var catId=due.catId||(isAiTurn()?S.opponent.catId:S.catId);
   promoteChaseArt(dogId,null);   /* last chance for the paintings; fallbacks cover the rest */
   S.pendingPowerDown=null;
   if(due.source==='vs-demo') S.demoVsPowerDone=true;
@@ -10407,6 +10596,7 @@ function startPowerDown(due){
   hideScorePop();
   S.powerDown={
     kind:due.kind, source:due.source, grade:grade, catcher:catcher,
+    itemId:due.itemId||null,
     dogId:dogId, catId:catId, ai:isAiTurn(), t:0, applied:false,
     after:due.after||null, cued:{}, yellNext:0.05, yipNext:1.62, barkIndex:0,
     /* hear it, drop the cat, get down, wait on all fours, and
@@ -10428,17 +10618,31 @@ function startPowerDown(due){
   return S.powerDown;
 }
 function applyPowerDownRolls(pd){
-  /* The name stays as a warning label: in the demo this applies
-     nothing. Kenneth, 2026-12-19: "will not lose any turn at
-     all. That's fine because when users see them in store
-     it'll will say what they do." The grade table keeps each
-     character's store cost in rolls, and this function only
-     says what's happening on screen. */
   if(pd.applied) return;
   pd.applied=true;
   var dog=DOGS[pd.dogId].name;
+  if(pd.source==='owned-vs'){
+    /* the real thing (Kenneth, 2026-12-24): a bought chaser
+       costs the opponent a roll, the catcher both rolls and
+       the frame. The lost roll goes on the books as a zero;
+       the catcher still never catches anybody. */
+    var fr=S.aiFrames[S.frame];
+    if(pd.catcher){ while(fr.length<2) fr.push(0); fr.length=2; }
+    else if(fr.length===0) fr.push(0);
+    setStatus(pd.catcher
+      ? 'The dog catcher runs '+dog+' clean out of the frame — both rolls gone, loop still empty. He never catches anybody.'
+      : pd.grade.who+' runs '+dog+' clean off the lane — one roll gone.');
+    renderScoreboard(); updateTimerUI();
+    return;
+  }
+  if(pd.source==='owned-challenge' && S.challenge){
+    applyChaserToChallenge(pd);
+    renderScoreboard(); updateTimerUI();
+    return;
+  }
+  /* demo chases keep working as they do: pure show, no turn lost */
   setStatus(pd.catcher
-    ? 'The dog catcher runs '+dog+' clean out of the alley — loop still empty. Nobody loses a turn in the demo; the store listing will say what he really does.'
+    ? 'The dog catcher runs '+dog+' clean out of the alley — loop still empty. Nobody loses a turn in the demo.'
     : pd.grade.who+' runs '+dog+' clean off the lane. Nobody loses a turn in the demo.');
   renderScoreboard(); updateTimerUI();
 }
@@ -10447,6 +10651,19 @@ function finishPowerDown(){
   applyPowerDownRolls(pd);
   S.powerDown=null; S.dogMood='stance'; S.bubble=null;
   if(pd.after==='over'){ gameOver(); return; }
+  if(pd.source==='owned-vs' && pd.catcher){
+    /* both rolls and the frame are gone; the match moves on */
+    S.pendingNext={ type:S.frame<9?'frame':'over' };
+    applyNext();
+    return;
+  }
+  if(pd.source==='owned-challenge'){
+    S.phase='aim'; S.aiTimer=0; S.aiAim=null;
+    if(S.timer<10) S.timer=10;
+    resetArrowRoll(); syncAimState(); armInputSoon(220);
+    renderScoreboard(); updateTimerUI();
+    return;
+  }
   /* The demo reset, and only a reset of the picture. In the
      real game the chase costs the roll and the frame; the demo
      doesn't take turns away, so the scene returns to the dog in
@@ -10866,18 +11083,7 @@ function powerDownPose(pd){
   /* the gallop starts near where the dog actually stands
      (stanceX 350, with a lunge in it) and leaves for good */
   var dogX=keys([[0,412],[T.launch,412],[T.launch+0.34,585],[T.chase,982,'in'],[T.clear,1120]]);
-  /* the whole of the sign's animation, and Kenneth's point
-     exactly: it's just behind them. It enters when the intruder
-     bursts in, slows where he slows, leaves when he leaves, and
-     the catcher drags his a step further back without anybody
-     having to say so. 302 was measured against the painted run
-     cycles rather than eyeballed — at the sign's height the
-     furthest anything trails is the catcher's pole at 194px
-     behind his center, and the words end 216px back, so a pole
-     or a rake can clip the board's border, which sells the sign
-     being behind them, but nothing ever stands on the words. */
-  var signX=charX-STORE_SIGN.trail;
-  return { charX:charX, dogX:dogX, signX:signX };
+  return { charX:charX, dogX:dogX };
 }
 function drawChaseSprite(id,frame,x,baseY,w,flip,bob,rot,alpha){
   var img=ART['chase:'+id+':'+frame];
@@ -10920,38 +11126,6 @@ function drawPowerDownDust(x,y,t,seed,amt){
    tilt it had from wheels it no longer owns. A soft shadow
    under the board is the only thing saying it's floating, and
    that's plenty. */
-var STORE_SIGN={ trail:302, w:272, h:100, y:668 };
-function drawStoreSign(pd,x,t){
-  var T=pd.times, half=STORE_SIGN.w/2;
-  if(t<T.burst || x+half<0 || x-half>W) return;
-  var drift=(t-T.burst)*4.4;
-  var bob=Math.sin(drift)*6;
-  var sway=Math.sin(drift+0.7)*0.018;
-  ctx.save(); ctx.translate(x,STORE_SIGN.y+bob); ctx.rotate(sway);
-  rr(-half,-STORE_SIGN.h/2,STORE_SIGN.w,STORE_SIGN.h,12);
-  var g=ctx.createLinearGradient(0,-STORE_SIGN.h/2,0,STORE_SIGN.h/2);
-  g.addColorStop(0,'#fff3d6'); g.addColorStop(1,'#e6cf9f');
-  ctx.fillStyle=g;
-  ctx.shadowColor='rgba(12,6,2,0.42)'; ctx.shadowBlur=18;
-  ctx.shadowOffsetY=11;
-  ctx.fill();
-  ctx.shadowColor='rgba(0,0,0,0)'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
-  ctx.strokeStyle='#7c2418'; ctx.lineWidth=6; ctx.stroke();
-  rr(-half+10,-STORE_SIGN.h/2+10,STORE_SIGN.w-20,STORE_SIGN.h-20,8);
-  ctx.strokeStyle='rgba(124,36,24,0.45)'; ctx.lineWidth=2; ctx.stroke();
-  /* the corner screws stayed when the legs went */
-  ctx.fillStyle='#8a6a2f';
-  [-1,1].forEach(function(sx){ [-1,1].forEach(function(sy){
-    ctx.beginPath();
-    ctx.arc(sx*(half-11),sy*(STORE_SIGN.h/2-11),3.4,0,6.283); ctx.fill();
-  }); });
-  ctx.textAlign='center';
-  ctx.fillStyle='#33200f';
-  ctx.font='700 31px Fredoka, sans-serif';
-  ctx.fillText('Available in',0,-6);
-  ctx.fillText('store soon',0,30);
-  ctx.restore();
-}
 /* The usher's flashlight beam, from his mock: before he
    bursts in it sweeps across the approach from off screen —
    that sweep, not yelling, is what the dog hears coming —
@@ -11107,7 +11281,6 @@ function drawPowerDown(){
 
   /* behind the chase in the painting order too, so the runners
      pass in front of it and it never sits on top of anybody */
-  drawStoreSign(pd,pose.signX,t);
 
   /* The dropped cat bounces and glares, then just fades out as
      the dog runs away (Kenneth, 2026-12-19: "Have the ball just
@@ -11396,6 +11569,39 @@ function gameOver(){
   var totals=frameTotals(S.frames), score=totals[9]||0;
   if(!S.profileCounted) statScore(score);   /* once per finished game */
   var unlockedNow=[];
+  S.lastFinished={ frames:S.frames.map(function(f){ return f.slice(); }),
+    score:score, dog:S.dogId, cat:S.catId, venue:S.venue,
+    challenge:(S.challenge&&S.challenge.active)
+      ?{ name:S.challenge.name, score:S.challenge.score,
+         dog:S.challenge.dog, cat:S.challenge.cat, venue:S.challenge.venue } : null };
+  if(typeof syncFinalActions==='function') syncFinalActions();
+  if(S.challenge && S.challenge.active && !isVersus()){
+    var target=S.challenge.score, cwon=score>target, ctied=score===target;
+    if(!S.profileCounted){
+      S.profileCounted=true;
+      unlockedNow=profileAddScore(score+(S.powerBonus||0),cwon);
+    }
+    var cTitle=cwon?'YOU WIN '+score+'–'+target
+               :ctied?'TIED '+score+'–'+target
+               :escHtml(S.challenge.name.toUpperCase())+' WINS '+target+'–'+score;
+    showBanner(cTitle,!cwon,3600);
+    setStatus((cwon?'You beat '+S.challenge.name+' '+score+' to '+target+', Boss.'
+               :ctied?'Dead even with '+S.challenge.name+' at '+score+'. Send it back and demand a rematch.'
+               :S.challenge.name+' takes it '+target+' to '+score+'. Send the result back anyway.')
+      +' Your '+score+' joins the profile total: '
+      +S.profile.total.toLocaleString()+' points.'
+      +unlockedText(unlockedNow)
+      +' Hit Send result back below the menu, or Challenge a friend with this game.');
+    setMood('moon'); say('dog',cwon?'We eat tonight!':'Rematch. Now.',3);
+    if(cwon) burstConfetti(110);
+    S.challenge.active=false; S.challengePending=null;
+    renderScoreboard(); renderProfile();
+    scheduleOverCollapse('<b>'+cTitle+'</b> &middot; '
+      +S.profile.total.toLocaleString()+' profile pts'+unlockedSuffix(unlockedNow));
+    if(typeof syncFinalActions==='function') syncFinalActions();
+    if(typeof syncChallengeUI==='function') syncChallengeUI();
+    return;
+  }
   if(isVersus()){
     var aiTotals=frameTotals(S.aiFrames), aiScore=aiTotals[9]||0;
     var won=score>aiScore, tied=score===aiScore;
@@ -24428,6 +24634,7 @@ function drawDog(){
     ctx.drawImage(sprite,drawn.x,drawn.y,dispW,dispH);
   }
   ctx.restore();
+  drawEquippedClothing(pose,walkBob,walkSway);
   /* the whole bowler blinking (see bowlerBlinkAmount): the same
      sprite again, brighter and more solid than his faded aim
      self, because the whole dog is the grab now and a head
@@ -25734,52 +25941,677 @@ document.querySelectorAll('[data-action]').forEach(function(btn){
 document.getElementById('clockToggleBtn').addEventListener('click',function(){
   audio(); setTimerStopped(!S.timerStopped);
 });
-/* The store isn't open (Kenneth, 2026-12-19), so a tap doesn't
-   open an empty screen or pretend there's a shop behind the
-   glass. The oversized sign swings on its string around the one
-   tiny nail, with the wooden rattle it already had, and now the
-   building answers for itself: a small dialogue box pops up
-   above the roof saying "come back later," three words on three
-   lines. The box dismisses itself after a moment, or on the
-   next tap anywhere at all — tapping the store again counts.
-   Nothing about the menu moves either way. When the real store
-   arrives, this listener is the door it opens. */
-var storeBtn=document.getElementById('storeBtn');
-var storeSpeech=document.getElementById('storeSpeech');
-var storeSpeechTimer=null;
-function hideStoreSpeech(){
-  if(storeSpeechTimer){ clearTimeout(storeSpeechTimer); storeSpeechTimer=null; }
-  if(storeSpeech) storeSpeech.classList.remove('show');
+
+/* ================================================================
+   Version 2.0 (Kenneth, 2026-12-24: "Build a new 2.0 version to
+   prevent regression"). This build is the locked baseline:
+   challenge friend links and the real store join everything
+   that was already here, and the regression suite below is
+   the gate — it covers every break that ever shipped plus
+   these two features, and it fails loud.
+   ================================================================ */
+var GAME_VERSION='2.0';
+function escHtml(t){ return String(t==null?'':t)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  .replace(/"/g,'&quot;'); }
+/* bottles and % only, as one rule the suite can hold */
+function resultBannerText(knocked,pct,venueId){
+  return knocked+((pct!==null&&pct!==undefined&&venueId!=='park')
+    ?('  ·  '+pct+'%'):'');
 }
-if(storeBtn){
-  storeBtn.addEventListener('click',function(){
-    var sign=document.getElementById('storeSign');
-    if(sign){
-      sign.classList.remove('rattling');
-      void sign.getBoundingClientRect();   /* a fresh tap earns a fresh swing */
-      sign.classList.add('rattling');
-    }
-    if(storeSpeech && storeSpeech.classList.contains('show')){
-      hideStoreSpeech();   /* asked twice, answered once */
-    }else if(storeSpeech){
-      storeSpeech.classList.add('show');
-      storeSpeechTimer=setTimeout(hideStoreSpeech,2800);
-    }
-    if(audio()){
-      tone(175,118,0.13,'triangle',0.05,0);
-      noiseBurst(0.05,3200,0.055,0);
-      noiseBurst(0.04,2600,0.042,0.08);
-      noiseBurst(0.035,3400,0.028,0.18);
-    }
-    setStatus("Come back later — the store isn't open yet.");
+
+/* ---------- the store, real (from Kenneth's approved mock) ----------
+   A pro shop in the world of dogs: dog bowlers, a hound
+   shopkeeper, no cats working there. Opens at 8,000 profile
+   points; below that the store button demo-opens for a look,
+   session only, exactly like every shaded card. Nothing costs
+   8,000 or under. The balance is real profile points — total
+   minus what has been spent — so spending never drops the
+   unlock ladder or takes an earned dog, alley, cat, or Bandit
+   back. Purchases and equipped clothing ride in the save. */
+var STORE_ICONS={
+  cook:'<path d="M18 38a10 10 0 1 1 4-19 12 12 0 0 1 20 0 10 10 0 1 1 4 19v8H18z"/><path d="M18 54h28"/>',
+  neighbor:'<path d="M12 30 32 14l20 16"/><path d="M18 28v24h28V28"/><path d="M27 52V40h10v12"/>',
+  cafe:'<path d="M14 24h30v14a12 12 0 0 1-12 12h-6A12 12 0 0 1 14 38z"/><path d="M44 28h4a7 7 0 0 1 0 14h-5"/><path d="M22 16c0-3 4-3 4-6M32 16c0-3 4-3 4-6"/>',
+  fish:'<path d="M8 32c8-10 18-15 28-15 8 0 14 5 20 15-6 10-12 15-20 15-10 0-20-5-28-15z"/><circle cx="44" cy="28" r="2.5" fill="#fff7e8"/>',
+  usher:'<path d="M10 22h44v8a6 6 0 0 0 0 12v8H10v-8a6 6 0 0 0 0-12z"/><path d="M38 22v28" stroke-dasharray="3 5"/>',
+  valet:'<circle cx="22" cy="32" r="11"/><path d="M30 24 52 8M44 14l6 6M38 19l5 5"/>',
+  doorman:'<path d="M18 56V12a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v44"/><path d="M12 56h40"/><circle cx="39" cy="33" r="2.5" fill="#fff7e8"/>',
+  catcher:'<circle cx="26" cy="24" r="13"/><path d="M17 15l18 18M35 15L17 33M35 33 54 52"/><path d="M46 52h10"/>',
+  shirt:'<path d="M22 12 10 22l8 9 4-3v26h20V28l4 3 8-9-12-10a10 10 0 0 1-20 0z"/><path d="M22 44h20"/>',
+  shoes:'<path d="M8 42c10 0 16-2 22-8l6-6c4 5 10 7 18 8v10H8z"/><path d="M8 52h46M30 34l5 5M36 28l5 5"/>'
+};
+var STORE_ITEMS=[
+ {id:'cook',cat:'chasers',name:'The Cook',venue:'Downtown Dive',price:8500,tint:'#b45309',icon:'cook',gradeVenue:'downtown',effect:'Opponent loses one roll.',detail:'The cook comes out of the kitchen after your opponent. One roll, gone.'},
+ {id:'neighbor',cat:'chasers',name:'The Neighbor',venue:'Neighborhood',price:9000,tint:'#15803d',icon:'neighbor',gradeVenue:'neighborhood',effect:'Opponent loses one roll.',detail:'The neighbor leans over the fence at exactly the wrong moment. Your opponent loses one roll.'},
+ {id:'cafe',cat:'chasers',name:'The Café Owner',venue:'Uptown',price:9500,tint:'#0f766e',icon:'cafe',gradeVenue:'uptown',effect:'Opponent loses one roll.',detail:'The café owner has had enough of the noise. Your opponent loses one roll.'},
+ {id:'fishmonger',cat:'chasers',name:'The Fishmonger',venue:'Fish Market',price:10000,tint:'#0369a1',icon:'fish',gradeVenue:'fishmarket',effect:'Opponent loses one roll.',detail:'The fishmonger gives chase through the market. Your opponent loses one roll.'},
+ {id:'usher',cat:'chasers',name:'The Usher',venue:'Theater',price:10500,tint:'#7e22ce',icon:'usher',gradeVenue:'theater',effect:'Opponent loses one roll.',detail:'The usher shines the flashlight and shows your opponent out. One roll, gone.'},
+ {id:'valet',cat:'chasers',name:'The Valet',venue:'City Club',price:11000,tint:'#9d174d',icon:'valet',gradeVenue:'city',effect:'Opponent loses one roll.',detail:'The valet takes the keys — and one of your opponent\u2019s rolls with them.'},
+ {id:'doorman',cat:'chasers',name:'The Doorman',venue:'Park Avenue',price:11500,tint:'#854d0e',icon:'doorman',gradeVenue:'park',effect:'Opponent loses one roll.',detail:'The doorman holds the door for everybody except your opponent. One roll, gone.'},
+ {id:'catcher',cat:'chasers',name:'The Dog Catcher',venue:'Anywhere',price:15000,tint:'#991b1b',icon:'catcher',gradeVenue:null,effect:'Opponent loses BOTH rolls and the frame.',detail:'The big one. The dog catcher runs your opponent clean out of the frame — both rolls and the frame itself. He still never catches anybody.'},
+ {id:'shirt-teal',cat:'shirts',name:'Teal Paw Classic',venue:'Shirt',price:8250,tint:'#0f766e',icon:'shirt',color:'#0f766e',trim:'#f3e2ba',effect:'Teal and cream, paw on the chest.',detail:'The house shirt. Teal panels, cream trim, one big paw. Your bowler wears it on the lane.'},
+ {id:'shirt-milk',cat:'shirts',name:'Milk-Bottle Cream',venue:'Shirt',price:8750,tint:'#a16207',icon:'shirt',color:'#f0dfba',trim:'#93301c',effect:'Cream with milk bottles and paws.',detail:'Cream shirt patterned with milk bottles — the pins, worn proud. Your bowler wears it on the lane.'},
+ {id:'shirt-mustard',cat:'shirts',name:'Mustard Lane',venue:'Shirt',price:9250,tint:'#b45309',icon:'shirt',color:'#d99a16',trim:'#6e1423',effect:'Mustard gold, burgundy trim.',detail:'Mustard gold with burgundy trim. Hard to miss down the lane. Your bowler wears it on the lane.'},
+ {id:'shirt-burgundy',cat:'shirts',name:'Burgundy City Club',venue:'Shirt',price:9750,tint:'#881337',icon:'shirt',color:'#6e1423',trim:'#f3e2ba',effect:'Deep burgundy, cream paw.',detail:'City Club burgundy. Dresses a bowler up without slowing him down. Your bowler wears it on the lane.'},
+ {id:'shoes-cream',cat:'shoes',name:'Cream & Teal',venue:'Shoes',price:8400,tint:'#0f766e',icon:'shoes',color:'#f0dfba',trim:'#0f766e',effect:'Cream leather, teal stripe.',detail:'The everyday pair. Cream leather with a teal stripe. Your bowler wears them on the lane.'},
+ {id:'shoes-mustard',cat:'shoes',name:'Mustard Two-Tone',venue:'Shoes',price:9100,tint:'#b45309',icon:'shoes',color:'#d99a16',trim:'#6e1423',effect:'Mustard and burgundy two-tone.',detail:'Mustard two-tone with burgundy panels. Slides smooth. Your bowler wears them on the lane.'},
+ {id:'shoes-burgundy',cat:'shoes',name:'Burgundy Pro',venue:'Shoes',price:9800,tint:'#881337',icon:'shoes',color:'#6e1423',trim:'#f3e2ba',effect:'Burgundy pro finish.',detail:'The pro finish — burgundy, broken in, ready for a 300. Your bowler wears them on the lane.'},
+ {id:'shoes-navy',cat:'shoes',name:'Navy Park Avenue',venue:'Shoes',price:10400,tint:'#1e3a8a',icon:'shoes',color:'#1e3a8a',trim:'#f3e2ba',effect:'Navy, Park Avenue polish.',detail:'Park Avenue navy with a mirror polish. Top shelf. Your bowler wears them on the lane.'}
+];
+function storeItemById(id){
+  for(var i=0;i<STORE_ITEMS.length;i++) if(STORE_ITEMS[i].id===id) return STORE_ITEMS[i];
+  return null;
+}
+function storeBalance(){
+  return Math.max(0,(S.profile.total|0)-(S.profile.spent|0));
+}
+function storeIsOpen(){ return S.profile.total>=STORE_BASE; }
+function ownedItem(id){ return !!(S.profile.owned&&S.profile.owned[id]); }
+function equippedItem(cat){
+  var id=S.profile.equipped&&S.profile.equipped[cat];
+  return (id&&ownedItem(id))?storeItemById(id):null;
+}
+function cleanStoreProfile(){
+  if(!S.profile.owned||typeof S.profile.owned!=='object') S.profile.owned={};
+  Object.keys(S.profile.owned).forEach(function(id){
+    if(!storeItemById(id)) delete S.profile.owned[id]; });
+  if(!S.profile.equipped||typeof S.profile.equipped!=='object')
+    S.profile.equipped={ shirts:null, shoes:null };
+  ['shirts','shoes'].forEach(function(cat){
+    var id=S.profile.equipped[cat];
+    if(!id||!ownedItem(id)||storeItemById(id).cat!==cat)
+      S.profile.equipped[cat]=null;
   });
-  /* the next tap anywhere else puts the dialogue away, so it
-     never hangs around over a dog somebody's trying to pick */
-  document.addEventListener('pointerdown',function(e){
-    if(storeSpeech && storeSpeech.classList.contains('show')
-       && !storeBtn.contains(e.target)) hideStoreSpeech();
-  },true);
+  S.profile.spent=Math.max(0,Math.floor(S.profile.spent)||0);
 }
+var storeTab='chasers', storeSheetItem=null, storeSheetStage='detail';
+function storeSvg(icon){ return '<svg viewBox="0 0 64 64" aria-hidden="true">'+STORE_ICONS[icon]+'</svg>'; }
+function fmtPts(n){ return n.toLocaleString('en-US'); }
+function renderStore(){
+  cleanStoreProfile();
+  var bal=storeBalance();
+  document.getElementById('storeBalance').textContent=fmtPts(bal);
+  document.getElementById('storeOpens').innerHTML=storeIsOpen()
+    ? 'The Pro Shop<b>Open — welcome in</b>'
+    : 'Store opens at<b>8,000 points</b>'+(DEMO.store?'<br>Demo look — points don\u2019t move':'');
+  var ownedCount=STORE_ITEMS.filter(function(i){ return ownedItem(i.id); }).length;
+  document.getElementById('storeOwnedCount').textContent='('+ownedCount+')';
+  document.querySelectorAll('#storeTabs button').forEach(function(b){
+    b.setAttribute('aria-pressed',String(b.getAttribute('data-tab')===storeTab)); });
+  var shelves={
+    chasers:{ title:'Venue Chasers', lede:'Send a chaser after your opponent in VS or a challenge and they lose one roll. The Dog Catcher is the exception — both rolls and the whole frame. You trigger it; it never fires on its own. Each owned chaser works once a game.', img:null },
+    shirts:{ title:'Shirts', lede:'Different shirts for your dog bowler. Buy one, equip it, and he wears it on the lane.', img:'assets/store-shirts.webp', alt:'Rack of colorful bowling shirts with paw and milk-bottle motifs' },
+    shoes:{ title:'Shoes', lede:'Different shoes for your dog bowler. Buy a pair, equip them, and he wears them on the lane.', img:'assets/store-shoes.webp', alt:'Shelves of colorful retro bowling shoes' },
+    owned:{ title:'Owned', lede:'Everything you have bought, in one place. Chasers are ready to send; shirts and shoes equip from here.', img:null }
+  };
+  var sh=shelves[storeTab];
+  var items=storeTab==='owned'
+    ? STORE_ITEMS.filter(function(i){ return ownedItem(i.id); })
+    : STORE_ITEMS.filter(function(i){ return i.cat===storeTab; });
+  var html='<section class="bac-shelf"><h3>'+sh.title+'</h3><p class="bac-lede">'+sh.lede+'</p>';
+  if(sh.img) html+='<img class="bac-shelf-img" src="'+sh.img+'" alt="'+sh.alt+'">';
+  if(items.length){
+    html+='<div class="bac-grid">'+items.map(function(it){
+      var isOwned=ownedItem(it.id);
+      var isEq=isOwned&&it.cat!=='chasers'&&S.profile.equipped[it.cat]===it.id;
+      var short=!isOwned&&bal<it.price;
+      var state=isEq?'Equipped':isOwned?'Owned':short?fmtPts(it.price-bal)+' short':'Tap to buy';
+      var cls=isOwned?'owned':short?'short':'can';
+      var badge=isOwned?'<span class="bac-badge'+(isEq?' equipped':'')+'">'+(isEq?'Equipped':'Owned')+'</span>':'';
+      return '<button class="bac-item'+(isOwned?' is-owned':'')+(short?' is-short':'')
+        +'" type="button" data-store-id="'+it.id+'" style="--tint:'+it.tint+'">'
+        +badge+'<span class="icon">'+storeSvg(it.icon)+'</span>'
+        +'<h4>'+it.name+'</h4><span class="bac-venue">'+it.venue+'</span>'
+        +'<span class="effect">'+it.effect+'</span>'
+        +'<span class="bac-price"><i></i>'+fmtPts(it.price)+'</span>'
+        +'<span class="bac-state '+cls+'">'+state+'</span></button>';
+    }).join('')+'</div>';
+  } else {
+    html+='<p class="bac-lede">Nothing here yet. Buy a chaser, a shirt, or a pair of shoes and it lands on this shelf.</p>';
+  }
+  html+='</section>';
+  document.getElementById('storeShelves').innerHTML=html;
+  document.querySelectorAll('[data-store-id]').forEach(function(c){
+    c.addEventListener('click',function(){ openStoreSheet(c.getAttribute('data-store-id')); });
+  });
+}
+function openStore(){
+  if(!storeIsOpen()) DEMO.store=true;   /* demo tap: a look, session only */
+  var hero=document.getElementById('storeHeroImg');
+  if(hero&&!hero.getAttribute('src')) hero.setAttribute('src',hero.getAttribute('data-src'));
+  renderStore();
+  var ov=document.getElementById('storeOverlay');
+  ov.hidden=false; ov.classList.add('open'); ov.scrollTop=0;
+  setStatus(storeIsOpen()
+    ? 'The Pro Shop is open. Balance: '+fmtPts(storeBalance())+' points.'
+    : 'Demo look at the Pro Shop — it opens for real at 8,000 profile points. Your points didn\u2019t move.');
+}
+function closeStore(){
+  var ov=document.getElementById('storeOverlay');
+  ov.classList.remove('open'); ov.hidden=true;
+  closeStoreSheet();
+}
+function openStoreSheet(id){
+  storeSheetItem=storeItemById(id); storeSheetStage='detail';
+  drawStoreSheet();
+  document.getElementById('storeSheet').classList.add('open');
+}
+function closeStoreSheet(){
+  document.getElementById('storeSheet').classList.remove('open');
+  storeSheetItem=null;
+}
+function drawStoreSheet(){
+  var it=storeSheetItem; if(!it) return;
+  var bal=storeBalance(), box=document.getElementById('storeSheetIn');
+  box.style.setProperty('--tint',it.tint);
+  var isOwned=ownedItem(it.id);
+  var isEq=isOwned&&it.cat!=='chasers'&&S.profile.equipped[it.cat]===it.id;
+  if(storeSheetStage==='done'){
+    box.innerHTML='<div class="bac-success"><div class="bac-tick">✓</div>'
+      +'<h3>'+it.name+' is yours</h3>'
+      +'<p>'+(it.cat==='chasers'
+        ? 'Ready to send after your opponent — tap Send a chaser during your turn in VS or a challenge.'
+        : 'On your shelf — equip it and your bowler wears it on the lane.')+'</p>'
+      +'<div class="bac-rows"><div><span>Paid</span><b>'+fmtPts(it.price)+' points</b></div>'
+      +'<div><span>Balance left</span><b>'+fmtPts(bal)+' points</b></div></div>'
+      +(it.cat!=='chasers'
+        ? '<button class="bac-btn teal" id="storeEquipBtn" type="button">'+(isEq?'Equipped':'Equip it')+'</button>' : '')
+      +'<button class="bac-ghost" id="storeSheetClose" type="button">Back to the shelves</button></div>';
+  } else {
+    var short=!isOwned&&bal<it.price, action;
+    if(isOwned&&it.cat!=='chasers')
+      action='<button class="bac-btn teal" id="storeEquipBtn" type="button">'+(isEq?'Equipped — tap to take off':'Equip it')+'</button>';
+    else if(isOwned)
+      action='<button class="bac-btn" type="button" disabled>Owned — ready to use</button>';
+    else if(!storeIsOpen())
+      action='<button class="bac-btn" type="button" disabled>Opens at 8,000 profile points</button>';
+    else if(short)
+      action='<button class="bac-btn" type="button" disabled>Need '+fmtPts(it.price-bal)+' more points</button>';
+    else if(storeSheetStage==='confirm')
+      action='<button class="bac-btn teal" id="storeBuyBtn" type="button">Confirm — pay '+fmtPts(it.price)+' points</button>';
+    else
+      action='<button class="bac-btn" id="storeBuyBtn" type="button">Buy for '+fmtPts(it.price)+' points</button>';
+    box.innerHTML='<div class="icon">'+storeSvg(it.icon)+'</div>'
+      +'<h3>'+it.name+'</h3><div class="bac-venue">'+it.venue+(it.cat==='chasers'?' · Opponent power-up':'')+'</div>'
+      +'<p>'+it.detail+'</p>'
+      +'<div class="bac-rows"><div><span>Price</span><b>'+fmtPts(it.price)+' points</b></div>'
+      +'<div><span>Your balance</span><b>'+fmtPts(bal)+' points</b></div>'
+      +(!isOwned?'<div><span>After buying</span><b>'+fmtPts(Math.max(0,bal-it.price))+' points</b></div>':'')
+      +'</div>'+action
+      +'<button class="bac-ghost" id="storeSheetClose" type="button">'
+      +(storeSheetStage==='confirm'?'Not yet':'Close')+'</button>';
+  }
+  document.getElementById('storeSheetClose').addEventListener('click',closeStoreSheet);
+  var buy=document.getElementById('storeBuyBtn');
+  if(buy) buy.addEventListener('click',function(){
+    if(storeSheetStage==='detail'){ storeSheetStage='confirm'; drawStoreSheet(); return; }
+    buyStoreItem(it.id);
+  });
+  var eq=document.getElementById('storeEquipBtn');
+  if(eq) eq.addEventListener('click',function(){ equipStoreItem(it.id); });
+}
+function buyStoreItem(id){
+  var it=storeItemById(id);
+  if(!it||ownedItem(id)||!storeIsOpen()||storeBalance()<it.price) return false;
+  S.profile.spent=(S.profile.spent|0)+it.price;
+  if(!S.profile.owned) S.profile.owned={};
+  S.profile.owned[id]=true;
+  saveProfile();
+  storeSheetStage='done';
+  renderStore(); drawStoreSheet(); renderProfile();
+  setStatus(it.name+' is yours. Balance: '+fmtPts(storeBalance())+' points. Your unlock ladder never moved.');
+  return true;
+}
+function equipStoreItem(id){
+  var it=storeItemById(id);
+  if(!it||it.cat==='chasers'||!ownedItem(id)) return false;
+  if(!S.profile.equipped) S.profile.equipped={ shirts:null, shoes:null };
+  S.profile.equipped[it.cat]=(S.profile.equipped[it.cat]===id)?null:id;
+  saveProfile();
+  renderStore(); drawStoreSheet();
+  setStatus(S.profile.equipped[it.cat]
+    ? DOGS[S.dogId].name+' is wearing the '+it.name+'.'
+    : 'Took the '+it.name+' off.');
+  return true;
+}
+/* equipped clothing, worn on the lane: a shirt panel with a
+   paw over the torso and shoes at the feet, riding the same
+   pose, bob, and sway the sprite does. Player's bowler only —
+   the opponent dresses himself. */
+function drawEquippedClothing(pose,walkBob,walkSway){
+  if(!pose||pose.dogId!==S.dogId||isAiTurn()) return;
+  var shirt=equippedItem('shirts'), shoes=equippedItem('shoes');
+  if(!shirt&&!shoes) return;
+  var h=pose.h, w=h*0.235*(DOGS[pose.dogId].width||1);
+  ctx.save();
+  ctx.globalAlpha=Math.max(S.dogAlpha,0.94);
+  ctx.translate(pose.x,pose.baseY+(walkBob||0));
+  ctx.rotate(walkSway||0);
+  if(shirt){
+    var top=-h*0.71, bot=-h*0.38;
+    ctx.beginPath();
+    ctx.moveTo(-w*0.80,top+h*0.05);
+    ctx.quadraticCurveTo(0,top-h*0.03,w*0.80,top+h*0.05);
+    ctx.lineTo(w,bot);
+    ctx.quadraticCurveTo(0,bot+h*0.035,-w,bot);
+    ctx.closePath();
+    ctx.fillStyle=shirt.color; ctx.fill();
+    ctx.lineWidth=Math.max(3,h*0.012); ctx.strokeStyle=shirt.trim; ctx.stroke();
+    /* the paw */
+    ctx.fillStyle=shirt.trim;
+    ctx.beginPath(); ctx.ellipse(0,-h*0.52,w*0.30,h*0.055,0,0,6.283); ctx.fill();
+    [[-0.30,-0.585],[-0.10,-0.605],[0.10,-0.605],[0.30,-0.585]].forEach(function(t){
+      ctx.beginPath();
+      ctx.ellipse(t[0]*w,t[1]*h,w*0.11,h*0.028,0,0,6.283); ctx.fill();
+    });
+    /* name stays his: small plate under the paw */
+    ctx.font='700 '+Math.max(13,h*0.045)+'px Fredoka, sans-serif';
+    ctx.textAlign='center';
+    ctx.fillStyle=shirt.trim;
+    ctx.fillText(DOGS[pose.dogId].name.toUpperCase(),0,-h*0.415);
+  }
+  if(shoes){
+    [-1,1].forEach(function(side){
+      var fx=side*w*0.52;
+      ctx.beginPath();
+      ctx.ellipse(fx,-h*0.016,w*0.34,h*0.026,0,0,6.283);
+      ctx.fillStyle=shoes.color; ctx.fill();
+      ctx.lineWidth=Math.max(3,h*0.010); ctx.strokeStyle=shoes.trim; ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(fx,-h*0.034,w*0.24,h*0.016,0,0,6.283);
+      ctx.fillStyle=shoes.trim; ctx.fill();
+    });
+  }
+  ctx.restore();
+}
+
+/* ---------- challenge friend link ----------
+   No backend, no accounts: the finished game travels in the
+   link itself — name, bowler, cat, venue, frame-by-frame
+   rolls, final score, and a checksum so a tampered or broken
+   link fails gracefully to a normal game. Links point at the
+   public web game, so one made in the APK opens the web game
+   for whoever receives it. */
+var CHALLENGE_BASE='https://kjahnke1980.github.io/bowling-alley-cats-demo/';
+function challengeChecksum(str){
+  var h=5381;
+  for(var i=0;i<str.length;i++) h=((h<<5)+h+str.charCodeAt(i))>>>0;
+  return h.toString(36);
+}
+function b64urlEncode(str){
+  var bytes=unescape(encodeURIComponent(str));
+  return btoa(bytes).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64urlDecode(str){
+  var b=str.replace(/-/g,'+').replace(/_/g,'/');
+  while(b.length%4) b+='=';
+  return decodeURIComponent(escape(atob(b)));
+}
+function legalFrames(frames){
+  if(!Array.isArray(frames)||frames.length!==10) return false;
+  for(var f=0;f<10;f++){
+    var fr=frames[f];
+    if(!Array.isArray(fr)) return false;
+    for(var i=0;i<fr.length;i++)
+      if(!Number.isInteger(fr[i])||fr[i]<0||fr[i]>10) return false;
+    if(f<9){
+      if(fr.length===1){ if(fr[0]!==10) return false; }
+      else if(fr.length===2){ if(fr[0]===10||fr[0]+fr[1]>10) return false; }
+      else return false;
+    } else {
+      if(fr[0]===10||(fr.length>=2&&fr[0]+fr[1]===10)){
+        if(fr.length!==3) return false;
+        if(fr[0]===10&&fr[1]!==10&&fr[1]+fr[2]>10&&fr[1]+fr[2]!==20) {
+          /* strike, then a fresh rack: rolls two and three share it
+             unless roll two struck too */
+          if(fr[1]+fr[2]>10) return false;
+        }
+      } else if(fr.length!==2||fr[0]+fr[1]>10) return false;
+    }
+  }
+  return true;
+}
+function cleanChallengeName(n){
+  n=String(n||'').replace(/[<>&"']/g,'').trim().slice(0,24);
+  return n||'Your friend';
+}
+function encodeChallenge(payload){
+  var body=b64urlEncode(JSON.stringify(payload));
+  return body+'.'+challengeChecksum(body);
+}
+function decodeChallenge(code){
+  try{
+    if(!code||typeof code!=='string') return null;
+    var parts=code.split('.');
+    if(parts.length!==2||challengeChecksum(parts[0])!==parts[1]) return null;
+    var p=JSON.parse(b64urlDecode(parts[0]));
+    if(!p||p.v!==1||(p.k!=='c'&&p.k!=='r')) return null;
+    if(!DOGS[p.d]||!CATS[p.cat]||!venueById(p.venue)) return null;
+    if(!legalFrames(p.f)) return null;
+    var score=frameTotals(p.f)[9];
+    if(score===null||score!==p.s) return null;
+    p.n=cleanChallengeName(p.n);
+    if(p.k==='r'){
+      if(!p.vs||typeof p.vs.n!=='string'||!Number.isInteger(p.vs.s)
+         ||p.vs.s<0||p.vs.s>300) return null;
+      p.vs.n=cleanChallengeName(p.vs.n);
+    }
+    return p;
+  }catch(e){ return null; }
+}
+function challengeLink(payload){
+  return CHALLENGE_BASE+'#'+payload.k+'='+encodeChallenge(payload);
+}
+function challengePayloadFromFinished(kind,name){
+  var lf=S.lastFinished; if(!lf) return null;
+  var p={ v:1, k:kind, n:cleanChallengeName(name), d:lf.dog, cat:lf.cat,
+          venue:lf.venue, f:lf.frames, s:lf.score };
+  if(kind==='r'&&lf.challenge) p.vs={ n:lf.challenge.name, s:lf.challenge.score };
+  return p;
+}
+/* the challenger's frames reveal as you finish yours: frame
+   by frame against the finished score, never all at once */
+function challengeMaskedFrames(){
+  var ch=S.challenge; if(!ch) return S.aiFrames;
+  var done=S.phase==='over'?10:S.frame;
+  return ch.frames.map(function(fr,i){ return i<done?fr.slice():[]; });
+}
+function challengePaceText(){
+  var ch=S.challenge;
+  if(!ch||!ch.active||!S.started||S.phase==='menu') return '';
+  var done=S.phase==='over'?10:S.frame;
+  if(done<=0) return 'Target: <b>'+escHtml(ch.name)+' '+ch.score+'</b> to beat';
+  var mine=frameTotals(S.frames)[done-1];
+  var theirs=frameTotals(ch.frames)[done-1];
+  if(mine===null||theirs===null)
+    return 'Target: <b>'+escHtml(ch.name)+' '+ch.score+'</b> to beat';
+  var diff=mine-theirs;
+  return 'After frame '+done+': You <b>'+mine+'</b> · '+escHtml(ch.name)
+    +' <b>'+theirs+'</b> · '+(diff>0?diff+' ahead':diff<0?(-diff)+' back':'dead even')
+    +' · target '+ch.score;
+}
+function syncChallengeUI(){
+  var pace=document.getElementById('challengePace');
+  if(pace){
+    var txt=challengePaceText();
+    if(txt&&S.phase!=='over'){ pace.innerHTML=txt; pace.classList.add('show'); }
+    else pace.classList.remove('show');
+  }
+  var btn=document.getElementById('chaserBtn');
+  if(btn) btn.classList.toggle('show',canUseChaser());
+  var chip=document.getElementById('challengeChip');
+  if(chip){
+    if(S.challengePending&&!S.challenge){
+      chip.hidden=false;
+      chip.innerHTML='<b>'+escHtml(S.challengePending.name)+'</b> challenged you — <b>'
+        +S.challengePending.score+'</b> to beat at '
+        +escHtml(venueById(S.challengePending.venue).name)
+        +'. Pick your bowler and ball, then Start Bowling.';
+    } else chip.hidden=true;
+  }
+}
+function syncFinalActions(){
+  var box=document.getElementById('finalActions');
+  if(!box) return;
+  box.hidden=!S.lastFinished;
+  var rb=document.getElementById('returnBtn');
+  if(rb) rb.hidden=!(S.lastFinished&&S.lastFinished.challenge);
+}
+function showChallengeModal(html){
+  document.getElementById('challengeCard').innerHTML=html;
+  document.getElementById('challengeModal').classList.add('open');
+}
+function hideChallengeModal(){
+  document.getElementById('challengeModal').classList.remove('open');
+}
+function clearChallengeHash(){
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+}
+function acceptChallenge(p){
+  S.challengePending={ name:p.n, dog:p.d, cat:p.cat, venue:p.venue,
+    frames:p.f.map(function(fr){ return fr.slice(); }), score:p.s, active:false };
+  S.challenge=null;
+  DEMO.venues[p.venue]=true;   /* the challenge alley opens for the match */
+  setVenue(p.venue);
+  setSetupMode('solo',true);
+  hideChallengeModal(); clearChallengeHash();
+  if(window.BACTitle&&window.BACTitle.state&&!window.BACTitle.state().done)
+    window.BACTitle.skip();
+  overlayEl.hidden=false;
+  renderSetup(); renderProfile(); syncChallengeUI();
+  setStatus(p.n+' challenged you — '+p.s+' to beat at '
+    +venueById(p.venue).name+'. Pick your bowler and ball, then Start Bowling.');
+}
+function presentChallenge(p){
+  var venue=venueById(p.venue);
+  if(p.k==='c'){
+    showChallengeModal(
+      '<div class="kick">Friend challenge</div>'
+      +'<h2>'+escHtml(p.n)+' challenged you</h2>'
+      +'<div class="bac-bigscore">'+p.s+'</div>'
+      +'<div class="bac-meta">to beat</div>'
+      +'<p>'+escHtml(p.n)+' bowled '+p.s+' as '+DOGS[p.d].name+' with '
+      +CATS[p.cat].name+' at '+escHtml(venue.name)
+      +'. Bowl your game against that score, frame by frame on the scoreboard.</p>'
+      +'<button class="bac-btn" id="challengeAccept" type="button">Bowl the challenge</button>'
+      +'<button class="bac-ghost" id="challengeDecline" type="button">Just play a normal game</button>');
+    document.getElementById('challengeAccept').addEventListener('click',function(){
+      audio(); acceptChallenge(p); });
+    document.getElementById('challengeDecline').addEventListener('click',function(){
+      hideChallengeModal(); clearChallengeHash();
+      setStatus('Normal game it is. Pick your bowler, ball, venue, and mode.');
+    });
+  } else {
+    var won=p.s>p.vs.s, tied=p.s===p.vs.s;
+    showChallengeModal(
+      '<div class="kick">Challenge result</div>'
+      +'<h2>'+(won?escHtml(p.n)+' beat you':tied?'Dead even':escHtml(p.n)+' came up short')+'</h2>'
+      +'<div class="bac-bigscore">'+p.s+'–'+p.vs.s+'</div>'
+      +'<div class="bac-meta">'+escHtml(p.n)+' '+p.s+' · You '+p.vs.s+'</div>'
+      +'<p>'+escHtml(p.n)+' answered your challenge as '+DOGS[p.d].name+' with '
+      +CATS[p.cat].name+' at '+escHtml(venue.name)+'. '
+      +(won?'The alley demands a rematch.':tied?'Nobody blinked. Run it back.':'Your score stands.')+'</p>'
+      +'<button class="bac-btn" id="challengeAccept" type="button">Bowl a rematch — beat '+p.s+'</button>'
+      +'<button class="bac-ghost" id="challengeDecline" type="button">Just play a normal game</button>');
+    document.getElementById('challengeAccept').addEventListener('click',function(){
+      audio(); acceptChallenge(p); });
+    document.getElementById('challengeDecline').addEventListener('click',function(){
+      hideChallengeModal(); clearChallengeHash();
+      setStatus('Normal game it is. Pick your bowler, ball, venue, and mode.');
+    });
+  }
+}
+var shareKind='c';
+function openShareSheet(kind){
+  if(!S.lastFinished) return;
+  shareKind=kind;
+  var lf=S.lastFinished;
+  var box=document.getElementById('shareSheetIn');
+  box.style.setProperty('--tint','#0f766e');
+  box.innerHTML='<h3>'+(kind==='r'?'Send the result back':'Challenge a friend')+'</h3>'
+    +'<p>'+(kind==='r'
+      ? 'Your '+lf.score+' against '+escHtml(lf.challenge.name)+'\u2019s '+lf.challenge.score
+        +', packed into one link. Send it back and they\u2019ll see exactly how it went.'
+      : 'Your '+lf.score+' with '+DOGS[lf.dog].name+' and '+CATS[lf.cat].name+' at '
+        +escHtml(venueById(lf.venue).name)
+        +', packed into one link. Whoever opens it bowls against your score frame by frame.')
+    +'</p>'
+    +'<label for="shareName">Your name</label>'
+    +'<input type="text" id="shareName" maxlength="24" placeholder="Your name" autocomplete="name">'
+    +'<label for="shareLink">Challenge link</label>'
+    +'<div class="bac-linkrow"><input type="text" id="shareLink" readonly>'
+    +'<button id="shareCopy" type="button">Copy</button></div>'
+    +'<button class="bac-btn" id="shareSend" type="button">Share link</button>'
+    +'<p class="bac-note" id="shareNote">The link carries the whole game — no account, nothing to install.</p>'
+    +'<button class="bac-ghost" id="shareClose" type="button">Close</button>';
+  document.getElementById('shareSheet').classList.add('open');
+  var nameEl=document.getElementById('shareName');
+  nameEl.value=S.profile.playerName||'';
+  function refresh(){
+    var payload=challengePayloadFromFinished(shareKind,nameEl.value);
+    document.getElementById('shareLink').value=payload?challengeLink(payload):'';
+    S.profile.playerName=nameEl.value.trim().slice(0,24);
+    saveProfile();
+  }
+  nameEl.addEventListener('input',refresh);
+  refresh();
+  document.getElementById('shareClose').addEventListener('click',closeShareSheet);
+  document.getElementById('shareCopy').addEventListener('click',function(){
+    copyChallengeLink();
+  });
+  document.getElementById('shareSend').addEventListener('click',function(){
+    var link=document.getElementById('shareLink').value;
+    var text=shareKind==='r'
+      ? 'Bowling Alley Cats result: I bowled '+lf.score+' against your '+lf.challenge.score+'.'
+      : 'Bowling Alley Cats challenge: I bowled '+lf.score+'. Beat it frame by frame.';
+    if(navigator.share){
+      navigator.share({ title:'Bowling Alley Cats challenge', text:text, url:link })
+        .catch(function(){ /* sheet dismissed; copy stays available */ });
+    } else copyChallengeLink();
+  });
+}
+function closeShareSheet(){
+  document.getElementById('shareSheet').classList.remove('open');
+}
+function copyChallengeLink(){
+  var input=document.getElementById('shareLink');
+  var note=document.getElementById('shareNote');
+  function done(){ if(note) note.textContent='Link copied — send it to your friend.'; }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(input.value).then(done,function(){
+      input.select(); try{ document.execCommand('copy'); done(); }catch(e){}
+    });
+  } else {
+    input.focus(); input.select();
+    try{ document.execCommand('copy'); done(); }
+    catch(e){ if(note) note.textContent='Copy the link above and send it to your friend.'; }
+  }
+}
+
+/* ---------- owned chasers in VS and challenge games ----------
+   Player-triggered, never random, never free: each chaser is
+   bought in the store and works once a game. In VS it is
+   armed on your turn and lands on the opponent's next frame;
+   in a challenge it lands on the challenger's matching frame
+   before you bowl it. The catcher takes both rolls and the
+   frame and is never seen catching anyone. */
+function ownedChasers(){
+  return STORE_ITEMS.filter(function(i){ return i.cat==='chasers'&&ownedItem(i.id); });
+}
+function canUseChaser(){
+  if(!S.started||S.phase!=='aim'||isAiTurn()||S.armedChaser) return false;
+  if(!(isVersus()||(S.challenge&&S.challenge.active))) return false;
+  if(S.challenge&&S.challenge.active&&S.frames[S.frame].length) return false;
+  return ownedChasers().some(function(i){ return !S.usedChasers[i.id]; });
+}
+function chaserGrade(item){
+  return item.id==='catcher'?DOG_CATCHER:POWER_DOWN_GRADES[item.gradeVenue];
+}
+function openChaserTray(){
+  if(!canUseChaser()) return;
+  var box=document.getElementById('chaserSheetIn');
+  var target=isVersus()?S.opponent.name:S.challenge.name;
+  box.innerHTML='<h3>Send a chaser</h3>'
+    +'<p>After '+escHtml(target)+' — one roll gone, the dog catcher takes both rolls and the frame. Each owned chaser works once a game.</p>'
+    +ownedChasers().map(function(it){
+      var used=!!S.usedChasers[it.id];
+      return '<button class="bac-btn'+(it.id==='catcher'?'':' teal')+'" type="button" '
+        +'data-chaser-id="'+it.id+'"'+(used?' disabled':'')+'>'
+        +it.name+' — '+(used?'already sent this game':it.effect)+'</button>';
+    }).join('')
+    +'<button class="bac-ghost" id="chaserClose" type="button">Not yet</button>';
+  document.getElementById('chaserSheet').classList.add('open');
+  box.querySelectorAll('[data-chaser-id]').forEach(function(b){
+    b.addEventListener('click',function(){ useChaser(b.getAttribute('data-chaser-id')); });
+  });
+  document.getElementById('chaserClose').addEventListener('click',closeChaserTray);
+}
+function closeChaserTray(){
+  document.getElementById('chaserSheet').classList.remove('open');
+}
+function useChaser(id){
+  var item=storeItemById(id);
+  if(!item||item.cat!=='chasers'||!ownedItem(id)||S.usedChasers[id]) return false;
+  if(!canUseChaser()) return false;
+  S.usedChasers[id]=true;
+  closeChaserTray();
+  var grade=chaserGrade(item);
+  promoteChaseArt(isVersus()?S.opponent.dogId:S.challenge.dog,null);
+  if(isVersus()){
+    S.armedChaser={ itemId:id, grade:grade };
+    setStatus(item.name+' is waiting for '+S.opponent.name
+      +'\u2019s frame '+(S.frame+1)+'. Bowl yours first.');
+    syncChallengeUI();
+    return true;
+  }
+  startPowerDown({ kind:item.id==='catcher'?'catcher':'venue',
+    source:'owned-challenge', grade:grade, itemId:id,
+    dogId:S.challenge.dog, catId:S.challenge.cat });
+  syncChallengeUI();
+  return true;
+}
+function ownedChaserDue(){
+  if(!S.armedChaser||!isAiTurn()) return null;
+  if(S.aiFrames[S.frame].length) return null;
+  var armed=S.armedChaser; S.armedChaser=null;
+  return { kind:armed.itemId==='catcher'?'catcher':'venue',
+    source:'owned-vs', grade:armed.grade, itemId:armed.itemId };
+}
+function applyChaserToChallenge(pd){
+  var ch=S.challenge; if(!ch) return;
+  var fr=ch.frames[S.frame];
+  if(pd.catcher) ch.frames[S.frame]=[0,0];
+  else if(S.frame<9&&fr[0]===10) ch.frames[S.frame]=[0,0];
+  else { fr=fr.slice(); fr[0]=0; ch.frames[S.frame]=fr; }
+  ch.score=frameTotals(ch.frames)[9]||0;
+  setStatus(pd.catcher
+    ? 'The dog catcher runs '+DOGS[ch.dog].name+' clean out of frame '+(S.frame+1)
+      +' — both rolls gone, loop still empty. '+ch.name+'\u2019s target is now '+ch.score+'.'
+    : pd.grade.who+' runs '+DOGS[ch.dog].name+' clean off the lane — '
+      +ch.name+' loses a roll in frame '+(S.frame+1)+'. Target is now '+ch.score+'.');
+}
+
+/* ---------- wiring ---------- */
+var storeBtn=document.getElementById('storeBtn');
+if(storeBtn) storeBtn.addEventListener('click',function(){ audio(); openStore(); });
+document.getElementById('storeClose').addEventListener('click',closeStore);
+document.querySelectorAll('#storeTabs button').forEach(function(b){
+  b.addEventListener('click',function(){
+    storeTab=b.getAttribute('data-tab'); renderStore(); });
+});
+document.getElementById('storeSheet').addEventListener('click',function(e){
+  if(e.target===this) closeStoreSheet(); });
+document.getElementById('shareSheet').addEventListener('click',function(e){
+  if(e.target===this) closeShareSheet(); });
+document.getElementById('chaserSheet').addEventListener('click',function(e){
+  if(e.target===this) closeChaserTray(); });
+document.getElementById('challengeBtn').addEventListener('click',function(){
+  audio(); openShareSheet('c'); });
+document.getElementById('returnBtn').addEventListener('click',function(){
+  audio(); openShareSheet('r'); });
+document.getElementById('chaserBtn').addEventListener('click',function(){
+  audio(); openChaserTray(); });
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape') return;
+  closeStoreSheet(); closeShareSheet(); closeChaserTray();
+  if(document.getElementById('storeOverlay').classList.contains('open')) closeStore();
+});
+setInterval(syncChallengeUI,600);
+/* a challenge or result link, read once the profile is loaded;
+   a tampered or broken one fails gracefully to a normal game */
+setTimeout(function(){
+  cleanStoreProfile(); syncFinalActions(); syncChallengeUI();
+  var m=/(?:^#|[#&])([cr])=([A-Za-z0-9._-]+)/.exec(location.hash||'');
+  if(!m) return;
+  var p=decodeChallenge(m[2]);
+  if(p&&p.k===m[1]) presentChallenge(p);
+  else{
+    clearChallengeHash();
+    setStatus('That challenge link didn\u2019t check out — normal game. Pick your bowler, ball, venue, and mode.');
+  }
+},0);
+
 var soundBtn=document.getElementById('soundBtn');
 /* a speaker in the corner, like most games (Kenneth, 2026-12-19).
    It sits over the canvas but it isn't part of it: pointer events
@@ -26542,6 +27374,122 @@ function regressionCheap(){
     ok(m.z<PHYS.HEAD_Z&&Math.abs(m.x)>PHYS.LANE_HALF,
        'tap mouse in gutter before the pins, z='+m.z.toFixed(1));
   })();
+
+  /* ---- 2.0 gate additions (Kenneth, 2026-12-24): version
+     stamp, bottles-and-% banner, sound unlock, the floating
+     sign gone, and the whole challenge link + store. Borrowed
+     state is restored in the same tick, save included. ---- */
+  ok(GAME_VERSION==='2.0','version 2.0 baseline');
+  (function(){ var vs=document.getElementById('versionStamp');
+    ok(!!vs&&/2\.0/.test(vs.textContent),'version 2.0 stamped in menu'); })();
+  ok(resultBannerText(8,97,'downtown')==='8  ·  97%',
+     'banner bottles and % only: '+resultBannerText(8,97,'downtown'));
+  ok(resultBannerText(10,110,'city')==='10  ·  110%','banner strike count and %');
+  ok(resultBannerText(8,97,'park')==='8','banner Park Avenue count alone');
+  ok(!/[A-Za-z]/.test(resultBannerText(0,55,'junkyard')),'banner carries no words');
+  ok(typeof audio==='function'&&typeof audioDiag==='function'
+     &&sndDiag&&'unlocks' in sndDiag&&'kicks' in sndDiag&&'resumes' in sndDiag,
+     'sound unlock chain present (resume + silent kick)');
+  (function(){ var d=audioDiag();
+    ok(d&&'ctxState' in d&&'buffersLoaded' in d&&Array.isArray(d.log),
+       'sound diagnostics readable'); })();
+  ok(typeof drawStoreSign==='undefined','floating store-soon sign gone');
+  ok(typeof STORE_SIGN==='undefined','store sign geometry gone');
+  ok(!document.getElementById('storeSpeech'),'store speech bubble gone');
+  (function(){
+    var prices={ cook:8500, neighbor:9000, cafe:9500, fishmonger:10000,
+                 usher:10500, valet:11000, doorman:11500, catcher:15000 };
+    Object.keys(prices).forEach(function(id){
+      var it=storeItemById(id);
+      ok(!!it&&it.price===prices[id],'chaser price '+id+' '+prices[id]);
+      ok(it&&chaserGrade(it)&&chaserGrade(it).rolls===(id==='catcher'?2:1),
+         'chaser rolls '+id);
+    });
+    var shirts=STORE_ITEMS.filter(function(i){ return i.cat==='shirts'; });
+    var shoes=STORE_ITEMS.filter(function(i){ return i.cat==='shoes'; });
+    ok(shirts.length===4,'four shirts in store');
+    ok(shoes.length===4,'four pairs of shoes in store');
+    ok(STORE_ITEMS.every(function(i){ return i.price>STORE_BASE; }),
+       'nothing in store costs 8,000 or under');
+    ok(STORE_BASE===8000,'store opens at 8,000');
+  })();
+  (function(){
+    var keepProfile=S.profile, keepLast=S.lastFinished, keepMsg=S.message;
+    S.profile={ total:40000, games:0, wins:0, venue:'junkyard', bandit:true,
+      ladder:'8000', downtownEarned:true, vibration:true,
+      earned:{ dogs:{}, venues:{}, cats:{} }, spent:0, owned:{},
+      equipped:{ shirts:null, shoes:null }, playerName:'',
+      resetBuild:RESET_BUILD };
+    ok(storeIsOpen()&&storeBalance()===40000,'store balance from profile');
+    ok(buyStoreItem('cook')===true,'buy cook confirms');
+    ok(ownedItem('cook')&&storeBalance()===31500,'buy deducts balance');
+    ok(S.profile.total===40000,'spending never drops profile total/ladder');
+    ok(buyStoreItem('cook')===false,'owned chaser not sold twice');
+    ok(buyStoreItem('shirt-teal')===true&&equipStoreItem('shirt-teal')===true,
+       'buy and equip shirt');
+    ok(equippedItem('shirts')&&equippedItem('shirts').id==='shirt-teal',
+       'equipped shirt reads back');
+    ok(buyStoreItem('shoes-cream')===true&&equipStoreItem('shoes-cream')===true
+       &&equippedItem('shoes').id==='shoes-cream','buy and equip shoes');
+    S.profile.total=7000;
+    ok(!storeIsOpen()&&buyStoreItem('neighbor')===false,
+       'store shut under 8,000, no buying');
+    S.profile=keepProfile; saveProfile();
+    S.lastFinished=keepLast; setStatus(keepMsg);
+    closeStoreSheet();
+  })();
+  (function(){
+    var frames=[[10],[9,1],[10],[8,2],[10],[9,0],[10],[7,3],[10],[10,9,1]];
+    var payload={ v:1,k:'c',n:'Boss',d:'buster',cat:'pocket',
+                  venue:'downtown',f:frames,s:frameTotals(frames)[9] };
+    var link=challengeLink(payload);
+    ok(link.indexOf(CHALLENGE_BASE+'#c=')===0,'challenge link opens web game');
+    var code=link.split('#c=')[1];
+    var back=decodeChallenge(code);
+    ok(!!back&&back.n==='Boss'&&back.d==='buster'&&back.cat==='pocket'
+       &&back.venue==='downtown'&&back.s===payload.s
+       &&JSON.stringify(back.f)===JSON.stringify(frames),
+       'challenge link round-trips name/bowler/cat/venue/frames/score');
+    ok(decodeChallenge(code.slice(0,-2)+'zz')===null,'tampered link rejected');
+    ok(decodeChallenge('not-a-link')===null&&decodeChallenge('')===null
+       &&decodeChallenge(null)===null,'broken link fails gracefully');
+    var lying=JSON.parse(JSON.stringify(payload)); lying.s=300;
+    ok(decodeChallenge(encodeChallenge(lying))===null,
+       'score that disagrees with frames rejected');
+    var illegal=JSON.parse(JSON.stringify(payload));
+    illegal.f[0]=[9,9]; illegal.s=frameTotals(illegal.f)[9]||0;
+    ok(decodeChallenge(encodeChallenge(illegal))===null,'illegal frames rejected');
+    var ret={ v:1,k:'r',n:'Debbie',d:'cash',cat:'mochi',venue:'junkyard',
+              f:frames,s:payload.s,vs:{ n:'Boss',s:150 } };
+    var rback=decodeChallenge(challengeLink(ret).split('#r=')[1]);
+    ok(!!rback&&rback.k==='r'&&rback.vs.n==='Boss'&&rback.vs.s===150,
+       'return link round-trips result');
+  })();
+  (function(){
+    /* chaser cost on a challenge target + frame-by-frame mask */
+    var keepCh=S.challenge, keepFrame=S.frame, keepPhase=S.phase, keepMsg2=S.message;
+    var frames=[[10],[9,1],[10],[8,2],[10],[9,0],[10],[7,3],[10],[10,9,1]];
+    S.challenge={ name:'Boss',dog:'buster',cat:'pocket',venue:'downtown',
+      frames:frames.map(function(f){ return f.slice(); }),
+      score:frameTotals(frames)[9], active:true };
+    S.frame=0; S.phase='aim';
+    ok(challengeMaskedFrames().every(function(f){ return f.length===0; }),
+       'challenge frames hidden before frame one is bowled');
+    S.frame=3;
+    var masked=challengeMaskedFrames();
+    ok(masked[2].length&&!masked[3].length,
+       'challenge reveals frame by frame');
+    S.frame=1;
+    applyChaserToChallenge({ catcher:false, grade:POWER_DOWN_GRADES.downtown });
+    ok(S.challenge.frames[1][0]===0&&S.challenge.score<frameTotals(frames)[9],
+       'venue chaser costs challenger one roll');
+    var before=S.challenge.score;
+    S.frame=2;
+    applyChaserToChallenge({ catcher:true, grade:DOG_CATCHER });
+    ok(S.challenge.frames[2][0]===0&&S.challenge.frames[2][1]===0
+       &&S.challenge.score<before,'catcher costs both rolls and frame');
+    S.challenge=keepCh; S.frame=keepFrame; S.phase=keepPhase; setStatus(keepMsg2);
+  })();
   /* performance guard against the Dec 21 baseline: the budget
      numbers themselves may not quietly grow, and the counters
      that must be zero are zero */
@@ -27097,8 +28045,7 @@ regressionCheap();
     if(fl){ fl.hidden=false; fl.innerHTML='Final: <b>214</b> — Cash and Mochi did that.'; }
     document.body.classList.add('over-collapsed');
   }
-  if(q.has('storespeech')){ var sp=document.getElementById('storeSpeech');
-    if(sp) sp.classList.add('show'); }
+  if(q.has('store')) setTimeout(function(){ openStore(); },60);
   if(q.has('frame')) S.frame=clamp((parseInt(q.get('frame'),10)||1)-1,0,9);
   if(q.has('arrow')){
     go(); enterPlayLayout(); S.phase='aim'; freshRack(false); S.dogMood='stance';
@@ -27498,7 +28445,14 @@ if(PERF&&PERF.dev&&window.CanvasRenderingContext2D){
 
 /* small handle for verification probes */
 window.BAC={ state:S, aim:aim, launch:launch, newGame:newGame,
-             regression:runRegression, REGRESSION:REGRESSION,
+             regression:runRegression, REGRESSION:REGRESSION, GAME_VERSION:GAME_VERSION,
+             STORE_ITEMS:STORE_ITEMS, storeBalance:storeBalance, storeIsOpen:storeIsOpen,
+             openStore:openStore, closeStore:closeStore, buyStoreItem:buyStoreItem,
+             equipStoreItem:equipStoreItem, ownedItem:ownedItem, equippedItem:equippedItem,
+             encodeChallenge:encodeChallenge, decodeChallenge:decodeChallenge,
+             challengeLink:challengeLink, openShareSheet:openShareSheet,
+             acceptChallenge:acceptChallenge, useChaser:useChaser,
+             canUseChaser:canUseChaser, resultBannerText:resultBannerText,
              perf:perfReport, PERF_BUDGET:PERF?PERF.budget:null,
              artPending:function(){ return artQueue.length+artInFlight; },
              sceneSS:function(){ return SCENE_SS; },
