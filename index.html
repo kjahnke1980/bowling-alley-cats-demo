@@ -4569,7 +4569,7 @@ window.BACPerf=BACPerf;
               <button class="bac-challenge-btn" id="challengeBtn" type="button">Challenge a friend</button>
               <button class="bac-challenge-btn alt" id="returnBtn" type="button" hidden>Send result back</button>
             </div>
-            <div id="versionStamp" style="text-align:center;font-size:11px;font-weight:800;letter-spacing:.14em;color:#c9a86f;margin-top:6px">VERSION 2.0</div>
+            <div id="versionStamp" style="text-align:center;font-size:11px;font-weight:800;letter-spacing:.14em;color:#c9a86f;margin-top:6px">VERSION 2.0.3</div>
             <div class="select-sep sep-mode"><h2>Select <span>mode</span></h2>
               <div class="mode-row" role="group" aria-label="Game mode">
                 <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true" aria-label="Single Player">Single</button>
@@ -25956,7 +25956,7 @@ document.getElementById('clockToggleBtn').addEventListener('click',function(){
    the gate — it covers every break that ever shipped plus
    these two features, and it fails loud.
    ================================================================ */
-var GAME_VERSION='2.0';
+var GAME_VERSION='2.0.3'; /* polish pass 2026-12-26 on the 2.0 baseline */
 function escHtml(t){ return String(t==null?'':t)
   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
   .replace(/"/g,'&quot;'); }
@@ -27510,7 +27510,7 @@ function regressionCheap(){
      stamp, bottles-and-% banner, sound unlock, the floating
      sign gone, and the whole challenge link + store. Borrowed
      state is restored in the same tick, save included. ---- */
-  ok(GAME_VERSION==='2.0','version 2.0 baseline');
+  ok(GAME_VERSION==='2.0.3','version 2.0.3 polish baseline');
   /* the opening is the screen (Kenneth, 2026-12-25: "that
      opening sequence is um not matching screen size"): layer,
      stage, and canvas box all equal the viewport bounds, on
@@ -27537,7 +27537,7 @@ function regressionCheap(){
     });
   })();
   (function(){ var vs=document.getElementById('versionStamp');
-    ok(!!vs&&/2\.0/.test(vs.textContent),'version 2.0 stamped in menu'); })();
+    ok(!!vs&&/2\.0\.3/.test(vs.textContent),'version 2.0.3 stamped in menu'); })();
   ok(resultBannerText(8,97,'downtown')==='8  ·  97%',
      'banner bottles and % only: '+resultBannerText(8,97,'downtown'));
   ok(resultBannerText(10,110,'city')==='10  ·  110%','banner strike count and %');
@@ -28707,10 +28707,14 @@ if(PERF&&PERF.dev&&window.CanvasRenderingContext2D){
   var perfEl=document.createElement('pre');
   perfEl.id='perfReadout';
   perfEl.setAttribute('aria-hidden','true');
+  /* compact on a phone (2026-12-26 polish): the readout used to
+     cover most of the screen it was measuring; now it caps at
+     42% of the height and scrolls, dev-only either way */
   perfEl.style.cssText='position:fixed;left:8px;top:8px;z-index:9999;'+
-    'margin:0;padding:10px 12px;max-width:min(92vw,430px);'+
-    'background:rgba(10,14,18,0.88);color:#d8f3dc;border:1px solid #2bb3a3;'+
-    'border-radius:10px;font:11px/1.45 ui-monospace,Menlo,Consolas,monospace;'+
+    'margin:0;padding:8px 10px;max-width:min(92vw,430px);'+
+    'max-height:42vh;overflow:auto;'+
+    'background:rgba(10,14,18,0.82);color:#d8f3dc;border:1px solid #2bb3a3;'+
+    'border-radius:10px;font:9.5px/1.4 ui-monospace,Menlo,Consolas,monospace;'+
     'white-space:pre-wrap;pointer-events:none';
   document.body.appendChild(perfEl);
   var paintPerf=function(){
