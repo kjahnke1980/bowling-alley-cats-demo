@@ -4516,6 +4516,177 @@ window.BACPerf=BACPerf;
     .overlay .menu-bottom-row .store-btn{ flex-basis:20vw; height:13.85vw; }
     .overlay #versionStamp{ font-size:2.56vw; }
   }
+
+  /* ================================================================
+     The menu fits the screen, full stop (Kenneth, 2026-12-28:
+     "make sure the menu select screen fits screen so no
+     scrolling up or down").
+
+     Portrait already divided one screen between the rows, but
+     three doors were still open. The card was 100dvh tall
+     inside a fixed overlay, and a browser whose toolbars are
+     showing can hand dvh a taller number than the glass it
+     actually left visible — that difference was a short
+     vertical scroll with the version stamp below the fold.
+     The page behind the menu was taller than any screen and
+     never locked, so a vertical swipe that the menu itself
+     didn't need chained through to the page and the browser
+     chrome, and the whole menu breathed up and down. And
+     landscape kept its old bargain on purpose: fixed-height
+     rows, a scroll, and the sticky foot holding Start — at
+     844x390 the menu measured 783px tall in a 390px screen.
+
+     All three close here. The card is exactly the overlay's
+     height, never a viewport unit's opinion of it. The
+     overlay doesn't scroll vertically and doesn't hand the
+     gesture on: pan-x only, so the rows still slide sideways
+     and a vertical swipe goes nowhere. The page behind locks
+     while the menu is up and unlocks the moment a game
+     starts and the overlay hides, so the desktop panel and
+     help below still scroll during play exactly as before.
+     And the rows flex at every height now — the fixed
+     landscape row heights are retired, the banners and foot
+     come down a size on short screens to pay for it, and the
+     three rows split whatever is left in the same shares a
+     tall phone uses — two columns on a landscape phone,
+     where one column would only fit by crushing the cards
+     into strips. The final line and a challenge chip
+     still take their height out of the rows, not out of the
+     screen. Nothing about the portrait menu moves: same
+     banners, same shares, same foot, measured identical at
+     390x844 — it just can't be scrolled anymore, because
+     there is nowhere for it to go.
+     ================================================================ */
+  html:has(.overlay:not([hidden])),
+  body:has(.overlay:not([hidden])){
+    overflow:hidden; overscroll-behavior:none;
+  }
+  .overlay{
+    overflow:hidden; overscroll-behavior:none;
+    touch-action:pan-x pinch-zoom;
+  }
+  .overlay-card,body.over-collapsed .overlay-card{
+    height:100%; min-height:0; max-height:100%;
+  }
+  .overlay .slide-row,body.over-collapsed .overlay .slide-row{
+    min-height:0; height:auto;
+  }
+  .overlay .menu-foot .bac-challenge-chip{ margin:0 auto; }
+  @media (max-height:560px){
+    /* short screens — landscape phones, split-screen, a short
+       desktop window: the chrome shrinks, the rows keep
+       flexing, and the whole menu is still one screen */
+    .overlay-card,body.over-collapsed .overlay-card{
+      gap:2px;
+      padding-top:calc(3px + env(safe-area-inset-top,0px));
+    }
+    .overlay .select-sep,body.over-collapsed .overlay .select-sep{
+      padding:1px 9px 1px 10px;
+    }
+    .overlay .select-sep h2,body.over-collapsed .overlay .select-sep h2{
+      font-size:13px;
+    }
+    .overlay .sep-dogs .rivals-meta .profile-line{ font-size:10px; }
+    .overlay .sep-dogs .rivals-meta .unlock-next{ font-size:10px; }
+    .overlay .slide-dogs,body.over-collapsed .overlay .slide-dogs{
+      flex:1.5 1 0; height:auto; min-height:0;
+    }
+    .overlay .slide-cats,body.over-collapsed .overlay .slide-cats{
+      flex:.9 1 0; height:auto; min-height:0;
+    }
+    .overlay .slide-venues,body.over-collapsed .overlay .slide-venues{
+      flex:.95 1 0; height:auto; min-height:0;
+    }
+    .overlay .slide-track{ padding-top:4px; padding-bottom:4px; }
+    .overlay .menu-foot{
+      --start-h:40px; gap:3px;
+      padding-top:3px;
+      padding-bottom:calc(3px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    }
+    .overlay .menu-foot .final-line{ font-size:11.5px; }
+    .overlay .menu-foot .bac-challenge-chip{
+      font-size:11.5px; padding:4px 10px;
+    }
+    .overlay .sep-mode .mode-btn,
+    body.over-collapsed .overlay .sep-mode .mode-btn{
+      min-height:28px; font-size:13px;
+    }
+    .overlay .menu-bottom-row{ min-height:40px; }
+    .overlay .menu-bottom-row #challengeBtn{
+      font-size:16px; padding:5px 10px;
+    }
+    .overlay .menu-bottom-row .store-btn{
+      flex-basis:64px; height:40px;
+    }
+    .overlay #versionStamp{ font-size:9px; }
+  }
+  @media (max-height:420px){
+    .overlay .select-sep h2,body.over-collapsed .overlay .select-sep h2{
+      font-size:12px;
+    }
+    .overlay .menu-foot{ --start-h:36px; }
+    .overlay .menu-foot [data-action="start"],
+    body.over-collapsed .overlay .menu-foot [data-action="start"]{
+      font-size:17px;
+    }
+    .overlay .sep-mode .mode-btn,
+    body.over-collapsed .overlay .sep-mode .mode-btn{
+      min-height:25px; font-size:12px;
+    }
+    .overlay .menu-bottom-row{ min-height:36px; }
+    .overlay .menu-bottom-row #challengeBtn{ font-size:15px; }
+    .overlay .menu-bottom-row .store-btn{
+      flex-basis:58px; height:36px;
+    }
+  }
+  @media (min-width:601px) and (max-height:480px){
+    /* A landscape phone is wide and short, and one column
+       there fits only by crushing every card into a letterbox
+       strip with its name plate covering the painting. Two
+       columns fit honestly instead: bowler and ball down the
+       left, venue and the foot down the right, every card a
+       portrait again and the whole menu still one screen.
+       Decision order reads down the left column, then down
+       the right. The foot sits at the bottom of its column,
+       level with the cats, and a final line or challenge
+       chip takes the dead space above START BOWLING first. */
+    .overlay-card,body.over-collapsed .overlay-card{
+      display:grid;
+      grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
+      grid-template-rows:auto minmax(0,1.25fr) auto minmax(0,1.05fr);
+      column-gap:8px; row-gap:2px; align-items:stretch;
+    }
+    .overlay .sep-dogs{ grid-area:1/1; min-width:0; }
+    .overlay .slide-dogs{ grid-area:2/1; min-width:0; }
+    .overlay .sep-cats{ grid-area:3/1; min-width:0; }
+    .overlay .slide-cats{ grid-area:4/1; min-width:0; }
+    .overlay .sep-venue{ grid-area:1/2; min-width:0; }
+    .overlay .slide-venues{
+      grid-area:2/2; min-width:0; height:90%; align-self:start;
+    }
+    .overlay .menu-foot{
+      grid-area:3/2/5/3; min-width:0; min-height:0;
+      justify-content:flex-end;
+      --start-h:36px; gap:2px; padding-top:2px;
+    }
+    .slide-dogs,.slide-cats{
+      --slide-card:calc((100% - 44px) / 3);
+    }
+    .slide-venues{ --slide-card:calc((100% - 44px) * 0.4); }
+    .overlay .menu-foot .final-line{ font-size:10.5px; }
+    .overlay .menu-foot .bac-challenge-chip{
+      font-size:10.5px; padding:2px 8px;
+    }
+    .overlay .sep-mode .mode-btn,
+    body.over-collapsed .overlay .sep-mode .mode-btn{
+      min-height:25px; font-size:12px;
+    }
+    .overlay .menu-bottom-row{ min-height:36px; }
+    .overlay .menu-bottom-row #challengeBtn{ font-size:15px; }
+    .overlay .menu-bottom-row .store-btn{
+      flex-basis:58px; height:36px;
+    }
+  }
   .bac-challenge-btn{border:2px solid #7c2d12;border-radius:999px;background:linear-gradient(180deg,#f6c453,#e08a1e);
     color:#3a1c04;font-family:Fredoka,sans-serif;font-weight:700;font-size:15px;padding:10px 18px;cursor:pointer;
     box-shadow:0 3px 0 #7c2d12}
@@ -4878,7 +5049,7 @@ window.BACPerf=BACPerf;
                 </svg>
             </button>
             </div>
-            <div id="versionStamp">VERSION 2.0.9</div>
+            <div id="versionStamp">VERSION 2.0.10</div>
           </div>
       </div>
       </div>
@@ -24091,7 +24262,7 @@ document.getElementById('clockToggleBtn').addEventListener('click',function(){
    the gate — it covers every break that ever shipped plus
    these two features, and it fails loud.
    ================================================================ */
-var GAME_VERSION='2.0.9'; /* Tester-link menu matches the APK 2026-12-28, on the 2.0 baseline */
+var GAME_VERSION='2.0.10'; /* Menu fits one screen, no vertical scroll 2026-12-28, on the 2.0 baseline */
 function escHtml(t){ return String(t==null?'':t)
   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
   .replace(/"/g,'&quot;'); }
@@ -25667,7 +25838,7 @@ function regressionCheap(){
      stamp, bottles-and-% banner, sound unlock, the floating
      sign gone, and the whole challenge link + store. Borrowed
      state is restored in the same tick, save included. ---- */
-  ok(GAME_VERSION==='2.0.9','version 2.0.9 tester menu matches apk');
+  ok(GAME_VERSION==='2.0.10','version 2.0.10 menu fits one screen');
   /* The Pin Ratz, with a Z (Kenneth, 2026-12-27): the name in
      the page's own text, and the cheer squad squeaking — all
      five voices in the dance score, chant before the pyramid,
@@ -25718,7 +25889,7 @@ function regressionCheap(){
     });
   })();
   (function(){ var vs=document.getElementById('versionStamp');
-    ok(!!vs&&/2\.0\.9/.test(vs.textContent),'version 2.0.9 stamped in menu'); })();
+    ok(!!vs&&/2\.0\.10/.test(vs.textContent),'version 2.0.10 stamped in menu'); })();
   /* Menu foot from the approved mock (Kenneth, 2026-12-28):
      final line, START BOWLING full width, SELECT MODE, then
      Challenge a friend using all the dead space beside the
@@ -25799,7 +25970,10 @@ function regressionCheap(){
          +'px at x='+Math.round(kr.left)+' vs viewport '+vw);
       var banner=card.querySelector('.sep-dogs');
       var br=banner&&banner.getBoundingClientRect();
-      if(br&&br.width>0){
+      /* short landscape runs two columns, so the bowler
+         banner heads the left column instead of the screen */
+      if(br&&br.width>0
+         &&!(vw>600&&document.documentElement.clientHeight<=480)){
         ok(br.width>vw*0.9,
            'choose bowler banner runs edge to edge: '
            +Math.round(br.width)+' of '+vw);
@@ -25818,6 +25992,31 @@ function regressionCheap(){
            'phone-shaped wide screen keeps three across: card '
            +Math.round(dr.width)+' of '+vw);
       }
+    }
+    /* one screen, no vertical scroll (Kenneth, 2026-12-28):
+       the overlay itself never scrolls, its content is never
+       taller than the glass, the first banner and the version
+       stamp are both on screen at once, and the page behind
+       is locked while the menu is up — at any height,
+       landscape included */
+    var ov=document.getElementById('overlay');
+    if(ov&&!ov.hidden&&ov.clientHeight>0){
+      ok(getComputedStyle(ov).overflowY==='hidden',
+         'menu overlay does not scroll vertically');
+      ok(ov.scrollHeight<=ov.clientHeight+1,
+         'menu fits one screen: content '+ov.scrollHeight
+         +'px in '+ov.clientHeight+'px');
+      var topBanner=ov.querySelector('.sep-dogs');
+      var tbr=topBanner&&topBanner.getBoundingClientRect();
+      var vsr=vs&&vs.getBoundingClientRect();
+      if(tbr&&vsr&&vsr.height>0){
+        ok(tbr.top>=-1&&vsr.bottom<=vh2+1,
+           'choose bowler and version on screen together: '
+           +Math.round(tbr.top)+' to '+Math.round(vsr.bottom)
+           +' of '+vh2);
+      }
+      ok(getComputedStyle(document.body).overflowY==='hidden',
+         'page behind the menu is locked while it is up');
     }
   })();
   ok(resultBannerText(8,97,'downtown')==='8  ·  97%',
