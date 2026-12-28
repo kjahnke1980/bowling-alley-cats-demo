@@ -3,6 +3,37 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<script>
+/* Tester link vs APK (Kenneth, 2026-12-28, two screenshots of the
+   same phone: "Pic on left is from tester link pic on right is
+   from the apk. Make the left one look more like the right
+   one"). The APK menu is three big cards across with big type;
+   the browser menu was four-plus small cards with small type.
+   Same build, same phone — the difference is the layout width
+   the browser hands the page. A phone browser in desktop mode
+   (or zoomed out) reports a layout viewport far wider than the
+   glass, so the wide-screen menu rules fire and everything
+   shrinks to fit a screen that isn't there. The APK's WebView
+   reports the true width, which is why it looks right.
+   So: when a coarse-pointer portrait screen reports a layout
+   width well beyond its own screen width, pin the viewport to
+   the screen's real width before first paint and the browser
+   lays out exactly like the APK. A tablet, a foldable opened
+   up, and a desktop window all report widths that match their
+   screens, so none of them is touched — the whole-screen wide
+   menu still gets its four, five, six across there. */
+(function(){ try{
+  var sw=window.screen&&screen.width, iw=window.innerWidth,
+      ih=window.innerHeight;
+  if(sw&&iw>600&&ih>iw&&iw>sw*1.3
+     &&window.matchMedia('(pointer:coarse)').matches){
+    var m=document.querySelector('meta[name="viewport"]');
+    if(m) m.setAttribute('content',
+      'width='+Math.round(sw)+', initial-scale=1, viewport-fit=cover');
+    document.documentElement.setAttribute('data-viewport-pinned','1');
+  }
+}catch(e){} })();
+</script>
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>Bowling Alley Cats</title>
@@ -4380,6 +4411,111 @@ window.BACPerf=BACPerf;
     .overlay .slide-venues,body.over-collapsed .overlay .slide-venues{
       flex:none; height:136px; min-height:136px; }
   }
+
+  /* ================================================================
+     Phone-shaped, whatever the browser claims (Kenneth,
+     2026-12-28: tester link small, APK big, "make the left one
+     look more like the right one"). The viewport pin in the head
+     fixes a desktop-mode phone browser before paint, but a
+     browser zoomed out far enough can still hand the page a
+     wide layout width on a tall phone-shaped screen — and the
+     wide rules above would answer with four small cards and
+     capped type, the exact screenshot he sent. Shape is the
+     honest signal: wider than 600 but taller than 1.54x its
+     width is a phone's proportions, not a tablet's (4:3-ish) or
+     a desktop's, so the menu lays out the way the APK does —
+     three cards across with a sliver of the next, bowler row
+     tallest — and every size that was a fixed phone pixel
+     becomes the same fraction of the width it is on a 390px
+     phone, so type and buttons scale with the cards instead of
+     staying capped small. Real wide screens keep the
+     whole-screen layout above untouched.
+     ================================================================ */
+  @media (min-width:601px) and (max-aspect-ratio:13/20){
+    .overlay-card{
+      padding-left:2.05vw; padding-right:2.05vw; gap:.77vw;
+    }
+    .overlay .slide-dogs,body.over-collapsed .overlay .slide-dogs{ flex:1.5 1 0; }
+    .overlay .slide-cats,body.over-collapsed .overlay .slide-cats{ flex:.9 1 0; }
+    .overlay .slide-venues,body.over-collapsed .overlay .slide-venues{ flex:.95 1 0; }
+    .slide-dogs,.slide-cats,.slide-venues{
+      --slide-card:calc((100% - 4.62vw) / 3);
+    }
+    .overlay .slide-track{
+      gap:1.54vw; padding:1.8vw 4.1vw 1.54vw;
+      scroll-padding-left:4.1vw; scroll-padding-right:4.1vw;
+    }
+    .overlay .slide-row .slide-arrow{
+      width:8.2vw; height:13.3vw; padding:1.8vw 1.28vw;
+      border-radius:4.1vw;
+    }
+    .overlay .select-sep{ padding:.51vw 2.3vw; gap:1.54vw; border-radius:2.3vw; }
+    .overlay .select-sep h2,body.over-collapsed .overlay .select-sep h2{
+      font-size:4.1vw;
+    }
+    .overlay .sep-mode h2,body.over-collapsed .overlay .sep-mode h2{
+      font-size:3.8vw;
+    }
+    .overlay .sep-dogs .rivals-meta .profile-line{ font-size:2.7vw; }
+    .overlay .sep-dogs .rivals-meta .profile-line b{ font-size:3.1vw; }
+    .overlay .sep-dogs .rivals-meta .unlock-next{ font-size:2.7vw; }
+    .overlay .roster-card .cname,body.over-collapsed .overlay .roster-card .cname{
+      font-size:3.85vw;
+    }
+    .overlay .cat-card .cname{ font-size:3.6vw; }
+    .cat-card.sel-card .cdesc,.overlay .cat-card.sel-card .cdesc{
+      font-size:2.3vw; min-height:2.82vw;
+    }
+    .overlay .sel-card .card-plate{ padding:1.03vw 1.28vw 1.28vw; }
+    .overlay .roster-card .cstat{ margin-top:.77vw; gap:1.03vw; }
+    .overlay .roster-card .cstat i{ font-size:2.18vw; }
+    .overlay .roster-card .cstat b{ height:1.54vw; }
+    .overlay .pts-banner{ font-size:3.08vw; padding:.77vw .51vw 1.03vw; }
+    .cat-card.has-banner{ --cat-banner:7.7vw; }
+    .cat-card .pts-banner{ height:7.7vw; font-size:2.44vw; }
+    .cat-card .cat-weight{
+      font-size:2.95vw; padding:.38vw 2.56vw .64vw;
+      top:calc(var(--cat-banner) + .9vw);
+    }
+    .overlay .venue-card .vname{ font-size:2.82vw; bottom:4.62vw; }
+    .overlay .venue-card .vmeta{ font-size:2.3vw; bottom:1.28vw; }
+    .overlay .venue-card.selected .vmeta{ font-size:2.82vw; bottom:2.3vw; }
+    .venue-level{
+      font-size:2.44vw; left:1.54vw; top:1.54vw; padding:.51vw 1.8vw .77vw;
+    }
+    .overlay .demo-shade{ font-size:2.44vw; padding:1.03vw 1.8vw 1.28vw; }
+    .overlay .demo-shade b{ font-size:3.2vw; }
+    .overlay .roster-card .demo-shade{ bottom:9vw; }
+    .overlay .cat-card .demo-shade{ bottom:13.1vw; font-size:2.18vw; }
+    .overlay .cat-card .demo-shade b{ font-size:2.82vw; }
+    .overlay .venue-card .demo-shade{ font-size:2.18vw; }
+    .overlay .venue-card .demo-shade b{ font-size:2.56vw; }
+    .overlay .roster-card .padlock{ width:4.36vw; top:6.4vw; right:1.54vw; }
+    .overlay .cat-card .padlock{ width:4.1vw; right:1.03vw; }
+    .overlay .sel-card[aria-pressed="true"]::after,
+    .overlay .venue-card.selected::after{
+      width:6.67vw; height:6.67vw; font-size:3.85vw;
+      top:-1.28vw; right:-1.03vw;
+    }
+    .overlay .menu-foot{ --start-h:13.85vw; gap:1.03vw; }
+    .overlay .menu-foot .final-line{ font-size:3.2vw; }
+    .overlay .menu-foot [data-action="start"],
+    body.over-collapsed .overlay .menu-foot [data-action="start"]{
+      font-size:5.8vw; border-radius:3.33vw;
+    }
+    .sep-mode .mode-row{ max-width:62vw; gap:1.28vw; }
+    .overlay .sep-mode .mode-btn,
+    body.over-collapsed .overlay .sep-mode .mode-btn{
+      font-size:3.6vw; min-height:9.23vw; border-radius:2.05vw;
+    }
+    .overlay .menu-bottom-row{ min-height:13.85vw; gap:1.54vw; }
+    .overlay .menu-bottom-row #challengeBtn{
+      font-size:5vw; padding:2.05vw 2.56vw;
+    }
+    .overlay .menu-bottom-row #returnBtn{ font-size:3.6vw; }
+    .overlay .menu-bottom-row .store-btn{ flex-basis:20vw; height:13.85vw; }
+    .overlay #versionStamp{ font-size:2.56vw; }
+  }
   .bac-challenge-btn{border:2px solid #7c2d12;border-radius:999px;background:linear-gradient(180deg,#f6c453,#e08a1e);
     color:#3a1c04;font-family:Fredoka,sans-serif;font-weight:700;font-size:15px;padding:10px 18px;cursor:pointer;
     box-shadow:0 3px 0 #7c2d12}
@@ -4742,7 +4878,7 @@ window.BACPerf=BACPerf;
                 </svg>
             </button>
             </div>
-            <div id="versionStamp">VERSION 2.0.8</div>
+            <div id="versionStamp">VERSION 2.0.9</div>
           </div>
       </div>
       </div>
@@ -23955,7 +24091,7 @@ document.getElementById('clockToggleBtn').addEventListener('click',function(){
    the gate — it covers every break that ever shipped plus
    these two features, and it fails loud.
    ================================================================ */
-var GAME_VERSION='2.0.8'; /* Menu select uses the whole screen 2026-12-28, on the 2.0 baseline */
+var GAME_VERSION='2.0.9'; /* Tester-link menu matches the APK 2026-12-28, on the 2.0 baseline */
 function escHtml(t){ return String(t==null?'':t)
   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
   .replace(/"/g,'&quot;'); }
@@ -25531,7 +25667,7 @@ function regressionCheap(){
      stamp, bottles-and-% banner, sound unlock, the floating
      sign gone, and the whole challenge link + store. Borrowed
      state is restored in the same tick, save included. ---- */
-  ok(GAME_VERSION==='2.0.8','version 2.0.8 menu select whole screen');
+  ok(GAME_VERSION==='2.0.9','version 2.0.9 tester menu matches apk');
   /* The Pin Ratz, with a Z (Kenneth, 2026-12-27): the name in
      the page's own text, and the cheer squad squeaking — all
      five voices in the dance score, chant before the pyramid,
@@ -25582,7 +25718,7 @@ function regressionCheap(){
     });
   })();
   (function(){ var vs=document.getElementById('versionStamp');
-    ok(!!vs&&/2\.0\.8/.test(vs.textContent),'version 2.0.8 stamped in menu'); })();
+    ok(!!vs&&/2\.0\.9/.test(vs.textContent),'version 2.0.9 stamped in menu'); })();
   /* Menu foot from the approved mock (Kenneth, 2026-12-28):
      final line, START BOWLING full width, SELECT MODE, then
      Challenge a friend using all the dead space beside the
@@ -25667,6 +25803,20 @@ function regressionCheap(){
         ok(br.width>vw*0.9,
            'choose bowler banner runs edge to edge: '
            +Math.round(br.width)+' of '+vw);
+      }
+    }
+    /* tester link matches the APK (Kenneth, 2026-12-28): a
+       phone-shaped screen the browser reports wide still gets
+       three big bowler cards across, not four small ones */
+    var vh2=document.documentElement.clientHeight;
+    if(vw>600&&vh2>vw*1.54){
+      var firstDog=document.querySelector(
+        '.overlay .slide-dogs .roster-card');
+      var dr=firstDog&&firstDog.getBoundingClientRect();
+      if(dr&&dr.width>0){
+        ok(dr.width>vw*0.28,
+           'phone-shaped wide screen keeps three across: card '
+           +Math.round(dr.width)+' of '+vw);
       }
     }
   })();
