@@ -4557,8 +4557,18 @@ window.BACPerf=BACPerf;
      390x844 — it just can't be scrolled anymore, because
      there is nowhere for it to go.
      ================================================================ */
-  html:has(.overlay:not([hidden])),
-  body:has(.overlay:not([hidden])){
+  /* class lock, not :has() (2026-12-28, Kenneth: "It's
+     running slow" on 2.0.10): html/body :has(.overlay)
+     made every DOM change anywhere in the page a candidate
+     for style invalidation against the whole tree, all
+     game long, to answer a question that only changes when
+     the menu opens or closes. A class toggled on that
+     change (syncMenuLock below) locks the page exactly the
+     same and costs nothing between toggles. Measured at
+     phone size, 4x throttle, software raster: aim paint
+     avg 116.5ms with :has, 108.5ms without — back at the
+     2.0.6 level the menu work started from. */
+  html.menu-lock,body.menu-lock{
     overflow:hidden; overscroll-behavior:none;
   }
   .overlay{
@@ -5049,7 +5059,7 @@ window.BACPerf=BACPerf;
                 </svg>
             </button>
             </div>
-            <div id="versionStamp">VERSION 2.0.10</div>
+            <div id="versionStamp">VERSION 2.0.11</div>
           </div>
       </div>
       </div>
@@ -5408,10 +5418,23 @@ var sceneCanvas = document.createElement('canvas');
 sceneCanvas.width = W*SCENE_SS; sceneCanvas.height = H*SCENE_SS;
 var ctx = sceneCanvas.getContext('2d');
 ctx.imageSmoothingEnabled = true;
-ctx.imageSmoothingQuality = SCENE_SS>=1.25?'high':'medium';
+ctx.imageSmoothingQuality='medium';
 var bannerEl = document.getElementById('banner');
 var statusEl = document.getElementById('status');
 var overlayEl = document.getElementById('overlay');
+/* the menu scroll lock's other half (see the .menu-lock CSS):
+   one observer on the overlay's hidden attribute, firing only
+   when the menu actually opens or closes */
+function syncMenuLock(){
+  var lock=overlayEl && !overlayEl.hidden;
+  document.documentElement.classList.toggle('menu-lock',!!lock);
+  document.body.classList.toggle('menu-lock',!!lock);
+}
+if(overlayEl && window.MutationObserver){
+  new MutationObserver(syncMenuLock)
+    .observe(overlayEl,{attributes:true,attributeFilter:['hidden']});
+}
+syncMenuLock();
 
 function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
 function lerp(a,b,t){ return a+(b-a)*t; }
@@ -7971,6 +7994,16 @@ function pumpArt(){
      six paintings compete with the first screen, four once
      the trickle is running behind a game */
   var limit=artIdle?4:((PERF&&PERF.budget.inFlight)||6);
+  /* while a game is actually being bowled the trickle runs
+     two at a time, not four (2026-12-28 slow report): every
+     arrival decodes on the thread painting the pull, and
+     235 paintings trickling through a match is decode jank
+     spread over the whole game. Menu and opening keep four;
+     nothing is dropped, the queue just breathes slower
+     under a thumb. */
+  if(artIdle && typeof S!=='undefined' &&
+     (S.phase==='aim'||S.phase==='approach'||S.phase==='rolling'||
+      S.phase==='setup')) limit=2;
   while(artInFlight<limit && artQueue.length){
     var best=-1;
     for(var i=0;i<artQueue.length;i++){
@@ -8781,7 +8814,7 @@ function setPresentation(target){
    until the phone can keep up. A phone that never struggles
    never sees this happen. */
 var frameEma=16.7, ssCooldown=0;
-var SS_RUNGS=[0.85,1.0,1.1,1.25];
+var SS_RUNGS=[0.7,0.85,1.0,1.1,1.25];
 function setSceneSS(v){
   if(v===SCENE_SS) return;
   if(PERF) PERF.count(v<SCENE_SS?'ssStepDowns':'ssStepUps');
@@ -8792,7 +8825,7 @@ function setSceneSS(v){
      the surest ways to knock a software canvas off its
      fast path; it earns its keep only at the top rung,
      where the glass can actually show the difference */
-  ctx.imageSmoothingQuality=SCENE_SS>=1.25?'high':'medium';
+  ctx.imageSmoothingQuality='medium';
   canvas.width=W*SCENE_SS;
   canvas.height=PRESENT.target*SCENE_SS;
   /* The baked layers survive a step-down (2026-12-21): they
@@ -24017,8 +24050,18 @@ function loop(ts){
             S.phase==='sweeping'||S.phase==='halftime'){
       var rung=SS_RUNGS.indexOf(SCENE_SS);
       if(frameEma>24 && rung>0){
-        setSceneSS(SS_RUNGS[rung-1]);
-        ssCooldown=75; frameEma=16.7;
+        /* severe drag skips a rung and the cooldown is short
+           (2026-12-28, "It's running slow"): at 10fps the old
+           75-frame cooldown was 7.5 seconds a rung, so a
+           drowning phone spent most of a game earning its way
+           to the floor. Two rungs at once when frames average
+           past 42ms, 30 frames between steps, and a 0.7 floor
+           under the old 0.85 — a soft picture that moves beats
+           a crisp one that thinks. Step-ups keep their long
+           cooldown; only the rescue got faster. */
+        var drop=frameEma>42?2:1;
+        setSceneSS(SS_RUNGS[Math.max(0,rung-drop)]);
+        ssCooldown=30; frameEma=16.7;
       } else if(frameEma<13.5 && SCENE_SS<SCENE_SS_MAX && rung>=0 &&
                 rung<SS_RUNGS.length-1){
         setSceneSS(SS_RUNGS[rung+1]);
@@ -24029,7 +24072,7 @@ function loop(ts){
   ctx.setTransform(SCENE_SS,0,0,SCENE_SS,0,0);
   ctx.globalAlpha=1;
   ctx.imageSmoothingEnabled=true;
-  ctx.imageSmoothingQuality=SCENE_SS>=1.25?'high':'medium';
+  ctx.imageSmoothingQuality='medium';
   /* the backdrop plate covers the whole scene every frame;
      the dark fill under it only earns its full-screen pass
      when a shake might expose an edge */
@@ -24262,7 +24305,7 @@ document.getElementById('clockToggleBtn').addEventListener('click',function(){
    the gate — it covers every break that ever shipped plus
    these two features, and it fails loud.
    ================================================================ */
-var GAME_VERSION='2.0.10'; /* Menu fits one screen, no vertical scroll 2026-12-28, on the 2.0 baseline */
+var GAME_VERSION='2.0.11'; /* Slow fix 2026-12-28: menu-lock class not :has, faster/deeper adaptive resolution, trickle cap in play, on the 2.0 baseline */
 function escHtml(t){ return String(t==null?'':t)
   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
   .replace(/"/g,'&quot;'); }
@@ -25838,7 +25881,7 @@ function regressionCheap(){
      stamp, bottles-and-% banner, sound unlock, the floating
      sign gone, and the whole challenge link + store. Borrowed
      state is restored in the same tick, save included. ---- */
-  ok(GAME_VERSION==='2.0.10','version 2.0.10 menu fits one screen');
+  ok(GAME_VERSION==='2.0.11','version 2.0.11 slow fix');
   /* The Pin Ratz, with a Z (Kenneth, 2026-12-27): the name in
      the page's own text, and the cheer squad squeaking — all
      five voices in the dance score, chant before the pyramid,
@@ -25889,7 +25932,7 @@ function regressionCheap(){
     });
   })();
   (function(){ var vs=document.getElementById('versionStamp');
-    ok(!!vs&&/2\.0\.10/.test(vs.textContent),'version 2.0.10 stamped in menu'); })();
+    ok(!!vs&&/2\.0\.11/.test(vs.textContent),'version 2.0.11 stamped in menu'); })();
   /* Menu foot from the approved mock (Kenneth, 2026-12-28):
      final line, START BOWLING full width, SELECT MODE, then
      Challenge a friend using all the dead space beside the
