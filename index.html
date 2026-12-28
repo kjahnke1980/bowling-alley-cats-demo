@@ -4229,6 +4229,62 @@ window.BACPerf=BACPerf;
   /* ---------- Store + Challenge (Kenneth, 2026-12-24) ---------- */
   .bac-final-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 2px}
   .bac-final-actions[hidden]{display:none}
+  /* Menu foot, approved mock (Kenneth, 2026-12-28: bowler row
+     lengthened so the full face shows above the name plate with
+     PWR/HOOK/CTL below it; ball and venue rows moved down and
+     shortened to pay for that height and the new bottom row;
+     START BOWLING full width, SELECT MODE under it, then
+     Challenge a friend using all the dead space beside the
+     Store at the very bottom, version tiny below/right).
+     Geometry at 390x844: bowler row flex 1.5 against ball .9
+     and venue .95, Start 54px, mode banner as it was, bottom
+     row 54px with Challenge flexing and the Store 78px. */
+  .overlay .slide-dogs,body.over-collapsed .overlay .slide-dogs{ flex:1.5 1 0; min-height:0; }
+  .overlay .slide-cats,body.over-collapsed .overlay .slide-cats{ flex:.9 1 0; min-height:0; }
+  .overlay .slide-venues,body.over-collapsed .overlay .slide-venues{ flex:.95 1 0; min-height:0; }
+  .overlay .roster-card .card-art img{ object-position:50% 0%; }
+  .overlay .roster-card[data-dog="fifi"] .card-art img{ object-position:63% 0%; }
+  .overlay .roster-card .card-plate{ padding:4px 5px 5px; }
+  .overlay .roster-card .cname{ font-size:15px; }
+  .overlay .roster-card .cstat{ margin-top:3px; }
+  .overlay .roster-card .cstat i{ font-size:8.5px; }
+  .overlay .roster-card .cstat b{ height:6px; }
+  .overlay .menu-foot{ --start-h:54px; gap:4px; }
+  .overlay .menu-foot .menu-end{ min-height:var(--start-h); }
+  .overlay .menu-foot [data-action="start"],
+  body.over-collapsed .overlay .menu-foot [data-action="start"]{
+    min-height:var(--start-h); font-size:clamp(20px,5.8vw,25px);
+  }
+  .overlay .menu-bottom-row{
+    display:flex; gap:6px; align-items:stretch; min-height:54px; min-width:0;
+  }
+  .overlay .menu-bottom-row #challengeBtn{
+    flex:1 1 auto; min-width:0; white-space:nowrap;
+    font-size:clamp(17px,5vw,21px); padding:8px 10px;
+  }
+  .overlay .menu-bottom-row #returnBtn{
+    flex:0 1 auto; min-width:0; font-size:14px; padding:8px 12px;
+  }
+  .overlay .menu-bottom-row .store-btn{
+    flex:0 0 78px; height:54px; align-self:stretch;
+  }
+  .overlay #versionStamp{
+    text-align:right; font-size:10px; font-weight:800;
+    letter-spacing:.14em; color:#c9a86f; line-height:1.15; margin-top:0;
+  }
+  @media (max-height:680px){
+    .overlay .menu-foot{ --start-h:50px; }
+    .overlay .menu-bottom-row{ min-height:50px; }
+    .overlay .menu-bottom-row .store-btn{ height:50px; flex-basis:72px; }
+  }
+  @media (max-height:560px){
+    .overlay .slide-dogs,body.over-collapsed .overlay .slide-dogs{
+      flex:none; height:212px; min-height:212px; }
+    .overlay .slide-cats,body.over-collapsed .overlay .slide-cats{
+      flex:none; height:128px; min-height:128px; }
+    .overlay .slide-venues,body.over-collapsed .overlay .slide-venues{
+      flex:none; height:136px; min-height:136px; }
+  }
   .bac-challenge-btn{border:2px solid #7c2d12;border-radius:999px;background:linear-gradient(180deg,#f6c453,#e08a1e);
     color:#3a1c04;font-family:Fredoka,sans-serif;font-weight:700;font-size:15px;padding:10px 18px;cursor:pointer;
     box-shadow:0 3px 0 #7c2d12}
@@ -4497,23 +4553,22 @@ window.BACPerf=BACPerf;
           <div class="menu-foot">
             <p class="final-line" id="finalLine" role="status" hidden></p>
             <div class="bac-challenge-chip" id="challengeChip" hidden></div>
-            <div class="bac-final-actions" id="finalActions" hidden>
-              <button class="bac-challenge-btn" id="challengeBtn" type="button">Challenge a friend</button>
-              <button class="bac-challenge-btn alt" id="returnBtn" type="button" hidden>Send result back</button>
-            </div>
-            <div id="versionStamp" style="text-align:center;font-size:11px;font-weight:800;letter-spacing:.14em;color:#c9a86f;margin-top:6px">VERSION 2.0.6</div>
-            <div class="select-sep sep-mode"><h2>Select <span>mode</span></h2>
-              <div class="mode-row" role="group" aria-label="Game mode">
-                <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true" aria-label="Single Player">Single</button>
-                <button class="mode-btn mode-vs" type="button" data-mode="versus" aria-pressed="false" aria-label="VS Mode — your opponent is introduced when the match starts">VS</button>
-              </div>
-            </div>
             <div class="menu-end">
               <div class="menu-end-main">
                 <div class="top-controls" role="group" aria-label="Game controls">
                   <button class="tc-btn tc-new" type="button" data-action="start">Start Bowling</button>
                 </div>
               </div>
+            </div>
+            <div class="select-sep sep-mode"><h2>Select <span>mode</span></h2>
+              <div class="mode-row" role="group" aria-label="Game mode">
+                <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true" aria-label="Single Player">Single</button>
+                <button class="mode-btn mode-vs" type="button" data-mode="versus" aria-pressed="false" aria-label="VS Mode — your opponent is introduced when the match starts">VS</button>
+              </div>
+            </div>
+            <div class="menu-bottom-row" id="finalActions">
+              <button class="bac-challenge-btn" id="challengeBtn" type="button">Challenge a friend</button>
+              <button class="bac-challenge-btn alt" id="returnBtn" type="button" hidden>Send result back</button>
             <button class="store-btn" id="storeBtn" type="button" aria-label="Store — the pro shop. Opens at 8,000 profile points.">
               <svg viewBox="0 0 116 96" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
                 <defs>
@@ -4592,6 +4647,7 @@ window.BACPerf=BACPerf;
                 </svg>
             </button>
             </div>
+            <div id="versionStamp">VERSION 2.0.7</div>
           </div>
       </div>
       </div>
@@ -4634,7 +4690,7 @@ window.BACPerf=BACPerf;
       </div>
       <p class="hint">Single Player is you against the lane. VS Mode brings one of the dogs you've opened — never your own bowler — and introduces whoever showed up when the match starts, then you alternate frames on the same lane. Every final game score adds to your profile total and climbs the unlock ladder.</p>
 
-      <div class="status" id="status" role="status" aria-live="polite">Choose your bowler, ball, venue, and mode — Start Bowling is at the very bottom, Boss.</div>
+      <div class="status" id="status" role="status" aria-live="polite">Choose your bowler, ball, venue, and mode — Challenge a friend and the Store are at the very bottom, Boss.</div>
 
       <details class="how">
         <summary>Good to know</summary>
@@ -4659,7 +4715,7 @@ window.BACPerf=BACPerf;
       <details class="how">
         <summary>Credits &amp; licenses</summary>
         <ul>
-          <li><b>Challenge a friend.</b> Finish a game and tap Challenge a friend under the final score: you get a link carrying your name, bowler, cat, venue, every frame, and your score. Whoever opens it bowls against that finished score frame by frame on the scoreboard, then sends a result link back. No account, nothing to install — the score travels in the link itself.</li>
+          <li><b>Challenge a friend.</b> Finish a game and tap Challenge a friend at the bottom of the menu, beside the Store: you get a link carrying your name, bowler, cat, venue, every frame, and your score. Whoever opens it bowls against that finished score frame by frame on the scoreboard, then sends a result link back. No account, nothing to install — the score travels in the link itself.</li>
           <li><b>The store.</b> The Pro Shop on the menu opens at 8,000 profile points (tap it early and it demo-opens for a look, like every shaded card). Venue chasers cost 8,500 to 11,500 points and the dog catcher 15,000: in VS or a challenge, tap Send a chaser during your turn and the opponent loses one roll — the catcher takes both rolls and the frame, and still never catches anybody. Shirts and shoes dress your bowler on the lane. Every item has its own card with its picture — tap a card to preview the chase, or your bowler wearing it, before you buy. Spending points never drops your unlock ladder; your store balance is your profile total minus what you've spent.</li>
           <li><b>Art:</b> Kenneth's approved Downtown Dive alley frame (dog, cat, and bottles painted out for the backdrop, used unwarped), his Neighborhood Lanes concept (lane, rack, and bench cats painted out; the live lane is drawn on the same geometry), his Uptown Bowl service-alley concept (painted lane, rack, bench cats, and string lights painted out, perspective matched to the live lane; the dumpster backstop is drawn in code), his Buster, Pip, Cash, Cheddar, Pocket, and Mochi concept sheets, his Shorty, Sarge, and Madame Fifi rival concept sheet (front cards cut from it; Shorty and Sarge back-view pose sprites painted in the frame's style from it, Madame Fifi back-view pose sprites cut from her painterly pose sheet with a painted howl variant), painterly bowler pose sprites painted in the frame's style from those sheets, the Pin Ratz crew (Scruffy Grey, Bronzo, Patch, Tiny, Inky) cut from his concept sheet, with their purple-and-gold dance squad uniforms painted onto those same poses, the referee rat painted from his 7-10 concept (striped shirt, whistle, no uprights), and painterly chase sprites for the power-down grades, the dog catcher, and every bowler down on all fours, painted from his power-down concept sheet, the Fish Market alley and its fishmonger swinging a whole fish by its tail, and the Theater stage-door alley and its silent usher, flashlight first, both carried in from their power-up mocks.</li>
           <li><b>The Pin Ratz:</b> their pitter-patter feet while they're getting pins, their singing — the barbershop quartet, the punk band, and Patch's stadium number — and the dance squad's cheer squeaks are synthesized in the browser, note by note, one voice per rat, and so are the drum rolls and rim shots under seven of the shows. No rats were recorded.</li>
@@ -12301,6 +12357,69 @@ function drawLaneOverlay(){
     ctx.closePath(); ctx.fillStyle=fill; ctx.fill();
   }
   var topY=452, botY=H+4;
+  /* City Club's lane sits in the alley floor (Kenneth,
+     2026-12-28: it looked well above the alley). The painting's
+     own stone and rails converge on a narrower vanishing line
+     than the drawn lane trapezoid, so the bright boards read
+     as a floating slab over dark wet stone. A City-only
+     wet-stone apron bridges the gutter cap out to the painted
+     floor — dark blue-brown stone, seams running with the
+     lane, cross joints spreading toward the camera, lantern
+     sheen in the wet — fading at its outer edge into the
+     painting, with a contact shadow where the cap meets it.
+     Painted once into the static backdrop layer; physics,
+     projection, and every other venue are untouched. */
+  if(S.venue==='city'){
+    var stoneBands=[
+      [1.60,1.78,'rgba(34,30,38,0.94)'],
+      [1.78,1.90,'rgba(30,27,34,0.68)'],
+      [1.90,2.04,'rgba(27,24,31,0.38)']
+    ];
+    [-1,1].forEach(function(side){
+      stoneBands.forEach(function(b){
+        polyPts([pt(side*b[0],botY),pt(side*b[1],botY),
+                 pt(side*b[1],topY),pt(side*b[0],topY)],b[2]);
+      });
+      /* contact shadow flush under the gutter cap */
+      polyPts([pt(side*1.66,botY),pt(side*1.84,botY),
+               pt(side*1.84,topY),pt(side*1.66,topY)],
+              'rgba(8,6,10,0.42)');
+      /* stone seams running with the lane */
+      ctx.lineCap='round';
+      [1.72,1.84,1.96].forEach(function(r){
+        ctx.strokeStyle='rgba(10,8,14,0.55)'; ctx.lineWidth=2;
+        ctx.beginPath();
+        var a=pt(side*r,botY), b=pt(side*r,topY);
+        ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+        ctx.strokeStyle='rgba(255,196,140,0.10)'; ctx.lineWidth=1.2;
+        ctx.beginPath();
+        var a2=pt(side*(r+0.012),botY), b2=pt(side*(r+0.012),topY);
+        ctx.moveTo(a2[0],a2[1]); ctx.lineTo(b2[0],b2[1]); ctx.stroke();
+      });
+      /* cross joints, spacing growing toward the camera */
+      [500,565,645,740,860,1010].forEach(function(y){
+        var wdt=1+Math.max(0,(y-440)/200);
+        var a=pt(side*1.62,y), b=pt(side*2.0,y);
+        ctx.strokeStyle='rgba(10,8,14,0.5)'; ctx.lineWidth=wdt;
+        ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+        var a2=pt(side*1.62,y+wdt+1.5), b2=pt(side*2.0,y+wdt+1.5);
+        ctx.strokeStyle='rgba(255,205,155,0.10)'; ctx.lineWidth=1.2;
+        ctx.beginPath(); ctx.moveTo(a2[0],a2[1]); ctx.lineTo(b2[0],b2[1]); ctx.stroke();
+      });
+      /* lantern light pooled in the wet stone */
+      [[1.78,600,90],[1.82,790,130],[1.76,990,170]].forEach(function(L){
+        var c=pt(side*L[0],L[1]);
+        var rg=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],L[2]);
+        rg.addColorStop(0,'rgba(255,178,96,0.16)');
+        rg.addColorStop(1,'rgba(255,178,96,0)');
+        ctx.fillStyle=rg;
+        ctx.save(); ctx.translate(c[0],c[1]); ctx.scale(1,0.4);
+        ctx.translate(-c[0],-c[1]);
+        ctx.beginPath(); ctx.arc(c[0],c[1],L[2],0,6.283); ctx.fill();
+        ctx.restore();
+      });
+    });
+  }
   /* No rails or slab shadow here anymore (Kenneth, 2026-12-19:
      the gutters looked like walls). This overlay used to draw a
      wide brown rail and a dark channel under drawGutters, and
@@ -12350,6 +12469,19 @@ function drawLaneOverlay(){
     var a=pt(side,botY), b=pt(side,topY);
     ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
   });
+  /* City Club's board edges go dark where they meet the
+     gutters, so the lane's rim doesn't catch light like the
+     top of a raised slab */
+  if(S.venue==='city'){
+    [-1,1].forEach(function(side){
+      polyPts([pt(side*0.93,botY),pt(side*1.0,botY),
+               pt(side*1.0,topY),pt(side*0.93,topY)],
+              'rgba(46,30,34,0.38)');
+      polyPts([pt(side*0.985,botY),pt(side*1.0,botY),
+               pt(side*1.0,topY),pt(side*0.985,topY)],
+              'rgba(20,14,18,0.55)');
+    });
+  }
   /* Uptown, the Fish Market, the Theater, and City Club are
      night alleys: the same boards under lantern light, not
      Neighborhood's daylight honey. Tint only — the geometry,
@@ -23728,7 +23860,7 @@ document.getElementById('clockToggleBtn').addEventListener('click',function(){
    the gate — it covers every break that ever shipped plus
    these two features, and it fails loud.
    ================================================================ */
-var GAME_VERSION='2.0.6'; /* Empty benches/couches painted out of all nine venues 2026-12-27, on the 2.0 baseline */
+var GAME_VERSION='2.0.7'; /* Menu foot from the approved mock + City Club lane grounded 2026-12-28, on the 2.0 baseline */
 function escHtml(t){ return String(t==null?'':t)
   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
   .replace(/"/g,'&quot;'); }
@@ -24259,9 +24391,14 @@ function syncChallengeUI(){
   }
 }
 function syncFinalActions(){
+  /* Challenge a friend lives at the very bottom beside the
+     Store whether or not a game has finished (Kenneth,
+     2026-12-28, approved mock) — only Send result back waits
+     for a challenge result to send. */
   var box=document.getElementById('finalActions');
-  if(!box) return;
-  box.hidden=!S.lastFinished;
+  if(box) box.hidden=false;
+  var cb=document.getElementById('challengeBtn');
+  if(cb) cb.hidden=false;
   var rb=document.getElementById('returnBtn');
   if(rb) rb.hidden=!(S.lastFinished&&S.lastFinished.challenge);
 }
@@ -24494,7 +24631,23 @@ document.getElementById('shareSheet').addEventListener('click',function(e){
 document.getElementById('chaserSheet').addEventListener('click',function(e){
   if(e.target===this) closeChaserTray(); });
 document.getElementById('challengeBtn').addEventListener('click',function(){
-  audio(); openShareSheet('c'); });
+  audio();
+  if(!S.lastFinished){
+    showChallengeModal(
+      '<div class="kick">Friend challenge</div>'
+      +'<h2>Bowl a game first</h2>'
+      +'<p>Finish a game, then tap Challenge a friend and your '
+      +'score travels in a link your friend bowls against frame '
+      +'by frame. No score yet, nothing to challenge with.</p>'
+      +'<button class="bac-btn" id="challengeNeedGame" type="button">Got it — Start Bowling</button>');
+    document.getElementById('challengeNeedGame').addEventListener('click',function(){
+      hideChallengeModal();
+      var st=document.querySelector('.overlay [data-action="start"]');
+      if(st) st.focus();
+    });
+    return;
+  }
+  openShareSheet('c'); });
 document.getElementById('returnBtn').addEventListener('click',function(){
   audio(); openShareSheet('r'); });
 document.getElementById('chaserBtn').addEventListener('click',function(){
@@ -25283,7 +25436,7 @@ function regressionCheap(){
      stamp, bottles-and-% banner, sound unlock, the floating
      sign gone, and the whole challenge link + store. Borrowed
      state is restored in the same tick, save included. ---- */
-  ok(GAME_VERSION==='2.0.6','version 2.0.6 empty benches out');
+  ok(GAME_VERSION==='2.0.7','version 2.0.7 menu foot + City Club lane grounded');
   /* The Pin Ratz, with a Z (Kenneth, 2026-12-27): the name in
      the page's own text, and the cheer squad squeaking — all
      five voices in the dance score, chant before the pyramid,
@@ -25334,7 +25487,75 @@ function regressionCheap(){
     });
   })();
   (function(){ var vs=document.getElementById('versionStamp');
-    ok(!!vs&&/2\.0\.6/.test(vs.textContent),'version 2.0.6 stamped in menu'); })();
+    ok(!!vs&&/2\.0\.7/.test(vs.textContent),'version 2.0.7 stamped in menu'); })();
+  /* Menu foot from the approved mock (Kenneth, 2026-12-28):
+     final line, START BOWLING full width, SELECT MODE, then
+     Challenge a friend using all the dead space beside the
+     Store, version tiny below. Bowler row taller than ball
+     and venue so face and stats both show. Challenge is
+     visible before any finished game; Send result back still
+     waits for a challenge result. */
+  (function(){
+    var foot=document.querySelector('.overlay .menu-foot');
+    var fin=document.getElementById('finalLine');
+    var start=foot&&foot.querySelector('[data-action="start"]');
+    var mode=foot&&foot.querySelector('.sep-mode');
+    var chal=document.getElementById('challengeBtn');
+    var store=document.getElementById('storeBtn');
+    var vs=document.getElementById('versionStamp');
+    function before(a,b){
+      return !!(a&&b&&(a.compareDocumentPosition(b)&4));
+    }
+    ok(before(fin,start)&&before(start,mode)&&before(mode,chal)
+       &&before(chal,vs)&&before(store,vs),
+       'menu foot order: final, start, mode, challenge/store, version');
+    ok(!!chal&&!!store&&chal.parentElement===store.parentElement
+       &&chal.parentElement.classList.contains('menu-bottom-row'),
+       'challenge and store share the bottom row');
+    var keepFin=S.lastFinished;
+    S.lastFinished=null; syncFinalActions();
+    ok(!!chal&&!chal.hidden
+       &&!document.getElementById('finalActions').hidden
+       &&document.getElementById('returnBtn').hidden,
+       'challenge visible before a finished game, return hidden');
+    S.lastFinished={ challenge:{ name:'Boss', score:100 } };
+    syncFinalActions();
+    ok(!document.getElementById('returnBtn').hidden,
+       'send result back shows after a challenge game');
+    S.lastFinished=keepFin; syncFinalActions();
+    var cr=chal&&chal.getBoundingClientRect();
+    var sr=store&&store.getBoundingClientRect();
+    var str=start&&start.getBoundingClientRect();
+    var fr=foot&&foot.getBoundingClientRect();
+    if(cr&&sr&&cr.height>0&&sr.height>0){
+      ok(Math.abs(cr.top-sr.top)<3&&Math.abs(cr.bottom-sr.bottom)<3,
+         'challenge and store same row on screen: '
+         +Math.round(cr.top)+'/'+Math.round(sr.top));
+      ok(cr.width>sr.width*2,
+         'challenge uses the dead space: '+Math.round(cr.width)
+         +'px beside store '+Math.round(sr.width)+'px');
+    }
+    if(str&&fr&&str.width>0){
+      ok(str.width>fr.width*0.92,
+         'start bowling full width: '+Math.round(str.width)
+         +' of '+Math.round(fr.width));
+    }
+    var dogs=document.querySelector('.overlay .slide-dogs');
+    var cats=document.querySelector('.overlay .slide-cats');
+    var vens=document.querySelector('.overlay .slide-venues');
+    if(dogs&&cats&&vens){
+      var dh=dogs.getBoundingClientRect().height;
+      var ch=cats.getBoundingClientRect().height;
+      var vh=vens.getBoundingClientRect().height;
+      if(dh>0&&ch>0&&vh>0){
+        ok(dh>ch&&dh>vh,
+           'bowler row taller than ball and venue: '
+           +Math.round(dh)+' vs '+Math.round(ch)+'/'+Math.round(vh));
+      }
+    }
+    ok(typeof drawLaneOverlay==='function',
+       'city club apron painter present in lane overlay');
+  })();
   ok(resultBannerText(8,97,'downtown')==='8  ·  97%',
      'banner bottles and % only: '+resultBannerText(8,97,'downtown'));
   ok(resultBannerText(10,110,'city')==='10  ·  110%','banner strike count and %');
