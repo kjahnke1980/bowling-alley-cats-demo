@@ -4501,7 +4501,7 @@ window.BACPerf=BACPerf;
               <button class="bac-challenge-btn" id="challengeBtn" type="button">Challenge a friend</button>
               <button class="bac-challenge-btn alt" id="returnBtn" type="button" hidden>Send result back</button>
             </div>
-            <div id="versionStamp" style="text-align:center;font-size:11px;font-weight:800;letter-spacing:.14em;color:#c9a86f;margin-top:6px">VERSION 2.0.5</div>
+            <div id="versionStamp" style="text-align:center;font-size:11px;font-weight:800;letter-spacing:.14em;color:#c9a86f;margin-top:6px">VERSION 2.0.6</div>
             <div class="select-sep sep-mode"><h2>Select <span>mode</span></h2>
               <div class="mode-row" role="group" aria-label="Game mode">
                 <button class="mode-btn" type="button" data-mode="solo" aria-pressed="true" aria-label="Single Player">Single</button>
@@ -6550,8 +6550,8 @@ function dogUnlocked(id){ return dogEarned(id) || !!DEMO.dogs[id]; }
    City club" — so it's a real venue: the limestone
    service alley behind a grand apartment building, green awning
    and brass service door on the left, topiary in brass planters,
-   an iron gate at the far end, the doorman's burgundy bench for
-   the off-duty cats, a brass luggage cart for a backstop, the
+   an iron gate at the far end, flower planters along the wall,
+   a brass luggage cart for a backstop, the
    same locked lane geometry and the same manhole, Bandit cameo
    spots, and the doorman himself painted and running with his
    umbrella up. It's the fanciest alley in the game and still an
@@ -6562,7 +6562,7 @@ function dogUnlocked(id){ return dogEarned(id) || !!DEMO.dogs[id]; }
    City Club couldn't stay a concept thumbnail, since a player
    who reaches 8,000 has to be able to bowl there. It's a real
    venue now too: the brick alley behind the club, arched doors
-   and boxwood hedges, the green leather bench, the valet's key
+   and boxwood hedges, the valet's key
    stand for a backstop, cameo spots, and the valet himself
    running and clapping his bare hands, no weapon at all.
 
@@ -6617,8 +6617,8 @@ function dogUnlocked(id){ return dogEarned(id) || !!DEMO.dogs[id]; }
    and gulls, with a stack of fish crates for a backstop and
    the fishmonger himself running with a whole fish swung by
    its tail; and the theater's stage-door alley, red curtain
-   at the far end, playbills and a burgundy bench, prop
-   trunks for a backstop, and the usher running silent,
+   at the far end, playbills and prop trunks, prop
+   trunks for a backstop too, and the usher running silent,
    flashlight first. The paintings came in whole and the live
    lane draws over them on the same locked geometry as every
    other alley but Downtown, manhole, Pin Ratz, halftime,
@@ -7591,8 +7591,8 @@ loadArt('alley0','assets/junkyard.jpg');
 loadArt('alley','assets/downtown-dive.jpg');
 loadArt('alley2','assets/neighborhood-lanes.jpg');
 /* Uptown Bowl (venue 3, built 2026-12-18, integrated 2026-12-19): Kenneth's
-   redone service-alley concept (brownstones, brass-and-teal cat
-   bench, chalkboard reading LANE 3) with the painted lane, rack,
+   redone service-alley concept (brownstones, chalkboard
+   reading LANE 3) with the painted lane, rack,
    bench cats, and overhead string lights painted out. No roof,
    no hanging lights — an alley doesn't get either; wall lanterns,
    the neon sign, and the cafe windows carry the light. The live
@@ -7610,7 +7610,7 @@ loadArt('alley3','assets/uptown-bowl.jpg');
 /* Bark Avenue Alley (venue 5, built locked 2026-12-19): the
    limestone service alley painted on Uptown's exact camera and
    alley geometry — empty cobblestones down the middle for the
-   live lane, bench on the right at the same scale, gate at the
+   live lane, planters on the right, gate at the
    far end behind where the luggage cart stands. No lane, pins,
    cats, or people painted in; the game brings all of those. */
 loadArt('alley5','assets/park-avenue.jpg');
@@ -7633,7 +7633,7 @@ loadArt('alley6','assets/fish-market.jpg');
 /* Behind the Vet (Kenneth, 2026-12-22: "slide Behind the Vet
    into the venue ladder"): the clinic's service alley at
    dusk — Paws & Claws sign and teal awning left, kennel runs
-   right, paw mural on the far wall, bench in the right
+   right, paw mural on the far wall, crates in the right
    foreground. It takes rung 4 at 350 points, between
    Neighborhood Lanes and Uptown Bowl, where a clinic alley
    belongs in the climb: nicer than the suburb's back alley,
@@ -7646,7 +7646,7 @@ loadArt('alley6','assets/fish-market.jpg');
 loadArt('alley8','assets/behind-the-vet.jpg');
 /* Theater (venue 6, 2026-12-21): the mock's stage-door
    alley whole — red curtain at the far end, fire escapes,
-   playbills, the burgundy bench, prop trunks and a rolled
+   playbills, prop trunks and a rolled
    carpet at the sides. Cobblestones down the middle in the
    painting; the live lane draws over them on the locked
    geometry. Prop trunks at the pit are drawn in code
@@ -7709,15 +7709,16 @@ loadArt('mouseTap','assets/sprites/mouse-tap.webp');
   loadArt(id+'Body','assets/'+id+'-held.webp');
 });
 /* Bench cats are full cats (Kenneth: "only ball when they're in
-   their hands"). Each cat has a loaf and a full stretch with a
-   paw hanging off the bench, and a tight curled-up donut for
-   the spots too narrow to stretch out in, collars on, so the
-   two cats not
-   bowling never share a pose and never read as spare balls. */
+   their hands"). Each cat has a loaf and a full stretch, collars
+   on, so the two cats not bowling never share a pose and never
+   read as spare balls. They sleep on the backstop now; the name
+   is older than the furniture removal and stays. */
 ['cheddar','pocket','mochi'].forEach(function(id){
   loadArt(id+'Loaf','assets/sprites/'+id+'-loaf.png');
   loadArt(id+'Stretch','assets/sprites/'+id+'-stretch.png');
-  loadArt(id+'Curl','assets/sprites/'+id+'-curl.png');
+  /* no Curl: a relaxing cat reads as a cat, never a rolled-up
+     ball (settled Dec 26, held here) — the curl paintings stay
+     in assets as old art and load for nobody */
   /* and what a strike does to them (Kenneth, 2026-12-20): each
      cat painted jolted awake in her own way, plus the annoyed
      half-mast glare she settles through on the way back down */
@@ -11341,7 +11342,7 @@ function unlockedText(unlockedNow){
   if(cats.length) out+=' And '+cats.map(function(c){ return c.name; }).join(', ')
     +' joins the ball rack at full color — '
     +(cats.length>1?'they were':cats[0].name+' was')
-    +' on the bench the whole time, waiting.';
+    +' on the backstop the whole time, waiting.';
   return out;
 }
 function unlockedSuffix(unlockedNow){
@@ -12230,7 +12231,7 @@ function warmSceneCaches(){
       if(!bottleSprite) drawBottleShape(0,0,1,0,1);
     } finally { ctx=main; }
     ['cheddar','pocket','mochi'].forEach(function(id){
-      ['Loaf','Curl'].forEach(function(suf){
+      ['Loaf','Stretch'].forEach(function(suf){
         if(ART[id+suf]) prescaled(ART[id+suf],256);
       });
     });
@@ -13086,7 +13087,7 @@ function drawWreck(){
    feel whose territory this is before anybody says so, so the
    dogs' own things live at the edges of the lane: a doghouse
    built out of a car hood and crate boards with a crooked sign,
-   tennis balls on the painted couch, and a chew bone. Edges only — the lane itself stays clean and plays
+   tennis balls on the dirt, and a chew bone. Edges only — the lane itself stays clean and plays
    exactly like every other venue, because this is scenery and
    mood, not obstacles. */
 function drawJunkyardHome(){
@@ -13186,14 +13187,12 @@ function drawJunkyardHome(){
      bowl beside her — so when the cats moved to the backstop and
      the drawn benches left the other five venues, this one stayed
      behind hovering beside the painted couch, a flat rectangle
-     with nothing under it and nobody on it. The couch itself
-     stays, because it's painted into the yard and stands on its
-     cinder blocks like junk should. The tennis balls stay too,
-     since they sit on that couch with their shadows under them,
-     which is a place tennis balls actually end up. Nothing else
-     in any venue was drawn for the bench: the other corners are
-     furniture inside the paintings themselves, grounded where
-     the painters put them. */
+     with nothing under it and nobody on it. Nothing else
+     in any venue was drawn for the bench. The painted couch
+     itself went on 2026-12-27 with every other empty bench and
+     couch in the nine venues; the tennis balls stayed, on the
+     dirt now, shadows under them, which is where tennis balls
+     in a junkyard actually end up. */
   [[758,652,8],[770,638,6],[252,646,8]].forEach(function(b){
     ellipse(b[0],b[1]+b[2]*0.7,b[2]*0.95,b[2]*0.32,'rgba(14,10,6,0.4)');
     ellipse(b[0],b[1],b[2],b[2],'#b8cc4a');
@@ -13970,6 +13969,18 @@ function drawBenchCat(o){
     ctx.restore();
   }
 }
+/* Stretch and Loaf only, never Curl: the off-duty cats read
+   as cats asleep on the backstop, not spare balls waiting
+   their turn. One place, so the regression gate holds the
+   same spots the lane paints. */
+function sleeperSpots(count,top,small){
+  return count>2
+    ? [{x:CX-62,y:top,w:small?52:58,pose:'Loaf'},
+       {x:CX,y:top-3,w:small?56:64,pose:'Stretch'},
+       {x:CX+62,y:top,w:small?50:56,pose:'Loaf'}]
+    : [{x:CX-44,y:top,w:small?58:66,pose:'Loaf'},
+       {x:CX+48,y:top,w:small?64:72,pose:'Stretch'}];
+}
 function drawSleepingCats(){
   var ball=displayCatId();
   var sleepers=['cheddar','pocket','mochi'].filter(function(id){ return id!==ball; });
@@ -14001,24 +14012,24 @@ function drawSleepingCats(){
      below the lowest cat's belly.
 
      Full cats with collars, never curled balls — only the cat in
-     the paw and the rolling cat curl. They stay regardless of
-     which cats the player has unlocked, a third joins when Bandit
-     is the ball, and Bandit's cameos didn't change. One honest
-     flag: the painted couches inside the backdrop art itself (the
-     teal one at Uptown, burgundy at Bark Avenue) are still in the
-     paintings, empty near the camera. The drawn bench is gone;
-     painting those out is an art pass, not a code pass. */
+     the paw and the rolling cat curl; the sleepers loaf and
+     stretch. They stay regardless of which cats the player has
+     unlocked, a third joins when Bandit is the ball, and they
+     sleep here and nowhere else in the frame — one cat, one
+     place, never a second copy on a sideline. The painted
+     benches and couches that sat empty in every backdrop went
+     the same way as the drawn bench (Kenneth, 2026-12-27:
+     "yeah we don't need the empty benches" / "Let's remove
+     them"): all nine paintings repainted bench-free, menu
+     thumbnails regenerated from the new art, and Bandit's
+     peek spots moved off the furniture onto props that are
+     still standing. Neighborhood's backstop couch stays,
+     because it isn't empty — the cats sleep on it. */
   var tops={ junkyard:396, downtown:424, neighborhood:410, vet:414,
              uptown:426, fishmarket:410, theater:408,
              city:406, park:404 };
   var top=tops[S.venue]||410;
-  var small=S.venue==='downtown';
-  var spots=sleepers.length>2
-    ? [{x:CX-62,y:top,w:small?52:58,pose:'Loaf'},
-       {x:CX,y:top-3,w:small?56:64,pose:'Stretch'},
-       {x:CX+62,y:top,w:small?50:56,pose:'Curl'}]
-    : [{x:CX-44,y:top,w:small?58:66,pose:'Loaf'},
-       {x:CX+46,y:top,w:small?54:62,pose:'Curl'}];
+  var spots=sleeperSpots(sleepers.length,top,S.venue==='downtown');
   sleepers.forEach(function(id,i){ drawBenchCat({id:id,sp:spots[i]}); });
 }
 /* ================================================================
@@ -18692,47 +18703,37 @@ function drawShirtSplat(t){
 var INTRO_DUR=2.6, INTRO_JUMP=1.15, INTRO_GRAB=1.60;
 var INTRO_WALK_CELL={ mochi:0, pocket:1, cheddar:2, raccoon:3 };
 /* per-venue staging: feet on the ground that room actually
-   has, the bench (or stage door) he hops out from behind as a
-   silhouette in scene pixels, and the room's light. Daylight
+   has and the room's light. Daylight
    alleys get a pale pool and no wash; the night rooms wash the
    pair down into their own air. */
 var INTRO_STAGE={
   junkyard:    { feet:905, dogH:430, catW:322, land:578, hide:832, catEnd:388,
                  pool:'255,150,64', poolA:0.18, grade:'rgba(70,32,8,0.07)',
-                 shadow:'38,18,4', dust:'#c98a4e',
-                 bench:[[712,625],[900,545],[900,1125],[742,1125],[718,700]] },
+                 shadow:'38,18,4', dust:'#c98a4e' },
   downtown:    { feet:912, dogH:428, catW:318, land:575, hide:805, catEnd:385,
                  pool:'255,120,70', poolA:0.18, grade:'rgba(40,16,34,0.09)',
-                 shadow:'30,16,10', dust:'#b98a5e',
-                 bench:[[653,613],[900,675],[900,1125],[700,1125],[662,660]] },
+                 shadow:'30,16,10', dust:'#b98a5e' },
   neighborhood:{ feet:902, dogH:438, catW:330, land:582, hide:812, catEnd:392,
                  pool:'255,236,180', poolA:0.13, grade:'rgba(120,160,200,0.03)',
-                 shadow:'40,46,36', dust:'#c9b18a',
-                 bench:[[648,540],[900,560],[900,1125],[695,1125],[655,652]] },
+                 shadow:'40,46,36', dust:'#c9b18a' },
   vet:         { feet:904, dogH:432, catW:324, land:580, hide:818, catEnd:390,
                  pool:'255,190,110', poolA:0.17, grade:'rgba(20,60,64,0.08)',
-                 shadow:'30,26,18', dust:'#b3a284',
-                 bench:[[700,620],[900,660],[900,1125],[730,1125],[706,700]] },
+                 shadow:'30,26,18', dust:'#b3a284' },
   uptown:      { feet:906, dogH:424, catW:314, land:572, hide:856, catEnd:382,
                  pool:'255,176,96', poolA:0.20, grade:'rgba(34,20,52,0.10)',
-                 shadow:'28,16,12', dust:'#a98a68',
-                 bench:[[734,613],[900,520],[900,1125],[762,1125],[740,752]] },
+                 shadow:'28,16,12', dust:'#a98a68' },
   fishmarket:  { feet:910, dogH:426, catW:316, land:575, hide:805, catEnd:385,
                  pool:'110,230,205', poolA:0.16, grade:'rgba(10,44,52,0.10)',
-                 shadow:'16,30,30', dust:'#9db3a4',
-                 bench:[[657,602],[900,675],[900,1125],[702,1125],[665,650]] },
+                 shadow:'16,30,30', dust:'#9db3a4' },
   theater:     { feet:900, dogH:420, catW:310, land:568, hide:878, catEnd:378,
                  pool:'255,170,90', poolA:0.22, grade:'rgba(52,14,20,0.10)',
-                 shadow:'32,14,10', dust:'#b08a62',
-                 bench:[[798,285],[900,270],[900,1125],[806,1125],[802,560]] },
+                 shadow:'32,14,10', dust:'#b08a62' },
   city:        { feet:906, dogH:422, catW:312, land:572, hide:802, catEnd:382,
                  pool:'255,150,80', poolA:0.24, grade:'rgba(16,12,40,0.10)',
-                 shadow:'8,6,16', dust:'#7a6a72',
-                 bench:[[653,600],[900,565],[900,1125],[700,1125],[660,660]] },
+                 shadow:'8,6,16', dust:'#7a6a72' },
   park:        { feet:900, dogH:436, catW:328, land:582, hide:856, catEnd:392,
                  pool:'255,240,200', poolA:0.12, grade:'rgba(150,180,220,0.03)',
-                 shadow:'46,50,44', dust:'#d8c9a8',
-                 bench:[[729,560],[900,520],[900,1125],[758,1125],[740,682]] }
+                 shadow:'46,50,44', dust:'#d8c9a8' }
 };
 function introStage(){ return INTRO_STAGE[S.venue]||INTRO_STAGE.junkyard; }
 function startIntro(mode,opponentId){
@@ -18891,8 +18892,7 @@ function drawIntro(){
      in behind her and lands with the grab. Anticipation,
      hop, grab, held overshoot; venue feet, pool, shadow
      tone, and grade are the staging that already matched
-     each room, and the bench he used to hide behind is
-     just furniture again. */
+     each room. */
   var dog=null, dogX=st.land, dogFeet=feetY, airH=0;
   var fgX=st.land+178, fgFeet=H+46, fgH=st.dogH*1.52;
   if(t>=0.62&&t<INTRO_JUMP){
@@ -20611,7 +20611,7 @@ var CAMEO_SPOTS={
   junkyard:[
     { id:'tires',  kind:'peek',x:222, lip:612, pxM:250, w:3 },
     { id:'barrels',kind:'peek',x:262, lip:548, pxM:205, w:3 },
-    { id:'seat',   kind:'peek',x:742, lip:606, pxM:270, w:2 },
+    { id:'barrel', kind:'peek',x:736, lip:540, pxM:238, w:2 },   /* the couch he peeked over is painted out; the barrel stands */
     { id:'wreck',  kind:'peek',x:624, lip:500, pxM:190, w:2 },
     { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
     /* down the stack of crushed cars to the doghouse roof */
@@ -20642,12 +20642,12 @@ var CAMEO_SPOTS={
   ],
   vet:[
     /* lips read off the clinic painting: the carrier stack
-       and laundry bin left, crates and the bench right, the
+       and laundry bin left, crates and the dumpster right, the
        drainpipe by the sign to climb */
     { id:'carriers',kind:'peek',x:188, lip:562, pxM:245, w:3 },
     { id:'bin',     kind:'peek',x:252, lip:540, pxM:215, w:2 },
     { id:'crates',  kind:'peek',x:776, lip:560, pxM:240, w:3 },
-    { id:'bench',   kind:'peek',x:720, lip:640, pxM:265, w:2 },
+    { id:'dumpster',kind:'peek',x:585, lip:408, pxM:165, w:2 },
     { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
     /* on the awning by the sign, in frame — the old perch
        hung him half off the phone crop on the window frame */
@@ -20658,39 +20658,41 @@ var CAMEO_SPOTS={
        (2026-12-18): every lip sits on the prop that moved */
     { id:'dumpster',kind:'peek',x:255, lip:438, pxM:182, w:3 },
     { id:'trash',  kind:'peek', x:125, lip:520, pxM:262, w:3 },
-    { id:'bench',  kind:'peek', x:636, lip:534, pxM:185, w:2 },
+    { id:'boxes',  kind:'peek', x:150, lip:520, pxM:230, w:2 },   /* the teal chaise is painted out; he peeks over the delivery boxes left */
     { id:'planter',kind:'peek', x:630, lip:480, pxM:196, w:2 },
     { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
     { id:'climb',  kind:'climb',x:212, perch:384, hide:492, pxM:242, w:3 },
   ],
   fishmarket:[
     /* lips read off the mock painting: the crate stack and
-       ice tub on the left, barrels and the bench on the right,
-       the awning post to climb */
+       ice tub on the left, barrels and the gull crates on the
+       right, the awning post to climb */
     { id:'crates', kind:'peek',x:238, lip:496, pxM:190, w:3 },
     { id:'icetub', kind:'peek',x:700, lip:522, pxM:182, w:3 },
-    { id:'bench',  kind:'peek',x:716, lip:614, pxM:238, w:2 },
+    { id:'gullcrates',kind:'peek',x:802, lip:488, pxM:210, w:2 },
     { id:'barrel', kind:'peek',x:648, lip:486, pxM:172, w:2 },
     { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
     { id:'climb',  kind:'climb',x:206, perch:398, hide:524, pxM:242, w:3 },
   ],
   theater:[
     /* lips read off the mock painting: prop trunks and the
-       rolled carpet on the left, the burgundy bench on the
-       right, the fire escape to climb */
+       rolled carpet on the left, more prop trunks where the
+       burgundy bench stood on the right, the fire escape to
+       climb */
     { id:'trunks', kind:'peek',x:168, lip:548, pxM:228, w:3 },
     { id:'carpet', kind:'peek',x:296, lip:506, pxM:182, w:2 },
-    { id:'bench',  kind:'peek',x:686, lip:506, pxM:190, w:3 },
+    { id:'trunks2',kind:'peek',x:660, lip:495, pxM:190, w:3 },
     { id:'planter',kind:'peek',x:622, lip:492, pxM:180, w:2 },
     { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
     { id:'climb',  kind:'climb',x:214, perch:390, hide:514, pxM:242, w:3 },
   ],
   city:[
     /* lips read off the painted props: the key stand and crates
-       by the club door, a boxwood planter, the green bench */
+       by the club door, a boxwood planter, the caged lantern
+       where the green couch stood */
     { id:'crates', kind:'peek',x:282, lip:470, pxM:190, w:3 },
     { id:'hedge',  kind:'peek',x:218, lip:530, pxM:240, w:3 },
-    { id:'bench',  kind:'peek',x:636, lip:534, pxM:185, w:2 },
+    { id:'lantern',kind:'peek',x:653, lip:571, pxM:230, w:2 },
     { id:'planter',kind:'peek',x:622, lip:500, pxM:196, w:2 },
     { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
     { id:'climb',  kind:'climb',x:206, perch:372, hide:516, pxM:244, w:3 },
@@ -20698,10 +20700,11 @@ var CAMEO_SPOTS={
   park:[
     /* lips read off the painted props: polished service bins,
        the delivery crates by the brass door, a brass topiary
-       planter, and the doorman's bench */
+       planter, and the flower planter where the doorman's
+       couch stood */
     { id:'bins',   kind:'peek',x:288, lip:448, pxM:180, w:3 },
     { id:'crates', kind:'peek',x:208, lip:502, pxM:235, w:3 },
-    { id:'bench',  kind:'peek',x:636, lip:534, pxM:185, w:2 },
+    { id:'flowers',kind:'peek',x:728, lip:538, pxM:240, w:2 },
     { id:'planter',kind:'peek',x:618, lip:492, pxM:196, w:2 },
     { id:'manhole',kind:'peek', x:MANHOLE.x, lip:MANHOLE.y+MANHOLE.ry*0.55, pxM:MANHOLE.pxM, w:2, door:true },
     { id:'climb',  kind:'climb',x:220, perch:376, hide:512, pxM:242, w:3 },
@@ -23690,7 +23693,7 @@ function startNewGame(){
       k.indexOf('sprite:'+S.dogId+':')===0 ||
       (opponentId && k.indexOf('sprite:'+opponentId+':')===0) ||
       k.indexOf(S.catId)===0 || k.indexOf('rat')===0 ||
-      /(Loaf|Curl|Stretch|Startled|Annoyed)$/.test(k);
+      /(Loaf|Stretch|Startled|Annoyed)$/.test(k);
   });
   /* the chase that a turkey can summon three frames from now
      loads with the match, not behind it (see promoteChaseArt) */
@@ -23725,7 +23728,7 @@ document.getElementById('clockToggleBtn').addEventListener('click',function(){
    the gate — it covers every break that ever shipped plus
    these two features, and it fails loud.
    ================================================================ */
-var GAME_VERSION='2.0.5'; /* The Pin Ratz rename + cheer squeaks + magic fix 2026-12-27, on the 2.0 baseline */
+var GAME_VERSION='2.0.6'; /* Empty benches/couches painted out of all nine venues 2026-12-27, on the 2.0 baseline */
 function escHtml(t){ return String(t==null?'':t)
   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
   .replace(/"/g,'&quot;'); }
@@ -25074,6 +25077,31 @@ function regressionCheap(){
   ok(venueById('park').name==='Bark Avenue Alley'
      &&venueById('park').barrier.indexOf('BARK AVENUE')>=0,
      'Bark Avenue Alley wears the new name');
+  /* the empty benches are out (Kenneth, 2026-12-27): no cameo
+     peeks over furniture that isn't painted anymore, the
+     intro stages no bench silhouette, and the off-duty cats
+     loaf and stretch on the backstop — never Curl, never a
+     second copy on a sideline */
+  (function(){
+    var badSpots=[];
+    Object.keys(CAMEO_SPOTS).forEach(function(v){
+      CAMEO_SPOTS[v].forEach(function(sp){
+        if(sp.id==='bench'||sp.id==='seat') badSpots.push(v+'/'+sp.id);
+      });
+    });
+    ok(!badSpots.length,'no cameo spot on a removed bench: '+badSpots.join(','));
+    ok(Object.keys(INTRO_STAGE).every(function(v){
+      return !INTRO_STAGE[v].bench; }),'intro stages no bench');
+    [2,3].forEach(function(n){
+      var poses=sleeperSpots(n,410,false).map(function(sp){ return sp.pose; });
+      ok(poses.every(function(p){ return p==='Loaf'||p==='Stretch'; }),
+         'sleepers '+n+' loaf/stretch, never curl: '+poses.join('/'));
+    });
+    ok(typeof ART.cheddarCurl==='undefined'
+       &&typeof ART.pocketCurl==='undefined'
+       &&typeof ART.mochiCurl==='undefined',
+       'curl paintings load for nobody');
+  })();
   var perfect=frameTotals([[10],[10],[10],[10],[10],[10],[10],[10],[10],[10,10,10]]);
   ok(perfect[9]===300,'300 possible in scoring: '+perfect[9]);
   ok(rollSymbol(9,1,[[],[],[],[],[],[],[],[],[],[0,10,10]])==='/',
@@ -25255,7 +25283,7 @@ function regressionCheap(){
      stamp, bottles-and-% banner, sound unlock, the floating
      sign gone, and the whole challenge link + store. Borrowed
      state is restored in the same tick, save included. ---- */
-  ok(GAME_VERSION==='2.0.5','version 2.0.5 pin ratz, cheer squeaks, magic fix');
+  ok(GAME_VERSION==='2.0.6','version 2.0.6 empty benches out');
   /* The Pin Ratz, with a Z (Kenneth, 2026-12-27): the name in
      the page's own text, and the cheer squad squeaking — all
      five voices in the dance score, chant before the pyramid,
@@ -25306,7 +25334,7 @@ function regressionCheap(){
     });
   })();
   (function(){ var vs=document.getElementById('versionStamp');
-    ok(!!vs&&/2\.0\.5/.test(vs.textContent),'version 2.0.5 stamped in menu'); })();
+    ok(!!vs&&/2\.0\.6/.test(vs.textContent),'version 2.0.6 stamped in menu'); })();
   ok(resultBannerText(8,97,'downtown')==='8  ·  97%',
      'banner bottles and % only: '+resultBannerText(8,97,'downtown'));
   ok(resultBannerText(10,110,'city')==='10  ·  110%','banner strike count and %');
