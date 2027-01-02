@@ -5059,7 +5059,7 @@ window.BACPerf=BACPerf;
                 </svg>
             </button>
             </div>
-            <div id="versionStamp">VERSION 2.0.12</div>
+            <div id="versionStamp">VERSION 2.0.13</div>
           </div>
       </div>
       </div>
@@ -12413,10 +12413,10 @@ function drawScene(){
    still know where he's standing. The rival fades too — he's a
    bowler, and the rule didn't say "yours."
 
-   The ball used to fade with him on the pull-back (Kenneth,
-   2026-12-23); that is superseded by the visibility pass
-   below (2026-12-28) — she stays solid and he does the
-   fading. Every cat, every bowler: the alpha rides the
+   The ball fades with him on the pull-back (Kenneth,
+   2026-12-23, restored 2027-01-01 after the Dec 28
+   visibility pass made her solid); he still fades
+   deeper when she crosses behind him. Every cat, every bowler: the alpha rides the
    gameplay draw sites, never the animal herself, so the
    bench, the select cards, the intro grab, and Bandit's
    reveal stay solid. */
@@ -12426,8 +12426,9 @@ function drawScene(){
    he can't tell if he picked up the spare). Three changes,
    visual only: (1) when the held cat crosses behind the
    dog's body during placement, the pull, or the walk-up, he
-   fades deeper, near-ghost, and she stays solid on top of
-   him; (2) a touch of light rim around her while the pull
+   fades deeper, near-ghost, and she paints on top of
+   him (faded with him on the pull since 2027-01-01);
+   (2) a touch of light rim around her while the pull
    is open, so she reads even through him (drawn in
    drawDog, no shadowBlur, perf guard); (3) he stays faded
    as the bowl rolls down the lane until the ball is clear
@@ -12457,9 +12458,18 @@ function dogAlphaTarget(){
   return 1;
 }
 function ballAlphaTarget(){
-  /* the cat herself never fades now (2026-12-28): solid in
-     the paw, solid on the pull, solid down the lane — she
-     is the thing being aimed, and the dog does the fading */
+  /* Kenneth, 2027-01-01: "The ball needs to fade during
+     pull back" — restoring the Dec 23 rule the Dec 28
+     visibility pass superseded. Solid at placement, the
+     bowler's own 0.55 once the pull opens and through
+     the walk-up, fully solid again on release as she
+     rolls (the alpha curve in tick brings her back).
+     Easing the pull back up and calling the shot off
+     brings her back solid in the paw. Every cat, every
+     bowler, Sarge's left paw included; Bark Avenue gets
+     the same fade, its silence untouched. */
+  if(S.phase==='approach') return 0.55;
+  if((S.phase==='aim'||S.phase==='setup') && M.placed) return 0.55;
   return 1;
 }
 /* Rounded gutters (Kenneth, playing 2026-12-17: they sat even
@@ -23135,8 +23145,9 @@ function drawDog(){
     S.heldCatScreen={ x:catCx, y:catCy, r:r };
     var faceAmt=S.phase==='approach'
       ? smooth(0,0.20,clamp(S.approachT/releaseDur(),0,1)) : 0;
-    /* solid on top of the faded dog, always (2026-12-28).
-       While the pull is open she wears a touch of light rim
+    /* on top of the faded dog, faded with him on the pull
+       (2027-01-01). While the pull is open she wears a
+       touch of light rim
        — two plain strokes, no shadowBlur, nothing cached to
        go stale — so her edge reads even where she crosses
        his body. Placement and the walk-up get no rim: the
@@ -24346,7 +24357,7 @@ document.getElementById('clockToggleBtn').addEventListener('click',function(){
    the gate — it covers every break that ever shipped plus
    these two features, and it fails loud.
    ================================================================ */
-var GAME_VERSION='2.0.12'; /* Dog/cat visibility 2026-12-28: deeper fade when held cat crosses behind dog, cat solid with a light rim on the pull, dog faded through the roll until the ball is clear, on the 2.0 baseline */
+var GAME_VERSION='2.0.13'; /* Ball fade 2027-01-01: held cat fades to 0.55 during pull-back and walk-up, fully solid again on release/roll; dog visibility from 2.0.12 kept, on the 2.0 baseline */
 function escHtml(t){ return String(t==null?'':t)
   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
   .replace(/"/g,'&quot;'); }
@@ -25761,7 +25772,7 @@ function regressionCheap(){
   ok(ballAlphaTarget()===1,'ball solid at placement');
   ok(dogAlphaTarget()===0.55,'dog faded at placement');
   M.placed=true;
-  ok(ballAlphaTarget()===1,'ball solid on pull-back, dog does the fading');
+  ok(ballAlphaTarget()===0.55,'ball fades during pull-back');
   /* held cat crossing behind the dog: he goes near-ghost */
   S.dogScreen={ x:400, baseY:800, h:300, halfW:90 };
   S.heldCatScreen={ x:380, y:640, r:44 };
@@ -25772,8 +25783,8 @@ function regressionCheap(){
      'dog back to normal fade when cat is clear of him');
   S.phase='approach';
   S.heldCatScreen={ x:390, y:640, r:44 };
-  ok(ballAlphaTarget()===1&&dogAlphaTarget()===0.30,
-     'walk-up: cat solid, dog near-ghost behind her');
+  ok(ballAlphaTarget()===0.55&&dogAlphaTarget()===0.30,
+     'walk-up: cat faded with bowler, dog near-ghost behind her');
   /* the roll: faded until the ball is clear, then solid */
   S.phase='rolling'; S.catGone=false;
   var keepBallZ=S.sim&&S.sim.ball?S.sim.ball.position.z:null;
@@ -25950,7 +25961,7 @@ function regressionCheap(){
      stamp, bottles-and-% banner, sound unlock, the floating
      sign gone, and the whole challenge link + store. Borrowed
      state is restored in the same tick, save included. ---- */
-  ok(GAME_VERSION==='2.0.12','version 2.0.12 dog/cat visibility');
+  ok(GAME_VERSION==='2.0.13','version 2.0.13 ball fades during pull-back');
   /* The Pin Ratz, with a Z (Kenneth, 2026-12-27): the name in
      the page's own text, and the cheer squad squeaking — all
      five voices in the dance score, chant before the pyramid,
@@ -26001,7 +26012,7 @@ function regressionCheap(){
     });
   })();
   (function(){ var vs=document.getElementById('versionStamp');
-    ok(!!vs&&/2\.0\.12/.test(vs.textContent),'version 2.0.12 stamped in menu'); })();
+    ok(!!vs&&/2\.0\.13/.test(vs.textContent),'version 2.0.13 stamped in menu'); })();
   /* Menu foot from the approved mock (Kenneth, 2026-12-28):
      final line, START BOWLING full width, SELECT MODE, then
      Challenge a friend using all the dead space beside the
@@ -26962,10 +26973,10 @@ regressionCheap();
       if(q.has('hold')) setInterval(applySlide,250);
     }
     /* staged pull: dog at his deeper behind-the-cat fade,
-       cat solid with her rim (2026-12-28 visibility pass) */
+       cat faded with him, rim on (2027-01-01) */
     S.dogAlpha=(q.has('slide')||q.has('bend'))?0.30:0.55;
     S.previewCache=null;
-    S.ballAlpha=1;
+    S.ballAlpha=(q.has('slide')||q.has('bend')||q.has('placed'))?0.55:1;
   }
   if(q.has('aim')){ go(); enterPlayLayout(); S.phase='aim'; freshRack(false); S.dogMood='stance';
     promoteArt(function(k){
@@ -26989,13 +27000,13 @@ regressionCheap();
       /* both fade back in off the release on the live curve
          (rate 11 from 0.55), so a staged early follow frame
          shows the ball mid-fade exactly as the roll does */
-      S.dogAlpha=1-0.62*Math.exp(-11*S.followT); S.ballAlpha=1;
+      S.dogAlpha=0.38; S.ballAlpha=1-0.45*Math.exp(-11*S.followT);
       S.sim.ball.position.set(0.05,PHYS.BALL_R,3);
     } else {
       S.phase='approach'; S.dogMood='stance';
       S.approachFromPull=true; S.pullU=1; S.releaseDur=RELEASE_T;
       S.approachT=clamp(parseFloat(q.get('walk'))||0,0,1)*RELEASE_T;
-      S.dogAlpha=0.30; S.ballAlpha=1;
+      S.dogAlpha=0.30; S.ballAlpha=0.55;
     }
   }
   if(q.has('moon')){
