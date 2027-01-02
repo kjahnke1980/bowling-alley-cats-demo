@@ -5059,7 +5059,7 @@ window.BACPerf=BACPerf;
                 </svg>
             </button>
             </div>
-            <div id="versionStamp">VERSION 2.0.13</div>
+            <div id="versionStamp">VERSION 2.0.14</div>
           </div>
       </div>
       </div>
@@ -7993,7 +7993,7 @@ function pumpArt(){
   /* the in-flight cap is a budget line, not a habit: at most
      six paintings compete with the first screen, four once
      the trickle is running behind a game */
-  var limit=artIdle?4:((PERF&&PERF.budget.inFlight)||6);
+  var limit=artIdle?2:((PERF&&PERF.budget.inFlight)||6);
   /* while a game is actually being bowled the trickle runs
      two at a time, not four (2026-12-28 slow report): every
      arrival decodes on the thread painting the pull, and
@@ -8003,7 +8003,8 @@ function pumpArt(){
      under a thumb. */
   if(artIdle && typeof S!=='undefined' &&
      (S.phase==='aim'||S.phase==='approach'||S.phase==='rolling'||
-      S.phase==='setup')) limit=2;
+      S.phase==='setup'||S.phase==='intro'||S.phase==='halftime'||
+      S.phase==='sweeping'||S.phase==='reveal'||S.phase==='powerdown')) limit=1;
   while(artInFlight<limit && artQueue.length){
     var best=-1;
     for(var i=0;i<artQueue.length;i++){
@@ -8024,8 +8025,11 @@ function pumpArt(){
          clearArrowTouch pumps it again when the pull lets
          go; a bowled pull hands the hold to approach and
          rolling, and finishRatSetup is the cue after that. */
+      if(e.tier>0 && !e.promoted && document.getElementById('titleOpening'))
+        continue; /* opening first: no trickle decodes under the title (2027-01-02) */
       if(e.tier>0 && !e.promoted && typeof S!=='undefined' &&
          (S.phase==='setup'||S.phase==='approach'||S.phase==='rolling'||
+          S.phase==='intro'||S.phase==='halftime'||S.phase==='sweeping'||
           (typeof M!=='undefined' && M.slide)))
         continue;
       if(best<0 || e.tier<artQueue[best].tier ||
@@ -8060,7 +8064,8 @@ function pumpArt(){
         if(PERF&&PERF.art[entry.key]) PERF.art[entry.key].state='loaded';
         /* one thumb redraw for a burst of arrivals, not one each */
         if(!artThumbTimer) artThumbTimer=setTimeout(function(){
-          artThumbTimer=0; drawThumbs(); },200);
+          artThumbTimer=0;
+          if(!document.getElementById('titleOpening')) drawThumbs(); },400);
         pumpArt();
       };
       img.onerror=function(){ artInFlight--;
@@ -8075,9 +8080,9 @@ function pumpArt(){
    beat if it doesn't */
 setTimeout(function(){
   var go=function(){ artIdle=true; pumpArt(); };
-  if(window.requestIdleCallback) requestIdleCallback(go,{timeout:2500});
-  else go();
-},1800);
+  if(window.requestIdleCallback) requestIdleCallback(go,{timeout:6000});
+  else setTimeout(go,1500);
+},5200); /* after the 4.34s opening, not through it (2027-01-02) */
 loadArt('alley0','assets/junkyard.jpg');
 loadArt('alley','assets/downtown-dive.jpg');
 loadArt('alley2','assets/neighborhood-lanes.jpg');
@@ -24357,7 +24362,7 @@ document.getElementById('clockToggleBtn').addEventListener('click',function(){
    the gate — it covers every break that ever shipped plus
    these two features, and it fails loud.
    ================================================================ */
-var GAME_VERSION='2.0.13'; /* Ball fade 2027-01-01: held cat fades to 0.55 during pull-back and walk-up, fully solid again on release/roll; dog visibility from 2.0.12 kept, on the 2.0 baseline */
+var GAME_VERSION='2.0.14'; /* Slow fix 2027-01-02: opening includes everything (clock capped, trickle held), whole game trickle capped; ball fade 2.0.13 kept */
 function escHtml(t){ return String(t==null?'':t)
   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
   .replace(/"/g,'&quot;'); }
@@ -25961,7 +25966,7 @@ function regressionCheap(){
      stamp, bottles-and-% banner, sound unlock, the floating
      sign gone, and the whole challenge link + store. Borrowed
      state is restored in the same tick, save included. ---- */
-  ok(GAME_VERSION==='2.0.13','version 2.0.13 ball fades during pull-back');
+  ok(GAME_VERSION==='2.0.14','version 2.0.14 opening complete, whole-game slow fix');
   /* The Pin Ratz, with a Z (Kenneth, 2026-12-27): the name in
      the page's own text, and the cheer squad squeaking — all
      five voices in the dance score, chant before the pyramid,
@@ -26012,7 +26017,7 @@ function regressionCheap(){
     });
   })();
   (function(){ var vs=document.getElementById('versionStamp');
-    ok(!!vs&&/2\.0\.13/.test(vs.textContent),'version 2.0.13 stamped in menu'); })();
+    ok(!!vs&&/2\.0\.14/.test(vs.textContent),'version 2.0.14 stamped in menu'); })();
   /* Menu foot from the approved mock (Kenneth, 2026-12-28):
      final line, START BOWLING full width, SELECT MODE, then
      Challenge a friend using all the dead space beside the
@@ -27742,7 +27747,7 @@ var T = {
 T.meow = T.catRoll[0] + Math.pow(1-1/8, 1/CAT_ROLL_EASE) * (T.catRoll[1]-T.catRoll[0]);
 
 var titleOffX=0, titleOffY=0;   /* sequence units of sky around the 720x1280: above/below on a tall phone, either side on a wide one */
-var canvasScale=1.625;   /* device pixels per stage unit; fit() keeps it honest */
+var canvasScale=1.625; var titleDprCap=2;   /* device pixels per stage unit; fit() keeps it honest */
 function fit(){
   if(done) return;
   /* The opening is the viewport, exactly (Kenneth, 2026-12-25:
@@ -27778,8 +27783,9 @@ function fit(){
      drag Kenneth feels before the menu even arrives. The
      poster at two is a breath softer; the opening at
      speed is the trade he asked for. */
-  var dpr = Math.min(window.devicePixelRatio||1,
-    /; wv\)/.test(navigator.userAgent||'')?2:3);
+  var dpr = Math.min(window.devicePixelRatio||1,titleDprCap);
+  /* cap two everywhere (2027-01-02): three was a full-screen
+     software repaint per frame in the browser too */
   /* the backing store is the whole viewport at that density —
      the CSS box above is what keeps it from displaying at
      this size (2026-12-25, the screen-size mismatch) */
@@ -27798,7 +27804,7 @@ function fit(){
   canvasScale=s*dpr;
   ctx.setTransform(s*dpr,0,0,s*dpr,titleOffX*s*dpr,titleOffY*s*dpr);
   ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingQuality = 'medium';
   draw(currentT);
 }
 window.addEventListener('resize', fit);
@@ -27825,7 +27831,7 @@ function gradeSprite(img,maxDim){
     var c=document.createElement('canvas');
     c.width=Math.max(1,Math.round(iw*s)); c.height=Math.max(1,Math.round(ih*s));
     var g=c.getContext('2d');
-    g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';
+    g.imageSmoothingEnabled=true; g.imageSmoothingQuality='medium';
     g.filter='saturate(1.18) contrast(1.07) brightness(1.02)';
     g.drawImage(img,0,0,c.width,c.height);
     return c;
@@ -27847,7 +27853,7 @@ function titleArt(src,high){
 }
 ['buster-lane','buster-turn1','buster-turn2','buster-viewer','catball','bottle'].forEach(function(n){
   var i = titleArt('assets/title/'+n+'.webp',true);
-  i.onload = function(){ IMG[n]=gradeSprite(i,n==='bottle'?448:900); loaded++; draw(currentT); };
+  i.onload = function(){ IMG[n]=gradeSprite(i,n==='bottle'?384:640); loaded++; draw(currentT); };
   IMG[n]=i;
 });
 /* the real crew, straight from the game: Scruffy Grey, Bronzo,
@@ -28911,6 +28917,19 @@ function drawBg(t){
     g.addColorStop(0,'#e9f9ff'); g.addColorStop(.34,'#b7e6fb');
     g.addColorStop(.68,'#79c6ef'); g.addColorStop(1,'#439cd8');
     bg.fillStyle=g; bg.fillRect(-offX-2,-offY-2,bw,bh);
+    /* rays baked in (2027-01-02): they turned 0.022 rad/s, a
+       per-frame full-screen fill set for near-still motion */
+    bg.save(); bg.translate(W/2,H*0.40);
+    for(var ri=0;ri<12;ri++){
+      bg.rotate(Math.PI/6);
+      bg.fillStyle='rgba(255,252,240,.115)';
+      bg.beginPath(); bg.moveTo(0,0);
+      bg.lineTo(1500,-150); bg.lineTo(1500,150); bg.closePath(); bg.fill();
+      bg.fillStyle='rgba(30,110,170,.04)';
+      bg.beginPath(); bg.moveTo(0,0);
+      bg.lineTo(1500,150); bg.lineTo(1500,450); bg.closePath(); bg.fill();
+    }
+    bg.restore();
     bgGlowCanvas=document.createElement('canvas');
     bgGlowCanvas.width=bw*SS; bgGlowCanvas.height=bh*SS;
     var gg=bgGlowCanvas.getContext('2d');
@@ -28927,17 +28946,6 @@ function drawBg(t){
   }
   ctx.drawImage(bgBaseCanvas,-titleOffX-2,-titleOffY-2,
                 W+titleOffX*2+4,H+titleOffY*2+4);
-  ctx.save(); ctx.translate(W/2,H*0.40); ctx.rotate(t*0.022);
-  for(var i=0;i<12;i++){
-    ctx.rotate(Math.PI/6);
-    ctx.fillStyle='rgba(255,252,240,.115)';
-    ctx.beginPath(); ctx.moveTo(0,0);
-    ctx.lineTo(1500,-150); ctx.lineTo(1500,150); ctx.closePath(); ctx.fill();
-    ctx.fillStyle='rgba(30,110,170,.04)';
-    ctx.beginPath(); ctx.moveTo(0,0);
-    ctx.lineTo(1500,150); ctx.lineTo(1500,450); ctx.closePath(); ctx.fill();
-  }
-  ctx.restore();
   ctx.drawImage(bgGlowCanvas,-titleOffX-2,-titleOffY-2,
                 W+titleOffX*2+4,H+titleOffY*2+4);
 }
@@ -29584,7 +29592,7 @@ function joinSound(){
     if(soundJoined || done || token!==playToken || phase!=='playing') return;
     if(!AC || AC.state!=='running') return;   /* still locked; next gesture asks again */
     soundJoined=true;
-    var elapsed=startAt===null ? 0 : performance.now()/1000-startAt;
+    var elapsed=startAt===null ? 0 : currentT;
     scheduleSound(AC.currentTime+0.03-elapsed);
   },function(){});
 }
@@ -29608,15 +29616,31 @@ function play(withSound){
   startAt=null;
   raf=requestAnimationFrame(frame);
   if(soundWanted) joinSound();
+  var lastFrameAt=null, clockT=0, slowPaints=0;
   function frame(){
-    if(startAt===null) startAt=performance.now()/1000+0.02;
-    var t=performance.now()/1000-startAt;
+    var nowS=performance.now()/1000;
+    if(startAt===null){ startAt=nowS+0.02; lastFrameAt=nowS; }
+    /* cap the step (2027-01-02): a slow frame slows the opening
+       a breath instead of eating whole beats — everything he
+       approved stays on screen, in order */
+    var dt=Math.min(Math.max(nowS-lastFrameAt,0),0.05);
+    lastFrameAt=nowS; clockT+=dt;
+    var t=clockT;
     /* Skip stays up and stays live through the black and the fold;
        phase doesn't leave 'playing' until the menu has actually
        arrived, which is what keeps skipToMenu answering */
     if(t>=T.fade[0]) prepareMenu();
     if(t>=T.end){ draw(T.end); removeTitle(); return; }
+    var paintStart=performance.now();
     draw(Math.max(0,t));
+    /* adaptive title resolution (2027-01-02): two slow paints
+       step the backing store down, never up, so a dragging
+       phone gets speed back inside the same opening */
+    if(performance.now()-paintStart>42){
+      if(++slowPaints>=2 && titleDprCap>1.25){
+        titleDprCap=titleDprCap>1.6?1.5:1.25; slowPaints=0; fit();
+      }
+    } else slowPaints=0;
     if(!done) raf=requestAnimationFrame(frame);
   }
 }
@@ -29674,7 +29698,7 @@ if(q.has('nostats') && q.has('title')){
       w[0].split('').forEach(function(ch){ bakeLetter(ch,size,w[2]); });
     });
   };
-  if(window.requestIdleCallback) requestIdleCallback(warmTitle,{timeout:1200});
+  if(window.requestIdleCallback) requestIdleCallback(warmTitle);
   else setTimeout(warmTitle,300);
   play(true);
 }
